@@ -1,18 +1,18 @@
-/* Bảng Màu: a sunlit painter's studio. The colour board is the hero: it sits on a dark easel frame so every hue reads true;
+/* Palette: a sunlit painters' studio in Montmartre. The colour board is the hero: it sits on a dark easel frame so every hue reads true;
    everything else is warm grey plaster, ink and a gold accent. Phone sizes in px, the big screen in vh/vw. */
 .pk-ph.bm, .bm-tv { --bm-ink: #1d1712; --bm-ink2: #2c241c; --bm-paper: #fbf3e2; --bm-plaster: #d9d0c3; --bm-gold: #ffc94a; --bm-wood: #6b4a2b; }
 
 /* ---------- the phone ---------- */
 .pk-ph.bm { position: relative; display: flex; flex-direction: column; gap: 8px; padding: 8px 8px 0; border-radius: 18px; box-sizing: border-box; color: var(--bm-ink);
   container-type: inline-size;
-  background: linear-gradient(180deg, rgba(241, 233, 220, .82), rgba(222, 211, 196, .9)), url(../../art/palette/bg-ph.webp) center / cover; }
+  background: linear-gradient(180deg, rgba(241, 233, 220, .82), rgba(222, 211, 196, .9)), radial-gradient(120% 50% at 90% 0%, rgba(255, 214, 140, .45), transparent 70%), linear-gradient(180deg, #efe6d8, #ddd0bd); }
 .pk-ph.bm > * { flex: none; }
 .pk-ph.bm.over { min-height: 0; padding-bottom: 0; }
 /* the page ends with the button bar: the panel is exactly the space between the header and the bar (§4b) */
 body.pk-on .phone:has(.pk-ph.bm:not(.over)) { padding-bottom: calc(var(--pk-act-h, 86px) + 8px); }
 body.pk-on .pk-ph.bm:not(.over) { height: calc(100dvh - 62px - var(--pk-act-h, 86px) - 8px); min-height: 0; overflow: hidden; }
 
-/* top: the seats strip (pawn, name, score) and Luật */
+/* top: the seats strip (pawn, name, score) and Rules */
 .bm-top { display: flex; align-items: center; gap: 6px; }
 .bm-top .pk-guide-btn { flex: none; margin: 0; color: var(--bm-ink); border-color: rgba(29, 23, 18, .35); background: rgba(255, 255, 255, .55); font-weight: 800; padding: 6px 12px; }
 .bm-seats { flex: 1; min-width: 0; display: flex; gap: 3px; }
@@ -351,7 +351,7 @@ body.pk-on .pk-ph.bm.over { height: calc(100dvh - 62px - 8px); overflow: hidden;
 .bm-phd { display: none; }
 .bm-tbin .bm-phd { display: inline-block; width: 1.6vh; height: 1.6vh; margin-right: .2vh; vertical-align: -.3vh; }
 .bm-tbin .bm-phd .bm-pimg { filter: none; }
-/* the clock badge sits over the cue input, not on Gửi */
+/* the clock badge sits over the cue input, not on Send */
 body.pk-on .pk-act:has(.bm-cin) .tbar { right: calc(var(--tb-r) + 104px); }
 /* the end */
 .bm-hl { grid-template-columns: repeat(var(--hn, 3), 1fr); }
@@ -373,3 +373,15 @@ body.pk-on .pk-act:has(.bm-cin) .tbar { right: calc(var(--tb-r) + 104px); }
   .bm-cue:not(.tv) { min-height: 36px; }
   .bm-ov .bm-board { width: min(100cqw - 25px, (100dvh - var(--pk-act-h, 86px) - 246px - 6 * var(--lc)) * 1.875); }
 }
+
+/* ---------- placeholders until the studio art lands (art/palette/WISHLIST.md) ---------- */
+/* the TV wall: warm plaster, a window's light falling from the right, a plank floor */
+.bm-bg.ph { background:
+  radial-gradient(60% 70% at 88% 18%, rgba(255, 210, 130, .55), transparent 70%),
+  linear-gradient(180deg, #ddd2c2 0%, #cfc1ad 82%, #8a5a33 82.3%, #a06b3d 88%, #7d4f2c 100%); }
+.bm-bg.ph .bm-win { position: absolute; right: 4vw; top: 8vh; width: 16vw; height: 46vh; opacity: .22;
+  background: repeating-linear-gradient(90deg, transparent 0 calc(50% - .4vw), #fff8e6 calc(50% - .4vw) calc(50% + .4vw), transparent calc(50% + .4vw) 100%),
+    repeating-linear-gradient(180deg, transparent 0 calc(33.3% - .4vw), #fff8e6 calc(33.3% - .4vw) 33.3%), rgba(255, 236, 190, .9);
+  transform: skewY(-8deg); filter: blur(.3vh); }
+/* the SVG hat pawns draw inside the same box as the art */
+svg.bm-pimg { overflow: visible; }

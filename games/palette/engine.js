@@ -1,16 +1,16 @@
-/* Bảng Màu: a colour-cue party game (the Hues and Cues genre, our own rules text). Pure state machine on the room (s.bm).
+/* Palette: a colour-cue party game (the Hues and Cues genre, our own grid, scoring and rules text). Pure state machine on the room (s.bm).
    The board: 30 columns of hue (red → pink) × 16 rows of light → dark (A–P, 1–30), drawn in OKLCH so every step reads.
    A round (each player gives cues once or twice):
-     cue1    the Người Gợi Ý privately picks one of 4 colour cards (its square is the target) and types ONE word (≤ 2 tiếng).
+     cue1    the cue giver privately picks one of 4 colour cards (its square is the target) and types ONE word (≤ 2 tokens, so "ice cream" fits).
              No colour names, no numbers or coordinates, no cue the table already used. Clock: a bot word from the table.
      guess1  everyone else places a first pawn, hidden. All in (or the clock) → a beat with every ✓ on screen (§5b).
-     cue2    the first pawns are revealed (they drop onto the board); the Người Gợi Ý adds a cue of up to TWO words (≤ 4 tiếng).
+     cue2    the first pawns are revealed (they drop onto the board); the cue giver adds a cue of up to TWO words (≤ 4 tokens).
      guess2  everyone places a second pawn (not on their own first square), hidden. All in → the beat.
      reveal  the second pawns drop, the scoring frame drops onto the target, points pop far → near.
              Pawn on the target 3 · inside the frame (1 square away) 2 · touching the frame (2 away) 1.
-             The Người Gợi Ý: 1 per pawn inside the frame (2 at a 3-player table), at most 9.
+             The cue giver: 1 per pawn inside the frame (2 at a 3-player table), at most 9.
    Pawns may share a square (everyone places at once, so there is no "taken"). Highest total wins; ties share the place.
-   Browser: window.BangMau = make(window.Engine). Node: require(...)(E). */
+   Browser: window.Palette = make(window.Engine). Node: require(...)(E). */
 (function (root) {
   'use strict';
 
@@ -22,7 +22,7 @@
     const DONE_MS = 900;                                   // the last ✓ shows before the reveal (NAM-NGU §5b)
     const DROP_MS = 1400;                                  // the first pawns drop at the start of cue2
     const FRAME_AT = 1500, POP_AT = 2500, HOLD_MS = 2900;  // reveal: pawns drop, the frame drops, points pop, hold
-    const PAWNS = ['nonla', 'beret', 'crown', 'sprout', 'tiger', 'wizard', 'tophat', 'bun', 'bobble', 'boater'];
+    const PAWNS = ['beret', 'bowler', 'crown', 'feather', 'viking', 'wizard', 'tophat', 'party', 'bobble', 'boater']; // the studio hats (ui.js draws them)
     const rnd = n => Math.floor(Math.random() * n);
     const byName = (s, n) => s.players.find(p => p.name === n);
     function log(s, m) { s.log.push(m); if (s.log.length > 60) s.log.shift(); }
@@ -73,37 +73,43 @@
     /* ---------- words: what the table (and the bots) picture for each colour ---------- */
     // A word sits on the square closest to its picture. Bots give the word nearest the target; bots guess where a word sits.
     const WORDS = [
-      ['máu', '#7d0a0a'], ['ớt', '#d42a1c'], ['cà chua', '#e8412e'], ['dâu tây', '#d62f43'], ['son môi', '#c21e45'], ['gấc', '#e04a1f'], ['lì xì', '#d92b2b'],
-      ['rượu vang', '#5c1326'], ['củ dền', '#7c1d45'], ['gạch', '#b3502f'], ['san hô', '#ff7a66'], ['cá hồi', '#f6866e'], ['tôm luộc', '#f26b45'], ['dưa hấu', '#ef4e5a'],
-      ['cà rốt', '#ee7a22'], ['bí ngô', '#e5801c'], ['đu đủ', '#f7a05a'], ['lửa', '#f2600c'], ['hoàng hôn', '#f58256'], ['nghệ', '#e6a118'], ['quýt', '#f39b1f'], ['hổ', '#df8429'],
-      ['gỉ sét', '#9d4a1e'], ['đồng', '#b8743e'], ['mật ong', '#dfa52a'], ['xoài', '#f7b733'], ['chuối', '#f3d64e'], ['hoa mai', '#f6d018'], ['nắng', '#ffe46e'], ['bắp', '#f1c84a'],
-      ['mù tạt', '#cfa21a'], ['rơm', '#d9b85e'], ['lúa chín', '#d5a12c'], ['cát', '#e6cc95'], ['sữa', '#f6f0dc'], ['bánh flan', '#f2cf7a'], ['cà phê sữa', '#a77b5a'], ['cà phê', '#4d2f1e'],
-      ['sô cô la', '#5b3420'], ['đất', '#7d5333'], ['gỗ', '#8a5a33'], ['chanh', '#a6d143'], ['cốm', '#b8d36a'], ['ếch', '#7fb844'], ['cỏ', '#5db83c'], ['lá', '#3f9b3f'],
-      ['lá chuối', '#3c8f30'], ['tre', '#7aa23c'], ['rêu', '#68802b'], ['ô liu', '#727c2b'], ['matcha', '#8fae4f'], ['lá dứa', '#2f8c40'], ['rau má', '#43a047'], ['rừng', '#1e5c2e'],
-      ['quân phục', '#4c5e2c'], ['bạc hà', '#9fe3bf'], ['ngọc bích', '#2ea57f'], ['ngọc', '#26a69a'], ['vịnh', '#2a8e88'], ['lông công', '#17707c'], ['hồ bơi', '#45c6df'], ['băng', '#c8f0f5'],
-      ['biển', '#1f88aa'], ['trời', '#72c2ef'], ['bầu trời', '#7cc6ee'], ['Doraemon', '#1e9ce0'], ['jeans', '#3c5c8e'], ['đại dương', '#1b4d8e'], ['cảnh sát', '#2a4fa0'], ['mực', '#1b2050'],
-      ['đêm', '#151f48'], ['biển sâu', '#0f3262'], ['đậu biếc', '#3b40b2'], ['khoai môn', '#b49ad3'], ['oải hương', '#b597d8'], ['nho', '#5c2a70'], ['hoa sim', '#9b4e98'], ['bằng lăng', '#9a6fca'],
-      ['thạch anh', '#9a66cc'], ['hoàng gia', '#563d9a'], ['hoa đào', '#f7a3b7'], ['kẹo bông', '#f8bad2'], ['hoa sen', '#ef6596'], ['thanh long', '#df367c'], ['hoa giấy', '#d5257c'], ['Barbie', '#e0238c'],
-      ['heo con', '#f5a9bb'], ['đào', '#ffb68c'], ['má phấn', '#f4b6b0'], ['mận', '#8c2a4f'], ['bơ', '#a8b85a'], ['trà sữa', '#c9a27e'], ['kem dâu', '#f7c6cf'], ['sương', '#e8eef4'],
-      ['nước biển', '#3aa5c8'], ['lá non', '#a9d65a'], ['hạt dẻ', '#7a3f22'], ['tiêu', '#3a2a22'], ['bí đao', '#7aa58a'], ['dừa', '#eef3df'], ['rong biển', '#2f5a3a'], ['hoa phượng', '#e8452c'],
-      ['mây', '#d8e6f7'], ['hoa cà', '#c9a3cf'], ['tử đằng', '#b8a2e3'], ['pha lê', '#cfeaf7'], ['Elsa', '#9fd6ef'], ['xì trum', '#4aa7e8'], ['viết bi', '#2b3f9e'], ['hoa súng', '#8e7cc3'], ['cẩm tú cầu', '#8fa8e8']
-    ].map(w => ({ w: w[0], home: nearest(w[1]), tieng: w[0].split(' ').length }));
-    // describing words for the second cue (not comparatives: "hơn" is banned): they move a word lighter or darker
-    const MODS = { non: -3, nhạt: -4, phai: -4, chín: 2, già: 3, đậm: 4, sẫm: 5 };
-    // basic colour names (and a few English ones) are off limits, as on the real table
-    const BAN = ['đỏ', 'xanh', 'vàng', 'tím', 'hồng', 'cam', 'đen', 'trắng', 'nâu', 'xám', 'lục', 'lam', 'chàm', 'ghi', 'be', 'hơn', 'màu',
-      'red', 'orange', 'yellow', 'green', 'blue', 'purple', 'violet', 'pink', 'brown', 'black', 'white', 'grey', 'gray', 'cyan', 'teal', 'magenta', 'indigo', 'lighter', 'darker'];
+      ['blood', '#7d0a0a'], ['chilli', '#d42a1c'], ['tomato', '#e8412e'], ['strawberry', '#d62f43'], ['lipstick', '#c21e45'], ['ketchup', '#c8231a'], ['fire engine', '#d92b2b'],
+      ['wine', '#5c1326'], ['beetroot', '#7c1d45'], ['brick', '#b3502f'], ['coral', '#ff7a66'], ['salmon', '#f6866e'], ['lobster', '#f26b45'], ['watermelon', '#ef4e5a'],
+      ['carrot', '#ee7a22'], ['pumpkin', '#e5801c'], ['apricot', '#f7a05a'], ['flame', '#f2600c'], ['sunset', '#f58256'], ['saffron', '#e6a118'], ['tangerine', '#f39b1f'], ['fox', '#df8429'],
+      ['rust', '#9d4a1e'], ['copper', '#b8743e'], ['honey', '#dfa52a'], ['mango', '#f7b733'], ['banana', '#f3d64e'], ['sunflower', '#f6d018'], ['sunshine', '#ffe46e'], ['sweetcorn', '#f1c84a'],
+      ['mustard', '#cfa21a'], ['straw', '#d9b85e'], ['wheat', '#d5a12c'], ['sand', '#e6cc95'], ['milk', '#f6f0dc'], ['custard', '#f2cf7a'], ['latte', '#a77b5a'], ['coffee', '#4d2f1e'],
+      ['chocolate', '#5b3420'], ['mud', '#7d5333'], ['oak', '#8a5a33'], ['lime', '#a6d143'], ['pistachio', '#b8d36a'], ['frog', '#7fb844'], ['grass', '#5db83c'], ['leaf', '#3f9b3f'],
+      ['basil', '#3c8f30'], ['peas', '#7aa23c'], ['moss', '#68802b'], ['olive', '#727c2b'], ['matcha', '#8fae4f'], ['pine', '#2f8c40'], ['clover', '#43a047'], ['forest', '#1e5c2e'],
+      ['army', '#4c5e2c'], ['mint', '#9fe3bf'], ['jade', '#2ea57f'], ['emerald', '#26a69a'], ['lagoon', '#2a8e88'], ['peacock', '#17707c'], ['swimming pool', '#45c6df'], ['ice', '#c8f0f5'],
+      ['sea', '#1f88aa'], ['sky', '#72c2ef'], ['summer sky', '#7cc6ee'], ['Smurf', '#1e9ce0'], ['denim', '#3c5c8e'], ['ocean', '#1b4d8e'], ['police', '#2a4fa0'], ['ink', '#1b2050'],
+      ['midnight', '#151f48'], ['abyss', '#0f3262'], ['sapphire', '#3b40b2'], ['heather', '#b49ad3'], ['lavender', '#b597d8'], ['grape', '#5c2a70'], ['aubergine', '#9b4e98'], ['crocus', '#9a6fca'],
+      ['amethyst', '#9a66cc'], ['royal', '#563d9a'], ['blossom', '#f7a3b7'], ['candyfloss', '#f8bad2'], ['flamingo', '#ef6596'], ['raspberry', '#df367c'], ['fuchsia', '#d5257c'], ['Barbie', '#e0238c'],
+      ['piglet', '#f5a9bb'], ['peach', '#ffb68c'], ['blush', '#f4b6b0'], ['plum', '#8c2a4f'], ['avocado', '#a8b85a'], ['caramel', '#c9a27e'], ['marshmallow', '#f7c6cf'], ['frost', '#e8eef4'],
+      ['Riviera', '#3aa5c8'], ['spring', '#a9d65a'], ['chestnut', '#7a3f22'], ['pepper', '#3a2a22'], ['cucumber', '#7aa58a'], ['coconut', '#eef3df'], ['seaweed', '#2f5a3a'], ['poppy', '#e8452c'],
+      ['cloud', '#d8e6f7'], ['lilac', '#c9a3cf'], ['wisteria', '#b8a2e3'], ['glacier', '#cfeaf7'], ['Elsa', '#9fd6ef'], ['kingfisher', '#4aa7e8'], ['biro', '#2b3f9e'], ['iris', '#8e7cc3'], ['cornflower', '#8fa8e8']
+    ].map(w => ({ w: w[0], home: nearest(w[1]), n: w[0].split(' ').length }));
+    // describing words for the second cue (not comparatives: "lighter" and "than" are banned): they move a word lighter or darker
+    const MODS = { soft: -3, pale: -4, faded: -4, ripe: 2, rich: 3, deep: 4, dark: 5 };
+    // basic colour names are off limits, as on the real table: the word itself, its plural and words built on it (bluish, blueberry);
+    // the short "red" only as a whole word or a few colour forms, so "reduce" is not caught
+    const BAN = ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'violet', 'pink', 'brown', 'black', 'white', 'grey', 'gray', 'cyan', 'teal', 'magenta', 'indigo',
+      'beige', 'turquoise', 'maroon', 'colour', 'color'];
+    const RED = ['red', 'reds', 'reddish', 'redder', 'reddest'];
+    const COMPARE = ['lighter', 'darker', 'brighter', 'paler', 'deeper', 'duller', 'softer', 'richer', 'stronger', 'weaker', 'warmer', 'cooler', 'than', 'more', 'less'];
+    const isColour = x => RED.indexOf(x) >= 0 || BAN.some(b => x === b || (b.length >= 4 && x.indexOf(b) === 0));
     const norm = w => String(w || '').normalize('NFC').trim().replace(/\s+/g, ' ');
     const toks = w => norm(w).toLowerCase().split(/[\s,.;:!?"'()\-]+/).filter(Boolean);
     function checkCue(s, word, k) {
       const w = norm(word), t = toks(w);
-      if (!t.length) return 'Gõ một gợi ý';
-      if (w.length > 24) return 'Gợi ý quá dài';
-      if (t.length > (k ? 4 : 2)) return k ? 'Gợi ý 2: tối đa hai từ' : 'Gợi ý 1: chỉ một từ';
-      if (/\d/.test(w)) return 'Không dùng số hay toạ độ';
-      const bad = t.find(x => BAN.indexOf(x) >= 0);
-      if (bad) return bad === 'hơn' || bad === 'lighter' || bad === 'darker' ? 'Không dùng từ so sánh (hơn)' : 'Không dùng tên màu (“' + bad + '”)';
-      if (s.bm && (s.bm.used || []).indexOf(t.join(' ')) >= 0) return 'Gợi ý này đã dùng rồi';
+      if (!t.length) return 'Type a cue';
+      if (w.length > 24) return 'That cue is too long';
+      if (t.length > (k ? 4 : 2)) return k ? 'Cue 2: two words at most' : 'Cue 1: one word only';
+      if (/\d/.test(w)) return 'No numbers or squares';
+      const cmp = t.find(x => COMPARE.indexOf(x) >= 0);
+      if (cmp) return 'No comparisons (“' + cmp + '”)';
+      const bad = t.find(isColour);
+      if (bad) return 'No colour names (“' + bad + '”)';
+      if (s.bm && (s.bm.used || []).indexOf(t.join(' ')) >= 0) return 'That cue was already used';
       return null;
     }
 
@@ -111,8 +117,8 @@
     function start(s) {
       if (s.phase === 'play') return 'Game already running';
       const names = E.seatOrder(s);
-      if (names.length < 3) return 'Cần ít nhất 3 người';
-      if (names.length > 10) return 'Bảng Màu dành cho 3–10 người';
+      if (names.length < 3) return 'Palette needs at least 3 players';
+      if (names.length > 10) return 'Palette is for 3–10 players';
       const n = names.length, o = opts(s), times = o.turns || (n <= 6 ? 2 : 1);
       s.game = (s.game || 0) + 1;
       s.phase = 'play'; s.winner = null; s.awards = null; s.log = []; s.events = []; s.stats = {};
@@ -120,7 +126,7 @@
       const first = rnd(n);
       s.bm = { stage: 'cue1', n, times, rounds: n * times, round: 0, first, giver: null, cards: [], pick: null, target: null, cues: [], auto: [false, false],
         pawns: {}, beatEnd: null, deadline: null, stageAt: Date.now(), revealMs: 0, last: null, hist: [], used: [], why: null, winners: [] };
-      log(s, '🎨 Bảng Màu · ' + n + ' người · ' + s.bm.rounds + ' lượt');
+      log(s, '🎨 Palette · ' + n + ' players · ' + s.bm.rounds + ' rounds');
       newRound(s, Date.now());
       return null;
     }
@@ -192,34 +198,34 @@
       ranked.forEach((p, i) => { if (p.score !== last) { place = i + 1; last = p.score; } p.place = place; });
       g.winners = ranked.filter(p => p.place === 1).map(p => p.name);
       s.phase = 'over'; s.winner = g.winners[0] || null;
-      log(s, '🏆 ' + g.winners.join(', ') + ' thắng');
+      log(s, '🏆 ' + g.winners.join(' & ') + (g.winners.length > 1 ? ' win' : ' wins'));
       ev(s, { type: 'gameover', winners: g.winners.slice(), why: g.why });
     }
 
     function act(s, name, msg, now) {
       now = now || Date.now();
       const g = s.bm, p = byName(s, name);
-      if (!g || s.phase !== 'play') return 'Không có ván nào';
-      if (!p || p.gone) return 'Bạn không ở trong ván';
+      if (!g || s.phase !== 'play') return 'No game running';
+      if (!p || p.gone) return 'You are not in this game';
       msg = msg || {};
-      if (msg.type === 'endgame') { if (name !== hostOf(s) && s.players.some(q => q.name === hostOf(s))) return 'Chỉ chủ phòng (' + hostOf(s) + ') mới kết thúc được'; finish(s, 'host'); return null; }
-      if (g.beatEnd) return 'Chờ một chút';
+      if (msg.type === 'endgame') { if (name !== hostOf(s) && s.players.some(q => q.name === hostOf(s))) return 'Only the host (' + hostOf(s) + ') can end the game'; finish(s, 'host'); return null; }
+      if (g.beatEnd) return 'One moment';
       if (msg.type === 'cue') {
-        if (g.stage !== 'cue1' && g.stage !== 'cue2') return 'Chưa tới lúc gợi ý';
-        if (name !== g.giver) return 'Chỉ ' + g.giver + ' gợi ý';
+        if (g.stage !== 'cue1' && g.stage !== 'cue2') return 'Not time for a cue';
+        if (name !== g.giver) return 'Only ' + g.giver + ' gives cues';
         const k = g.stage === 'cue2' ? 1 : 0, card = k ? g.pick : Math.floor(+msg.card);
-        if (!k && !(card >= 0 && card < 4)) return 'Chọn một thẻ màu';
+        if (!k && !(card >= 0 && card < 4)) return 'Pick a colour card';
         const err = checkCue(s, msg.word, k); if (err) return err;
         setCue(s, k, msg.word, card, now, false); return null;
       }
       if (msg.type === 'place') {
-        if (g.stage !== 'guess1' && g.stage !== 'guess2') return 'Chưa tới lúc đặt quân';
-        if (name === g.giver) return 'Người gợi ý không đặt quân';
+        if (g.stage !== 'guess1' && g.stage !== 'guess2') return 'Not time to place';
+        if (name === g.giver) return 'The cue giver does not place';
         const k = g.stage === 'guess2' ? 1 : 0, i = Math.floor(+msg.i), mine = g.pawns[name];
-        if (!mine) return 'Bạn không đoán lượt này';
-        if (mine[k] != null) return 'Bạn đã đặt quân';
-        if (!(i >= 0 && i < N)) return 'Chọn một ô';
-        if (k && mine[0] === i) return 'Đặt quân thứ hai ở ô khác';
+        if (!mine) return 'You are not guessing this round';
+        if (mine[k] != null) return 'Pawn already placed';
+        if (!(i >= 0 && i < N)) return 'Pick a square';
+        if (k && mine[0] === i) return 'Put your second pawn on another square';
         mine[k] = i; ev(s, { type: 'placed', who: name, k });
         if (allIn(s, k)) beat(s, now);
         return null;
@@ -254,14 +260,14 @@
     function cueOptions(s, t, k) {
       const used = (s.bm && s.bm.used) || [], list = [];
       WORDS.forEach(w => {
-        if (w.tieng <= (k ? 3 : 2) && used.indexOf(w.w.toLowerCase()) < 0) list.push({ w: w.w, d: gd(w.home, t) });
-        if (k) Object.keys(MODS).forEach(m => { const ph = w.w + ' ' + m; if (w.tieng + 1 <= 4 && used.indexOf(ph.toLowerCase()) < 0) list.push({ w: ph, d: gd(shift(w.home, MODS[m]), t) + 0.35 }); });
+        if (w.n <= (k ? 3 : 2) && used.indexOf(w.w.toLowerCase()) < 0) list.push({ w: w.w, d: gd(w.home, t) });
+        if (k) Object.keys(MODS).forEach(m => { const ph = m + ' ' + w.w; if (w.n + 1 <= 4 && used.indexOf(ph.toLowerCase()) < 0) list.push({ w: ph, d: gd(shift(w.home, MODS[m]), t) + 0.35 }); });
       });
       return list.sort((a, b) => a.d - b.d);
     }
     function botWord(s, t, k) {
       const l = cueOptions(s, t, k), top = l.slice(0, 3);
-      if (!top.length) return 'bí ẩn ' + rnd(1000).toString(36).replace(/\d/g, '');
+      if (!top.length) return 'mystery ' + 'abcdefghij'.split('').sort(() => Math.random() - 0.5).slice(0, 4).join('');
       const r = Math.random(); return (r < 0.6 ? top[0] : r < 0.85 ? top[1] || top[0] : top[2] || top[0]).w;
     }
     function bestCard(s, cards) {
@@ -307,7 +313,7 @@
     function kick(s, name) {
       const g = s.bm, p = byName(s, name);
       if (s.phase !== 'play' || !p || !g || p.gone) return 'Cannot remove';
-      p.gone = true; log(s, '🚪 ' + name + ' rời ván');
+      p.gone = true; log(s, '🚪 ' + name + ' left the game');
       const now = Date.now();
       if (live(s).length < 2) { finish(s, 'empty'); return null; }
       if (g.beatEnd) return null;
@@ -347,7 +353,7 @@
       };
     }
 
-    return { DEFAULTS, OPTS_OK, COLS, ROWS, N, LETTERS, COLORS, PAWNS, WORDS, MODS, BAN, DONE_MS, DROP_MS, FRAME_AT, POP_AT, HOLD_MS,
+    return { DEFAULTS, OPTS_OK, COLS, ROWS, N, LETTERS, COLORS, PAWNS, WORDS, MODS, BAN, COMPARE, DONE_MS, DROP_MS, FRAME_AT, POP_AT, HOLD_MS,
       coord, dist, ptsFor, darkCell, checkCue, readCue, nearest,
       start, again, act, tick, due, needed, botMove, kick, view };
   }

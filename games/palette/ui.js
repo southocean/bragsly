@@ -1,7 +1,7 @@
-/* Bảng Màu: the phone and the big screen. Vietnamese only.
-   Phone (one screen): the seats strip (each player's porcelain pawn, score, ✓), the cue line (who gives cues, the words),
+/* Palette: the phone and the big screen (a Montmartre painters' studio). English only.
+   Phone (one screen): the seats strip (each player's hat pawn, score, ✓), the cue line (who gives cues, the words),
    the whole colour board (tap a region), and under it the zoom lens (9 × 6 squares): tap a square to pick it (a ghost
-   pawn), then "Đặt ở F12" (NAM-NGU §5a). The Người Gợi Ý picks one of four colour cards in the lens slot and types the cue
+   pawn), then "Place on F12" (NAM-NGU §5a). The cue giver picks one of four colour cards in the lens slot and types the cue
    in the button row. Reveal: the lens centres on the target, the second pawns drop, the frame drops, points pop far → near.
    Big screen: the studio wall, the board big with every pawn, the cue on top, the players down the side.
    The shell routes data-act="bm-…" clicks here. */
@@ -10,10 +10,14 @@
   const K = () => window.Arena;
   const C = () => window.CardTable;
   const B = () => window.Palette;
-  const ART = 'art/palette/', AV = '?v=1';
+  const ART = 'art/palette/', AV = '?v=2';
+  // which pictures exist (art/palette/WISHLIST.md lists the rest). A missing one draws a clean placeholder, never old art:
+  // a pawn id listed in PAWN_ART uses art/palette/pawn-<id>.webp, any other id is drawn as an SVG hat pawn (pawnSvg).
+  const ART_READY = { cover: false, bg: false };
+  const PAWN_ART = { tophat: 1, wizard: 1, bobble: 1 };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
   const COLS = 30, ROWS = 16, LW = 9, LH = 6;
-  const HAT = { nonla: '#d8322a', beret: '#2a3f8f', crown: '#e8b420', sprout: '#4caf50', tiger: '#f08a24', wizard: '#7b3fb0', tophat: '#2a2a2a', bun: '#ec6fa0', bobble: '#4aa8e8', boater: '#b07a3a' };
+  const HAT = { beret: '#d8322a', bowler: '#2a3f8f', crown: '#e8b420', feather: '#4caf50', viking: '#f08a24', wizard: '#7b3fb0', tophat: '#2a2a2a', party: '#ec6fa0', bobble: '#4aa8e8', boater: '#b07a3a' };
   const bm = { guide: false, card: null, ghost: null, lens: null, lensKey: '', word: '', born: {}, seen: 0, render: null, rerender: null, autoT: 0, autoKey: '', scoreT: 0, histOpen: false };
   const born = key => { const t = bm.born[key] || (bm.born[key] = Date.now()); return Date.now() - t; };
   const since = (v, ago) => Date.now() - ((v.receivedAt || Date.now()) - (ago || 0));
@@ -23,17 +27,39 @@
   const dark = i => (B() ? B().darkCell(i) : true);
   const meOf = v => v.players.find(p => p.name === v.me);
   const pOf = (v, n) => v.players.find(p => p.name === n) || {};
-  const pawnImg = (pawn, cls) => '<img class="bm-pimg ' + (cls || '') + '" src="' + ART + 'pawn-' + pawn + '.webp' + AV + '" alt="" draggable="false">';
+  const pawnImg = (pawn, cls) => (PAWN_ART[pawn] ? '<img class="bm-pimg ' + (cls || '') + '" src="' + ART + 'pawn-' + pawn + '.webp' + AV + '" alt="" draggable="false">' : pawnSvg(pawn, cls));
+  // the placeholder pawn: a cream wooden figure with a sash and a hat in the player's colour (64 × 64, framed like the art)
+  const INK = '#5a3d24', ln = w => '" stroke="' + INK + '" stroke-width="' + w + '"';
+  const HATS = {
+    beret: c => '<ellipse cx="31" cy="15" rx="15" ry="5.5" transform="rotate(-8 31 15)" fill="' + c + ln(1.6) + '/><circle cx="31" cy="8.6" r="2.2" fill="' + c + ln(1.4) + '/>',
+    bowler: c => '<path d="M21 17 Q21 4.5 32 4.5 Q43 4.5 43 17 Z" fill="' + c + ln(1.6) + '/><ellipse cx="32" cy="17" rx="16" ry="3.2" fill="' + c + ln(1.6) + '/><path d="M21.6 13.4 H42.4" stroke="#111" stroke-width="2.2"/>',
+    crown: c => '<path d="M19.5 18 L19.5 6 L25.5 12 L32 3.5 L38.5 12 L44.5 6 L44.5 18 Z" fill="' + c + ln(1.6) + ' stroke-linejoin="round"/><circle cx="32" cy="14" r="2" fill="#d8322a"/><circle cx="25" cy="15" r="1.4" fill="#2a3f8f"/><circle cx="39" cy="15" r="1.4" fill="#2a3f8f"/>',
+    feather: c => '<path d="M35 11 Q47 1 57 2 Q50 8 38 13 Z" fill="#f3e6cc' + ln(1.3) + '/><path d="M17.5 18 Q25 3 36 6 Q44 9 47 17.5 Z" fill="' + c + ln(1.6) + ' stroke-linejoin="round"/>',
+    viking: c => '<path d="M21 14 Q12 12 11 2 Q16 9 22.5 9.5" fill="#f3e6cc' + ln(1.4) + '/><path d="M43 14 Q52 12 53 2 Q48 9 41.5 9.5" fill="#f3e6cc' + ln(1.4) + '/><path d="M20.5 18 Q20.5 4.5 32 4.5 Q43.5 4.5 43.5 18 Z" fill="#a9b1ba' + ln(1.6) + '/><path d="M20.8 15 H43.2" stroke="' + c + '" stroke-width="3.4"/><path d="M32 5 V14" stroke="' + c + '" stroke-width="2.6"/>',
+    party: c => '<path d="M23.5 17.5 L32 1.5 L40.5 17.5 Z" fill="' + c + ln(1.6) + ' stroke-linejoin="round"/><circle cx="32" cy="2" r="2.6" fill="#ffc94a' + ln(1.1) + '/><circle cx="30" cy="11" r="1.3" fill="#fff"/><circle cx="35" cy="14.5" r="1.3" fill="#fff"/><circle cx="33" cy="7.5" r="1.1" fill="#fff"/>',
+    boater: c => '<ellipse cx="32" cy="17" rx="17.5" ry="3.6" fill="#e6c77e' + ln(1.6) + '/><path d="M22 17 V9.5 Q32 6.5 42 9.5 V17 Z" fill="#e6c77e' + ln(1.6) + '/><path d="M22.2 13.6 Q32 11.4 41.8 13.6" stroke="' + c + '" stroke-width="3" fill="none"/>'
+  };
+  function pawnSvg(pawn, cls) {
+    const c = HAT[pawn] || '#d8322a', hat = (HATS[pawn] || HATS.beret)(c);
+    return '<svg class="bm-pimg ph ' + (cls || '') + '" viewBox="0 0 64 64" aria-hidden="true">' +
+      '<ellipse cx="32" cy="57.5" rx="15.5" ry="4.6" fill="#ead6b0' + ln(1.6) + '/>' +
+      '<path d="M21.5 57 C21.5 47 25.5 40 28 35.5 L36 35.5 C38.5 40 42.5 47 42.5 57 Z" fill="#f6e8cc' + ln(1.6) + '/>' +
+      '<path d="M24.2 47.5 L40.6 40" stroke="' + c + '" stroke-width="4.6" stroke-linecap="round"/>' +
+      '<circle cx="32" cy="25.5" r="11" fill="#fbefd9' + ln(1.6) + '/>' +
+      '<circle cx="28.2" cy="25.5" r="1.4" fill="#3a2a1c"/><circle cx="35.8" cy="25.5" r="1.4" fill="#3a2a1c"/>' +
+      '<path d="M28.8 29.2 Q32 32 35.2 29.2" stroke="#3a2a1c" stroke-width="1.4" fill="none" stroke-linecap="round"/>' +
+      '<circle cx="26" cy="28.6" r="1.5" fill="#f2a7a0" opacity=".7"/><circle cx="38" cy="28.6" r="1.5" fill="#f2a7a0" opacity=".7"/>' + hat + '</svg>';
+  }
   const isGuess = v => v.stage === 'guess1' || v.stage === 'guess2';
   const isCue = v => v.stage === 'cue1' || v.stage === 'cue2';
   const kOf = v => (v.stage === 'guess2' || v.stage === 'cue2' || v.stage === 'reveal' ? 1 : 0);
   const T = () => B() || { DONE_MS: 900, DROP_MS: 1400, FRAME_AT: 1500, POP_AT: 2500 };
   const short = n => { const s = String(n); return s.length > 6 ? s.slice(0, 5) + '…' : s; };
-  const nameOf = (v, n) => (n === v.me ? 'Bạn' : esc(n));
+  const nameOf = (v, n) => (n === v.me ? 'You' : esc(n));
   const delay = ms => 'animation-delay:' + Math.round(ms) + 'ms';
 
   /* ---------- the moment's timing ---------- */
-  // when each scoring pawn pops (ms after the reveal started); the Người Gợi Ý's points land after the last one
+  // when each scoring pawn pops (ms after the reveal started); the cue giver's points land after the last one
   const popAt = (v, idx) => T().POP_AT + idx * ((v.last && v.last.step) || 0);
   const popsEnd = v => popAt(v, v.last ? v.last.pops.length : 0) + 200;
   const shownScore = (v, p) => (v.stage === 'reveal' && since(v, v.stageAgo) < popsEnd(v) ? p.score - (p.gain || 0) : p.score);
@@ -115,7 +141,7 @@
 
   /* ---------- phone ---------- */
   function lensFor(v) {
-    // where the lens looks: the target on a reveal or for the Người Gợi Ý; your first pawn for the second guess; the middle
+    // where the lens looks: the target on a reveal or for the cue giver; your first pawn for the second guess; the middle
     const me = v.pawns[v.me] || [], k = kOf(v), key = v.round + ':' + v.stage + ':' + (v.giverMe ? 'g' : '') + (isGuess(v) && me[k] != null ? 'p' : '');
     if (key !== bm.lensKey) {
       bm.lensKey = key;
@@ -154,31 +180,31 @@
       '<div class="bm-lboard"><div class="bm-lgrid">' + cells + '</div><div class="bm-over bm-clip">' + fr + '</div><div class="bm-over">' + pawns(v, L.c, L.r, LW, LH, false) + answer(v, L.c, L.r, LW, LH) + ghost + pops(v, L.c, L.r, LW, LH) + '</div></div></div>';
   }
   const onTarget = (v, L) => v.target != null && colOf(v.target) >= L.c && colOf(v.target) < L.c + LW && rowOf(v.target) >= L.r && rowOf(v.target) < L.r + LH;
-  // the Người Gợi Ý's four colour cards (in the lens slot), each with its square's address
+  // the cue giver's four colour cards (in the lens slot), each with its square's address
   function cards(v) {
     return '<div class="bm-cards">' + v.cards.map((i, n) => '<button class="bm-card' + (bm.card === n ? ' on' : '') + '" data-act="bm-card" data-n="' + n + '" data-key="cd' + v.round + n + '">' +
       '<span class="bm-sw" style="background:' + color(i) + '"><i>' + (n + 1) + '</i></span><b>' + coord(i) + '</b></button>').join('') + '</div>' +
-      '<p class="bm-ctip">' + (bm.card != null ? 'Gõ một từ gợi ý' : 'Chọn một thẻ màu · chỉ bạn thấy') + '</p>';
+      '<p class="bm-ctip">' + (bm.card != null ? 'Type a one-word cue' : 'Pick a colour · only you see these') + '</p>';
   }
   function thinking(v) {
-    return '<div class="bm-think"><img src="' + ART + 'mascot-think.webp' + AV + '" alt="" onerror="this.remove()"><p><b>' + esc(v.giver) + '</b> đang chọn màu và nghĩ gợi ý…</p></div>';
+    return '<div class="bm-think"><img src="' + ART + 'mascot-think.webp' + AV + '" alt="" onerror="this.remove()"><p><b>' + esc(v.giver) + '</b> is picking a colour and thinking of a cue…</p></div>';
   }
   function seats(v, tv) {
     const st = v.stage, k = st === 'guess2' ? 1 : 0;
     return '<div class="bm-seats n' + v.players.length + (tv ? ' tv' : '') + '">' + v.players.map(p => {
       const giver = p.name === v.giver && v.phase === 'play', done = isGuess(v) && p.placed[k], gain = st === 'reveal' && p.gain && since(v, v.stageAgo) >= popsEnd(v);
       return '<div class="bm-seat' + (p.name === v.me ? ' me' : '') + (giver ? ' giver' : '') + (p.gone ? ' gone' : '') + '" data-key="st-' + esc(p.name) + '">' +
-        '<span class="bm-sp">' + pawnImg(p.pawn) + (giver ? '<i class="bm-brush" aria-label="Người gợi ý">🖌️</i>' : '') + (done ? '<i class="bm-tick">✓</i>' : '') +
+        '<span class="bm-sp">' + pawnImg(p.pawn) + (giver ? '<i class="bm-brush" aria-label="Cue giver">🖌️</i>' : '') + (done ? '<i class="bm-tick">✓</i>' : '') +
         (gain ? '<em class="bm-gain" data-key="gn' + v.round + '" data-keep="gn' + v.round + '">+' + p.gain + '</em>' : '') + '</span>' +
         '<small>' + esc(tv ? p.name : short(p.name)) + '</small><b>' + shownScore(v, p) + '</b></div>';
     }).join('') + '</div>';
   }
   function cueLine(v, tv) {
-    const c = v.cues, chip = (w, k, auto) => '<span class="bm-word k' + k + '" data-key="w' + v.round + k + '-' + esc(w) + '">' + (auto ? '<i title="Bàn gợi ý thay">⏰</i>' : '') + esc(w) + '</span>';
-    const words = c.length ? c.map((w, k) => chip(w, k, v.auto[k])).join('<i class="bm-arr">›</i>') : '<span class="bm-wait">' + (v.giverMe && !tv ? 'Lượt bạn gợi ý' : '…') + '</span>';
+    const c = v.cues, chip = (w, k, auto) => '<span class="bm-word k' + k + '" data-key="w' + v.round + k + '-' + esc(w) + '">' + (auto ? '<i title="Time ran out: the table gave this cue">⏰</i>' : '') + esc(w) + '</span>';
+    const words = c.length ? c.map((w, k) => chip(w, k, v.auto[k])).join('<i class="bm-arr">›</i>') : '<span class="bm-wait">' + (v.giverMe && !tv ? 'Your turn to give a cue' : '…') + '</span>';
     const ans = v.stage === 'reveal' && v.target != null ? '<i class="bm-arr bm-eq" style="' + delay(T().FRAME_AT + 250 - since(v, v.stageAgo)) + '">=</i><span class="bm-answ" data-key="aw' + v.round + '" style="background:' + color(v.target) + ';' + delay(T().FRAME_AT + 250 - since(v, v.stageAgo)) + '"></span>' : '';
     return '<div class="bm-cue' + (tv ? ' tv' : '') + '"><span class="bm-rnd">' + (v.round + 1) + '/' + v.rounds + '</span>' +
-      '<span class="bm-giver">' + pawnImg(pOf(v, v.giver).pawn || 'nonla', 'gv') + (tv ? '<b>' + esc(v.giver) + '</b>' : '') + '</span><span class="bm-words">' + words + ans + '</span>' +
+      '<span class="bm-giver">' + pawnImg(pOf(v, v.giver).pawn || 'beret', 'gv') + (tv ? '<b>' + esc(v.giver) + '</b>' : '') + '</span><span class="bm-words">' + words + ans + '</span>' +
       (tv ? '' : '<i class="fab-spot" aria-hidden="true"></i>') + '</div>';
   }
   function low(v) {
@@ -187,13 +213,13 @@
     return '<div class="bm-low">' + lens(v) + '</div>';
   }
   function phone(v, ctx) {
-    bm.render = ctx.render;
+    bm.render = ctx.render; bm.me = v.me;
     if (v.phase === 'over') { requestAnimationFrame(() => fitEnd(ctx)); return '<section class="pk-ph bm over">' + endHTML(v, false) + '</section>'; }
     if (!(v.giverMe && v.stage === 'cue1')) bm.card = null;
     const gk = v.round + ':' + v.stage; if (bm.ghostKey !== gk) { bm.ghostKey = gk; bm.ghost = null; bm.word = ''; }
     lensFor(v); arm(v, ctx.render); autoPlace(v, ctx);
     return '<section class="pk-ph bm st-' + v.stage + '">' +
-      '<div class="bm-top">' + seats(v, false) + '<button class="pk-guide-btn" data-act="bm-guide">Luật</button></div>' +
+      '<div class="bm-top">' + seats(v, false) + '<button class="pk-guide-btn" data-act="bm-guide">Rules</button></div>' +
       cueLine(v, false) + overview(v) + low(v) + '<div class="pk-act">' + actions(v) + '</div></section>';
   }
   // the end must fit the screen: first drop the mini board, then fold rounds until the list shows whole rows only
@@ -212,7 +238,7 @@
     if (fit >= now) return;
     bm.fitRows = fit; ctx.render();
   }
-  // the clock presses "Đặt" for you when a square is picked: the pawn goes where your ghost stands
+  // the clock presses "Place" for you when a square is picked: the pawn goes where your ghost stands
   function autoPlace(v, ctx) {
     const k = kOf(v), mine = v.pawns[v.me] || [], key = v.round + ':' + v.stage + ':' + bm.ghost;
     if (!(isGuess(v) && !v.beat && bm.ghost != null && mine[k] == null && v.ms != null)) { clearTimeout(bm.autoT); bm.autoKey = ''; return; }
@@ -230,27 +256,27 @@
     const row = (inner, lab) => '<div class="pk-turn">' + clock(lab) + inner + '</div>';
     const st = v.stage, k = kOf(v), mine = v.pawns[v.me] || [];
     const guessing = v.players.filter(p => !p.gone && p.name !== v.giver), left = guessing.filter(p => !p.placed[k]);
-    if (v.beat) return row(wait('<b>' + (left.length ? 'Hết giờ!' : 'Đủ quân!') + '</b> ' + (k ? 'Lật khung…' : 'Lật quân…')));
+    if (v.beat) return row(wait('<b>' + (left.length ? 'Time’s up!' : 'All in!') + '</b> ' + (k ? 'Here comes the frame…' : 'Showing the pawns…')));
     if (isCue(v)) {
       if (v.giverMe) {
         const ready = k || bm.card != null;
-        return row('<div class="bm-cin"><input id="bm-word" maxlength="24" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" placeholder="' + (k ? 'Tối đa hai từ' : 'Một từ, không tên màu') + '" value="' + esc(bm.word) + '"' + (ready ? '' : ' disabled') + '>' +
-          '<button class="btn" data-act="bm-send"' + (ready ? '' : ' disabled') + '>Gửi</button></div>', 'Hết giờ: bàn gợi ý thay');
+        return row('<div class="bm-cin"><input id="bm-word" maxlength="24" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" placeholder="' + (k ? 'Up to two words' : 'One word, no colour names') + '" value="' + esc(bm.word) + '"' + (ready ? '' : ' disabled') + '>' +
+          '<button class="btn" data-act="bm-send"' + (ready ? '' : ' disabled') + '>Send</button></div>', 'Auto cue at zero');
       }
-      return row(wait(k ? '<b>' + esc(v.giver) + '</b> thêm gợi ý thứ hai' : 'Có gợi ý là tới lượt bạn đoán'), 'Hết giờ: bàn gợi ý thay');
+      return row(wait(k ? '<b>' + esc(v.giver) + '</b> is adding a second cue' : 'You guess as soon as the cue is in'), 'Auto cue at zero');
     }
     if (isGuess(v)) {
-      if (v.giverMe) return row(wait('Mọi người đặt quân · ' + (guessing.length - left.length) + '/' + guessing.length), 'Hết giờ: lật quân');
+      if (v.giverMe) return row(wait('Everyone is placing · ' + (guessing.length - left.length) + '/' + guessing.length), 'Pawns show at zero');
       if (mine[k] == null) {
         const g = bm.ghost;
-        if (g == null) return row(wait('👆 Chạm vào bảng màu để chọn ô' + (k ? ' thứ hai' : '')), 'Hết giờ: mất quân này');
-        return '<div class="pk-turn"><div class="pk-btns cols1"><button class="btn timed bm-placebtn" data-act="bm-place">' + (v.ms != null && v.msTotal ? A.ring(end, v.msTotal) : '') + '<span class="bm-bsw" style="background:' + color(g) + '"></span>Đặt ở ' + coord(g) + '</button></div></div>';
+        if (g == null) return row(wait('👆 Tap the board to pick ' + (k ? 'your second square' : 'a square')), 'No pawn if time runs out');
+        return '<div class="pk-turn"><div class="pk-btns cols1"><button class="btn timed bm-placebtn" data-act="bm-place">' + (v.ms != null && v.msTotal ? A.ring(end, v.msTotal) : '') + '<span class="bm-bsw" style="background:' + color(g) + '"></span>Place on ' + coord(g) + '</button></div></div>';
       }
-      return row(wait('Đã đặt · chờ ' + (left.length === 1 ? '<b>' + esc(left[0].name) + '</b>' : left.length + ' người')), 'Hết giờ: lật quân');
+      return row(wait('Placed · waiting for ' + (left.length === 1 ? '<b>' + esc(left[0].name) + '</b>' : left.length + ' players')), 'Pawns show at zero');
     }
     if (st === 'reveal') {
       const nx = v.round + 1 < v.rounds, landed = since(v, v.stageAgo) >= popsEnd(v);
-      return row(wait(!landed ? 'Khung rơi…' : nx ? 'Lượt sau sắp tới' : 'Hết ván'));
+      return row(wait(!landed ? 'The frame drops…' : nx ? 'Next round coming up' : 'That’s the game'));
     }
     return '';
   }
@@ -258,17 +284,17 @@
   /* ---------- rules ---------- */
   function rules() {
     const sw = (i, t) => '<span class="bm-rsw" style="background:' + color(i) + '"><b>' + t + '</b></span>';
-    return '<div class="pk-rules bm-rules"><img class="rules-cover" src="' + ART + 'cover.webp' + AV + '" alt="" onerror="this.remove()">' +
-      '<p><b>Bảng Màu</b>. 3–10 người. Bảng có 480 ô màu: ngang là sắc màu, dọc từ nhạt tới đậm, đánh dấu A–P và 1–30.</p>' +
-      '<p><b>Người Gợi Ý</b> (đổi theo vòng ghế) bí mật chọn một trong 4 thẻ màu, rồi gõ <b>một từ</b>. Không nói tên màu (đỏ, xanh, vàng…), số hay toạ độ, không lặp gợi ý đã dùng.</p>' +
-      '<p>Mọi người đặt quân lên ô mình đoán; quân được lật cùng lúc. Người Gợi Ý thêm gợi ý thứ hai, <b>tối đa hai từ</b> (không dùng “hơn”), rồi mọi người đặt quân thứ hai.</p>' +
-      '<p><b>Lật khung:</b> khung 3×3 rơi xuống quanh ô đáp án.</p>' +
-      '<div class="bm-rex"><span>' + sw(132, '3') + '<small>đúng ô</small></span><span>' + sw(133, '2') + '<small>trong khung</small></span><span>' + sw(134, '1') + '<small>sát khung</small></span></div>' +
-      '<p>Người Gợi Ý được <b>1 điểm</b> cho mỗi quân trong khung (bàn 3 người: 2 điểm), tối đa 9.</p>' +
-      '<p><b>Hết ván:</b> mỗi người gợi ý hai lần (3–6 người) hoặc một lần (7–10 người). Nhiều điểm nhất thắng.</p></div>';
+    return '<div class="pk-rules bm-rules">' + (ART_READY.cover ? '<img class="rules-cover" src="' + ART + 'cover.webp' + AV + '" alt="" onerror="this.remove()">' : '') +
+      '<p><b>Palette</b>. 3–10 players. The board has 480 colour squares: hues run across, light to dark runs down, marked A–P and 1–30.</p>' +
+      '<p>The <b>cue giver</b> (it goes round the table) secretly picks one of 4 colour cards and types <b>one word</b>. No colour names (red, blue, pink…), no numbers or squares, no cue already used.</p>' +
+      '<p>Everyone places a pawn on their guess; the pawns are shown together. The cue giver adds a second cue of <b>up to two words</b> (no “lighter”, “darker” or “than”), then everyone places a second pawn.</p>' +
+      '<p><b>The frame:</b> a 3×3 frame drops around the answer.</p>' +
+      '<div class="bm-rex"><span>' + sw(132, '3') + '<small>on it</small></span><span>' + sw(133, '2') + '<small>in the frame</small></span><span>' + sw(134, '1') + '<small>touching</small></span></div>' +
+      '<p>The cue giver scores <b>1 point</b> per pawn inside the frame (2 at a 3-player table), 9 at most.</p>' +
+      '<p><b>The end:</b> everyone gives cues twice (3–6 players) or once (7–10). Most points wins.</p></div>';
   }
   function phoneModal() {
-    if (bm.guide) return '<div class="modal-bg" data-act="bm-guide"><div class="modal bm-modal"><div class="bm-mscroll"><h3>🎨 Bảng Màu</h3>' + rules() + '</div><button class="btn ghost bm-close" data-act="bm-guide">Đóng</button></div></div>';
+    if (bm.guide) return '<div class="modal-bg" data-act="bm-guide"><div class="modal bm-modal"><div class="bm-mscroll"><h3>🎨 Palette</h3>' + rules() + '</div><button class="btn ghost bm-close" data-act="bm-guide">Close</button></div></div>';
     return '';
   }
 
@@ -277,10 +303,10 @@
     arm(v, () => { if (bm.rerender) bm.rerender(); });
     if (v.phase === 'over') return '<main class="bm-tv over">' + bg() + endHTML(v, true) + '</main>';
     const st = v.stage, el = since(v, v.stageAgo), A = K();
-    const lab = { cue1: 'Hết giờ: bàn gợi ý thay', cue2: 'Hết giờ: bàn gợi ý thay', guess1: 'Hết giờ: lật quân', guess2: 'Hết giờ: lật quân' }[st];
+    const lab = { cue1: 'Auto cue at zero', cue2: 'Auto cue at zero', guess1: 'Pawns show at zero', guess2: 'Pawns show at zero' }[st];
     const clock = lab && v.ms != null && v.msTotal && !v.beat ? A.tbar((v.receivedAt || Date.now()) + v.ms, v.msTotal, lab) : '';
     const allIn = !v.players.some(p => !p.gone && p.name !== v.giver && !p.placed[kOf(v)]);
-    const say = v.beat ? (allIn ? 'Đủ quân!' : 'Hết giờ!') : st === 'cue1' ? esc(v.giver) + ' đang chọn màu…' : st === 'cue2' ? esc(v.giver) + ' thêm gợi ý…' : isGuess(v) ? 'Đặt quân trên điện thoại!' : st === 'reveal' ? revealLine(v) : '';
+    const say = v.beat ? (allIn ? 'All in!' : 'Time’s up!') : st === 'cue1' ? esc(v.giver) + ' is picking a colour…' : st === 'cue2' ? esc(v.giver) + ' is adding a cue…' : isGuess(v) ? 'Place your pawn on your phone!' : st === 'reveal' ? revealLine(v) : '';
     const mascot = st === 'reveal' ? 'mascot-cheer' : isCue(v) ? 'mascot-think' : 'mascot-clue';
     const fr = v.target != null ? frame(v, v.target, 0, 0, COLS, ROWS, 'tfr' + v.round, st === 'reveal' ? T().FRAME_AT - el : null, st === 'reveal' && el > T().FRAME_AT + 900) : '';
     return '<main class="bm-tv st-' + st + '">' + bg() +
@@ -305,9 +331,10 @@
   function revealLine(v) {
     if (!v.last) return '';
     const ex = v.last.pops.filter(x => x.p === 3).map(x => x.n);
-    return since(v, v.stageAgo) < popsEnd(v) ? '<span class="bm-tplate" style="background:' + color(v.target) + '"></span>Màu thật' : ex.length ? '🎯 ' + ex.map(esc).join(', ') + ' trúng phóc!' : esc(v.giver) + ' gợi ý được +' + v.last.gain;
+    return since(v, v.stageAgo) < popsEnd(v) ? '<span class="bm-tplate" style="background:' + color(v.target) + '"></span>The colour' : ex.length ? '🎯 Bullseye: ' + ex.map(esc).join(', ') : esc(v.giver) + ' scores +' + v.last.gain + ' for the cue';
   }
-  const bg = () => '<div class="bm-bg"><img src="' + ART + 'bg.webp' + AV + '" alt="" onerror="this.remove()"></div>';
+  // the studio wall: the painted picture once it exists, else a CSS wall with warm window light (palette.css .bm-bg.ph)
+  const bg = () => (ART_READY.bg ? '<div class="bm-bg"><img src="' + ART + 'bg.webp' + AV + '" alt="" onerror="this.remove()"></div>' : '<div class="bm-bg ph" aria-hidden="true"><i class="bm-win"></i></div>');
 
   /* ---------- the end: the ranking, every round's colour and cue, the highlights ---------- */
   function story(v) {
@@ -322,16 +349,16 @@
   function endHTML(v, tv) {
     const ranked = v.players.slice().sort((a, b) => (a.place || 99) - (b.place || 99) || b.score - a.score);
     const W = v.winners || [], names = W.map(n => nameOf(v, n)), me = meOf(v), won = W.indexOf(v.me) >= 0;
-    const title = (names.length > 1 ? names.slice(0, -1).join(', ') + ' và ' + names[names.length - 1] : names[0] || 'Hết ván') + (names.length ? ' thắng!' : '');
-    const sub = v.why === 'host' ? 'Chủ phòng kết thúc sớm' : v.hist.length + ' lượt gợi ý';
+    const title = (names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] : names[0] || 'Game over') + (names.length > 1 || won ? ' win!' : names.length ? ' wins!' : '');
+    const sub = v.why === 'host' ? 'The host ended the game early' : v.hist.length + (v.hist.length === 1 ? ' round' : ' rounds');
     const ago = born('end' + v.game + (tv ? 't' : '')), n = ranked.length, MED = ['🥇', '🥈', '🥉'], tEnd = 500 + n * 240;
     // the ranking rolls in from the bottom up; the winner lands last, then the title stamps
     const rows = ranked.map((p, i) => '<li class="' + (p.name === v.me ? 'me' : '') + (p.place === 1 ? ' first' : '') + '" style="animation-delay:' + (300 + (n - 1 - i) * 240 - ago) + 'ms">' +
       '<span class="bm-med">' + (MED[p.place - 1] || p.place) + '</span>' + pawnImg(p.pawn) + '<b>' + esc(p.name) + '</b><em>' + p.score + '</em></li>').join('');
     const st = story(v), hl = [];
-    if (st.eye) hl.push('<li><span>Mắt thần</span><b>' + esc(st.eye.n) + '</b><small>' + st.eye.x + ' lần trúng phóc</small></li>');
-    if (st.best) hl.push('<li><span>Gợi ý hay nhất</span><b>' + esc(st.best.h.giver) + '</b><small>“' + esc(st.best.h.cues[0]) + '” · +' + st.best.gain + '</small></li>');
-    if (st.far) hl.push('<li class="far"><span>Lạc trôi</span><b>' + esc(st.far.n) + '</b><small>cách ' + st.far.d + ' ô · “' + esc(st.far.h.cues[0]) + '”</small></li>');
+    if (st.eye) hl.push('<li><span>Eagle eye</span><b>' + esc(st.eye.n) + '</b><small>' + st.eye.x + (st.eye.x === 1 ? ' bullseye' : ' bullseyes') + '</small></li>');
+    if (st.best) hl.push('<li><span>Best cue</span><b>' + esc(st.best.h.giver) + '</b><small>“' + esc(st.best.h.cues[0]) + '” · +' + st.best.gain + '</small></li>');
+    if (st.far) hl.push('<li class="far"><span>Lost at sea</span><b>' + esc(st.far.n) + '</b><small>' + st.far.d + ' squares off · “' + esc(st.far.h.cues[0]) + '”</small></li>');
     // every round: the colour, the cues, who gave them, who came closest (tight space: the rest folds into one row)
     // the phone shows as many rounds as really fit (measured after drawing, see fitEnd); the rest fold behind one button
     const fk = v.game + ':' + n + ':' + innerHeight; if (!tv && bm.fitKey !== fk) { bm.fitKey = fk; bm.fitRows = 99; bm.mini = n <= 5; bm.miniH = 0; }
@@ -340,19 +367,19 @@
     const shown = tv ? v.hist.slice(tvCut) : fold ? v.hist.slice(0, maxRows) : v.hist;
     const list = shown.map(h => {
       const bestN = Object.keys(h.pts).sort((a, b) => h.pts[b] - h.pts[a])[0];
-      return '<li><span class="bm-hsw" style="background:' + color(h.target) + '"><b class="' + (dark(h.target) ? 'dk' : '') + '">' + (h.round + 1) + '</b></span>' + pawnImg(pOf(v, h.giver).pawn || 'nonla', 'xs gv') +
+      return '<li><span class="bm-hsw" style="background:' + color(h.target) + '"><b class="' + (dark(h.target) ? 'dk' : '') + '">' + (h.round + 1) + '</b></span>' + pawnImg(pOf(v, h.giver).pawn || 'beret', 'xs gv') +
         '<span class="bm-hcue">' + h.cues.map(esc).join(' › ') + '</span>' + (bestN && h.pts[bestN] ? '<em>' + pawnImg(pOf(v, bestN).pawn, 'xs') + '+' + h.pts[bestN] + '</em>' : '<em></em>') + '</li>';
     }).join('');
-    const sum = tvCut ? '<li class="bm-hsum">Lượt 1–' + tvCut + ': ' + v.hist.slice(0, tvCut).map(h => esc(h.cues[0])).join(' · ') + '</li>' : '';
-    const more = many ? '<div class="bm-hmore"><button data-act="bm-hist" aria-expanded="' + !!bm.histOpen + '">' + (bm.histOpen ? '▴ Thu gọn' : '▾ ' + (v.hist.length - maxRows) + ' lượt nữa') + '</button></div>' : '';
+    const sum = tvCut ? '<li class="bm-hsum">Rounds 1–' + tvCut + ': ' + v.hist.slice(0, tvCut).map(h => esc(h.cues[0])).join(' · ') + '</li>' : '';
+    const more = many ? '<div class="bm-hmore"><button data-act="bm-hist" aria-expanded="' + !!bm.histOpen + '">' + (bm.histOpen ? '▴ Show less' : '▾ ' + (v.hist.length - maxRows) + ' more rounds') + '</button></div>' : '';
     // the board with every round's square ringed, its number on a tag beside it (the colour stays visible)
     const mini = '<div class="bm-emini"><div class="bm-board"' + (!tv && bm.miniH ? ' style="width:' + Math.round(bm.miniH * 1.875) + 'px;margin:0 auto"' : '') + '>' + grid(false) + '<div class="bm-over">' + v.hist.map(h => '<span class="bm-emk" style="' + pos(h.target, 0, 0, COLS, ROWS) + '"><b>' + (h.round + 1) + '</b></span>').join('') + '</div></div></div>';
     const head = '<div class="bm-ehead"><span class="bm-eart"><i class="bm-rays"></i><img src="' + ART + 'mascot-cheer.webp' + AV + '" alt="" onerror="this.remove()"></span><div class="bm-etx"><h2 class="bm-etitle" style="animation-delay:' + (tEnd - ago) + 'ms">' + title + '</h2><p>' + sub + '</p>' +
 '</div>' + (tv ? '' : '<i class="fab-spot end-ok" aria-hidden="true"></i>') + '</div>';
     const wrap = '<div class="bm-end' + (tv ? ' tv' : '') + (bm.histOpen && !tv ? ' open' : '') + (ago > tEnd + 1500 ? ' calm' : '') + '">';
-    const hist = '<section class="bm-ehist"><h4>Các lượt gợi ý</h4><ol>' + sum + list + '</ol>' + more + '</section>';
+    const hist = '<section class="bm-ehist"><h4>The rounds</h4><ol>' + sum + list + '</ol>' + more + '</section>';
     if (tv) return wrap + '<div class="bm-el">' + head + '<ol class="bm-rank n' + n + '">' + rows + '</ol><ul class="bm-hl">' + hl.join('') + '</ul></div><div class="bm-er">' + mini + hist + '</div></div>';
-    return wrap + head + '<ol class="bm-rank n' + n + '">' + rows + '</ol>' + (bm.mini && !bm.histOpen ? mini : '') + hist + '<ul class="bm-hl" style="--hn:' + Math.max(1, hl.length) + '">' + hl.join('') + '</ul><div class="bm-eback">' + K().backBtn(v, v.receivedAt || Date.now(), true, 'Về phòng chờ') + '</div></div>';
+    return wrap + head + '<ol class="bm-rank n' + n + '">' + rows + '</ol>' + (bm.mini && !bm.histOpen ? mini : '') + hist + '<ul class="bm-hl" style="--hn:' + Math.max(1, hl.length) + '">' + hl.join('') + '</ul><div class="bm-eback">' + K().backBtn(v, v.receivedAt || Date.now(), true, 'Back to the lobby') + '</div></div>';
   }
 
   /* ---------- moments ---------- */
@@ -395,7 +422,7 @@
         (e.pops || []).forEach((x, idx) => later(T().POP_AT + idx * e.step, () => {
           const mine = x.n === v.me;
           if (x.p === 3) { if (loud || mine) { A.sfx('chipsWin', 0.8); A.sfx('crackers', 0.5); } if (CT && (tv || mine || !quiet)) CT.confetti(mine || tv ? 90 : 30); if (mine) buzz([80, 40, 120]);
-            floatOn(base + ' .bm-' + (tv ? 'tboard' : 'lens') + ' [data-pn="' + CSS.escape(x.n + x.k) + '"]', 'Trúng phóc!', 'big'); }
+            floatOn(base + ' .bm-' + (tv ? 'tboard' : 'lens') + ' [data-pn="' + CSS.escape(x.n + x.k) + '"]', 'Bullseye!', 'big'); }
           else if (loud || mine) A.sfx('coin', x.p === 2 ? 0.6 : 0.4);
           later(750, () => flyToSeat(base, x));
         }));
@@ -428,7 +455,7 @@
     if (a === 'bm-send') {
       const inp = document.getElementById('bm-word'), w = (inp ? inp.value : bm.word).trim(), k = v.stage === 'cue2' ? 1 : 0;
       const err = B() && B().checkCue({ bm: { used: [] } }, w, k);
-      if (err || (!k && bm.card == null)) { K().toast('⚠️ ' + esc(err || 'Chọn một thẻ màu')); K().sfx('nope', 0.5); if (inp && inp.animate) inp.animate([{ transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'none' }], { duration: 260 }); return; }
+      if (err || (!k && bm.card == null)) { K().toast('⚠️ ' + esc(err || 'Pick a colour card')); K().sfx('nope', 0.5); if (inp && inp.animate) inp.animate([{ transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'none' }], { duration: 260 }); return; }
       K().sfx('gong', 0.5); ctx.send(k ? { type: 'cue', word: w } : { type: 'cue', card: bm.card, word: w });
     }
   }
@@ -449,32 +476,33 @@
 
   function lobbyOptsHTML(v, attr) {
     const o = v.bmOpts || {}, R = (k, l, list) => C().optsRow(v, attr, k, l, list, o);
-    return '<div class="pk-opts">' + R('turns', 'Mỗi người gợi ý', [[0, 'Tự động'], [1, '1 lần'], [2, '2 lần']]) + R('cueSec', 'Giờ gợi ý', [[0, 'Tắt'], [45, '45s'], [60, '60s'], [90, '90s']]) + R('guessSec', 'Giờ đoán', [[0, 'Tắt'], [30, '30s'], [45, '45s'], [60, '60s']]) + '</div>';
+    return '<div class="pk-opts">' + R('turns', 'Cues each', [[0, 'Auto'], [1, 'Once'], [2, 'Twice']]) + R('cueSec', 'Cue time', [[0, 'Off'], [45, '45s'], [60, '60s'], [90, '90s']]) + R('guessSec', 'Guess time', [[0, 'Off'], [30, '30s'], [45, '45s'], [60, '60s']]) + '</div>';
   }
 
-  // recording hooks (test/record.mjs GEN_AUTO): Nam's phone taps like a person
+  // recording hooks (test/record.mjs GEN_AUTO): the phone player taps like a person
   function recTap(m) {
     const click = sel => { const e = document.querySelector(sel); if (e) e.click(); return !!e; };
     if (m.type === 'place') {
       centre(m.i); if (bm.render) bm.render();
       setTimeout(() => { click('[data-act=bm-pick][data-i="' + m.i + '"]'); }, 600);
-      setTimeout(() => { if (!click('[data-act=bm-place]')) window.__fake.act('Nam', m); }, 1500);
+      setTimeout(() => { if (!click('[data-act=bm-place]')) window.__fake.act(bm.me, m); }, 1500);
       return true;
     }
     if (m.type === 'cue') {
       if (m.card != null) click('[data-act=bm-card][data-n="' + m.card + '"]');
       setTimeout(() => { const i = document.getElementById('bm-word'); if (i) { i.value = m.word; bm.word = m.word; } }, 900);
-      setTimeout(() => { if (!click('[data-act=bm-send]')) window.__fake.act('Nam', m); }, 1800);
+      setTimeout(() => { if (!click('[data-act=bm-send]')) window.__fake.act(bm.me, m); }, 1800);
       return true;
     }
     return false;
   }
 
-  window.BangMauUI = {
+  window.PaletteUI = {
     phone, tvHTML, onAct, phoneModal,
     onEvents: (evs, v, ctx, first) => events(evs, v, ctx, first, false),
     tvEvents: (evs, v, first, rerender) => { bm.rerender = rerender; const L0 = bm.seen || 0; events(evs.filter(e => e.seq > L0), v, null, first, true); bm.seen = evs.length ? evs[evs.length - 1].seq : L0; },
     lobbyOptsHTML, rulesHTML: rules,
     recGap: 1300, recGapFor: (S, m) => (m.type === 'cue' ? 2600 : 700), recTap
   };
+  window.BangMauUI = window.PaletteUI; // TEMP alias until app.js and test/record.mjs read window.PaletteUI (shell request); then delete this line
 })();

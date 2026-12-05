@@ -70,7 +70,7 @@
   /* Painted emoji (art/emoji, cut from the sticker sheets by art/cut_stickers.py) replace system emoji in everything we show. */
   const EMO = { '💥': 'boom', '✋': 'stop', '🔀': 'shuffle', '🔮': 'crystal',
     '🙈': 'blind', '👁️': 'eye', '👁': 'eye', '🔄': 'uturn', '🎲': 'dice', '🫳': 'snatch', '🤫': 'shh', '🏠': 'roof', '♻️': 'recycle', '🗑️': 'trash',
-    '🧿': 'charm', '⏳': 'hourglass', '🪑': 'chair', '📚': 'books', '✅': 'check', '📵': 'offline', '👻': 'ghost', '🔥': 'fire', '💀': 'skull', '😂': 'laugh' };
+    '🧿': 'charm', '⏳': 'hourglass', '🪑': 'chair', '📚': 'books', '✅': 'check', '📵': 'offline' };
   const EMO_RE = new RegExp(Object.keys(EMO).sort((a, b) => b.length - a.length).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g');
   const sym = n => '<img class="sym" src="art/emoji/' + n + '.webp?v=5" alt="" draggable="false">';
   // Only text between tags is touched, never attributes.
@@ -109,7 +109,8 @@
   const paint = html => html.split(/(<[^>]*>)/).map(part => part.charAt(0) === '<' ? part : part.replace(EMO_RE, m => sym(EMO[m]))).join('');
 
   /* Emoji reactions: tap the button (bottom right) and the face floats up on every screen. Sent as keys, drawn from art/emoji. */
-  const REACT = { laugh: 1, shock: 1, sweat: 1, rage: 1, pray: 1, clap: 1, fire: 1, skull: 1, cry: 1, love: 1, cool: 1, ghost: 1 };
+  // Reactions travel as keys (the server checks them); each shows as a plain system emoji.
+  const REACT = { laugh: '😂', shock: '😱', sweat: '😅', rage: '😡', pray: '🙏', clap: '👏', fire: '🔥', skull: '💀', cry: '😭', love: '😍', cool: '😎', ghost: '🐸' };
   function flyReact(m, big) {
     if (!REACT[m.e]) return;
     // Smooth, organic path: the rise eases out, a slow sine sway (its own layer) rocks it side to side, and the whole
@@ -127,7 +128,7 @@
       const tt = tray && tray.getBoundingClientRect().top;
       if (tray && tt > innerHeight * 0.35) el.style.bottom = Math.round(innerHeight - tt + 4) + 'px';
     }
-    el.innerHTML = '<span class="rf-sway"><img src="art/emoji/' + m.e + '.webp?v=5" alt="">' + (big ? '<span class="rf-n">' + esc(m.name) + '</span>' : '') + '</span>';
+    el.innerHTML = '<span class="rf-sway"><span class="rf-e">' + REACT[m.e] + '</span>' + (big ? '<span class="rf-n">' + esc(m.name) + '</span>' : '') + '</span>';
     document.body.appendChild(el);
     setTimeout(() => el.remove(), big ? 3000 : 2200);
   }
@@ -519,8 +520,8 @@
   const GAMES = {
     brew: { name: 'Boom Brew', icon: '🧪', players: '2–8', desc: 'Apprentice alchemists brew from one shelf. Draw a Boom Potion without a Cork and you turn into a frog. Block, steal, dodge, and keep meddling as a frog.', modes: 'phones · or big screen + phones' },
     zingers: { name: 'Zingers', icon: '🎤', players: '3–10', desc: 'Everyone answers silly prompts on their phone. Answers go head to head on stage; the room throws roses at the one it loves. Most roses wins.', modes: 'phones · or big screen + phones' },
-    oddone: { name: 'Odd One Out', icon: '🎭', players: '4–12', desc: 'Every guest at the masked ball gets the same secret word, except one. Describe yours, then vote out the guest behind the wrong mask.', modes: 'phones · or big screen + phones' },
-    palette: { name: 'Palette', icon: '🎨', players: '3–10', desc: 'One painter sees a secret colour and gives one-word clues. Everyone puts their beret on the colour grid. The closer you land, the more you score.', modes: 'phones · or big screen + phones' }
+    oddone: { name: 'Odd One Out', icon: '🎭', players: '4–12', desc: 'Everyone gets the same secret word, except the odd one out. Describe yours, then vote out the guest behind the wrong mask.', modes: 'phones · or big screen + phones' },
+    palette: { name: 'Palette', icon: '🎨', players: '3–10', desc: 'One player sees a secret colour and gives a one-word cue. Everyone places a pawn on the colour board; closest guesses score.', modes: 'phones · or big screen + phones' }
   };
   const ORDER = ['brew', 'zingers', 'oddone', 'palette']; // the order they are shown in
   const gameOf = v => (v && GAMES[v.gameId] ? v.gameId : 'brew');
@@ -577,7 +578,7 @@
     const was = (prev.claims || []).map(n => n.toLowerCase()), fresh = (v.claims || []).filter(n => was.indexOf(n.toLowerCase()) < 0 && n !== v.me);
     if (!fresh.length) return;
     try {
-      const nt = new Notification(fresh.join(', ') + ' joined room ' + room, { body: (v.claims || []).length + ' in the room now', tag: 'ba-join-' + room, icon: 'art/emoji/laugh.webp' });
+      const nt = new Notification(fresh.join(', ') + ' joined room ' + room, { body: (v.claims || []).length + ' in the room now', tag: 'ba-join-' + room });
       nt.onclick = () => { window.focus(); nt.close(); };
     } catch (e) { /* some browsers only allow notifications from a service worker */ }
   }
@@ -654,7 +655,9 @@
     }
     document.body.appendChild(box); setTimeout(() => box.remove(), 4200);
   }
-  window.CardTable = window.CardTable || { confetti: fxConfetti, slam: fxSlam, shake: fxShake };
+  // one option row of a game's waiting-room settings: label, then a button per value (attr = data-act on phones, data-admin on the TV)
+  const optsRow = (v, attr, key, label, list, o) => '<div class="pk-opt"><span>' + label + '</span>' + list.map(x => '<button class="btn sm' + (String(o[key]) === String(x[0]) ? '' : ' ghost') + '" ' + attr + '="gopts" data-arg="' + key + '|' + x[0] + '">' + x[1] + '</button>').join('') + '</div>';
+  window.CardTable = window.CardTable || { confetti: fxConfetti, slam: fxSlam, shake: fxShake, optsRow };
 
   /* =====================================================================
      LANDING
@@ -836,7 +839,7 @@
         '<button class="btn ghost" data-admin="newroom">New code</button>' +
         (!(v.online || []).length ? '<button class="btn" data-admin="leave">' + icon('leave') + ' Leave room</button>' : '') + '</div></div>';
       if (guideOpen) h += '<div class="tv-guide" data-admin="guide"><div class="tv-guide-in"><h2>Card guide</h2>' + guideHTML(C.inGame(v.packs)) + ghostRulesHTML() + '<p class="hint">Click anywhere to close</p></div></div>';
-      morph($app, paint(h + startCountdown(v, v.receivedAt))); // only what changed is touched: running animations run on (the Ma Sói sky is data-keep)
+      morph($app, paint(h + startCountdown(v, v.receivedAt))); // only what changed is touched: running animations run on (elements marked data-keep are left alone)
       renderStatus();
 
       const q = document.getElementById('qr');
@@ -1612,8 +1615,8 @@
         '<span class="pill ' + (view.stale ? 'bad' : 'ok') + '" title="' + (me ? esc(me) + ' · ' : '') + 'room ' + code + '">' + (me ? av(me, 'sm') : 'Spectator · ') + code + (view.stale ? ' · offline' : '') + '</span></span></header>' +
         '';
       h += view.phase === 'lobby' ? phLobby() : modOf(view) ? modOf(view).phone(view, pkCtx()) : phGame();
-      if (me) h += '<button class="react-fab' + (reactOpen ? ' on' : '') + '" data-act="react-open" title="React"><img src="art/emoji/laugh.webp?v=5" alt=""></button>' +
-        (reactOpen ? '<div class="react-tray">' + Object.keys(REACT).map(k => '<button data-act="react" data-e="' + k + '"><img src="art/emoji/' + k + '.webp?v=5" alt=""></button>').join('') + '</div>' : '');
+      if (me) h += '<button class="react-fab' + (reactOpen ? ' on' : '') + '" data-act="react-open" title="React"><span class="rf-emo" aria-hidden="true">😄</span></button>' +
+        (reactOpen ? '<div class="react-tray">' + Object.keys(REACT).map(k => '<button data-act="react" data-e="' + k + '"><span class="rf-e">' + REACT[k] + '</span></button>').join('') + '</div>' : '');
       h += (view.phase === 'lobby' ? startCountdown(view, receivedAt) : '') + '</div>'; // on the result screen the back button counts down instead
       h = paint(h);
       const inp = document.getElementById('newname'), typed = inp ? inp.value : null, focused = inp && document.activeElement === inp;

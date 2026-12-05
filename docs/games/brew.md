@@ -100,6 +100,11 @@ family colour (`art()` in cards.js). None of the old Vietnamese-coded pictures a
   Pass 2: the cauldron is the hero of the table's left column (deck and discard sit side by side on the right). Each
   stage reads in a still: the brew shifts colour, the steam climbs higher, foam spills over the rim from level 3, and
   under the pot the odds are written big with a stage word (Calm, Simmering, Bubbling, Boiling over, About to blow!).
+  QA pass 2: the pot is never filtered (CSS hue-rotate turned the copper magenta). Only the brew changes colour: a
+  cut-out of the painted brew per level is laid over the pot (`art/brew/cauldron-brew-1..4.webp`: lime, amber, orange,
+  red; level 0 is the painting itself), and from level 3 the painted brew boils over the rim
+  (`art/brew/cauldron-over-3/4.webp`, the brew's own drip copied round the rim). The bubbles take the brew's colour.
+  The cut-outs were made from the cauldron painting with PIL (a true HSV hue shift, not a CSS filter).
 - **Sounds.** New synthesized `fizz` (a Boom Potion drawn), `croak` (frog moments), `erupt` (Big Cauldron); the cork
   pop is `saved`. Removed the sounds tied to the old theme (temple bell, rooster, moo…).
 - **Bots** in a room keep robot names (Beep, Boop…); the demo room and harness use the engine's European name list
@@ -112,4 +117,9 @@ family colour (`art()` in cards.js). None of the old Vietnamese-coded pictures a
   holds only real actions: Play (once a selection is playable) and DRAW on your turn, the Not Today button in the
   window, otherwise the wait slot with its clock. The react button sits in the header. A Rules pill opens the rules
   and the card library.
+- **Room menu (pass 2).** Only the host sees Remove (a row of name chips, never yourself: Leave room covers that) and
+  "End game for everyone"; the server enforces it (a guest's admin kick/abort gets "Only the host…"; the big screen
+  can always do both). The prompt that changes the deck order is "Rewrite the brew" (modal, TV caption, log).
+- **One clock per prompt.** While your own prompt modal is open, the button row is an empty slot; the wait slot with
+  its clock shows only for someone else's prompt.
 - **House words.** End buttons "Back to room" (30 s ring) and "Play again", on phones and the TV, for every game.

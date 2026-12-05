@@ -286,7 +286,7 @@
       if (pr.kind === 'favor') return 'Waiting for ' + pr.from + ' to choose a card to give';
       if (pr.kind === 'arrange') return 'Waiting for ' + pr.from + ' to arrange their hand';
       if (pr.kind === 'pick') return 'Waiting for ' + pr.to + ' to pick a card';
-      if (pr.kind === 'alter') return 'Waiting for ' + pr.player + ' to change the future';
+      if (pr.kind === 'alter') return 'Waiting for ' + pr.player + ' to rewrite the brew';
       if (pr.kind === 'garbage') return 'Waiting for everyone to throw a card in';
       if (pr.kind === 'dig') return 'Waiting for ' + pr.player + ' to take a card from the discard pile';
       return 'Waiting for ' + pr.player + ' to put the ' + (pr.kind === 'mega' ? lab('mega') : lab('bomb')) + ' back';
@@ -558,7 +558,7 @@
     if (order.length !== n || order.some(c => !c) || new Set(order).size !== n) return 'Put all ' + n + ' cards in order';
     s.deck.splice(0, n, ...order);
     s.prompt = null;
-    log(s, '🔮 ' + p.name + ' changed the future (rearranged the top ' + n + ' cards)');
+    log(s, '🔮 ' + p.name + ' rewrote the brew (rearranged the top ' + n + ' cards)');
     ev(s, { type: 'altered', by: p.name });
     return null;
   }
@@ -711,7 +711,7 @@
       case 'alter':
         if (s.deck.length > 1) {
           s.prompt = { kind: 'alter', player: pd.by, deadline: now + PROMPT_MS };
-          log(s, '🔮 ' + pd.by + ' is changing the future…');
+          log(s, '🔮 ' + pd.by + ' is rewriting the brew…');
           ev(s, { type: 'peek', by: pd.by, alter: true });
         }
         break;
@@ -771,7 +771,7 @@
       case 'alter5':
         if (s.deck.length > 1) {
           s.prompt = { kind: 'alter', player: pd.by, n: 5, deadline: now + PROMPT_MS };
-          log(s, '🌀 ' + pd.by + ' is changing the big future (top 5)…');
+          log(s, '🌀 ' + pd.by + ' is rewriting the brew (top 5)…');
           ev(s, { type: 'peek', by: pd.by, alter: true });
         }
         break;
@@ -917,7 +917,7 @@
         log(s, '⏰ ' + pr.player + ' took too long: a random card is taken');
         if (pool.length) dig(s, byName(s, pr.player), { t: pool[rnd(pool.length)].t }); else s.prompt = null;
       } else if (pr.kind === 'alter') {
-        log(s, '⏰ ' + pr.player + ' took too long: the future stays as it is');
+        log(s, '⏰ ' + pr.player + ' took too long: the brew stays as it is');
         s.prompt = null;
       } else {
         log(s, '⏰ Time is up: it goes back at random');

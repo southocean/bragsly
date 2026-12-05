@@ -2107,7 +2107,7 @@ body.bp-on .ph-out { justify-content: flex-start; }
 .brew-hero .danger-txt { display: flex; flex-direction: column; align-items: center; line-height: 1.1; }
 .brew-hero .dh-pct { font-size: 2.6em; color: #9be29b; }
 .brew-hero .dh-stage { font-size: 1.35em; font-weight: 800; }
-.brew-hero small { opacity: .8; margin-top: .3em; font-size: 1em; }
+.brew-hero small { text-wrap: balance; opacity: .8; margin-top: .3em; font-size: 1em; }
 .danger.brew-hero:has(.lvl-1) .dh-pct { color: #d8f171; } .danger.brew-hero:has(.lvl-2) .dh-pct { color: #ffc94a; }
 .danger.brew-hero:has(.lvl-3) .dh-pct { color: #ff8a3d; } .danger.brew-hero:has(.lvl-4) .dh-pct { color: #ff4d4d; }
 .table .piles { display: flex; align-items: center; gap: 3.2vw; }
@@ -2196,3 +2196,124 @@ body:has(.lobby-act) .phone { padding-bottom: 110px; }
   body.bp-on .ph-out .gp { padding-top: 6px; padding-bottom: 6px; }
   body.bp-on .ph-out .gp-i img, body.bp-on .ph-out .gp-i .art-img, body.bp-on .ph-out .gp-i .pw-img { width: 38px; height: 38px; }
 }
+
+/* ===== Boom Brew, pass 2 (QA brew-pass2 N1-N17) ===== */
+/* N2: the pot keeps its copper; only the brew is tinted (a cut-out of the painted brew over the pot). Level 0 green, 1 lime,
+   2 amber, 3 orange and boiling over the rim, 4 red-hot and boiling over. */
+.cauldron .cd-pot .cd-img, .cauldron.lvl-1 .cd-pot .cd-img, .cauldron.lvl-2 .cd-pot .cd-img, .cauldron.lvl-3 .cd-pot .cd-img, .cauldron.lvl-4 .cd-pot .cd-img { filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .45)); }
+.cd-pot .cd-brew, .cd-pot .cd-over { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; pointer-events: none; transition: filter .6s; }
+/* the brew cut-outs are painted per level (art/brew/cauldron-brew-N.webp: lime, amber, orange, red), never hue-rotated in CSS
+   (that turned the green pink); the bubbles follow the brew's colour */
+.cd-pot .cd-brew, .cd-pot .cd-over { filter: drop-shadow(0 0 calc(var(--lvl) * 5px) rgba(255, 170, 60, calc(var(--lvl) * .16))); }
+.cauldron.lvl-1 .cd-bubs i { background: radial-gradient(circle at 35% 30%, #fbffe0, #d9f266 50%, #8fae1e); }
+.cauldron.lvl-2 .cd-bubs i { background: radial-gradient(circle at 35% 30%, #fff6dc, #ffd15a 50%, #c98a12); }
+.cauldron.lvl-3 .cd-bubs i { background: radial-gradient(circle at 35% 30%, #fff0dc, #ff9a45 50%, #c4510f); }
+.cauldron.lvl-4 .cd-bubs i { background: radial-gradient(circle at 35% 30%, #ffe6d8, #ff5a3a 50%, #b3200c); }
+.cd-pot .cd-over { animation: cdOver 1.6s ease-in-out infinite alternate; transform-origin: 50% 30%; }
+.cauldron.lvl-4 .cd-pot .cd-over { animation-duration: .8s; }
+@keyframes cdOver { from { transform: scaleY(.97); } to { transform: scaleY(1.04) translateY(1%); } }
+.cauldron.lvl-1 .cd-steam span:nth-child(2) { height: 120%; } /* level 1: a taller plume */
+.cauldron.lvl-0 .cd-steam { opacity: .1; }
+.cauldron.lvl-1 .cd-steam { opacity: .45; }
+.cd-foam { display: none; }
+@media (prefers-reduced-motion: reduce) { .cd-pot .cd-over { animation: none; } }
+
+/* N4: the face-up Big Cauldron plate: one short line, and the table does not move when it shows */
+.table .center { justify-content: flex-start; }
+.table .center .mega-warn { flex: none; white-space: nowrap; font-size: 1.05em !important; padding: .25em .8em; margin: 0; }
+.table { padding-top: 2.2vh; padding-bottom: 2.2vh; }
+
+/* N3: the end screen fills the phone; no stray scrollbar; 8px between the tape and the winner row */
+body.bp-on .ph-over.end { overflow-x: hidden; scrollbar-width: none; }
+body.bp-on .ph-over.end::-webkit-scrollbar { display: none; }
+.ov-story .ov-t { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.2; }
+.ov-story .ov-t small { font-size: .82em; }
+body.bp-on .ov-story li { padding: 6px 10px; }
+body.bp-on .ph-over.end .hl2-row { padding-top: 28px; }
+body.bp-on .ph-over.end .hl2 { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; }
+body.bp-on .ph-over.end .hl-thumb { --s: .5; }
+@media (max-height: 700px) { body.bp-on .ph-over.end .hl-thumb { --s: .4; } body.bp-on .ov-story li { padding: 4px 10px; } }
+.end-conf { pointer-events: none; z-index: 0; } /* behind the words: it lands, it never covers a name */
+body.bp-on .ph-over.end, .tv-main.tv-over .tv-end { position: relative; z-index: 1; }
+.end-conf.ph i { width: 8px; height: 12px; }
+.end-conf.ph i { animation-iteration-count: 3; }
+.end-conf i { opacity: .9; border-radius: 2px; }
+/* the TV end: the winner glows on slow rays; confetti lands */
+.tv-end .ov-win { position: relative; }
+.tv-end .ov-win > :not(.te-rays) { position: relative; z-index: 1; }
+.te-rays { position: absolute; left: 50%; top: 4.5em; width: 34em; height: 34em; margin: -17em 0 0 -17em; z-index: 0; pointer-events: none; border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, rgba(242, 193, 78, .26) 0deg 9deg, transparent 9deg 22.5deg);
+  -webkit-mask: radial-gradient(circle, #000 10%, transparent 68%); mask: radial-gradient(circle, #000 10%, transparent 68%); animation: teRays 40s linear infinite; }
+@keyframes teRays { to { transform: rotate(360deg); } }
+.tv-end .te-left { position: relative; }
+.end-conf.tv { z-index: 0; }
+.tv-end .win-box.over2 .hl-thumb { --s: 1.05; }
+.tv-end .win-box.over2 .hl2 { font-size: 1.3em; }
+@media (prefers-reduced-motion: reduce) { .te-rays, .end-conf i { animation: none !important; } .end-conf { display: none; } }
+/* (b) the TV end: Back to room is a sofa-sized button of its own; the corner controls stay faded */
+.tv-end-bar { position: fixed; left: 0; right: 0; bottom: 1.6vh; z-index: 25; display: flex; justify-content: center; pointer-events: none; }
+.tv-end-bar .btn { pointer-events: auto; font-size: clamp(22px, 1.9vw, 38px); padding: .5em 1.8em; box-shadow: 0 6px 0 rgba(0, 0, 0, .35), 0 0 30px rgba(242, 193, 78, .45); }
+.tv-wrap.phase-over .tv-controls { position: fixed; right: 1vw; bottom: 1vh; z-index: 20; opacity: .55; transform-origin: right bottom; transform: scale(.8); }
+.tv-wrap.phase-over .tv-controls:hover { opacity: 1; }
+.tv-wrap.phase-over .tv-end { padding-bottom: 12vh; }
+
+/* N5: Play reads like DRAW */
+.ab-row .play { font-size: 1.2em; font-weight: 800; }
+/* N1: your own prompt: an empty slot the full width of the row */
+.ab-row .ab-slot.solo { flex: 1; }
+/* N8: the frog's powers grow into the room (the thumb zone is not left empty) */
+body.bp-on .ph-out .ghost-box { flex: 1 1 auto; display: flex; flex-direction: column; }
+body.bp-on .ph-out .gp-grid { flex: 1 1 auto; grid-auto-rows: 1fr; align-content: stretch; }
+body.bp-on .ph-out .gp { justify-content: center; }
+/* N9: the table box keeps one height whatever lands on it */
+body.bp-on .ph-turn.table-box .pt-table { height: 92px; min-height: 0; }
+@media (max-height: 700px) { body.bp-on .ph-turn.table-box .pt-table { height: 86px; } }
+/* N10: the zoom's neighbours show only while the strip moves */
+body:not(.zswipe) .zoom-bg .zslot:not([data-k="0"]) { opacity: 0 !important; pointer-events: none; }
+/* N11: the room menu: Remove as a row of chips; the menu fits without scrolling */
+.rm-kick { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0 8px; }
+.rm-kick > span { color: var(--muted); font-weight: 700; margin-right: 2px; }
+.chip-btn { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px 4px 4px; border-radius: 99px; border: 1.5px solid var(--line); font-weight: 700; }
+.chip-btn:hover, .chip-btn:focus-visible { border-color: #ff8a8a; color: #ffb3b3; }
+.chip-btn .av.sm { width: 26px; height: 26px; margin: 0; font-size: .8em; }
+/* N12: frog powers: title, then the line. Inline in the phone rules; four columns on the TV card guide */
+.ghost-rules .gr-t b + .gr-d::before { content: ': '; }
+.tv-guide .ghost-rules li { display: flex; align-items: flex-start; gap: .5em; }
+.tv-guide .ghost-rules .gr-t { display: flex; flex-direction: column; line-height: 1.2; }
+.tv-guide .ghost-rules .gr-t b { white-space: nowrap; }
+.tv-guide .ghost-rules .gr-t b + .gr-d::before { content: none; }
+.tv-guide .ghost-rules .gr-d { font-size: .9em; opacity: .85; }
+.tv-guide .ghost-rules .gr-i img, .tv-guide .ghost-rules .gr-i .art-img { width: 2.4em; height: 2.4em; object-fit: contain; }
+/* N14: the tutorial's frog chips stay on one line */
+.tt-powers .tt-pw b { white-space: nowrap; }
+/* N15: status lines are plain dark plates, not outlined like a control */
+.ph-pending, body.bp-on .ph-pending { border: 0; background: rgba(0, 0, 0, .38); box-shadow: inset 0 0 0 1px rgba(255, 248, 231, .06); }
+.blind-bar { border: 0; background: #2b2f45; box-shadow: inset 0 0 0 1px rgba(255, 248, 231, .08); }
+/* N17: painted art on the rule tiles; the library's card rows stay in their panel; the seat loop as wide as the seats */
+.rule-tiles li .art-img, .rule-tiles li img.art-img { width: 44px; height: 44px; object-fit: contain; }
+.library .guide { max-width: 100%; box-sizing: border-box; }
+.lib-sec { overflow: hidden; }
+.join-url b { overflow-wrap: normal; word-break: normal; }
+.seat-loop { width: min(62%, calc(var(--n, 4) * 15.5%)); }
+/* (a) the wait slot: plain text and bold names run together. The row is a flex box (centred), so its words go inside one
+   span: a bare text node and a <b> would be two flex items with the 8px gap between them */
+.pk-wait-row b { margin: 0; }
+.pk-wait-row > span { min-width: 0; }
+.pk-wait-row .ico, .pk-wait-row svg { vertical-align: -.2em; }
+/* (c) the header title shrinks before it cuts off */
+@media (max-width: 400px) { .ph-head .brand-txt { font-size: clamp(.8em, 4.1vw, 1em); letter-spacing: -.01em; } }
+body.bp-on .actionbar .detail.only-clr { right: auto; width: max-content; padding: 4px; }
+.ph-lobby .library .guide { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.ph-lobby .library .guide .card { --w: min(calc((100vw - 96px) / 2), 230px); }
+.ov-story .ov-l2 { display: block; }
+body.bp-on .ph-out { scrollbar-width: none; }
+@media (max-height: 700px) {
+  body.bp-on .ph-turn.table-box .pt-table { height: 80px; }
+  body.bp-on .ov-story .ov-l2 { display: inline; }
+  body.bp-on .ov-story .ov-l2::before { content: ' · '; }
+  body.bp-on .ov-story li { padding: 3px 10px; }
+  body.bp-on .ov-win p { font-size: .9em; line-height: 1.25; }
+  body.bp-on .ov-win h2 { font-size: 1.35em; }
+}
+body.bp-on .ph-over.end .hl2 { margin-top: calc(1.1em + 8px); } /* the tape rides 1.1em above the figure: 8px clear of the winner row */
+body.bp-on .ph-over.end .hl2-row { padding-top: 14px; }

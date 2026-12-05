@@ -244,8 +244,9 @@ export class Room extends DurableObject {
         case 'gopts': err = G.setOpts(S, arg); break;
         case 'host': if (S.claims[arg]) S.host = arg; break;
         case 'free': if (S.phase === 'lobby') delete S.claims[arg]; break;
-        case 'kick': err = G.kick(S, arg); break;
-        case 'abort': if (S.phase === 'play') { S.phase = 'over'; G.again(S); } break;
+        // removing a player or ending the game for everyone: the big screen, or the host's phone (a guest's stray tap must not end the night)
+        case 'kick': err = m.role === 'player' && E.nameOf(S, m.cid) !== this.hostName() ? 'Only the host can remove players' : G.kick(S, arg); break;
+        case 'abort': if (m.role === 'player' && E.nameOf(S, m.cid) !== this.hostName()) { err = 'Only the host can end the game'; break; } if (S.phase === 'play') { S.phase = 'over'; G.again(S); } break;
         case 'exp': err = E.setExpansion(S, !S.expansion); break;
         case 'pack': err = E.setPack(S, arg && arg.pack, !!(arg && arg.on)); break;
         case 'seat': err = E.seat(S, arg && arg.name, arg && arg.d); break;

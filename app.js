@@ -122,7 +122,7 @@
     el.style.setProperty('--drift', (-sign * r(4, 22)).toFixed(1) + 'px');
     el.style.setProperty('--sway', r(0.9, 1.3).toFixed(2) + 's');
     el.style.setProperty('--ph', (-r(0, 0.3)).toFixed(2) + 's');
-    if (big) el.style.setProperty('--x', (1.5 + Math.random() * 9).toFixed(1) + '%');
+    if (big) el.style.setProperty('--x', (86 + Math.random() * 7).toFixed(1) + '%');
     else { // the emoji tray is open: start above it, so the faces are not hidden behind it
       const tray = document.querySelector('.react-tray');
       const tt = tray && tray.getBoundingClientRect().top;
@@ -153,13 +153,19 @@
 
   /* The story of a game, for the end screens: who turned into a frog when (first frog first), how many Corks each used,
      and the winner last, still brewing. */
+  // end-screen confetti: placed by index (not random), so a re-render keeps every piece where it is
+  const endConfetti = (n, cls) => '<div class="confetti end-conf ' + (cls || '') + '" aria-hidden="true">' + Array.from({ length: n }, (_, i) =>
+    '<i style="--x:' + ((i * 37 + 11) % 100) + ';--d:' + (2.4 + (i * 7 % 10) / 5).toFixed(1) + 's;--h:' + ((i * 47) % 360) + ';--dl:' + ((i * 13 % 20) / 10).toFixed(1) + 's"></i>').join('') + '</div>';
   function storyHTML(v, me) {
     const out = v.players.filter(p => !p.alive).sort((a, b) => (b.place || 0) - (a.place || 0)), win = v.players.find(p => p.alive) || { name: v.winner };
     const cork = n => n ? '<span class="ov-cork" title="Corks used">' + C.art('defuse') + '×' + n + '</span>' : '';
-    const row = (p, i) => '<li class="' + (p.name === me ? 'me' : '') + '"><span class="ov-n">' + (p.place || out.length - i + 1) + '</span>' + av(p.name, 'sm') + '<b>' + esc(p.name) + '</b>' +
-      '<small>' + (i === 0 ? 'first frog' : 'frog') + (p.outTurn ? ', turn ' + p.outTurn : '') + '</small>' + cork(p.corks) + '</li>';
+    const corks = n => n + ' ' + (n === 1 ? L.defuse : L.defuse + 's');
+    const row = (p, i) => '<li class="' + (p.name === me ? 'me' : '') + '"><span class="ov-n">' + (p.place || out.length - i + 1) + '</span>' + av(p.name, 'sm') +
+      '<span class="ov-t"><b>' + esc(p.name) + '</b><small>' + (p.outTurn ? 'Blew up on turn ' + p.outTurn : 'Blew up') + (i === 0 ? ' · first frog' : '') + '<span class="ov-l2">' +
+      (p.corks ? 'after ' + corks(p.corks) + ' saved them' : 'no ' + L.defuse + ' left') + '</span></small></span>' + cork(p.corks) + '</li>';
     return '<ol class="ov-story">' + out.map(row).join('') +
-      '<li class="win' + (win.name === me ? ' me' : '') + '"><span class="ov-n">1</span>' + av(win.name, 'sm') + '<b>' + esc(win.name) + '</b><small>still brewing</small>' + cork(win.corks) + '</li></ol>';
+      '<li class="win' + (win.name === me ? ' me' : '') + '"><span class="ov-n">1</span>' + av(win.name, 'sm') + '<span class="ov-t"><b>' + esc(win.name) + '</b><small>Still brewing<span class="ov-l2">' +
+      (win.corks ? corks(win.corks) + ' used' : 'never needed a ' + L.defuse) + '</span></small></span>' + cork(win.corks) + '</li></ol>';
   }
   /* The highlight is a screenshot of the phone that tells the moment best: small, tap to see it big.
      It is drawn as that player's actual screen (their seat strip, the deck, their hand with the card that matters lifted). */
@@ -379,8 +385,8 @@
     const t = (img, txt) => '<li>' + img + '<span>' + txt + '</span></li>';
     return '<ol class="rule-tiles">' +
       t(sym('snatch'), 'Play cards, then <b>draw</b> to end your turn') +
-      t('<span class="rt-emo">🧪</span>', 'Draw a <b>' + L.bomb + '</b> and you’re a frog') +
-      t('<span class="rt-emo">🍾</span>', 'A <b>' + L.defuse + '</b> saves you') +
+      t(C.art('bomb'), 'Draw a <b>' + L.bomb + '</b> and you’re a frog') +
+      t(C.art('defuse'), 'A <b>' + L.defuse + '</b> saves you') +
       t(sym('stop'), '<b>' + L.nope + '</b> blocks anything') +
       t(sym('handshake'), '<b>Pairs</b> of ingredients steal a card') +
       t(icon('trophy'), 'Last one standing <b>wins</b>') + '</ol>';
@@ -408,11 +414,10 @@
     return '<div class="exp-pick"><span>Cards: <b>Classic</b></span>' + b('mega', L.packMega + ' 🌋') + b('charms', L.packCharms + ' 🍀') + '</div>';
   }
   function ghostRulesHTML() {
+    const gr = (k, name, line) => '<li><span class="gr-i">' + C.power(k) + '</span> <span class="gr-t"><b>' + name + '</b><span class="gr-d">' + line + '</span></span></li>';
     return '<div class="ghost-rules"><h4>🐸 Out? You turn into a frog</h4><p>Frog powers, <b>once each</b>. Use them wisely:</p><ul>' +
-      '<li><span class="gr-i">' + C.power('peek') + '</span> <b>Peek</b>: see the top card (only you)</li>' +
-      '<li><span class="gr-i">' + C.power('bomb') + '</span> <b>' + L.ghostBomb + '</b>: move a ' + L.bomb + ' to the top of the deck (first frog only)</li>' +
-      '<li><span class="gr-i">' + C.power('shuffle') + '</span> <b>Stir</b>: shuffle the deck</li>' +
-      '<li><span class="gr-i">' + C.power('gift') + '</span> <b>' + L.ghostGift + '</b>: give a living player an ingredient from the discard pile</li></ul>' +
+      gr('peek', 'Peek', 'see the top card (only you)') + gr('bomb', L.ghostBomb, 'move a ' + L.bomb + ' to the top of the deck (first frog only)') +
+      gr('shuffle', 'Stir', 'shuffle the deck') + gr('gift', L.ghostGift, 'give a living player an ingredient from the discard pile') + '</ul>' +
       '<p class="hint">The first three are secret. The gift is public.</p></div>';
   }
   // Every card, grouped by pack, so newcomers can learn while they wait.
@@ -446,8 +451,11 @@
     return '<div class="cauldron lvl-' + lvl + '" style="--heat:' + Math.min(100, d) + '" aria-hidden="true">' +
       '<div class="cd-steam"><span></span><span></span><span></span></div>' +
       '<div class="cd-bubs">' + bubs + '</div>' +
-      '<div class="cd-pot">' + C.extra('cauldron', '🫕', 'cd-img') + '</div>' +
-      (lvl >= 3 ? '<div class="cd-foam"><i></i><i></i><i></i><i></i><i></i><b></b><b></b><b></b></div>' : '') + '</div>';
+      // the pot keeps its copper; only the brew changes colour (a cut-out of the painted brew laid over it), and from level 3
+      // the same painted brew boils over the rim
+      '<div class="cd-pot">' + C.extra('cauldron', '🫕', 'cd-img') +
+        (lvl ? '<img class="cd-brew" src="art/brew/cauldron-brew-' + lvl + '.webp?v=1" alt="" draggable="false" onerror="this.remove()">' : '') +
+        (lvl >= 3 ? '<img class="cd-over" src="art/brew/cauldron-over-' + lvl + '.webp?v=1" alt="" draggable="false" onerror="this.remove()">' : '') + '</div></div>';
   }
   const ordinal = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th');
   // The deck as a stack (top card last). A face-up Big Cauldron shows at its real place, sticking out so everyone sees it;
@@ -495,7 +503,7 @@
     if (pr.kind === 'arrange') return '🫳 <b>' + esc(pr.from) + '</b> is arranging their hand face-down… then <b>' + esc(pr.to) + '</b> picks one';
     if (pr.kind === 'pick') return '🫳 <b>' + esc(pr.to) + '</b> is picking a card from <b>' + esc(pr.from) + '</b>’s hand';
     if (pr.kind === 'mega') return '🌋 <b>' + esc(pr.player) + '</b> is putting the ' + L.mega + ' back FACE-UP…';
-    if (pr.kind === 'alter') return '🔮 <b>' + esc(pr.player) + '</b> is changing the future' + (pr.n > 3 ? ' (top ' + pr.n + ')' : '') + '…';
+    if (pr.kind === 'alter') return '🔮 <b>' + esc(pr.player) + '</b> is rewriting the brew' + (pr.n > 3 ? ' (top ' + pr.n + ')' : '') + '…';
     if (pr.kind === 'dig') return '♻️ <b>' + esc(pr.player) + '</b> is taking a card from the discard pile…';
     if (pr.kind === 'garbage') return '🗑️ ' + L.garbage + '! Everyone throws a card into the deck… waiting for <b>' + (pr.waiting || []).map(esc).join(', ') + '</b>';
     return '🤫 <b>' + esc(pr.player) + '</b> is hiding the ' + L.bomb + ' back in the deck…';
@@ -680,7 +688,7 @@
     const gameCard = k => { const g = GAMES[k]; return '<article class="gcard">' + cover(k) + '<div class="gc-body"><h3>' + g.icon + ' ' + g.name + '</h3>' +
       '<p class="gc-meta">' + g.players + ' players · ' + g.modes + '</p><p>' + g.desc + '</p>' +
       '<div class="gc-btns"><button class="btn" data-land="create" data-game="' + k + '">' + icon('play') + ' Play</button>' +
-      '<button class="btn ghost" data-land="rules" data-game="' + k + '">How to play</button></div></div></article>'; };
+      '<button class="btn ghost" data-land="rules" data-game="' + k + '">Rules</button></div></div></article>'; };
     // Continue: the room you were in (a few hours)
     const contHTML = () => {
       const lr = load('bragsly-last'), fresh = lr && lr.code && Date.now() - lr.t < 3 * 3600 * 1000;
@@ -781,7 +789,7 @@
     // ---- admin controls on the TV ----
     function admin(kind, arg) {
       if (kind === 'kick' && !confirm('Remove ' + arg + ' from this game?')) return;
-      if (kind === 'abort' && !confirm('End this game and go back to the lobby?')) return;
+      if (kind === 'abort' && !confirm('End this game and go back to the room?')) return;
       if (kind === 'seat') { const p = String(arg).split('|'); link.send({ type: 'admin', kind: 'seat', arg: { name: p[0], d: +p[1] } }); return; }
       if (kind === 'pack') { const p = String(arg).split('|'); link.send({ type: 'admin', kind: 'pack', arg: { pack: p[0], on: p[1] === '1' } }); return; }
       if (kind === 'tutorial') { Tutorial.open(lastV && lastV.packs); return; }
@@ -833,10 +841,10 @@
       if (v.phase === 'lobby') h += tvLobby(v, joinUrl);
       else h += mod ? mod.tvHTML(v) : tvGame(v);
 
+      if (v.phase === 'over' && v.startIn == null) h += '<div class="tv-end-bar"><button class="btn timed" data-admin="again">' + icon('again') + ' Back to room' + (v.lobbyIn != null ? ring(v.receivedAt + v.lobbyIn, 30000) : '') + '</button></div>';
       h += '<div class="tv-controls">' +
         (v.phase === 'lobby' ? '<button class="btn" data-admin="start"' + (v.claims.length < 2 ? ' disabled' : '') + '>' + icon('play') + ' Start game</button>' +
           '' : '') +
-        (v.phase === 'over' && v.startIn == null ? '<button class="btn timed" data-admin="again">' + icon('again') + ' Back to room' + (v.lobbyIn != null ? ring(v.receivedAt + v.lobbyIn, 30000) : '') + '</button>' : '') +
         (v.phase === 'play' ? '<button class="btn ghost" data-admin="abort">End game</button>' : '') +
         (own ? '' : '<button class="btn ghost" data-admin="tutorial">' + icon('tutorial') + ' Tutorial</button>' +
         '<button class="btn ghost" data-admin="guide">' + icon('guide') + ' ' + (guideOpen ? 'Hide cards' : 'Card guide') + '</button>') +
@@ -872,7 +880,7 @@
       const on = v.online || [];
       return '<main class="tv-lobby"><div class="tvl-left">' +
         '<div class="join"><div id="qr" class="qr"></div><div class="join-txt"><h2>Scan to join</h2>' +
-        '<p><b>' + esc(joinUrl.replace(/^https?:\/\//, '')) + '</b></p>' +
+        '<p class="join-url"><b>' + esc(joinUrl.replace(/^https?:\/\//, '')).replace('?', '<wbr>?') + '</b></p>' +
         '<p class="hint">' + (GAMES[gameOf(v)] ? GAMES[gameOf(v)].players : '2–8') + ' players</p><div class="join-btns">' + notifyBtn('data-admin') + '</div></div></div>' +
         '<div class="names">' + v.claims.map(n => {
           const live = on.indexOf(n) >= 0;
@@ -884,7 +892,7 @@
     }
 
     function tvOverHTML(v) {
-      return '<section class="tv-end"><div class="te-left"><div class="ov-win">' + av(v.winner, 'xl') + '<h2>' + icon('trophy') + ' ' + esc(v.winner) + ' wins!</h2><p>Last alchemist standing</p></div>' +
+      return endConfetti(70, 'tv') + '<section class="tv-end"><div class="te-left"><div class="ov-win"><div class="te-rays" aria-hidden="true"></div>' + av(v.winner, 'xl') + '<h2>' + icon('trophy') + ' ' + esc(v.winner) + ' wins!</h2><p>Last alchemist standing</p></div>' +
         '<h3>How it went</h3>' + storyHTML(v) + '</div><div class="te-right win-box over2">' + highlightHTML(v.highlight) + '</div></section>';
     }
     function tvGame(v) {
@@ -905,7 +913,7 @@
           (v.phase === 'play' && !isTurn && v.next === p.name ? '<div class="next-badge">next</div>' : '') +
           (v.phase === 'play' && p.alive ? '<button class="mini kick" data-admin="kick" data-arg="' + p.name + '" title="Remove player" aria-label="Remove player">' + XSVG + '</button>' : '') +
           '</div>';
-      }).join(arrowH) + '</section>' + (v.phase === 'play' ? '<div class="seat-loop' + rev + flip + '"></div>' : '');
+      }).join(arrowH) + '</section>' + (v.phase === 'play' ? '<div class="seat-loop' + rev + flip + '" style="--n:' + v.players.length + '"></div>' : '');
 
       const d = danger(v);
       const onTable = tbl.groups.length || tbl.sweep;
@@ -922,11 +930,11 @@
       let center = '';
       {
         let status = '' +
-          (v.megaPos >= 0 ? '<div class="mega-warn' + (v.megaPos === 0 ? ' top' : '') + '">🌋 ' + L.mega + ' is face-up <b>' + megaWhere(v) + '</b></div>' : '');
+          (v.megaPos >= 0 ? '<div class="mega-warn' + (v.megaPos === 0 ? ' top' : '') + '">🌋 ' + (v.megaPos === 0 ? '<b>ON TOP: next draw!</b>' : L.mega + ' face-up: <b>' + (v.megaPos === v.deckCount - 1 ? 'bottom' : ordinal(v.megaPos + 1)) + '</b>') + '</div>' : '');
         if (v.pending) {
           status += '<div class="pending"><div>' + describePending(v.pending) + '</div>' +
             (v.pending.nopes ? '<div class="nopes">' + v.pending.nopers.map(n => '<span class="stamp">✋ ' + esc(n) + '</span>').join('') +
-              '<em>' + (v.pending.nopes % 2 ? 'Currently BLOCKED' : 'Block was blocked: going through') + '</em></div>' : '') +
+              '<em>' + (v.pending.nopes % 2 ? 'Blocked' : 'Block was blocked: going through') + '</em></div>' : '') +
             tbar(v.receivedAt + v.pending.ms, E.NOPE_MS) + '</div>';
         } else if (v.prompt) status += '<div class="pending">' + describePrompt(v.prompt) +
           (v.prompt.kind === 'pick' ? pickFan(v.prompt.n, v.prompt.lifted, { big: true }) : v.prompt.kind === 'arrange' ? '<div class="arranging">' + pickFan(v.prompt.n, null) + '</div>' : '') +
@@ -939,7 +947,7 @@
       const stage = ['Calm', 'Simmering', 'Bubbling', 'Boiling over', 'About to blow!'][cauldronLvl(d, v.megaPos === 0)];
       const table = '<section class="table">' +
         '<div class="danger brew-hero">' + cauldronHTML(d, v.megaPos === 0) + '<div class="danger-txt"><b class="dh-pct">' + d + '%</b><span class="dh-stage">' + stage + '</span>' +
-          '<small>🧪 ' + v.bombs + ' ' + (v.bombs === 1 ? L.bomb : L.bombs) + (v.megaIn ? ' + 🌋' : '') + ' in the deck</small></div></div>' +
+          '<small>🧪 ' + v.bombs + ' ' + (v.bombs === 1 ? L.bomb : L.bombs) + (v.megaIn ? ' + ' + L.mega : '') + ' in the deck</small></div></div>' +
         '<div class="center' + (v.prompt && (v.prompt.kind === 'pick' || v.prompt.kind === 'arrange') ? ' compact' : '') + (v.pending || v.prompt ? ' busy' : '') + '">' + center + '</div>' +
         '<div class="piles"><div class="pile deck-pile"><div class="stack few' + (v.megaPos >= 0 ? ' has-mega' : '') + '" style="--n:' + Math.min(v.deckCount, 10) + '">' + (v.deckCount ? deckCards(v) : '<div class="empty-pile">Empty</div>') + '</div>' + '<div class="pile-lbl"><b>' + v.deckCount + '</b> card' + (v.deckCount === 1 ? '' : 's') + ' left' + (v.deckCount && v.lethal >= v.deckCount ? '<br><b class="all-boom">' + (v.deckCount === 1 ? 'and it’s a ' + L.bomb + '!' : 'all ' + L.bombs + '!') + '</b>' : '') + '</div></div>' +
         '<div class="pile discard-pile">' + (top ? C.card(top, { cls: 'tv-top' }) : '<div class="empty-pile">Empty</div>') + '<div class="pile-lbl">Discard pile</div></div></div>' +
@@ -1116,10 +1124,10 @@
         case 'mega': cls += ' fx-explode-lite'; html = C.card('mega', { cls: 'fx-card shake' }) + '<div class="fx-cap">🌋 ' + esc(e.by) + ' drew the ' + L.mega + '!</div><div class="fx-cap">No ' + L.defuse + ' can stop it. It goes back FACE-UP</div>'; sfx('erupt'); break;
         case 'megaPlaced': html = '<div class="fx-big">🌋</div><div class="fx-cap huge">' + L.mega + ' is face-up</div><div class="fx-cap">' + megaWhere(v) + '. Whoever draws it turns into a frog</div>'; sfx('megaPlaced'); break;
         case 'reverse': html = '<div class="fx-big spin-once">🔄</div><div class="fx-cap huge">' + L.reverse + '!</div><div class="fx-cap">Turn order reversed</div>'; sfx('reverse'); break;
-        case 'altered': html = '<div class="fx-big">🔮</div><div class="fx-cap">' + esc(e.by) + ' changed the future…</div>'; sfx('alter'); break;
+        case 'altered': html = '<div class="fx-big">🔮</div><div class="fx-cap">' + esc(e.by) + ' rewrote the brew…</div>'; sfx('alter'); break;
         case 'hide': html = '<div class="fx-big">🤫</div><div class="fx-cap">' + esc(e.by) + ' hid the ' + L.bomb + ' somewhere in the deck…</div>'; sfx('hide'); break;
         case 'shuffle': html = '<div class="fx-shuffle">' + C.back() + C.back() + C.back() + '</div><div class="fx-cap">Deck shuffled!</div>'; sfx('shuffle'); break;
-        case 'peek': html = '<div class="fx-big">🔮</div><div class="fx-cap">' + esc(e.by) + (e.alter ? ' is changing the future…' : ' gazes into the ' + L.future + '…') + '</div>'; sfx('peek'); break;
+        case 'peek': html = '<div class="fx-big">🔮</div><div class="fx-cap">' + esc(e.by) + (e.alter ? ' is rewriting the brew…' : ' gazes into the ' + L.future + '…') + '</div>'; sfx('peek'); break;
         case 'give': html = '<div class="fx-big">🤏</div><div class="fx-cap">' + esc(e.from) + ' chose a card to give ' + esc(e.to) + '</div>'; sfx('give'); break;
         case 'arrange': html = '<div class="fx-shuffle">' + C.back() + C.back() + C.back() + '</div><div class="fx-cap">' + esc(e.from) + ' hides their hand… ' + esc(e.to) + ' will pick one!</div>'; sfx('shuffle'); break;
         case 'present': fxBusy = false; runFx(); return;
@@ -1233,7 +1241,7 @@
         else if (e.type === 'win') { fxConfetti(e.who === view.me ? 140 : 90); sfx('win', e.who === view.me ? 0.8 : 0.4); }
       });
       const tk = view.game + ':' + view.turn + ':' + view.turnsLeft;
-      if (view.phase === 'play' && view.turn === view.me && tk !== lastTurnKey && (!prev || prev.turn !== view.me)) { buzz(200); toast('👉 <b>Your turn!</b>'); sfx('yourturn', 0.8); }
+      if (view.phase === 'play' && view.turn === view.me && tk !== lastTurnKey && (!prev || prev.turn !== view.me)) { buzz(200); sfx('yourturn', 0.8); }
       // a game prompt just landed on me (Borrow a Pinch, Big Cauldron placement, Meddle)
       const pr = view.prompt, prK = pr ? pr.kind + (pr.from || pr.player) : '';
       if (pr && prK !== lastPromptKey && (pr.from === view.me || pr.player === view.me || (pr.kind === 'pick' && pr.to === view.me))) {
@@ -1417,7 +1425,7 @@
       else if (a === 'pack') { const p = el.dataset.arg.split('|'); send({ type: 'admin', kind: 'pack', arg: { pack: p[0], on: p[1] === '1' } }); }
       else if (a === 'seat') { const p = el.dataset.arg.split('|'); send({ type: 'admin', kind: 'seat', arg: { name: p[0], d: +p[1] } }); }
       else if (a === 'seats-shuffle') send({ type: 'admin', kind: 'seats-shuffle' });
-      else if (a === 'abort') { if (confirm('End this game for everyone and go back to the lobby?')) { send({ type: 'admin', kind: 'abort' }); ui = null; render(); } }
+      else if (a === 'abort') { if (confirm('End this game for everyone and go back to the room?')) { send({ type: 'admin', kind: 'abort' }); ui = null; render(); } }
       else if (a === 'kick') { if (confirm('Remove ' + el.dataset.name + ' from this game?')) { send({ type: 'admin', kind: 'kick', arg: el.dataset.name }); ui = null; render(); } }
       else if (a === 'notify') { toggleNotify(render); }
       else if (a === 'copylink') {
@@ -1466,12 +1474,13 @@
     const easeOut = t => 1 - Math.pow(1 - t, 3);
     function zoomGlide(to, ms, done) {
       cancelAnimationFrame(zoomAnim && zoomAnim.raf);
+      document.body.classList.add('zswipe');
       const from = zoomP, t0 = performance.now(), A = zoomAnim = { raf: 0 };
       const f = t => {
         if (zoomAnim !== A) return;
         const k = Math.min(1, (t - t0) / ms);
         zoomLayout(from + (to - from) * easeOut(k));
-        if (k < 1) A.raf = requestAnimationFrame(f); else { zoomAnim = null; done && done(); }
+        if (k < 1) A.raf = requestAnimationFrame(f); else { zoomAnim = null; if (!zoomDrag) document.body.classList.remove('zswipe'); done && done(); }
       };
       A.raf = requestAnimationFrame(f);
     }
@@ -1522,6 +1531,7 @@
       const t = performance.now();
       if (t > d.lt) { d.v = 0.7 * d.v + 0.3 * (e.clientX - d.lx) / (t - d.lt); d.lx = e.clientX; d.lt = t; }
       if (d.axis === 'x') {
+        document.body.classList.add('zswipe');
         const L = zoomLimits();
         let p = d.p0 + d.dx / d.step;
         if (p > L.max) p = L.max + (p - L.max) * 0.25; else if (p < L.min) p = L.min + (p - L.min) * 0.25; // rubber band at the ends
@@ -1542,6 +1552,7 @@
         if (d.stale) render();
         return;
       }
+      if (d.axis !== 'x') document.body.classList.remove('zswipe');
       if (d.axis === 'x') { // carry on with the finger's speed, settle on the nearest card
         const proj = zoomP + d.v * 180 / d.step;
         zoomSettle(Math.round(Math.max(-1, Math.min(1, proj))));
@@ -1695,8 +1706,8 @@
       if (me) {
         h += '<button class="btn ghost" data-act="release">Not me · pick again</button>';
         h += '<div class="lobby-act">' + (view.host === me
-          ? '<button class="btn big" data-act="start"' + (view.claims.length < 2 ? ' disabled' : '') + '>' + icon('play') + ' Start game' + (view.claims.length < 2 ? '<small>needs 2 players</small>' : '') + '</button>'
-          : '<div class="pk-wait-row">' + icon('timer') + ' Waiting for ' + icon('crown') + ' <b>' + esc(view.host || '?') + '</b> to start</div>') + '</div>';
+          ? '<button class="btn big" data-act="start"' + (view.claims.length < 2 ? ' disabled' : '') + '>' + icon('play') + ' Start game</button>'
+          : '<div class="pk-wait-row"><span>' + icon('timer') + ' Waiting for ' + icon('crown') + ' <b>' + esc(view.host || '?') + '</b> to start</span></div>') + '</div>';
       }
       if (modOf(view)) {
         h += '<h3 class="sec">Table settings</h3>' + modOf(view).lobbyOptsHTML(view, 'data-act') + seatsHTML(view, 'data-act');
@@ -1751,7 +1762,7 @@
           gh = '<div class="ghost-box"><h3>Frog powers <small>once each</small></h3>' +
             (wait ? '<p class="hint gp-wait">' + icon('timer') + ' ' + wait + '</p>' : '') +
             '<div class="gp-grid">' + btn('peek', C.power('peek'), 'Peek', 'see the top card', 1) + btn('bomb', C.power('bomb'), L.ghostBomb, 'a ' + L.bomb + ' to the top', 1) +
-            btn('shuffle', C.power('shuffle'), 'Stir', 'shuffle the deck', 1) + btn('gift', C.power('gift'), L.ghostGift, g.foods ? 'gift an ingredient' : 'no ingredients in the discard yet') + '</div></div>';
+            btn('shuffle', C.power('shuffle'), 'Stir', 'shuffle the deck', 1) + btn('gift', C.power('gift'), L.ghostGift, g.foods ? 'give an ingredient' : 'no ingredients in the discard yet') + '</div></div>';
         }
         // the powers are in view from the first frame; who you are now and where you finished sit in a small header beside the frog
         return h + '<div class="ph-out compact"><div class="out-row">' + C.frog() + '<div><b>You’re a frog!</b><span>Finished <b>' + ordinal(mine.place || left + 1) + '</b> of ' + v.players.length + '. Croak from the sidelines</span></div></div>' + gh + '</div>';
@@ -1771,7 +1782,7 @@
       let detail = '';
       const clr = '<button class="detail-clear" data-act="clear" aria-label="Clear the selection">✕ Clear</button>';
       if (sel.size === 1) { const c = v.hand.find(x => sel.has(x.id)); if (c) detail = '<div class="detail">' + clr + '<span><b>' + C.DEFS[c.t].name + '</b>: ' + C.DEFS[c.t].desc + '</span></div>'; }
-      else if (sel.size > 1) detail = '<div class="detail">' + clr + '<span>' + (si && !si.ok ? esc(si.label) : sel.size + ' cards selected') + '</span></div>';
+      else if (sel.size > 1) detail = si && !si.ok ? '<div class="detail">' + clr + '<span>' + esc(si.label) + '</span></div>' : '<div class="detail only-clr">' + clr + '</div>'; // playable: the button names it
       const canAct = myTurn && !v.pending && !v.prompt;
       // The button row holds the action of the moment, and only real actions. Nothing to do: the wait slot, with its clock.
       const pd = v.pending, pr = v.prompt;
@@ -1781,7 +1792,9 @@
       let row;
       if (pd && haveNope && !nopeErr) row = '<button class="btn nope-btn timed" data-act="nope">' + ring(receivedAt + pd.ms, E.NOPE_MS) + '✋ ' + L.nopeStamp + '</button>';
       else if (pd) row = waitRow(nopeErr && pd.nopes ? '✓ ' + esc(nopeErr) : myTurn ? 'Waiting for the ' + L.nope + ' window' : nopeErr ? esc(nopeErr) : 'No ' + L.nope + ' in your hand', receivedAt + pd.ms);
-      else if (pr && !canAct) row = waitRow(describePrompt(pr), receivedAt + pr.ms);
+      else if (pr && !canAct) row = (pr.kind === 'garbage' ? (pr.waiting || []).indexOf(me) >= 0 : pr.player === me || pr.from === me || (pr.kind === 'pick' && pr.to === me))
+        ? '<div class="pk-slot ab-slot solo" aria-hidden="true"></div>' // your own prompt: its modal carries the clock (one clock per screen)
+        : waitRow(describePrompt(pr), receivedAt + pr.ms);
       else if (canAct) {
         const idle = v.turnIdle && v.turnIdle.name === me;
         row = (si && si.ok ? '<button class="btn play" data-act="play">' + esc(si.label) + '</button>' : '<div class="pk-slot ab-slot" aria-hidden="true"></div>') +
@@ -1796,7 +1809,7 @@
     /* The end of a game is its own screen: the winner, then the story (who turned into a frog when, who corked how many),
        then the highlight. The buttons sit in the bottom row like every other screen. */
     function overHTML(v, me) {
-      return '<section class="ph-over end"><div class="ov-win">' + av(v.winner, 'lg') + '<h2>' + icon('trophy') + ' ' + esc(v.winner) + ' wins!</h2>' +
+      return endConfetti(36, 'ph') + '<section class="ph-over end"><div class="ov-win">' + av(v.winner, 'lg') + '<h2>' + icon('trophy') + ' ' + esc(v.winner) + ' wins!</h2>' +
         '<p>' + (v.winner === me ? 'Last alchemist standing. Your cauldron held.' : 'Last alchemist standing.') + '</p></div>' +
         storyHTML(v, me) + highlightHTML(v.highlight) + '</section>' +
         '<div class="actionbar over-bar">' + backBtn(v, receivedAt, true) + '</div>';
@@ -1856,7 +1869,7 @@
       const two = n > 8 || (n >= 5 && W2 >= W1 * 0.92);
       const rows = two ? [hand.slice(0, per2), hand.slice(per2)] : [hand];
       const W = Math.max(48, two ? W2 : W1);
-      const pad = Math.round(W * 0.22); // room for the outer cards' tilt
+      const pad = Math.round(W * 0.22) + 8; // room for the outer cards' tilt, plus 8px from the screen edge
       const combo = sel.size > 0 && sel.size < 3 && view.hand.some(fits);
       // Picked cards and the cards that would join them open up a wider gap, so the next one stays easy to tap
       // (a pair in the middle of the hand no longer hides its partner); the other cards squeeze together.
@@ -1935,12 +1948,12 @@
         (navigator.share ? '<button class="btn sm ghost" data-act="share">Share…</button>' : '') + '</div>' + notifyBtn('data-act') + '</div></div>';
     }
     function roomMenuHTML() {
-      const v = view, alive = v.players.filter(p => p.alive);
+      const v = view, me = v.me, others = v.players.filter(p => p.alive && p.name !== me);
       let b = shareHTML();
-      if (v.phase === 'play') {
-        b += '<h4>Game controls</h4>' +
-          '<div class="opt-list">' + alive.map(p => '<button class="btn ghost" data-act="kick" data-name="' + p.name + '">' + icon('leave') + ' Remove ' + esc(p.name) + '</button>').join('') +
-          '<button class="btn ghost" data-act="abort">⏹ End game for everyone</button></div>';
+      if (v.phase === 'play' && v.host === me) { // the host's tools (the server checks this too); Leave room covers yourself
+        b += '<h4>Host controls</h4>' +
+          (others.length ? '<div class="rm-kick"><span>Remove</span>' + others.map(p => '<button class="chip-btn" data-act="kick" data-name="' + esc(p.name) + '">' + av(p.name, 'sm') + esc(p.name) + '</button>').join('') + '</div>' : '') +
+          '<button class="btn ghost" data-act="abort">⏹ End game for everyone</button>';
       }
       if (v.demo) b += cheatsHTML();
       b += '<button class="btn ghost" data-act="home">' + icon('leave') + ' Leave room</button>';
@@ -2009,7 +2022,7 @@
         const n = v.deckCount;
         const opts = [['0', 'Top: next draw!'], ['1', '2nd from top'], ['2', '3rd from top'], ['-1', 'Bottom'], ['random', '🎲 Random']]
           .filter(o => o[0] === '-1' || o[0] === 'random' || +o[0] <= n);
-        return wrapModal('🍾 Phew! You corked the ' + L.bomb, C.card('defuse', { cls: 'modal-card' }) +
+        return wrapModal('🍾 Phew! You corked the ' + L.bomb, C.card('defuse', { cls: 'modal-card', noDesc: true }) +
           '<p>Hide it back in the deck (' + n + ' cards).</p><div class="opt-list">' +
           opts.map(o => '<button class="btn" data-act="defuse" data-pos="' + o[0] + '">' + o[1] + '</button>').join('') + '</div>', false, tm);
       }
@@ -2027,7 +2040,7 @@
         // five cards (Rewrite Fate) go 3 + 2, so each is big enough to read; the numbered slots stay put under the cards
         const n = alterOrder.length, cols = n >= 5 ? 3 : n, W0 = Math.min(document.documentElement.clientWidth || 400, 520) - 64;
         const aw = Math.min(n >= 5 ? 110 : 120, Math.floor((W0 - (cols - 1) * 8) / cols));
-        return wrapModal('🔮 Change the future', '<p><b>Drag</b> cards into place. <b>#1 is drawn next.</b></p>' +
+        return wrapModal('🔮 Rewrite the brew', '<p><b>Drag</b> the cards into a new order.</p>' +
           '<div class="alter-wrap" style="--w:' + aw + 'px;--cols:' + cols + '"><div class="alter-slots">' + alterOrder.map((id, i) => '<b class="as-n">#' + (i + 1) + (i ? '' : ' next') + '</b>').join('') + '</div>' +
           '<div class="alter-h drag">' +
           alterOrder.map((id, i) => '<div class="ah" data-ai="' + i + '">' + C.card(byId[id].t, { cls: 'alter-card', noDesc: true }) + '</div>').join('') +

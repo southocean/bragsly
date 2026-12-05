@@ -71,6 +71,15 @@ const back = client('player', 'smoke2');
 await back.ready; await wait(400);
 assert(back.view.me === ps[2].name && back.view.hand.length === handBefore, ps[2].name + ' reconnects with the same seat and hand');
 
+// Only the host's phone (or the big screen) may remove a player or end the game for everyone.
+const guest = ps.find(p => p.name !== tv.view.host && p !== ps[2]);
+const victim = ps.find(p => p !== guest && p.name !== tv.view.host) || ps.find(p => p !== guest);
+guest.send({ type: 'admin', kind: 'abort' });
+guest.send({ type: 'admin', kind: 'kick', arg: victim.name });
+await wait(400);
+assert(tv.view.phase === 'play' && tv.view.players.every(p => p.alive || p.name !== victim.name) && guest.errors.filter(e => /Only the host/.test(e)).length === 2,
+  'a guest cannot end the game or remove a player (' + guest.name + ', host ' + tv.view.host + ')');
+
 tv.send({ type: 'admin', kind: 'abort' });
 await wait(300);
 assert(tv.view.phase === 'lobby', 'End game returns to the lobby');

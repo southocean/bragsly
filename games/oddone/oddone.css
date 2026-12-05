@@ -54,8 +54,8 @@
 @keyframes spFlipB { 0%, 45% { transform: rotateY(0); } 100% { transform: rotateY(180deg); } }
 @keyframes spFlipF { 0%, 45% { transform: rotateY(-180deg); } 100% { transform: rotateY(0); } }
 .sp-rc { position: relative; width: 100%; height: 100%; } .sp-rc :is(img, .oo-ph) { width: 100%; height: 100%; border-radius: 12px; box-shadow: 0 8px 20px rgba(0, 0, 0, .5); }
-.sp-rc span { position: absolute; left: 50%; bottom: 8%; transform: translateX(-50%); white-space: nowrap; font-weight: 900; padding: 3px 12px; border-radius: 99px; background: var(--sp-navy); color: var(--sp-must); box-shadow: 0 0 0 2px var(--sp-must); }
-.sp-rc.oddone span { background: #6e0f22; color: #fff; box-shadow: 0 0 0 2px #ff8a80; } .sp-rc.blank span { background: #fff; color: #222; }
+.sp-rc > span:not(.oo-ph) { position: absolute; left: 50%; bottom: 8%; transform: translateX(-50%); white-space: nowrap; font-weight: 900; padding: 3px 12px; border-radius: 99px; background: var(--sp-navy); color: var(--sp-must); box-shadow: 0 0 0 2px var(--sp-must); }
+.sp-rc.oddone > span:not(.oo-ph) { background: #6e0f22; color: #fff; box-shadow: 0 0 0 2px #ff8a80; } .sp-rc.blank > span:not(.oo-ph) { background: #fff; color: #222; }
 .sp-board { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; } .sp-bv { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px 2px 2px; border-radius: 99px; background: rgba(255, 255, 255, .08); } .sp-bv b { color: var(--sp-must); }
 .sp-gq { margin: 0; } .sp-gq q { color: #fff; }
 .pk-ph.sp .pk-act { background: linear-gradient(transparent, #140a20 20%); margin: auto -8px 0; padding: 12px 8px 8px; }
@@ -101,7 +101,7 @@
 .sp-tenv :is(img, .oo-ph) { height: 17vh; border-radius: 1.4vh; box-shadow: 0 1vh 3vh rgba(0, 0, 0, .6); animation: spBob 2s ease-in-out infinite alternate; } @keyframes spBob { to { transform: translateY(-1vh) rotate(2deg); } }
 .sp-tnow .av { width: 13vh; height: 13vh; font-size: 6vh; box-shadow: 0 0 0 .6vh #e8c36a, 0 0 5vh rgba(232, 195, 106, .8); animation: spGlow 1.2s ease-in-out infinite alternate; }
 .sp-tvc { font-size: 3.4vh !important; color: #e8c36a; font-weight: 800; }
-.sp-out.tv { gap: 1.2vh; } .sp-out.tv .sp-flip { width: 14vh; max-width: none; } .sp-out.tv .sp-big { font-size: 3.4vh; } .sp-out.tv .sp-rc span { font-size: 2vh; }
+.sp-out.tv { gap: 1.2vh; } .sp-out.tv .sp-flip { width: 14vh; max-width: none; } .sp-out.tv .sp-big { font-size: 3.4vh; } .sp-out.tv .sp-rc > span:not(.oo-ph) { font-size: 2vh; }
 .sp-tv.over .sp-end { position: absolute; inset: 4vh 6vw; flex-direction: row; justify-content: center; gap: 4vw; font-size: 2.2vh; background: rgba(24, 10, 34, .78); border-radius: 3vh; padding: 3vh 3vw; z-index: 2; }
 .sp-tv.over .sp-endart :is(img, .oo-ph) { width: 30vh; max-width: none; } .sp-tv.over .sp-endr { width: 46vw; } .sp-tv.over .sp-stamp { font-size: 5vh; }
 .sp-tv.over .sp-final { max-width: none; display: grid; grid-template-columns: 1fr 1fr; gap: .8vh 1vw; }
@@ -250,3 +250,16 @@ body.pk-on.myturn .pk-ph.sp .pk-act { padding-left: 22px; padding-right: 22px; p
   background: radial-gradient(ellipse 60% 60% at 50% 0%, rgba(255, 214, 140, .3), transparent 70%), linear-gradient(180deg, #2e1338, #160a22); box-shadow: inset 0 0 0 1.5px rgba(232, 195, 106, .6); }
 .oo-cover .oo-mask { width: 27%; overflow: visible; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .5)); } .oo-cover .oo-mask.oddone { width: 30%; transform: rotate(-6deg); }
 .oo-ph::after { content: ''; position: absolute; inset: 5%; border: 1.5px solid rgba(232, 195, 106, .75); border-radius: 8%/5%; pointer-events: none; } .oo-ph.oo-back::after { display: none; }
+/* the strip: English step names are longer, so everything packs tighter and the topic gives way first */
+.sp-strip { gap: 6px; min-width: 0; } .sp-round { white-space: nowrap; flex: none; }
+.sp-steps { gap: 2px; min-width: 0; flex: 0 1 auto; } .sp-steps i { font-size: .74em; padding: 2px 7px; }
+.sp-theme { font-size: .76em; padding: 3px 8px; min-width: 0; flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; }
+.sp-strip .pk-guide-btn { flex: none; }
+.sp-rc .oo-ph > .oo-mask { width: 88%; }
+.pk-ph.sp .pk-guide-btn { font: inherit; font-size: .8em; font-weight: 800; padding: 4px 10px; border-radius: 99px; border: 1.5px solid rgba(232, 195, 106, .6); background: rgba(24, 10, 34, .6); color: #e8c36a; cursor: pointer; }
+.sp-rules p { text-align: left; }
+/* the painted cards are a little wider than 2:3: crop them to the card shape */
+:is(.sp-env, .sp-fb, .sp-rc, .sp-endart, .sp-tenv) > img, img.sp-dead-art, img.sp-wart { aspect-ratio: 2 / 3; object-fit: cover; object-position: 50% 30%; }
+.sp-rc > img { border: 2px solid rgba(232, 195, 106, .8); box-sizing: border-box; }
+.sp-topic { display: block; margin-top: 4px; font-size: .78em; font-weight: 700; color: rgba(233, 226, 207, .75); }
+.sp-secret.open .sp-topic { display: none; }

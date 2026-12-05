@@ -9,10 +9,10 @@
   const K = () => window.Arena;
   const C = () => window.CardTable;
   const W = () => window.OddOneWords;
-  const ART = 'art/oddone/', AV = '?v=2';
+  const ART = 'art/oddone/', AV = '?v=3';
   // The art switch. Until the masquerade art is drawn (art/oddone/WISHLIST.md) every picture is a CSS/SVG placeholder.
   // Drop the .webp into art/oddone/ and flip its name to true here.
-  const REAL = { back: false, civ: false, oddone: false, blank: false, caught: false, escape: false, bg: false, cover: false };
+  const REAL = { back: true, civ: true, oddone: true, blank: true, caught: true, escape: true, bg: false, cover: false };
   const img = (n, cls, extra) => '<img class="' + (cls || '') + '" src="' + ART + n + '.webp' + AV + '" alt=""' + (extra || '') + ' draggable="false">';
   // a Venetian eye mask (evenodd: the eye holes are cut out); the Odd One Out's has a plume, the Blank Mask is bare
   const mask = kind => '<svg class="oo-mask ' + kind + '" viewBox="0 0 120 72" aria-hidden="true">' +
@@ -48,13 +48,13 @@
     const st = v.stage === 'guess' ? 'out' : v.stage;
     return '<div class="sp-strip"><span class="sp-round">' + (v.stage === 'see' ? 'Your word' : 'Round <b>' + v.round + '</b>') + '</span>' +
       (v.stage !== 'see' ? '<span class="sp-steps">' + STEPS.map(x => '<i class="' + (x[0] === st ? 'on' : '') + '">' + x[1] + '</i>').join('') + '</span>' : '') +
-      (v.theme ? '<span class="sp-theme">' + packIcon(v.pack) + ' ' + esc(v.theme) + '</span>' : '') + '<button class="pk-guide-btn" data-act="sp-guide">Rules</button></div>';
+      (v.theme && (v.stage === 'see' || !v.meAlive) ? '<span class="sp-theme">' + packIcon(v.pack) + ' ' + esc(v.theme) + '</span>' : '') + '<button class="pk-guide-btn" data-act="sp-guide">Rules</button></div>'; // mid-game the topic sits on your invitation (the strip is full)
   }
   // your word: the sealed invitation; hold it (or tap on desktop) to read
   function secret(v, big) {
     const word = v.iAmBlank ? '<b class="sp-w blank">Blank Mask</b><small>You have no word. Listen, then bluff along!</small>' : '<small>Your word</small><b class="sp-w">' + esc(v.myWord || '') + '</b>';
     return '<div class="sp-secret' + (big ? ' big' : '') + (sp.peek ? ' open' : '') + '" data-act="sp-peek">' +
-      '<div class="sp-env">' + art('back') + '<span class="sp-hold">' + (big ? 'Hold to read your word' : '🔒 Hold to read') + '</span></div>' +
+      '<div class="sp-env">' + art('back') + '<span class="sp-hold">' + (big ? 'Hold to read your word' : '🔒 Hold to read' + (v.theme ? '<small class="sp-topic">Topic: ' + packIcon(v.pack) + ' ' + esc(v.theme) + '</small>' : '')) + '</span></div>' +
       '<div class="sp-word">' + (v.iAmBlank ? art('blank', 'sp-wart') : '') + word + '</div></div>';
   }
   function roleCard(v, role, name, cls) {

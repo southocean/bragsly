@@ -28,14 +28,16 @@ Food 16 · Drinks 14 · Places 16 · Animals 16 · Jobs 15 · Sport 15 · Films 
 
 ## Theme and art
 - Look: candlelit ballroom, midnight plum, gold, crimson, ivory. Guests' tag violet, Odd One Out crimson, Blank Mask ivory.
-- **Every old picture was Vietnamese-coded** (Saigon café, conical hats, áo dài, scooters) and has been deleted. All pictures are now CSS/SVG placeholders behind the `REAL` switch at the top of `games/oddone/ui.js`: an SVG Venetian eye mask in three colours (gold Guest, black-and-gold plumed Odd One Out, bare ivory Blank Mask), a burgundy invitation with a wax seal (card back), caught (mask askew, crack) and escape (mask under a moon), a CSS ballroom background, and a three-mask rules cover.
-- `art/oddone/cover.webp` is a generated placeholder (three masks on plum) only so the shell's game card has an image. `art/oddone/WISHLIST.md` lists the eight pictures to draw.
+- **Every old picture was Vietnamese-coded** (Saigon café, conical hats, scooters) and was deleted.
+- **Real card art (5 Dec):** `back`, `civ`, `oddone`, `blank`, `caught`, `escape` (.webp, about 476x600, cropped to 2:3 with object-fit). Switched on in `REAL` at the top of `games/oddone/ui.js`. Sources in `art/oddone/src/`.
+- **Still placeholders:** `bg` (CSS candlelit ballroom) and `cover` (CSS three-mask banner in the rules; `art/oddone/cover.webp` is a generated three-mask placeholder so the shell's game card has an image). The SVG mask placeholders stay in ui.js as the fallback for any picture switched off.
+- Mid-game the topic is shown on your invitation ("Topic: Food"), not in the strip (the English step names fill it); it stays in the strip while reading the word and for those who are out.
 
 ## Tests
 - `node test/oddone-sim.js`: deal, turns, votes and revotes, last guesses, win rules, 40 bot games, English guess matching, pack sanity.
 - Shots: `ONLY='^oo' node test/shots.mjs <outdir> http://localhost:5195` (rows in `test/rows/oddone.mjs`, scenes in `test/scenes/oddone.js`; the table is Sofia (you), Marco, Erik, Amara, Lukas, Chloé, Mateo; `&n=12` adds Ingrid, Tomás, Yara, Oskar, Priya).
 
 ## Open
-- Real art (WISHLIST). Sounds still use the shell's generic set.
+- Ballroom background and cover (WISHLIST). Sounds still use the shell's generic set.
 - The engine still writes English log lines directly, not string keys (CLAUDE.md wants string tables); worth doing when the string-table layer exists.
 - The old engine has a dead `t.outs.push` hidden in a comment (unused by the UI); left as built.

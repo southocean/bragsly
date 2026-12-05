@@ -133,7 +133,7 @@
     return '<div class="sp-out ' + o.role + (tv ? ' tv' : '') + '" style="--ago:-' + born('out' + v.round + o.name + (tv ? 't' : '')) + 'ms">' +
       '<div class="sp-flip"><div class="sp-fb">' + art('back') + '</div><div class="sp-ff">' + roleCard(v, o.role, null) + '</div><i class="sp-stamp-out">' + (o.role === 'civ' ? 'Wrong mask!' : 'Unmasked!') + '</i></div>' +
       '<p class="sp-big">' + isRole(v, o.name, o.role) + '</p>' +
-      (g && g.who === o.name ? (g.text == null ? (v.stage === 'guess' ? '<p class="sp-gq">' + gIcon + ' ' + (o.name === v.me ? 'One guess left: the Guests’ word?' : who + ' gets one guess at the Guests’ word…') + '</p>' : '<p class="sp-gq">' + gIcon + ' Time’s up, no guess</p>') : '<p class="sp-gq">' + gIcon + ' ' + who + ' guessed <q>' + esc(g.text) + '</q>: ' + (g.ok ? '<b>Right!</b>' : '<b class="no">Wrong!</b>') + '</p>') : '') +
+      (g && g.who === o.name ? (g.text == null ? (v.stage === 'guess' ? '<p class="sp-gq">' + gIcon + ' ' + (o.name === v.me ? 'One guess left: the Guests’ word?' : tv ? who + ' gets one guess at the Guests’ word…' : 'One guess left…') + '</p>' : '<p class="sp-gq">' + gIcon + ' Time’s up, no guess</p>') : '<p class="sp-gq">' + gIcon + ' ' + who + ' guessed <q>' + esc(g.text) + '</q>: ' + (g.ok ? '<b>Right!</b>' : '<b class="no">Wrong!</b>') + '</p>') : '') +
       (tv ? '' : story(o.board, v)) + '</div>'; // the big screen draws the votes as arrows
   }
   function actions(v) {
@@ -215,7 +215,7 @@
     else if (st === 'desc') mid = '<div class="sp-tmid"><div class="sp-tnow"><span class="sp-avw">' + K().av(v.speaker, 'xl') + '<i class="sp-mic big">' + MIC + '</i></span></div><h2>' + esc(v.speaker) + ' is describing</h2><p>One short sentence about their word</p>' + clock('Turn ' + (v.turn + 1) + '/' + v.order.length) + '</div>';
     else if (st === 'vote') mid = '<div class="sp-tmid"><h2>' + (v.hold ? 'The votes are in!' : v.revote ? 'Tie! Revote' : 'Vote!') + '</h2>' + (v.hold ? '' : '<p>' + (v.revote ? 'Only between ' + v.revote.map(esc).join(' and ') : 'Who is the Odd One Out?') + '</p>') + '<p class="sp-tvc">' + v.nVoted + ' / ' + v.nVoters + ' voted</p>' + clock('Time’s up: votes counted') + '</div>';
     else mid = '<div class="sp-tmid">' + outHTML(v, true) + clock(st === 'guess' ? 'Guessing the word' : 'Next round') + '</div>';
-    return '<main class="sp-tv st-' + st + '">' + bg() + '<div class="sp-thead"><span>' + (st === 'see' ? 'Reading the words' : 'Round <b>' + v.round + '</b>') + '</span>' + (v.theme ? '<span class="sp-ttheme">' + packIcon(v.pack) + ' ' + esc(v.theme) + '</span>' : '') + '</div>' + ring(v) + mid + '</main>';
+    return '<main class="sp-tv st-' + st + '">' + bg() + '<div class="sp-thead"><span>' + (st === 'see' ? 'Reading' : 'Round <b>' + v.round + '</b>') + '</span>' + (v.theme ? '<span class="sp-ttheme">' + packIcon(v.pack) + ' ' + esc(v.theme) + '</span>' : '') + '</div>' + ring(v) + mid + '</main>';
   }
   // the table: everyone on a rounded rectangle; the mic on the speaker, a tick on who has spoken, "Voted" stamps in the vote;
   // after the vote an arrow flies from every voter to their pick, and the one unmasked gets the red X
@@ -285,8 +285,7 @@
     const rows = []; h.forEach(e => { const r = rows[rows.length - 1], civ = e.name && e.role === 'civ';
       if (civ && r && r.run) r.run.push(e); else rows.push(civ ? { run: [e] } : { e }); });
     const runLine = run => run.length === 1 ? line(run[0]) : '<li class="civ run"><i>R' + run[0].round + '–' + run[run.length - 1].round + '</i><span>' + run.length + ' Guests unmasked: ' + run.map(e => '<b>' + you(v, e.name) + '</b>').join(', ') + '</span></li>';
-    const last = tv && v.winner === 'oddone' && v.why !== 'guess' && v.why !== 'host' ? '<li class="fin"><i>🎭</i><span>Only one Guest left: the masks win</span></li>' : '';
-    return '<ol class="sp-tl' + (tv ? ' tv' : '') + '">' + rows.map(r => r.run ? runLine(r.run) : line(r.e)).join('') + last + '</ol>';
+    return '<ol class="sp-tl' + (tv ? ' tv' : '') + '">' + rows.map(r => r.run ? runLine(r.run) : line(r.e)).join('') + '</ol>';
   }
   function endHTML(v, tv) {
     const w = v.winner, art0 = w === 'civ' ? 'caught' : w === 'oddone' ? 'escape' : 'blank', many = v.nSpy > 1;
@@ -380,5 +379,4 @@
     mask // the placeholder mask, for the shell's game card until art/oddone/cover.webp is real
   };
   window.OddOneUI = UI;
-  window.SpyUI = UI; // the shell (app.js) still looks for SpyUI; drop this once it reads OddOneUI
 })();

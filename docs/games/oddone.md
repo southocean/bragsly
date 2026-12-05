@@ -22,7 +22,7 @@ Word-impostor social deduction at a **Venetian masquerade ball**. Ported from th
 | unmask / out | "unmasked"; reveal stamps **Unmasked!** (Odd One Out, Blank Mask) and **Wrong mask!** (a Guest) |
 Stages on the phone strip: Describe · Vote · Unmask. Buttons: Seen it, Done, Guess, Next round (voting is a tap on a face). End: Back to room (30 s ring) and Play again, pinned at the bottom (the shell's `backBtn`). Lobby options: If caught, Odd Ones Out (Auto/1/2), Blank Mask (No/Yes 6+), Describe time, Vote time (Off/…; "Off" is the house word for no clock).
 
-Internal ids kept as they were so saved settings and the shell keep working: option keys `spies`, `spyGuess`; state `s.sp`/`spOpts`; CSS/act prefix `sp-`.
+Globals: `window.OddOne`, `OddOneWords`, `OddOneUI` (the old `SpyUI` alias is gone). Internal ids kept as they were so saved settings and the shell keep working: option keys `spies`, `spyGuess`; state `s.sp`/`spOpts`; CSS/act prefix `sp-`.
 
 ## Packs (12 packs, 188 pairs)
 Food 16 · Drinks 14 · Places 16 · Animals 16 · Jobs 15 · Sport 15 · Films & TV 16 · Music 16 · Travel 15 · Around the house 18 · Nature 16 · Party night 15. All original English pairs, European and international (Croissant/Pain au chocolat, Sauna/Steam room, Tram/Bus, Fjord/Lake, Fondue/Raclette, Stag do/Hen do). No Vietnamese foods, places or festivals; the old Tết, school and brand packs are gone. `test/oddone-sim.js` checks ≥150 pairs and that no pair's two words normalise to the same guess.

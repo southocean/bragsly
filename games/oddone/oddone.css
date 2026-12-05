@@ -397,3 +397,18 @@ body.pk-on.myturn .pk-ph.sp .pk-act { padding-left: 22px; padding-right: 22px; p
   .sp-seatp .sp-avw .av { width: 50px; height: 50px; font-size: 21px; }
   .sp-table.n10 .sp-seatp, .sp-table.n11 .sp-seatp, .sp-table.n12 .sp-seatp { padding: 8px 6px; } .sp-table.n10 .sp-avw .av, .sp-table.n11 .sp-avw .av, .sp-table.n12 .sp-avw .av { width: 42px; height: 42px; font-size: 18px; }
 }
+/* pass 3: a small table (7 or fewer) keeps the tall tiles on a short phone too, so the faces fill the room */
+@media (max-height: 719px) {
+  :is(.sp-table.n4, .sp-table.n5, .sp-table.n6, .sp-table.n7) .sp-seatp { flex-direction: column; justify-content: center; gap: 3px; padding: 9px 6px 8px; }
+  :is(.sp-table.n4, .sp-table.n5, .sp-table.n6, .sp-table.n7) .sp-nm { align-items: center; width: 100%; } :is(.sp-table.n4, .sp-table.n5, .sp-table.n6, .sp-table.n7) .sp-nm > b { text-align: center; }
+  :is(.sp-table.n4, .sp-table.n5, .sp-table.n6, .sp-table.n7) .sp-avw .av { width: 44px; height: 44px; font-size: 19px; }
+  :is(.sp-vgrid.n3, .sp-vgrid.n4, .sp-vgrid.n5, .sp-vgrid.n6) .sp-vote { padding: 14px 4px 10px; }
+  :is(.sp-vgrid.n3, .sp-vgrid.n4, .sp-vgrid.n5, .sp-vgrid.n6) .sp-vote .av { width: 54px; height: 54px; font-size: 23px; }
+}
+/* 760: the vote faces of a small table grow further */
+@media (min-height: 720px) { :is(.sp-vgrid.n3, .sp-vgrid.n4, .sp-vgrid.n5, .sp-vgrid.n6) .sp-vote { padding: 18px 4px 14px; } :is(.sp-vgrid.n3, .sp-vgrid.n4, .sp-vgrid.n5, .sp-vgrid.n6) .sp-vote .av { width: 68px; height: 68px; font-size: 28px; } }
+@media (min-height: 720px) { :is(.sp-table.n4, .sp-table.n5, .sp-table.n6, .sp-table.n7) .sp-seatp { padding: 16px 6px 14px; gap: 6px; } :is(.sp-table.n4, .sp-table.n5, .sp-table.n6, .sp-table.n7) .sp-avw .av { width: 60px; height: 60px; font-size: 25px; } }
+@media (max-height: 719px) {
+  :is(.sp-table.n4, .sp-table.n5, .sp-table.n6, .sp-table.n7) .sp-seatp { padding: 7px 6px 6px; } :is(.sp-table.n4, .sp-table.n5, .sp-table.n6, .sp-table.n7) .sp-avw .av { width: 42px; height: 42px; }
+  :is(.sp-vgrid.n3, .sp-vgrid.n4, .sp-vgrid.n5, .sp-vgrid.n6) .sp-vote { padding: 11px 4px 8px; } :is(.sp-vgrid.n3, .sp-vgrid.n4, .sp-vgrid.n5, .sp-vgrid.n6) .sp-vote .av { width: 50px; height: 50px; font-size: 21px; }
+}

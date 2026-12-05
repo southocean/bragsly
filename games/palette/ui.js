@@ -112,7 +112,7 @@
       let fx = '', fd = 0;
       if (v.stage === 'reveal' && v.last && v.target != null) {
         const el = since(v, v.stageAgo), pts = ((v.last.per || {})[x.n] || [])[x.k];
-        if (x.i === v.target) fx += ' bull'; // a bullseye stands on top of the answer square, gold-ringed, from its own pop on (§0b, §5c: never before the frame)
+        if (x.i === v.target) fx += ' bull'; else if (x.i === v.target + COLS) fx += ' bm-below'; // a bullseye stands on top of the answer square, gold-ringed, from its own pop on (§0b, §5c: never before the frame)
         const pi = v.last.pops.findIndex(q => q.n === x.n && q.k === x.k);
         if (pts === 3 && pi >= 0) { fx += ' yay'; fd = popAt(v, pi) - el; } else if (!pts && x.k === 1) { fx += ' meh'; fd = T().POP_AT - el; }
       }
@@ -242,7 +242,7 @@
       if (!bm.mini && !bm.miniBack && end) { // no empty band at the bottom (§7): give the spare room back to the board, or let the rounds breathe
         const kids = [...end.children], used = kids.reduce((a, c) => a + c.offsetHeight, 0) + 7 * (kids.length - 1), spare = end.clientHeight - used - 7;
         bm.miniBack = true;
-        if (bm.miniOk && spare >= 84) { bm.mini = true; bm.miniH = spare - 28; ctx.render(); } // the mini box adds 12px padding and a 7px gap
+        if (bm.miniOk && !bm.miniNo && spare >= 84) { bm.mini = true; bm.miniH = spare - 28; ctx.render(); } // the mini box adds 12px padding and a 7px gap
         else if (spare > 12) { bm.fill = true; ctx.render(); }
       }
       return;
@@ -250,8 +250,9 @@
     if (bm.mini) {
       const mb = document.querySelector('.pk-ph.bm.over .bm-emini .bm-board'), over = ol.scrollHeight - ol.clientHeight;
       const hNow = mb ? mb.offsetHeight : 0, want = hNow - over - 6;
-      if (mb && want >= 56 && want < hNow) { bm.miniH = want; ctx.render(); return; }
-      bm.mini = false; ctx.render(); return;
+      const plate = mb && mb.parentElement ? mb.parentElement.clientWidth : 0;
+      if (mb && want >= 56 && want < hNow && want * 30 / 16 >= plate * 0.6) { bm.miniH = want; ctx.render(); return; }
+      bm.mini = false; if (mb && want * 30 / 16 < plate * 0.6) bm.miniNo = true; ctx.render(); return;
     }
     const li = ol.querySelector('li'); if (!li) return;
     const rh = li.offsetHeight + 4, fit = Math.max(1, Math.floor((ol.clientHeight + 4) / rh)), now = ol.children.length;
@@ -314,9 +315,9 @@
       '<ul><li><b>3</b> on the colour</li><li><b>2</b> inside the frame</li><li><b>1</b> touching it</li></ul></div>';
     return '<div class="pk-rules bm-rules">' + (ART_READY.cover ? '<img class="rules-cover" src="' + ART + 'scene.webp' + AV + '" alt="" onerror="this.remove()">' : '') + dia +
       '<p><b>Palette</b> · 3–10 players. 480 colours: hues run across, light to dark runs down.</p>' +
-      '<p><b>The Painter</b> (everyone takes turns) secretly picks one of 4 colours and gives a hint of <b>one word</b> (ice cream counts as one).</p>' +
+      '<p><b>The Painter</b> (everyone takes turns) secretly picks one of 4 colours and gives a hint of <b>one thing</b>: one word, or a compound like ice cream or traffic light.</p>' +
       '<p>No colour names in any language (not even rose, gold or cream), no letters, numbers or places on the board, no emoji, no hint used before.</p>' +
-      '<p>Everyone places a pawn. Then the Painter’s second hint, <b>up to two words</b>: a new hint, so no “lighter”, “darkest”, “up” or “close”, and a second pawn.</p>' +
+      '<p>Everyone places a pawn. Then the Painter’s second hint, <b>up to two words</b>: a new hint, so no “lighter”, “darkest”, “up” or “close”, and no pointing at anyone’s pawn, and a second pawn.</p>' +
       '<p>The Painter scores <b>1</b> per pawn inside the frame (2 with 3 players), 9 at most.</p>' +
       '<p>Everyone is the Painter twice (3–6 players) or once (7–10). Most points wins.</p></div>';
   }
@@ -384,11 +385,11 @@
       '<span class="bm-med">' + (MED[p.place - 1] || p.place) + '</span>' + pawnImg(p.pawn) + '<b>' + esc(p.name) + '</b><em>' + p.score + '</em></li>').join('');
     const st = story(v), hl = [];
     if (st.eye) hl.push('<li><span>Eagle eye</span><b>' + esc(st.eye.n) + '</b><small>' + st.eye.x + (st.eye.x === 1 ? ' bullseye' : ' bullseyes') + '</small></li>');
-    if (st.best) hl.push('<li><span>Best hint</span><b>' + esc(st.best.h.giver) + '</b><small>“' + esc(st.best.h.cues[0]) + '” · +' + st.best.gain + '</small></li>');
-    if (st.far) hl.push('<li class="far"><span>Lost at sea</span><b>' + esc(st.far.n) + '</b><small>' + st.far.d + ' squares off · “' + esc(st.far.h.cues[0]) + '”</small></li>');
+    if (st.best) hl.push('<li><span>Best hint</span><b>' + esc(st.best.h.giver) + '</b><small>“' + esc(st.best.h.cues[0]) + '”\u00a0· +' + st.best.gain + '</small></li>');
+    if (st.far) hl.push('<li class="far"><span>Lost at sea</span><b>' + esc(st.far.n) + '</b><small>' + st.far.d + ' squares off\u00a0· “' + esc(st.far.h.cues[0]) + '”</small></li>');
     // every round: the colour, the cues, who gave them, who came closest (tight space: the rest folds into one row)
     // the phone shows as many rounds as really fit (measured after drawing, see fitEnd); the rest fold behind one button
-    const fk = v.game + ':' + n + ':' + innerHeight; if (!tv && bm.fitKey !== fk) { bm.fitKey = fk; bm.fitRows = 99; bm.mini = n <= 5; bm.miniOk = n <= 5; bm.miniBack = false; bm.fill = false; bm.openTight = false; bm.miniH = 0; }
+    const fk = v.game + ':' + n + ':' + innerHeight; if (!tv && bm.fitKey !== fk) { bm.fitKey = fk; bm.fitRows = 99; bm.mini = n <= 5; bm.miniOk = n <= 5; bm.miniBack = false; bm.miniNo = false; bm.fill = false; bm.openTight = false; bm.miniH = 0; }
     const maxRows = tv ? 8 : bm.fitRows, many = !tv && v.hist.length > maxRows, fold = many && !bm.histOpen;
     const tvCut = tv && v.hist.length > maxRows ? v.hist.length - maxRows + 1 : 0;
     const shown = tv ? v.hist.slice(tvCut) : fold ? v.hist.slice(0, maxRows) : v.hist;
@@ -481,7 +482,7 @@
     if (a === 'bm-card') { bm.card = +el.dataset.n; K().sfx('flip', 0.5); ctx.render(); setTimeout(() => { const i = document.getElementById('bm-word'); if (i) i.focus(); }, 30); return; }
     if (a === 'bm-send') {
       const inp = document.getElementById('bm-word'), w = (inp ? inp.value : bm.word).trim(), k = v.stage === 'cue2' ? 1 : 0;
-      const err = B() && B().checkCue({ bm: { used: v.used || [] } }, w, k);
+      const err = B() && B().checkCue({ bm: { used: v.used || [] }, players: v.players }, w, k);
       if (err || (!k && bm.card == null)) { K().toast('⚠️ ' + esc(err || 'Pick a colour card')); K().sfx('nope', 0.5); if (inp && inp.animate) inp.animate([{ transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'none' }], { duration: 260 }); return; }
       K().sfx('gong', 0.5); ctx.send(k ? { type: 'cue', word: w } : { type: 'cue', card: bm.card, word: w });
     }

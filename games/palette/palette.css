@@ -439,3 +439,6 @@ svg.bm-pimg { overflow: visible; }
 .bm-seats.tv .bm-snm small { flex: none; max-width: 100%; }
 .bm-seats.tv .bm-gain { position: static; translate: none; font-size: 2vh; line-height: 1.1; padding: .1vh .8vh; }
 .bm-seats.tv:is(.n9, .n10) .bm-gain { font-size: 1.6vh; }
+/* ---------- Nam Int pass 3 ---------- */
+/* a pawn on the row under the answer reaches up into it: its hat draws above the answer plate */
+.bm-pawn.bm-below { z-index: 8; }

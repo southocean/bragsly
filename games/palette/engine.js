@@ -140,21 +140,27 @@
     // places and directions on the board, and numbers in words (a hint is never a coordinate)
     const PLACE = ['top', 'bottom', 'left', 'right', 'corner', 'corners', 'middle', 'centre', 'center', 'edge', 'edges', 'row', 'rows', 'column', 'columns', 'side', 'upper', 'lower',
       'above', 'below', 'up', 'down', 'north', 'south', 'east', 'west', 'under', 'beneath', 'near', 'nearby', 'close', 'closer', 'far', 'farther', 'further', 'next',
-      'neighbour', 'neighbor', 'neighbours', 'neighbors', 'opposite', 'beside', 'around', 'here', 'there'];
+      'neighbour', 'neighbor', 'neighbours', 'neighbors', 'opposite', 'beside', 'around', 'here', 'there',
+      'high', 'higher', 'highest', 'low', 'lowest', 'nearer', 'nearest', 'closest', 'furthest', 'farthest', 'uppermost', 'lowermost', 'topmost', 'bottommost', 'leftmost', 'rightmost',
+      'inside', 'outside', 'between', 'behind', 'beyond', 'toward', 'towards', 'across', 'diagonal', 'diagonally', 'mid', 'halfway', 'upward', 'upwards', 'downward', 'downwards'];
     // feedback on the first pawns (the Painter sees them: no hot and cold)
-    const FEEDBACK = ['yes', 'yeah', 'yep', 'no', 'nope', 'not', 'nah', 'same', 'again', 'wrong', 'correct', 'exactly', 'almost', 'nearly', 'oops', 'miss', 'missed'];
+    const FEEDBACK = ['yes', 'yeah', 'yep', 'no', 'nope', 'not', 'nah', 'same', 'again', 'wrong', 'correct', 'exactly', 'almost', 'nearly', 'oops', 'miss', 'missed',
+      'ja', 'nein', 'oui', 'non', 'nej', 'si', 'sí'];
+    const POINT = ['pawn', 'pawns'];   // hint 2 may not point at anyone's pawn (nor name a seated player)
     const NUMS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen',
-      'seventeen', 'eighteen', 'nineteen', 'twenty', 'thirty', 'first', 'second', 'third', 'fourth', 'fifth'];
-    // the honest word count: one word or one compound. A compound is two plain words ("fire engine"), a capitalised name ("New York", "Little Mermaid", "The Hulk"),
+      'seventeen', 'eighteen', 'nineteen', 'twenty', 'thirty', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth',
+      'eleventh', 'twelfth', 'thirteenth', 'fourteenth', 'fifteenth', 'sixteenth', 'seventeenth', 'eighteenth', 'nineteenth', 'twentieth', 'thirtieth'];
+    const ROMAN = x => x.length > 1 && /^(x{0,3})(ix|iv|v?i{0,3})$/.test(x);   // XIV, XV: a column number
+    // the honest word count: one word or one compound. A compound is two plain words ("fire engine"), a describing or place word in second place ("traffic light", "tank top"), capitals never count ("Dark Sea" is still two); a leading a/an/the is dropped ("the sea"),
     // "X and Y" ("salt and pepper"), or a common one that starts with a describing word or holds a colour name ("ice cream", "hot chocolate")
     const DESCR = ['very', 'dark', 'light', 'pale', 'deep', 'bright', 'soft', 'faded', 'dull', 'warm', 'cool', 'cold', 'hot', 'wet', 'dry', 'old', 'new', 'young', 'fresh',
       'dirty', 'rich', 'ripe', 'raw', 'burnt', 'rotten', 'little', 'big', 'small', 'tiny', 'huge', 'dusty', 'misty', 'muddy', 'rusty', 'sunny', 'stormy', 'really', 'quite', 'super', 'so', 'too'];
-    const TONE = ['very', 'dark', 'light', 'pale', 'deep', 'bright', 'soft', 'faded', 'dull', 'really', 'quite', 'super', 'so', 'too'];   // never start a name: "Dark Sea" is still two hints
     const SMALL = ['a', 'an', 'the', 'at', 'in', 'of', 'on', 'with', 'by', 'for', 'from', 'after', 'before', 'like', 'and', 'or', 'to', 'my', 'your', 'our', 'its', 'this', 'that'];
     const COMPOUNDS = ['ice cream', 'sour cream', 'whipped cream', 'clotted cream', 'cream cheese', 'cream soda', 'cream tea', 'sun cream', 'shaving cream', 'cream puff',
-      'hot chocolate', 'hot sauce', 'hot dog', 'dry ice', 'new moon', 'wet paint', 'new york', 'little mermaid', 'big ben', 'old trafford', 'big bird'];
+      'hot chocolate', 'hot sauce', 'hot dog', 'hot water', 'hot tub', 'dry ice', 'new moon', 'wet paint', 'new york', 'new zealand', 'new jersey', 'little mermaid', 'big ben',
+      'old trafford', 'big bird', 'old man', 'light bulb', 'top hat', 'middle east', 'far east', 'left bank', 'high tide', 'low tide', 'deep fryer', 'big wheel'];
+    const TAIL = ['top', 'tops', 'bottom', 'bottoms'];   // place words that are things in second place (tank top, bell bottoms)
     const isD = x => DESCR.indexOf(fold(x)) >= 0, isS = x => SMALL.indexOf(fold(x)) >= 0, plainW = x => !isD(x) && !isS(x);
-    const cap = x => /^\p{Lu}/u.test(x);
     const colourHit = x => {
       if (RED.indexOf(x) >= 0 || FOREIGN_F.has(x)) return 'name';
       if (REDX.indexOf(x) >= 0) return 'red';
@@ -167,17 +173,21 @@
     const raws = w => norm(w).replace(/['’]/g, '').split(/[\s,.;:!?"()\-–—/]+/).filter(Boolean);
     const toks = w => raws(w).map(x => x.toLowerCase());
     // a repeat is the same hint, give or take a plural (tomato = tomatoes)
-    const sameTok = (a, b) => a === b || a === b + 's' || b === a + 's' || a === b + 'es' || b === a + 'es';
+    const sameTok = (a, b) => a === b || a === b + 's' || b === a + 's' || a === b + 'es' || b === a + 'es' ||
+      (/y$/.test(b) && a === b.slice(0, -1) + 'ies') || (/y$/.test(a) && b === a.slice(0, -1) + 'ies');   // cherry = cherries
     const usedBefore = (used, t) => (used || []).some(u => { const v = String(u).split(' ').map(fold); return v.length === t.length && v.every((x, i) => sameTok(x, t[i])); });
     // the units of a hint: words, with compounds merged (a hyphenated word counts once); `skip` marks words inside a known compound (no colour check: ice cream)
     function units(w) {
       const ws = w.split(' ').filter(x => /\p{L}/u.test(x)), out = [], skip = new Set();
+      if (ws.length > 1 && ['a', 'an', 'the'].indexOf(fold(ws[0])) >= 0) ws.shift();   // "the sea", "a lemon" are one thing
       for (let i = 0; i < ws.length;) {
         const a = ws[i], b = ws[i + 1], c = ws[i + 2];
         if (b && COMPOUNDS.indexOf(fold(a + ' ' + b)) >= 0) { out.push(a + ' ' + b); skip.add(fold(a)); skip.add(fold(b)); i += 2; continue; }
         if (b && c && fold(b) === 'and' && plainW(a) && plainW(c)) { out.push(a + ' and ' + c); i += 3; continue; }
-        if (b && cap(a) && cap(b) && TONE.indexOf(fold(a)) < 0 && (!isS(a) || fold(a) === 'the') && !isS(b)) { out.push(a + ' ' + b); i += 2; continue; }
-        if (b && plainW(a) && plainW(b)) { out.push(a + ' ' + b); i += 2; continue; }
+        if (b && plainW(a) && (plainW(b) || (PLACE.indexOf(fold(a)) < 0 && (isD(b) || TAIL.indexOf(fold(b)) >= 0)))) { // traffic light, night light, tank top
+          if (isD(b) || TAIL.indexOf(fold(b)) >= 0) skip.add(fold(b));
+          out.push(a + ' ' + b); i += 2; continue;
+        }
         out.push(a); i += 1;
       }
       return { list: out, skip };
@@ -190,16 +200,19 @@
       if (!t.length) return 'Type a hint';
       if (w.length > 24) return 'That hint is too long';
       const u = units(w);
-      if (!k && u.list.length > 1) return 'Hint 1 is one word (ice cream counts as one)';
+      if (!k && u.list.length > 1) return 'Hint 1 is one thing: “sea”, not “dark sea”';
       if (k && u.list.length > 2) return 'Hint 2 is up to two words';
-      const i0 = t.findIndex(x => /\d/.test(x) || (x.length === 1 && (t.length === 1 || x !== 'a')) || NUMS.indexOf(x) >= 0);
+      const i0 = t.findIndex(x => /\d/.test(x) || (x.length === 1 && (t.length === 1 || x !== 'a')) || NUMS.indexOf(x) >= 0 || ROMAN(x));
       if (i0 >= 0) return 'No letters or numbers (“' + r[i0] + '”)';
-      const ip = t.findIndex(x => PLACE.indexOf(x) >= 0);
+      const ip = t.findIndex(x => PLACE.indexOf(x) >= 0 && !u.skip.has(x));
       if (ip >= 0) return 'No places or directions (“' + r[ip] + '”)';
       const ic = t.findIndex(x => COMPARE.indexOf(x) >= 0);
       if (ic >= 0) return 'No comparisons (“' + r[ic] + '”)';
       const ifb = t.findIndex(x => FEEDBACK.indexOf(x) >= 0);
       if (ifb >= 0) return 'A new hint, not feedback (“' + r[ifb] + '”)';
+      const seated = k && s.players ? s.players.map(p => fold(p.name).split(/\s+/)).filter(x => x[0]) : [];
+      const ipt = t.findIndex((x, i) => POINT.indexOf(x) >= 0 || seated.some(nm => nm.every((y, j) => t[i + j] === y)));
+      if (ipt >= 0) return 'No pointing at pawns (“' + r[ipt] + '”)';
       for (let i = 0; i < t.length; i++) {
         if (u.skip.has(t[i])) continue;
         const h = colourHit(t[i]); if (!h) continue;

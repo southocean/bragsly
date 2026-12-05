@@ -21,13 +21,13 @@ Brag hook: "Bullseye from a one-word hint".
 
 ## Hint rules (strict; checked on the phone and again in the engine)
 A false reject annoys a table more than a leak, so the lists never catch an ordinary English word.
-- **Word count, honestly:** hint 1 is one word or one compound; hint 2 is up to two (a describing word + a word or compound: "pale ice cream"). Compounds: two plain words ("fire engine", "swimming pool"), a capitalised name ("New York", "Little Mermaid"; never starting with dark/light/pale/deep/soft/faded/bright/very, so "Dark Sea" is two words), "X and Y" ("salt & pepper", & reads as and), and a short list of common ones that start with a describing word or hold a colour name ("ice cream", "sour cream", "hot chocolate", "hot dog", "dry ice"…). "dark sea" and "sea at night" are not compounds. Hyphenated words count once. At most 24 characters.
+- **Word count, honestly:** hint 1 is one word or one compound; hint 2 is up to two (a describing word + a word or compound: "pale ice cream"). A leading a/an/the is dropped ("the sea", "a lemon"); capitals never change the count ("Dark Sea" and "Wet Sand" are two). Compounds: two plain words ("fire engine", "swimming pool"), a describing word or top/bottom in second place ("traffic light", "night light", "tank top", "spinning top"), "X and Y" ("salt & pepper", & reads as and), and a short list of common ones that start with a describing word or hold a colour name ("ice cream", "sour cream", "hot chocolate", "hot water", "hot tub", "light bulb", "top hat", "old man", "New York", "Little Mermaid", "Middle East", "Far East", "Left Bank"…). The error says "Hint 1 is one thing: “sea”, not “dark sea”".. "dark sea" and "sea at night" are not compounds. Hyphenated words count once. At most 24 characters.
 - **No colour names:** basic English ones (red, orange, yellow, green, blue, purple, violet, pink, brown, black, white, grey/gray, cyan, teal, magenta, indigo, beige, turquoise, maroon, colour/color) and anything built on them of 4+ letters (blueberry, Greenland: "Built on a colour name (“Green…”)"); red only as red/reds/reddish/redder and red+ things (redhead, redwood, redcurrant, redneck…), so "reduce" passes; bluish, whitish. The common English colour names (crimson, scarlet, navy, azure, cobalt, gold, silver, bronze, cream, ivory, khaki, amber, mauve, ochre, sepia, taupe, tan, burgundy, rose…) and their -s/-y/-ish/-ed/-en forms ("goldfish" passes; "ice cream" passes as a compound). The basic colour words of French, German, Spanish, Italian, Dutch, Swedish, Danish, Norwegian, Polish and Portuguese, as whole words, matched without accents (grün = grun = gruen, blå = bla = blaa, rød = roed, żółty = zolty). Left out because they are English words: rot, wit, sort, viola, nero, lila.
-- **No emoji, no letters or numbers** (digits, a bare letter including "A", one…twenty, thirty, first…fifth).
-- **No places or directions:** top, bottom, left, right, corner, middle, centre, edge, row, column, side, upper, lower, above, below, up, down, north/south/east/west, under, beneath, near(by), close(r), far, next, neighbour, opposite, beside, around, here, there.
+- **No emoji, no letters or numbers** (digits, a bare letter including "A", one…twenty, thirty, first…thirtieth, Roman numerals like XIV).
+- **No places or directions:** top, bottom, left, right, corner, middle, centre, edge, row, column, side, upper, lower, above, below, up, down, north/south/east/west, under, beneath, near(by), close(r), far, next, neighbour, opposite, beside, around, here, there, high(er/est), low(est), nearer/nearest/closest, furthest, inside, outside, between, behind, beyond, toward(s), across, diagonal, mid, halfway, upward(s), topmost/rightmost/….
 - **No comparisons or superlatives:** lighter/darker/…/colder/hotter, than, more, less; lightest/darkest/…, most, least.
-- **Hint 2 is a new hint, not feedback:** no yes/no/nope/not/same/again/wrong/correct/exactly/almost/nearly/miss, and not just describing words ("dark" alone: "Add a thing: dark what?").
-- No hint already used this game, plurals included (tomatoes after tomato). The phone checks against the hints so far before sending.
+- **Hint 2 is a new hint, not feedback:** no yes/no/nope/not/same/again/wrong/correct/exactly/almost/nearly/miss (nor ja/nein/oui/non/nej/si), no pointing at anyone's pawn (a seated player's name, "pawn"; hat words like crown or wizard stay legal), and not just describing words ("dark" alone: "Add a thing: dark what?").
+- No hint already used this game, plurals included (tomatoes after tomato, cherries after cherry). The phone checks against the hints so far before sending.
 - Rejected words are quoted as typed.
 
 ## Options (lobby)
@@ -42,10 +42,11 @@ A false reject annoys a table more than a leak, so the lists never catch an ordi
 
 ## Screens
 - Phone seats: names shrink at 8+ players (the Rules button turns into a round "?" to give them room); the +N gain sits on the hat's left shoulder, the Painter's 🖌️ on the right.
+- A pawn on the row under the answer draws above the answer plate, so its hat shows.
 - Two pawns on a square stand side by side; three or more shrink and stand in two rows inside the square. The TV's +N gain sits between the name and the score. The lens labels stay above tall hats. The ghost doll stands on the picked square.
 - The Painter's wait slot says "Everyone is placing" (the ✓ on the seats are the count).
 - Rules sheet: a small studio scene (`scene.webp`), a 5 × 5 scoring diagram (the answer, the solid frame, the dashed ring, 3/2/1), then short rules.
-- End: the mini board comes back if there's room after it was dropped (no empty band); unfolding all rounds keeps the mascot and the top 3 when the list still fits, else hides them; the TV names each round's closest guess.
+- End: a mini board narrower than 60% of its plate is dropped, not squeezed; the mini board comes back if there's room after it was dropped (no empty band); unfolding all rounds keeps the mascot and the top 3 when the list still fits, else hides them; the TV names each round's closest guess.
 
 ## Theme and art
 - Kept (checked, neutral): the palette mascot with a red beret (think / clue / cheer), pawns `tophat`, `wizard`, `bobble`.

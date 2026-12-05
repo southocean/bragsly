@@ -43,7 +43,7 @@ ok('3–10 players; everyone gives cues twice at 3–6, once at 7–10 (or as se
   assert(/number/.test(G.act(s, gv, { type: 'cue', card: 0, word: 'F12' })));
   assert.strictEqual(G.checkCue(s, 'reduce', 0), null, 'reduce is not red');
   assert.strictEqual(G.checkCue(s, 'fire engine', 0), null, 'a two-word compound fits hint 1');
-  assert(/one word/.test(G.checkCue(s, 'dark sea', 0)), 'a describing word + noun is two words');
+  assert(/one thing/.test(G.checkCue(s, 'dark sea', 0)), 'a describing word + noun is two words');
   ['rouge', 'blå', 'Grün', 'crimson', 'navy', 'gold'].forEach(x => assert(/colour name/.test(G.checkCue(s, x, 0)), x));
   assert(/“Green…”/.test(G.checkCue(s, 'Greenland', 0)), 'shown as typed');
   assert(/emoji/.test(G.checkCue(s, '💙', 0))); assert(/letters or numbers/.test(G.checkCue(s, 'H', 0))); assert(/letters or numbers/.test(G.checkCue(s, 'fourteen', 0)));
@@ -52,14 +52,22 @@ ok('3–10 players; everyone gives cues twice at 3–6, once at 7–10 (or as se
   // pass 2: ordinary English words and real compounds pass (N3); the leaks are closed (N4)
   ['wit', 'sort', 'rot', 'viola', 'ice cream', 'New York', 'Little Mermaid', 'salt & pepper', 'hot chocolate', 'goldfish', 'reduce'].forEach(x => assert.strictEqual(G.checkCue(s, x, 0), null, x));
   ['rose', 'bluish', 'redhead', 'redwood', 'redcurrant', 'grun', 'blaa', 'bla', 'roed', 'zolty', 'gruen', 'żółty'].forEach(x => assert(/colour name/.test(G.checkCue(s, x, 0)), x));
-  assert(/letters/.test(G.checkCue(s, 'A', 0)), 'a bare row letter'); assert(/one word/.test(G.checkCue(s, 'Dark Sea', 0)), 'capitals do not make a describing word a name');
+  assert(/letters/.test(G.checkCue(s, 'A', 0)), 'a bare row letter'); assert(/one thing/.test(G.checkCue(s, 'Dark Sea', 0)) && /one thing/.test(G.checkCue(s, 'Wet Sand', 0)), 'capitals do not make a describing word a name');
   // hint 2: no directions, no feedback, no lone describing word (N1)
   ['up', 'down', 'north', 'beneath', 'nearby', 'close', 'far', 'next door', 'opposite'].forEach(x => assert(/directions/.test(G.checkCue(s, x, 1)), x));
   ['yes', 'no', 'nope', 'not sea', 'same', 'again'].forEach(x => assert(/feedback/.test(G.checkCue(s, x, 1)), x));
   ['dark', 'pale', 'light', 'very dark', 'hot'].forEach(x => assert(/Add a thing/.test(G.checkCue(s, x, 1)), x));
   assert.strictEqual(G.checkCue(s, 'pale ice cream', 1), null);
+  // pass 3: everyday compounds are one thing; more places, numbers and foreign yes/no; hint 2 may not point at a seated player or a pawn
+  ['traffic light', 'night light', 'light bulb', 'hot water', 'hot tub', 'old man', 'the sea', 'a lemon', 'top hat', 'tank top', 'spinning top', 'Middle East', 'Left Bank'].forEach(x => assert.strictEqual(G.checkCue(s, x, 0), null, x));
+  ['higher', 'nearest', 'closest', 'inside', 'between', 'behind', 'towards', 'diagonal', 'halfway', 'topmost'].forEach(x => assert(/directions/.test(G.checkCue(s, x, 1)), x));
+  ['sixth', 'tenth', 'XIV', 'XV'].forEach(x => assert(/numbers/.test(G.checkCue(s, x, 1)), x));
+  ['ja', 'nein', 'oui', 'non', 'nej'].forEach(x => assert(/feedback/.test(G.checkCue(s, x, 1)), x));
+  { const t = { bm: { used: [] }, players: [{ name: 'Lukas' }, { name: 'Anna Maria' }] };
+    ['Lukas', 'like Lukas', 'Lukas hat', 'anna maria', 'pawn'].forEach(x => assert(/pointing at pawns/.test(G.checkCue(t, x, 1)), x));
+    assert.strictEqual(G.checkCue(t, 'Lukas', 0), null, 'only hint 2 is checked for names'); assert.strictEqual(G.checkCue(t, 'bowler hat', 1), null, 'hat words stay legal'); }
   act(s, gv, { type: 'cue', card: 2, word: 'lime' }); assert.strictEqual(s.bm.stage, 'guess1'); assert.strictEqual(s.bm.target, s.bm.cards[2]);
-  assert(/comparison/.test(G.checkCue(s, 'lighter lime', 1))); assert(/comparison/.test(G.checkCue(s, 'more lime', 1))); assert(/already used/.test(G.checkCue(s, 'Lime', 1))); assert(/already used/.test(G.checkCue(s, 'limes', 1)), 'a plural is a repeat'); assert.strictEqual(G.checkCue(s, 'pale lime', 1), null); }
+  assert(/comparison/.test(G.checkCue(s, 'lighter lime', 1))); assert(/comparison/.test(G.checkCue(s, 'more lime', 1))); assert(/already used/.test(G.checkCue(s, 'Lime', 1))); assert(/already used/.test(G.checkCue(s, 'limes', 1)), 'a plural is a repeat'); assert(/already used/.test(G.checkCue({ bm: { used: ['cherry'] } }, 'cherries', 0)), 'cherry = cherries'); assert.strictEqual(G.checkCue(s, 'pale lime', 1), null); }
 ok('only the Painter; a card must be picked; one word, then up to two; no colour names (any language), emoji, letters, numbers, places, comparisons or repeats');
 
 // secrecy and placing

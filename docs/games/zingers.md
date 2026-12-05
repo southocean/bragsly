@@ -48,7 +48,7 @@ sim `test/zingers-sim.js`, scenes `test/scenes/zingers.js` (recording scene `cgr
 - **Prompt mix (Nam Int pass 1):** no more than 8% "The worst…" / "What the…" frames (26 of 326); the rest are fake
   headlines, fake products and slogans, finish-the-sentence, translate-into-honest-English, scene setups and lists.
   Running gags (snacks, socks, cheese, tax, group chat, geese, naps) are capped at a few mentions across bot and stock
-  lines, since 🎲 hands those lines to players. UK-only references kept to a couple (Westlife).
+  lines, since 🎲 hands those lines to players. UK-only references kept to a couple (Westlife). Pass 2 cut the remaining repeats (no answer appears twice, soup/landlord/ex/ironing/bingo down to two or three mentions each) and varied the openers: headlines come from the front page, the science pages, the local paper, a push alert, the village newsletter, the news ticker; only two prompts still open with "Finish this:".
 - **Demo seats:** Sofia (the phone), Lukas, Erik, Amara, Mateo, Chloé; at 10 also Jonas, Priya, Luca, Ingrid.
 
 ## Art
@@ -81,3 +81,13 @@ sim `test/zingers-sim.js`, scenes `test/scenes/zingers.js` (recording scene `cgr
   edge, each row stacked above the next so the crowned card's glow never covers a pill or a rose count.
 - On the big screen a Bravo lands as a splash over the duel, holds through the loser's unmasking, then settles on the meter.
 - ✓ ticks sit on their own avatar, 8 px clear of the next face; the end title keeps 8 px from the host's crown hand.
+
+## Layout rules from Nam Int pass 2
+- The crowned finale card wears a big crown at its top centre (38 px on the phone, 28 px at 9–10 answers, 6.4vh on the TV);
+  if it is your own card it drops the grey for full ink once the gold lands.
+- When two players share an initial, their avatars show two letters, the first where the names differ (Lukas "Lk", Luca "Lc").
+- The ✓ sits on the avatar's lower-right edge, past the letter.
+- The "Finale roses" highlight is dropped when it only repeats the Zinger of the night card.
+- The phone end grows (`.cg-end.roomy`: taller rows, a bigger zinger) when there is room, and the block centres.
+- The TV clock sits on a dark plate; the TV finale grid centres its last row (2/3/4/5 to a row); the TV Bravo is rose red
+  with cream letters over a burst of rays and petals.

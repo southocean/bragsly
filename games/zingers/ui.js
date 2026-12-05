@@ -47,11 +47,31 @@
   const qcard = (text, chip, key, tv) => '<div class="cg-qcard' + (tv ? ' tv' : '') + '" data-key="' + key + '">' + (chip ? '<em class="cg-qchip">' + chip + '</em>' : '') + '<p>' + esc(text) + '</p></div>';
   // the bottom row of a phone screen: its content in the middle, a free corner on the right for the react button
   const foot = (inner, cls) => '<div class="cg-foot' + (cls ? ' ' + cls : '') + '"><i class="cg-fsp"></i><div class="cg-fc">' + (inner || '') + '</div><i class="fab-spot"></i></div>';
+  // an avatar; when two players share an initial, both show two letters (the first one where their names differ)
+  let AVK = '', AV2 = {};
+  function av(n, cls) {
+    const h = K().av(n, cls), two = AV2[n];
+    return two ? h.replace(/>[^<>]*<\/span>$/, '><small class="cg-av2">' + esc(two) + '</small></span>') : h;
+  }
+  function avNames(v) {
+    const names = (v.players || []).map(p => p.name), key = names.join('|');
+    if (key === AVK) return; AVK = key; AV2 = {};
+    const up = n => Array.from(String(n)).map(c => c.toUpperCase()), groups = {};
+    names.forEach(n => { const f = up(n)[0]; (groups[f] = groups[f] || []).push(n); });
+    Object.values(groups).filter(g => g.length > 1).forEach(g => {
+      g.forEach(n => {
+        const me = up(n); let i = 1;
+        while (i < me.length && g.every(o => o === n || up(o)[i] === me[i])) i++;
+        AV2[n] = me[0] + (Array.from(String(n))[i] || '').toLowerCase();
+      });
+    });
+  }
+
   // who still has to act: everyone's face, ✓ when done
   function faces(v, tv, list, doneOf) {
     const l = list || v.players.filter(p => !p.gone).map(p => p.name);
     const isDone = doneOf || (n => v.beat || (v.players.find(p => p.name === n) || {}).done);
-    return '<div class="cg-faces n' + l.length + (tv ? ' tv' : '') + '">' + l.map(n => '<span class="cg-face' + (isDone(n) ? ' ok' : '') + (n === v.me ? ' me' : '') + '">' + K().av(n, 'md') + '<b>' + esc(n) + '</b>' + (isDone(n) ? '<i class="cg-tick">✓</i>' : '') + '</span>').join('') + '</div>';
+    return '<div class="cg-faces n' + l.length + (tv ? ' tv' : '') + '">' + l.map(n => '<span class="cg-face' + (isDone(n) ? ' ok' : '') + (n === v.me ? ' me' : '') + '"><span class="cg-fav">' + av(n, 'md') + (isDone(n) ? '<i class="cg-tick">✓</i>' : '') + '</span><b>' + esc(n) + '</b></span>').join('') + '</div>';
   }
 
   /* ---------- write ---------- */
@@ -71,7 +91,7 @@
     const me = meOf(v), mine = (v.mine || []).map(x => ({ text: x.text, ans: x.ans || cg.sent[sk(v, x.p)] })).filter(x => x.ans);
     const left = v.players.filter(p => !p.gone && !p.done).length;
     return '<div class="cg-wwait">' + (me && mine.length ? '<div class="cg-mine"><h4>Your answers</h4>' + mine.map(x => '<p><small>' + esc(x.text) + '</small><b>' + esc(x.ans) + '</b></p>').join('') + '</div>' : '') +
-      (v.beat || !left ? '' : '<h4 class="cg-fh">Who’s done?</h4>') + foot(faces(v)) + '</div>';
+      '<h4 class="cg-fh' + (v.beat || !left ? ' gone' : '') + '">Who’s done?</h4>' + foot(faces(v)) + '</div>';
   }
 
   /* ---------- the head-to-head ---------- */
@@ -92,9 +112,9 @@
       '<i class="cg-tom" style="--x:' + [93, 7, 94, 88, 6, 80][j] + '%;--y:' + [30, 80, 72, 8, 52, 92][j] + '%;--r:' + [-20, 25, -8, 40, 12, -35][j] + 'deg;' + dl(t.splatAt + j * 130 - el) + '">' + img('vote-tomato') + '</i>').join('');
     if (win) h += '<i class="cg-glow" style="' + dl(t.winnerAt - el) + '"></i><i class="cg-crown" style="' + dl(t.winnerAt + 150 - el) + '">👑</i>';
     const mine = r.seq.map((x, i) => ({ who: x.who, d: x.d, at: ST().VOTE_LEAD + i * ST().VOTE_STEP })).filter(x => x.d === d);
-    h += '<span class="cg-roses">' + mine.map(x => '<i class="cg-rose" style="' + dl(x.at - el) + '">' + img('vote-rose') + K().av(x.who, tv ? 'sm' : 'xs') + '</i>').join('') + '</span>';
+    h += '<span class="cg-roses">' + mine.map(x => '<i class="cg-rose" style="' + dl(x.at - el) + '">' + img('vote-rose') + av(x.who, tv ? 'sm' : 'xs') + '</i>').join('') + '</span>';
     const at = r.jinx ? t.loserAt : win ? t.winnerAt : r.win < 0 ? t.winnerAt : t.loserAt;
-    h += '<span class="cg-by' + (win ? ' win' : '') + '" style="' + dl(at - el) + '">' + K().av(r.authors[d], tv ? 'md' : 'sm') + '<b>' + who(v, r.authors[d]) + '</b><em>' + (r.pts[d] ? '+' + fmt(r.pts[d]) : '0') + '</em></span>';
+    h += '<span class="cg-by' + (win ? ' win' : '') + '" style="' + dl(at - el) + '">' + av(r.authors[d], tv ? 'md' : 'sm') + '<b>' + who(v, r.authors[d]) + '</b><em>' + (r.pts[d] ? '+' + fmt(r.pts[d]) : '0') + '</em></span>';
     return h + '</span>';
   }
   // between the bubbles: the VS splash; in the show the laugh meter fills from both sides as the votes land, and the banner
@@ -107,6 +127,7 @@
     const wat = r.jinx ? 500 : t.splatAt + 150, sat = (r.jinx ? ST().JINX_AT : tv && r.sweep ? t.winnerAt : t.loserAt) - 350; // the big screen holds the Bravo splash through the loser's unmasking
     return '<div class="cg-mid show" data-key="' + k + '" data-keep="' + k + '">' + vs +
       (r.jinx ? '' : '<span class="cg-meter">' + seg(0).join('') + '<b class="cg-mgap"></b>' + seg(1).reverse().join('') + '</span>') +
+      (word && tv && r.sweep ? '<i class="cg-burst" style="animation-delay:' + Math.round(wat - el) + 'ms,' + Math.round(sat - el) + 'ms"></i>' : '') +
       (word ? '<b class="cg-banner' + (r.jinx ? ' jinx' : r.sweep ? ' sweep' : ' tie') + '" style="animation-delay:' + Math.round(wat - el) + 'ms,' + Math.round(sat - el) + 'ms">' + word + (r.sweep ? '<small>+' + fmt(v.pts.sweep[v.round]) + '</small>' : r.jinx ? '<small>no points</small>' : '') + '</b>' : '') + '</div>';
   }
   function matchHTML(v, tv) {
@@ -130,7 +151,7 @@
       '<h3>' + (v.round === 2 ? 'Before the finale' : 'After round ' + v.round) + '</h3><ol>' + now.map((p, i) => {
         const o = old.indexOf(p), pos = now.findIndex(q => q.score === p.score) + 1, up = fresh ? 0 : old.findIndex(q => q.before === p.before) + 1 - pos;
         return '<li class="' + (p.name === v.me ? 'me' : '') + (pos === 1 && p.score > 0 ? ' lead' : '') + '" style="--i:' + i + ';--dy:' + (o - i) + ';' + dl(SLIDE - el) + '">' +
-          '<span class="cg-bpos">' + pos + '</span>' + K().av(p.name, tv ? 'md' : 'sm') + '<b class="cg-bname">' + esc(p.name) + (tv && pos === 1 && p.score > 0 ? ' 👑' : '') + '</b>' +
+          '<span class="cg-bpos">' + pos + '</span>' + av(p.name, tv ? 'md' : 'sm') + '<b class="cg-bname">' + esc(p.name) + (tv && pos === 1 && p.score > 0 ? ' 👑' : '') + '</b>' +
           (up ? '<i class="cg-bmove ' + (up > 0 ? 'up' : 'dn') + '" style="' + dl(SLIDE + 800 - el) + '">' + (up > 0 ? '▲' : '▼') + Math.abs(up) + '</i>' : '') +
           (p.gain ? '<i class="cg-bgain" style="' + dl(600 + o * 120 - el) + '">+' + fmt(p.gain) + '</i>' : '') +
           '<em class="cg-btot"><span class="o" style="' + dl(1500 - el) + '">' + fmt(p.before) + '</span><span class="n" style="' + dl(1500 - el) + '">' + fmt(p.score) + '</span></em></li>';
@@ -150,7 +171,7 @@
         fx = '<span class="cg-fx" data-key="' + k + '" data-keep="' + k + '">' + '<i class="cg-fveil" style="' + dl(at - el) + '"></i>' +
           (x.top ? '<i class="cg-glow" style="' + dl(at + 900 - el) + '"></i><i class="cg-crown" style="' + dl(at + 1000 - el) + '">👑</i>' : '') +
           '<b class="cg-fcnt' + (x.roses ? '' : ' zero') + '" style="' + dl(at + 250 - el) + '">' + img('vote-rose') + '×' + x.roses + '</b>' +
-          '<span class="cg-by' + (x.top ? ' win' : '') + '" style="' + dl(at + 650 - el) + '">' + K().av(x.who, tv ? 'md' : 'xs') + '<b>' + who(v, x.who) + '</b><em>' + (x.pts ? '+' + fmt(x.pts) : '0') + '</em></span></span>';
+          '<span class="cg-by' + (x.top ? ' win' : '') + '" style="' + dl(at + 650 - el) + '">' + av(x.who, tv ? 'md' : 'xs') + '<b>' + who(v, x.who) + '</b><em>' + (x.pts ? '+' + fmt(x.pts) : '0') + '</em></span></span>';
       }
       return '<' + tag + ' class="cg-fans' + (on ? ' on' : '') + (a.mine && !tv ? ' mine' : '') + (tap ? ' can' : '') + '" data-key="fa' + a.i + '"' + (tap ? ' data-act="cg-rose" data-i="' + a.i + '"' : '') + '>' + gold +
         '<span class="cg-ftxt">' + esc(a.text) + '</span>' + (a.mine && !tv ? '<em class="cg-minetag">Yours</em>' : a.auto ? '<em class="cg-auto">⏰</em>' : a.dice ? '<em class="cg-auto">🎲</em>' : '') +
@@ -175,7 +196,7 @@
 
   /* ---------- phone ---------- */
   function phone(v, ctx) {
-    cg.render = ctx.render;
+    cg.render = ctx.render; avNames(v);
     if (v.phase === 'over') { setTimeout(() => (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => fitEnd(v)), 0); return '<section class="pk-ph cg over' + (ARTON.bg ? ' artbg' : '') + '">' + endHTML(v, false) + '<div class="pk-act"><div class="pk-turn cg-endbar">' + K().backBtn(v, v.receivedAt || Date.now(), true, 'Back to room') + '</div></div></section>'; }
     armAuto(v);
     if (v.stage === 'write') setTimeout(() => { const ta = document.getElementById('cg-ans'); if (ta && document.activeElement !== ta && ta.value !== cg.draft) ta.value = cg.draft; }, 0);
@@ -236,7 +257,9 @@
     if (!box || getComputedStyle(end).display !== 'flex' || (cg.endFit && cg.endFit.k === k && cg.endFit.done)) return; // measure only once the game's CSS is in
     const over = () => box.offsetTop + box.offsetHeight > (act ? act.getBoundingClientRect().top : innerHeight) - end.getBoundingClientRect().top - 6 || end.scrollHeight > end.clientHeight + 1 || (sc && sc.scrollHeight > sc.clientHeight + 1);
     let lvl = fitLvl(k);
-    if (lvl < 1 && over()) { lvl = 1; end.classList.add('tight'); }
+    const spare = () => (act ? act.getBoundingClientRect().top : innerHeight) - end.getBoundingClientRect().top - (box.offsetTop + box.offsetHeight);
+    if (lvl === 0 && spare() > 60) { end.classList.add('roomy'); if (over()) end.classList.remove('roomy'); else lvl = -1; }
+    if (lvl < 1 && over()) { lvl = 1; end.classList.remove('roomy'); end.classList.add('tight'); }
     if (lvl < 2 && over()) { lvl = 2; box.classList.add('fold'); }
     cg.endFit = { k, lvl, done: true };
   }
@@ -279,6 +302,7 @@
     return '<div class="cg-host" data-key="' + k + '" data-keep="' + k + '">' + '<span class="cg-hbase" style="' + dl(at - el) + '">' + hostArt('talk') + '</span><span class="cg-hpose" style="' + dl(at - el) + '">' + hostArt(pose) + '</span></div>';
   }
   function tvHTML(v) {
+    avNames(v);
     if (v.phase === 'over') return '<main class="cg-tv over">' + bg() + endHTML(v, true) + '</main>';
     const st = v.stage, A = K();
     const lab = { write: 'At zero: we answer for you', vote: 'At zero: votes lock', fvote: 'At zero: roses lock' }[st];
@@ -312,19 +336,20 @@
     const names = W.map(x => who(v, x)), title = !names.length ? 'Curtain!' : names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] + ' share the spotlight!'
       : W[0] === v.me ? 'You steal the show!' : names[0] + ' steals the show!';
     const R0 = 1300, RS = 320, rows = '<ol class="cg-rank' + (n > 6 ? ' two' : '') + '" style="--rows:' + Math.ceil(n / 2) + '">' + ranked.map((p, i) => '<li class="' + (p.place === 1 ? 'first' : '') + (p.name === v.me ? ' me' : '') + '" style="' + dl(R0 + (n - 1 - i) * RS - el) + '">' +
-      '<span class="cg-rpos">' + (['🥇', '🥈', '🥉'][p.place - 1] || p.place) + '</span>' + K().av(p.name, tv ? 'md' : 'sm') + '<b>' + esc(p.name) + '</b><em>' + fmt(p.score) + '</em></li>').join('') + '</ol>';
+      '<span class="cg-rpos">' + (['🥇', '🥈', '🥉'][p.place - 1] || p.place) + '</span>' + av(p.name, tv ? 'md' : 'sm') + '<b>' + esc(p.name) + '</b><em>' + fmt(p.score) + '</em></li>').join('') + '</ol>';
     const after = R0 + n * RS + 300;
-    const best = sto.best ? '<div class="cg-best" style="' + dl(after - el) + '"><h4>Zinger of the night</h4><small>' + esc(sto.best.q) + '</small><p>“' + esc(sto.best.text) + '”</p><span>' + K().av(sto.best.name, 'xs') + '<b>' + esc(sto.best.name) + '</b> · ' + sto.best.votes + (sto.best.final ? (sto.best.votes === 1 ? ' rose' : ' roses') : (sto.best.votes === 1 ? ' vote' : ' votes')) + (sto.best.sweep ? ' · 💐 Bravo' : '') + '</span></div>' : '';
+    const best = sto.best ? '<div class="cg-best" style="' + dl(after - el) + '"><h4>Zinger of the night</h4><small>' + esc(sto.best.q) + '</small><p>“' + esc(sto.best.text) + '”</p><span>' + av(sto.best.name, 'xs') + '<b>' + esc(sto.best.name) + '</b> · ' + sto.best.votes + (sto.best.final ? (sto.best.votes === 1 ? ' rose' : ' roses') : (sto.best.votes === 1 ? ' vote' : ' votes')) + (sto.best.sweep ? ' · 💐 Bravo' : '') + '</span></div>' : '';
     const hl = [];
     if (sto.sweeps) hl.push('<li><span>💐 Most bravos</span><b>' + sto.sweeps.l.map(esc).join(', ') + '</b><small>' + sto.sweeps.n + '×</small></li>');
     if (sto.tomato) hl.push('<li class="tom"><span>' + img('vote-tomato') + ' Most tomatoes</span><b>' + sto.tomato.l.map(esc).join(', ') + '</b><small>' + sto.tomato.n + (sto.tomato.n === 1 ? ' tomato' : ' tomatoes') + '</small></li>');
-    if (sto.roses) hl.push('<li><span>' + img('vote-rose') + ' Finale roses</span><b>' + sto.roses.l.map(esc).join(', ') + '</b><small>' + sto.roses.n + (sto.roses.n === 1 ? ' rose' : ' roses') + '</small></li>');
+    const dupe = sto.roses && sto.best && sto.best.final && sto.roses.l.length === 1 && sto.roses.l[0] === sto.best.name && sto.roses.n === sto.best.votes;
+    if (sto.roses && !dupe) hl.push('<li><span>' + img('vote-rose') + ' Finale roses</span><b>' + sto.roses.l.map(esc).join(', ') + '</b><small>' + sto.roses.n + (sto.roses.n === 1 ? ' rose' : ' roses') + '</small></li>');
     // the phone lists the highlights open and folds them into one row only when the end would not fit one screen (fitEnd); the big screen lists them
     const hlH = !hl.length ? '' : tv ? '<ul class="cg-hl" style="' + dl(after + 500 - el) + '">' + hl.join('') + '</ul>'
       : '<div class="cg-hlbox' + (fitLvl('cgend' + v.game) > 1 ? ' fold' : '') + '" style="' + dl(after + 500 - el) + '"><button class="cg-hlbtn" data-act="cg-hl">✨ Tonight’s highlights <i>▾</i></button><ul class="cg-hl">' + hl.join('') + '</ul></div>';
     const sub = v.why === 'host' ? 'The host closed the show early' : v.why === 'empty' ? 'Everyone else went home' : '';
     const head = '<div class="cg-endhead"><span class="cg-endart"><i class="cg-rays"></i>' + img('trophy', 'cg-trophy') + hostArt('crown', 'cg-ecrown') + '</span><div><h2>' + title + '</h2>' + (sub ? '<p class="cg-endsub">' + sub + '</p>' : '') + '</div>' + (tv ? '' : '<i class="fab-spot end-ok"></i>') + '</div>';
-    const wrap = '<div class="cg-end' + (tv ? ' tv' : fitLvl(k) ? ' tight' : '') + '" data-key="' + k + '" data-keep="' + k + '" style="--el:' + Math.round(el) + 'ms">';
+    const wrap = '<div class="cg-end' + (tv ? ' tv' : fitLvl(k) > 0 ? ' tight' : fitLvl(k) < 0 ? ' roomy' : '') + '" data-key="' + k + '" data-keep="' + k + '" style="--el:' + Math.round(el) + 'ms">';
     if (tv) return wrap + '<div class="cg-endl">' + head + rows + '</div><div class="cg-endr">' + best + hlH + '</div></div>';
     return wrap + head + rows + best + hlH + '</div>';
   }

@@ -526,28 +526,28 @@ body.cg-kb .pk-ph.cg .cg-count { font-size: 13px; color: rgba(42, 21, 48, .6); }
 @keyframes cgSettleBig { from { scale: 1; top: var(--cg-bt0); left: 50%; --cg-sm: 1; } to { scale: .5; top: var(--cg-bt1); left: var(--cg-bl1); --cg-sm: 0; } }
 .cg-match.tv .cg-banner.sweep { font-size: 11vh; padding: 1.6vh 6vh 2vh; border-radius: 3vh; --cg-bt1: calc(100% + 3.4vh); --cg-bl1: 50%; animation: cgStamp .5s cubic-bezier(.2, .9, .3, 1.4) both, cgSettleBig .45s ease both; box-shadow: 0 .8vh 0 #8a4a00, 0 0 8vh rgba(255, 211, 107, .9); }
 .cg-match.tv .cg-banner.sweep small { font-size: calc(3.6vh * var(--cg-sm, 1)); }
-/* 2: at 650 the 10-answer reveal keeps its author pills on the card's bottom edge, under the text */
+/* 2: the 10-answer reveal keeps its author pills on the card's bottom edge, under the text (every phone height) */
+.pk-ph.cg .st-fshow .cg-fgrid.n9 .cg-fans, .pk-ph.cg .st-fshow .cg-fgrid.n10 .cg-fans { padding: 15px 6px 16px; }
+.pk-ph.cg .st-fshow .cg-fgrid.n9 .cg-by .av, .pk-ph.cg .st-fshow .cg-fgrid.n10 .cg-by .av { width: 18px; height: 18px; font-size: 10px; }
+.pk-ph.cg .st-fshow .cg-fgrid.n9 .cg-by, .pk-ph.cg .st-fshow .cg-fgrid.n10 .cg-by { padding-top: 1px; padding-bottom: 1px; }
+.pk-ph.cg .st-fshow .cg-fgrid.n9, .pk-ph.cg .st-fshow .cg-fgrid.n10 { gap: 9px 8px; padding-top: 11px; padding-bottom: 13px; grid-auto-rows: auto; }
+.pk-ph.cg .st-fshow .cg-fgrid.n9 .cg-crown, .pk-ph.cg .st-fshow .cg-fgrid.n10 .cg-crown { top: 1px; bottom: auto; }
+/* each row sits above the next, so its author pills stay on top of the next row's glow */
+.pk-ph.cg .st-fshow .cg-fgrid.n9 .cg-fans:nth-child(1), .pk-ph.cg .st-fshow .cg-fgrid.n10 .cg-fans:nth-child(1) { z-index: 11; }
+.pk-ph.cg .st-fshow .cg-fgrid.n9 .cg-fans:nth-child(2), .pk-ph.cg .st-fshow .cg-fgrid.n10 .cg-fans:nth-child(2) { z-index: 10; }
+.pk-ph.cg .st-fshow .cg-fgrid.n9 .cg-fans:nth-child(3), .pk-ph.cg .st-fshow .cg-fgrid.n10 .cg-fans:nth-child(3) { z-index: 9; }
+.pk-ph.cg .st-fshow .cg-fgrid.n9 .cg-fans:nth-child(4), .pk-ph.cg .st-fshow .cg-fgrid.n10 .cg-fans:nth-child(4) { z-index: 8; }
+.pk-ph.cg .st-fshow .cg-fgrid.n9 .cg-fans:nth-child(5), .pk-ph.cg .st-fshow .cg-fgrid.n10 .cg-fans:nth-child(5) { z-index: 7; }
+.pk-ph.cg .st-fshow .cg-fgrid.n9 .cg-fans:nth-child(6), .pk-ph.cg .st-fshow .cg-fgrid.n10 .cg-fans:nth-child(6) { z-index: 6; }
+.pk-ph.cg .st-fshow .cg-fgrid.n9 .cg-fans:nth-child(7), .pk-ph.cg .st-fshow .cg-fgrid.n10 .cg-fans:nth-child(7) { z-index: 5; }
+.pk-ph.cg .st-fshow .cg-fgrid.n9 .cg-fans:nth-child(8), .pk-ph.cg .st-fshow .cg-fgrid.n10 .cg-fans:nth-child(8) { z-index: 4; }
+.pk-ph.cg .st-fshow .cg-fgrid.n9 .cg-fans:nth-child(9), .pk-ph.cg .st-fshow .cg-fgrid.n10 .cg-fans:nth-child(9) { z-index: 3; }
+.pk-ph.cg .st-fshow .cg-fgrid.n9 .cg-fans:nth-child(10), .pk-ph.cg .st-fshow .cg-fgrid.n10 .cg-fans:nth-child(10) { z-index: 2; }
+.pk-ph.cg .st-fshow .cg-fgrid.n9 .cg-fans:has(.cg-crown), .pk-ph.cg .st-fshow .cg-fgrid.n10 .cg-fans:has(.cg-crown) { z-index: 1; } /* its glow goes under its neighbours */
+.pk-ph.cg .st-fshow .cg-fgrid.n9 .cg-fcnt, .pk-ph.cg .st-fshow .cg-fgrid.n10 .cg-fcnt { top: -11px; font-size: 12px; } .pk-ph.cg .st-fshow .cg-fgrid.n9 .cg-fcnt img, .pk-ph.cg .st-fshow .cg-fgrid.n10 .cg-fcnt img { width: 18px; height: 18px; }
+.pk-ph.cg .st-fshow .cg-fgrid.n9 .cg-by, .pk-ph.cg .st-fshow .cg-fgrid.n10 .cg-by { top: auto; bottom: -9px; right: 4px; }
 /* 4: the 10-answer finale vote fits one screen at 650 */
 @media (max-height: 720px) {
-  .pk-ph.cg .st-fshow .cg-fgrid.n9 .cg-fans, .pk-ph.cg .st-fshow .cg-fgrid.n10 .cg-fans { padding: 15px 6px 16px; }
-  .pk-ph.cg .st-fshow .cg-fgrid.n9 .cg-by .av, .pk-ph.cg .st-fshow .cg-fgrid.n10 .cg-by .av { width: 18px; height: 18px; font-size: 10px; }
-  .pk-ph.cg .st-fshow .cg-fgrid.n9 .cg-by, .pk-ph.cg .st-fshow .cg-fgrid.n10 .cg-by { padding-top: 1px; padding-bottom: 1px; }
-  .pk-ph.cg .st-fshow .cg-fgrid.n9, .pk-ph.cg .st-fshow .cg-fgrid.n10 { gap: 9px 8px; padding-top: 11px; padding-bottom: 13px; grid-auto-rows: auto; }
-  .pk-ph.cg .st-fshow .cg-fgrid.n9 .cg-crown, .pk-ph.cg .st-fshow .cg-fgrid.n10 .cg-crown { top: 1px; bottom: auto; }
-  /* each row sits above the next, so its author pills stay on top of the next row's glow */
-  .pk-ph.cg .st-fshow .cg-fgrid.n9 .cg-fans:nth-child(1), .pk-ph.cg .st-fshow .cg-fgrid.n10 .cg-fans:nth-child(1) { z-index: 11; }
-  .pk-ph.cg .st-fshow .cg-fgrid.n9 .cg-fans:nth-child(2), .pk-ph.cg .st-fshow .cg-fgrid.n10 .cg-fans:nth-child(2) { z-index: 10; }
-  .pk-ph.cg .st-fshow .cg-fgrid.n9 .cg-fans:nth-child(3), .pk-ph.cg .st-fshow .cg-fgrid.n10 .cg-fans:nth-child(3) { z-index: 9; }
-  .pk-ph.cg .st-fshow .cg-fgrid.n9 .cg-fans:nth-child(4), .pk-ph.cg .st-fshow .cg-fgrid.n10 .cg-fans:nth-child(4) { z-index: 8; }
-  .pk-ph.cg .st-fshow .cg-fgrid.n9 .cg-fans:nth-child(5), .pk-ph.cg .st-fshow .cg-fgrid.n10 .cg-fans:nth-child(5) { z-index: 7; }
-  .pk-ph.cg .st-fshow .cg-fgrid.n9 .cg-fans:nth-child(6), .pk-ph.cg .st-fshow .cg-fgrid.n10 .cg-fans:nth-child(6) { z-index: 6; }
-  .pk-ph.cg .st-fshow .cg-fgrid.n9 .cg-fans:nth-child(7), .pk-ph.cg .st-fshow .cg-fgrid.n10 .cg-fans:nth-child(7) { z-index: 5; }
-  .pk-ph.cg .st-fshow .cg-fgrid.n9 .cg-fans:nth-child(8), .pk-ph.cg .st-fshow .cg-fgrid.n10 .cg-fans:nth-child(8) { z-index: 4; }
-  .pk-ph.cg .st-fshow .cg-fgrid.n9 .cg-fans:nth-child(9), .pk-ph.cg .st-fshow .cg-fgrid.n10 .cg-fans:nth-child(9) { z-index: 3; }
-  .pk-ph.cg .st-fshow .cg-fgrid.n9 .cg-fans:nth-child(10), .pk-ph.cg .st-fshow .cg-fgrid.n10 .cg-fans:nth-child(10) { z-index: 2; }
-  .pk-ph.cg .st-fshow .cg-fgrid.n9 .cg-fans:has(.cg-crown), .pk-ph.cg .st-fshow .cg-fgrid.n10 .cg-fans:has(.cg-crown) { z-index: 1; } /* its glow goes under its neighbours */
-  .pk-ph.cg .st-fshow .cg-fgrid.n9 .cg-fcnt, .pk-ph.cg .st-fshow .cg-fgrid.n10 .cg-fcnt { top: -11px; font-size: 12px; } .pk-ph.cg .st-fshow .cg-fgrid.n9 .cg-fcnt img, .pk-ph.cg .st-fshow .cg-fgrid.n10 .cg-fcnt img { width: 18px; height: 18px; }
-  .pk-ph.cg .st-fshow .cg-fgrid.n9 .cg-by, .pk-ph.cg .st-fshow .cg-fgrid.n10 .cg-by { top: auto; bottom: -9px; right: 4px; }
   .pk-ph.cg .st-fvote .cg-fgrid.n9, .pk-ph.cg .st-fvote .cg-fgrid.n10 { gap: 7px 8px; padding-top: 6px; padding-bottom: 6px; grid-auto-rows: minmax(0, 1fr); }
   .pk-ph.cg .st-fvote .cg-fgrid.n9 .cg-fans, .pk-ph.cg .st-fvote .cg-fgrid.n10 .cg-fans { min-height: 0; padding: 4px 6px; }
   .pk-ph.cg .st-fvote .cg-fgrid.n9 .cg-ftxt, .pk-ph.cg .st-fvote .cg-fgrid.n10 .cg-ftxt { font-size: 13px; line-height: 1.12; }
@@ -563,3 +563,54 @@ body.cg-kb .pk-ph.cg .cg-count { font-size: 13px; color: rgba(42, 21, 48, .6); }
 @media (max-height: 700px) { .pk-ph.cg .cg-end.tight { padding-bottom: 2px; } .pk-ph.cg .cg-end.tight .cg-rank li { height: 34px; } .pk-ph.cg .cg-end.tight .cg-rank.two li { height: 31px; } .pk-ph.cg .cg-end.tight .cg-hl li { padding: 3px 12px; } }
 .pk-ph.cg .cg-match .cg-faces .cg-tick { left: auto; right: calc(50% - 17px); }
 @media (max-height: 720px) { .pk-ph.cg .cg-match .cg-faces.n7 .cg-tick, .pk-ph.cg .cg-match .cg-faces.n8 .cg-tick, .pk-ph.cg .cg-match .cg-faces.n9 .cg-tick, .pk-ph.cg .cg-match .cg-faces.n10 .cg-tick { left: auto; right: calc(50% - 11px); } }
+
+/* ---------- Nam Int pass 2 ---------- */
+/* 1: the crown sits big at the top centre of the winning card; your own crowned card drops the grey for full ink */
+.cg-fans .cg-crown, .cg-fgrid.tv .cg-crown { left: 50%; right: auto; bottom: auto; margin: 0; translate: -50% 0; }
+.cg-fans .cg-crown { font-size: 30px; top: -14px; }
+.cg-fans:has(.cg-crown) { padding-right: 12px; padding-top: 22px; }
+.st-fshow .cg-fgrid:not(.tv) { padding-top: 16px; }
+.cg-fans.mine:has(.cg-fgold) { color: var(--cg-ink); }
+.cg-fgrid.tv .cg-crown { font-size: 6.4vh; top: -3.6vh; }
+.cg-fgrid.tv .cg-fans:has(.cg-crown) { padding-right: 1.6vh; padding-top: 3.4vh; }
+.pk-ph.cg .st-fshow .cg-fgrid.two .cg-crown { font-size: 32px; top: -16px; }
+.pk-ph.cg .st-fshow .cg-fgrid.two .cg-fans:has(.cg-crown) { padding-right: 6px; padding-top: 20px; }
+.pk-ph.cg .st-fshow .cg-fgrid.n9 .cg-crown, .pk-ph.cg .st-fshow .cg-fgrid.n10 .cg-crown { font-size: 24px; top: -11px; bottom: auto; right: auto; }
+.pk-ph.cg .st-fshow .cg-fgrid.n9 .cg-fans:has(.cg-crown), .pk-ph.cg .st-fshow .cg-fgrid.n10 .cg-fans:has(.cg-crown) { padding-right: 6px; padding-top: 17px; }
+/* 2: the big-screen clock on a dark plate, light seconds */
+.cg-tv .cg-tclock .tbar { padding: .7vh 1.8vh; border-radius: 99px; background: rgba(28, 8, 36, .86); box-shadow: 0 .4vh 1.4vh rgba(0, 0, 0, .4); }
+.cg-tv .cg-tclock .tbar > span, .cg-tv .cg-tclock .tbar .secs { color: var(--cg-text); opacity: 1; font-weight: 800; }
+.cg-tv .cg-tclock .tbar .secs.urgent { color: #ff8a7a; }
+/* 3: the big-screen finale grid centres its last row: 2 / 3 / 4 / 5 to a row */
+.cg-fgrid.tv { display: flex; flex-wrap: wrap; justify-content: center; align-content: stretch; --per: 3; }
+.cg-fgrid.tv > .cg-fans { flex: 0 0 calc((100% - (var(--per) - 1) * 1.4vw) / var(--per)); box-sizing: border-box; }
+.cg-fgrid.tv.n3, .cg-fgrid.tv.n4 { --per: 2; } .cg-fgrid.tv.n7, .cg-fgrid.tv.n8 { --per: 4; } .cg-fgrid.tv.n9, .cg-fgrid.tv.n10 { --per: 5; }
+.cg-fgrid.tv.n7, .cg-fgrid.tv.n8, .cg-fgrid.tv.n9, .cg-fgrid.tv.n10 { gap: 2.6vh 1.4vw; }
+.cg-fgrid.tv.n9 .cg-ftxt, .cg-fgrid.tv.n10 .cg-ftxt { font-size: 2.3vh; }
+/* 6: the tick rides the avatar's lower-right edge, past the letter and clear of the bubble above */
+.cg-fav { position: relative; display: inline-flex; }
+.cg-face .cg-fav .cg-tick { top: auto; left: auto; right: -8px; bottom: -4px; width: 16px; height: 16px; font-size: 10px; }
+.cg-tv .cg-face .cg-fav .cg-tick { right: -1vh; bottom: -.5vh; }
+/* 7: two-letter avatars when initials clash */
+.av .cg-av2 { font-size: .74em; letter-spacing: -.03em; font-weight: inherit; }
+/* 5: the heading keeps its slot when it has nothing to say */
+.cg-fh.gone { visibility: hidden; }
+/* 8: room to spare on the phone end: bigger rows, a bigger zinger, then the block centres */
+.pk-ph.cg .cg-end.roomy { gap: 12px; }
+.pk-ph.cg .cg-end.roomy .cg-rank li { height: 50px; } .pk-ph.cg .cg-end.roomy .cg-rank.two li { height: 46px; }
+.pk-ph.cg .cg-end.roomy .cg-best { padding: 14px 16px; } .pk-ph.cg .cg-end.roomy .cg-best p { font-size: 23px; margin: 6px 0; }
+.pk-ph.cg .cg-end.roomy .cg-best small { display: block; }
+.pk-ph.cg .cg-end.roomy .cg-hl li { padding: 11px 14px; font-size: 15px; }
+.pk-ph.cg .cg-end > :first-child { margin-top: auto; } .pk-ph.cg .cg-end > :last-child { margin-bottom: auto; }
+/* 9: the big-screen Bravo: rose red with cream letters over a burst of rays and petals */
+.cg-match.tv .cg-banner.sweep { background: linear-gradient(180deg, #ff6f8b, #c8203f); color: #fff4dc; text-shadow: 0 .3vh 0 rgba(90, 0, 20, .5); box-shadow: 0 .8vh 0 #6e0f26, 0 0 0 .6vh #fff4dc, 0 0 8vh rgba(255, 92, 122, .85); }
+.cg-burst { position: absolute; left: 50%; top: 46%; z-index: 4; width: 76vh; height: 50vh; translate: -50% -50%; pointer-events: none; animation: cgStamp .6s cubic-bezier(.2, .9, .3, 1.3) both, cgOut .4s ease forwards; }
+.cg-burst::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: repeating-conic-gradient(rgba(255, 222, 140, .55) 0 7deg, transparent 7deg 20deg); -webkit-mask: radial-gradient(closest-side, #000 30%, transparent 100%); mask: radial-gradient(closest-side, #000 30%, transparent 100%); }
+.cg-burst::after { content: ''; position: absolute; left: 50%; top: 50%; width: 2.2vh; height: 1.4vh; border-radius: 60% 0; background: #ff5c7a; box-shadow: -30vh -12vh 0 #ff8fa3, 28vh -13vh 0 #e2412f, -33vh 6vh 0 #ffb3c1, 31vh 8vh 0 #ff5c7a, -16vh -19vh 0 #ff8fa3, 18vh 17vh 0 #e2412f, -21vh 16vh 0 #ff5c7a, 13vh -20vh 0 #ffb3c1, -6vh 21vh 0 #ff8fa3, 36vh -2vh 0 #ff5c7a, -37vh -3vh 0 #e2412f, 4vh -22vh 0 #ff5c7a; }
+@media (max-height: 720px) { .pk-ph.cg .cg-match .cg-faces.n7 .cg-fav .cg-tick, .pk-ph.cg .cg-match .cg-faces.n8 .cg-fav .cg-tick, .pk-ph.cg .cg-match .cg-faces.n9 .cg-fav .cg-tick, .pk-ph.cg .cg-match .cg-faces.n10 .cg-fav .cg-tick { width: 12px; height: 12px; font-size: 8px; right: -2px; bottom: -3px; } }
+.pk-ph.cg .st-fshow .cg-fgrid.two:not(.n9):not(.n10) { padding-top: 22px; }
+.pk-ph.cg .st-fshow .cg-fgrid.two .cg-crown { font-size: 38px; top: -21px; }
+.pk-ph.cg .st-fshow .cg-fgrid.n9 .cg-crown, .pk-ph.cg .st-fshow .cg-fgrid.n10 .cg-crown { font-size: 28px; top: -13px; }
+/* the crowned card rides on top so its crown shows whole; at 9-10 answers its glow is a tight ring, clear of the neighbours' pills */
+.pk-ph.cg .st-fshow .cg-fgrid.n9 .cg-fans:has(.cg-crown), .pk-ph.cg .st-fshow .cg-fgrid.n10 .cg-fans:has(.cg-crown) { z-index: 12; }
+.pk-ph.cg .st-fshow .cg-fgrid.n9 .cg-glow, .pk-ph.cg .st-fshow .cg-fgrid.n10 .cg-glow { inset: -1px; box-shadow: 0 0 0 3px var(--cg-gold); animation-name: cgFade; }

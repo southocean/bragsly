@@ -158,7 +158,7 @@
     '<i style="--x:' + ((i * 37 + 11) % 100) + ';--d:' + (2.4 + (i * 7 % 10) / 5).toFixed(1) + 's;--h:' + ((i * 47) % 360) + ';--dl:' + ((i * 13 % 20) / 10).toFixed(1) + 's"></i>').join('') + '</div>';
   function storyHTML(v, me) {
     const out = v.players.filter(p => !p.alive).sort((a, b) => (b.place || 0) - (a.place || 0)), win = v.players.find(p => p.alive) || { name: v.winner };
-    const cork = n => n ? '<span class="ov-cork" title="Corks used">' + C.art('defuse') + '×' + n + '</span>' : '';
+    const cork = () => ''; // the row's words say the Corks (no second count)
     const corks = n => n + ' ' + (n === 1 ? L.defuse : L.defuse + 's');
     const row = (p, i) => '<li class="' + (p.name === me ? 'me' : '') + '"><span class="ov-n">' + (p.place || out.length - i + 1) + '</span>' + av(p.name, 'sm') +
       '<span class="ov-t"><b>' + esc(p.name) + '</b><small>' + (p.outTurn ? 'Blew up on turn ' + p.outTurn : 'Blew up') + (i === 0 ? ' · first frog' : '') + '<span class="ov-l2">' +
@@ -454,8 +454,8 @@
       // the pot keeps its copper; only the brew changes colour (a cut-out of the painted brew laid over it), and from level 3
       // the same painted brew boils over the rim
       '<div class="cd-pot">' + C.extra('cauldron', '🫕', 'cd-img') +
-        (lvl ? '<img class="cd-brew" src="art/brew/cauldron-brew-' + lvl + '.webp?v=1" alt="" draggable="false" onerror="this.remove()">' : '') +
-        (lvl >= 3 ? '<img class="cd-over" src="art/brew/cauldron-over-' + lvl + '.webp?v=1" alt="" draggable="false" onerror="this.remove()">' : '') + '</div></div>';
+        (lvl ? '<img class="cd-brew" src="art/brew/cauldron-brew-' + lvl + '.webp?v=2" alt="" draggable="false" onerror="this.remove()">' : '') +
+        (lvl >= 3 ? '<img class="cd-over" src="art/brew/cauldron-over-' + lvl + '.webp?v=2" alt="" draggable="false" onerror="this.remove()">' : '') + '</div></div>';
   }
   const ordinal = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th');
   // The deck as a stack (top card last). A face-up Big Cauldron shows at its real place, sticking out so everyone sees it;
@@ -620,7 +620,8 @@
   new MutationObserver(() => { if (!fabRaf) fabRaf = requestAnimationFrame(() => { fabRaf = 0; placeFab(); }); }).observe(document.documentElement, { childList: true, subtree: true }); // games that redraw themselves
   // …or taps Play again: the avatars of everyone who wants one more pile up on it; when all do, the next game starts by itself.
   function backBtn(v, rcv, big) {
-    if (v.startIn != null) return '<button class="btn ' + (big ? 'big ' : '') + 'timed ghost starting" disabled>' + icon('play') + ' New game starting ' + ring(rcv + v.startIn, 3000) + '</button>';
+    // status, not a control: the wait slot with its seconds badge
+    if (v.startIn != null) return '<div class="pk-wait-row starting"><span>' + icon('play') + ' New game starting</span><span class="aw-clock">' + icon('timer') + ' ' + secs(rcv + v.startIn) + '</span></div>';
     const more = v.more || [], mine = more.indexOf(v.me) >= 0;
     const pile = more.length ? '<span class="more-pile">' + more.slice(0, 6).map(p => av(p, 'sm')).join('') + (more.length > 6 ? '<em>+' + (more.length - 6) + '</em>' : '') + '</span>' : '';
     return '<div class="again-row">' +
@@ -686,7 +687,7 @@
     const cover = k =>
       '<div class="gc-art cover-' + k + '"><img src="art/' + k + '/cover.webp?v=' + (COVER_V[k] || 1) + '" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'gc-emoji\',textContent:\'' + GAMES[k].icon + '\'}))"></div>';
     const gameCard = k => { const g = GAMES[k]; return '<article class="gcard">' + cover(k) + '<div class="gc-body"><h3>' + g.icon + ' ' + g.name + '</h3>' +
-      '<p class="gc-meta">' + g.players + ' players · ' + g.modes + '</p><p>' + g.desc + '</p>' +
+      '<p class="gc-meta">' + g.players + ' players · ' + esc(g.modes).replace(/ · (or big screen \+ phones)/, '&nbsp;· <span class="nw">$1</span>') + '</p><p>' + g.desc + '</p>' +
       '<div class="gc-btns"><button class="btn" data-land="create" data-game="' + k + '">' + icon('play') + ' Play</button>' +
       '<button class="btn ghost" data-land="rules" data-game="' + k + '">Rules</button></div></div></article>'; };
     // Continue: the room you were in (a few hours)
@@ -947,7 +948,7 @@
       const stage = ['Calm', 'Simmering', 'Bubbling', 'Boiling over', 'About to blow!'][cauldronLvl(d, v.megaPos === 0)];
       const table = '<section class="table">' +
         '<div class="danger brew-hero">' + cauldronHTML(d, v.megaPos === 0) + '<div class="danger-txt"><b class="dh-pct">' + d + '%</b><span class="dh-stage">' + stage + '</span>' +
-          '<small>🧪 ' + v.bombs + ' ' + (v.bombs === 1 ? L.bomb : L.bombs) + (v.megaIn ? ' + ' + L.mega : '') + ' in the deck</small></div></div>' +
+          '<small>🧪 ' + v.bombs + ' ' + (v.bombs === 1 ? L.bomb : L.bombs) + (v.megaIn ? ' and the ' + L.mega : ' in the deck') + '</small></div></div>' +
         '<div class="center' + (v.prompt && (v.prompt.kind === 'pick' || v.prompt.kind === 'arrange') ? ' compact' : '') + (v.pending || v.prompt ? ' busy' : '') + '">' + center + '</div>' +
         '<div class="piles"><div class="pile deck-pile"><div class="stack few' + (v.megaPos >= 0 ? ' has-mega' : '') + '" style="--n:' + Math.min(v.deckCount, 10) + '">' + (v.deckCount ? deckCards(v) : '<div class="empty-pile">Empty</div>') + '</div>' + '<div class="pile-lbl"><b>' + v.deckCount + '</b> card' + (v.deckCount === 1 ? '' : 's') + ' left' + (v.deckCount && v.lethal >= v.deckCount ? '<br><b class="all-boom">' + (v.deckCount === 1 ? 'and it’s a ' + L.bomb + '!' : 'all ' + L.bombs + '!') + '</b>' : '') + '</div></div>' +
         '<div class="pile discard-pile">' + (top ? C.card(top, { cls: 'tv-top' }) : '<div class="empty-pile">Empty</div>') + '<div class="pile-lbl">Discard pile</div></div></div>' +
@@ -1724,19 +1725,17 @@
       const v = view, me = v.me;
       const mine = v.players.find(p => p.name === me);
       const myTurn = v.phase === 'play' && v.turn === me;
-      const np = v.players.length, ti = v.players.findIndex(p => p.name === v.turn), d = v.dir || 1;
-      let until = null;
-      if (v.phase === 'play' && mine && mine.alive && v.turn !== me) for (let k = 1, c = 0; k <= np; k++) { const q = v.players[((ti + d * k) % np + np) % np]; if (!q.alive) continue; c++; if (q.name === me) { until = c; break; } }
+      const d = v.dir || 1;
       const playing = v.phase === 'play';
       if (v.phase === 'over') return overHTML(v, me); // the end screen is its own page: no turn chips, no deck line
-      // the turn order: whose turn (gold), who is next (dashed). Your own chip says how many turns until yours
+      // the turn order: whose turn (gold), who is next (dashed)
       let h = '<section class="ph-status"><div class="chips order' + (d < 0 ? ' rev' : '') + '">' + v.players.map(p =>
         '<span class="chip ' + (v.turn === p.name && playing ? 'turn ' : '') + (playing && v.next === p.name && v.turn !== p.name ? 'next ' : '') + (p.alive ? '' : 'dead ') + (p.name === me ? 'me' : '') + '">' +
         av(p.name, 'sm') + esc(p.name) + ' <b>' + (p.alive ? p.count : '🐸') + '</b>' + (p.blind ? ' 🙈' : '') + ((v.away || []).indexOf(p.name) >= 0 && p.alive ? ' ' + icon('bot') + '' : '') +
         (p.marked && p.marked.length ? ' <i class="mk">👁️ ' + p.marked.map(t => L[t]).join(', ') + '</i>' : '') +
-        (p.name === me && until > 1 ? '<i class="until" title="Turns until yours">' + (until - 1) + ' before you</i>' : '') + '</span>').join(playing ? '<i class="dir-ar sm' + (d < 0 ? ' rev' : '') + '"></i>' : '') + '</div>';
+        '</span>').join(playing ? '<i class="dir-ar sm' + (d < 0 ? ' rev' : '') + '"></i>' : '') + '</div>';
       const tbox = !myTurn && playing && !v.tvs;
-      h += tbox ? tableBoxHTML(v, v.pending && (v.pending.instant || v.pending.by !== v.turn))
+      h += tbox ? tableBoxHTML(v, !!v.prompt || (v.pending && (v.pending.instant || v.pending.by !== v.turn))) // the wait slot or the plate says it: no log echo
         : myTurn
         ? '<div class="ph-turn mine"><div class="pt-big">👉 ' + (v.again ? 'EXTRA TURN' : 'YOUR TURN') + (v.turnsLeft > 1 ? ' ×' + v.turnsLeft : '') + '</div><div class="pt-sub">' +
           (v.pending ? 'Wait for the ' + L.nope + ' window' : v.again ? 'You owe ' + v.turnsLeft + ' more turn' + (v.turnsLeft > 1 ? 's' : '') + ': play, then draw' : 'Play cards, then draw to end your turn') + '</div></div>'
@@ -1824,6 +1823,10 @@
       const held = phHold ? phHold.idx : [], n = Math.min(p.count, 14);
       const evs = v.events || [];
       let k = -1; evs.forEach((e, i) => { if (e.type === 'turn') k = i; });
+      // an instant card (Double Trouble…) works at once, so its turn change comes after it: keep it on the table until
+      // its Not Today window closes
+      const pdI = v.pending && v.pending.instant ? v.pending : null;
+      if (pdI) for (let i = k; i >= 0; i--) if (evs[i].type === 'play' && evs[i].by === pdI.by && evs[i].card === pdI.card) { k = i - 1; break; }
       const plays = evs.slice(k + 1).filter(e => e.type === 'play' || e.type === 'nope');
       if (phSeenPlay === null) phSeenPlay = evs.length ? evs[evs.length - 1].seq : 0;
       const fresh = plays.filter(e => e.seq > phSeenPlay).map(e => e.seq);
@@ -1843,8 +1846,8 @@
         const under = !open && pl.nopes.length && !cancel, effect = !open && !cancel && i === effIdx;
         return '<div class="pt-g' + (fresh.indexOf(e.seq) >= 0 ? ' slap' : '') + (cancel ? ' cancel' : '') + (open && pl.nopes.length ? ' aimed' : '') + (under ? ' under' : '') + (effect ? ' effect' : '') + (e.seq === newest ? ' breathe' : '') + '">' +
           '<div class="pt-gc">' + pl.cards.map((t, k) => C.card(t, { noDesc: true, cls: 'pt-card', style: '--i:' + k + ';--k:' + pl.cards.length })).join('') +
-          (pl.nopes.length ? '<div class="pt-nopes' + (cancel ? ' merged' : under ? ' tucked' : '') + '">' + pl.nopes.map((n, j) => C.card('nope', { noDesc: true, cls: 'pt-card pt-nope' + (fresh.indexOf(n.seq) >= 0 ? ' slap' : '') + (n.seq === newest ? ' breathe' : ''), style: '--j:' + j })).join('') + (under ? '<b class="pt-nres">Cancelled</b>' : '') + '</div>' : '') +
-          (cancel ? '<b class="pt-res">Cancelled</b>' : '') + '</div>' +
+          (pl.nopes.length ? '<div class="pt-nopes' + (cancel ? ' merged' : under ? ' tucked' : '') + '">' + pl.nopes.map((n, j) => C.card('nope', { noDesc: true, cls: 'pt-card pt-nope' + (fresh.indexOf(n.seq) >= 0 ? ' slap' : '') + (n.seq === newest ? ' breathe' : ''), style: '--j:' + j })).join('') + '</div>' : '') +
+          (cancel ? '<b class="pt-res">Cancelled</b>' : '') + (under ? '<b class="pt-nres out">Cancelled</b>' : '') + '</div>' +
           '<small>' + (e.by !== p.name ? esc(e.by) + ' ' : '') + (e.target ? '→ ' + esc(e.target) : '') + (pl.nopes.length ? ' ✋' + pl.nopes.map(n => esc(n.by)).join(' ✋') : '') + '</small></div>';
       }).join('');
       const last = (v.log || [])[v.log.length - 1] || '';
@@ -1852,7 +1855,7 @@
         (v.turnsLeft > 1 ? ' <i class="tz-x">×' + v.turnsLeft + '</i>' : '') + (away ? ' <span class="pt-bot">' + icon('bot') + '</span>' : '') + '</div>' +
         '<div class="pt-table"><div class="pt-hand" style="--n:' + n + '">' + Array.from({ length: n }, (_, i) => '<i class="' + (held.indexOf(i) >= 0 ? 'up' : '') + '" style="--i:' + i + '">' + C.back() + '</i>').join('') + '</div>' +
         '<div class="pt-played">' + (groups || '<span class="pt-none">nothing played yet</span>') + '</div></div>' +
-        (last && !noLog ? '<div class="pt-log">' + esc(last) + '</div>' : '') + '</div>';
+        (last ? '<div class="pt-log' + (noLog ? ' quiet' : '') + '">' + (noLog ? '&nbsp;' : esc(last)) + '</div>' : '') + '</div>'; // a quiet log keeps its line: the hand never jumps
     }
 
     /* Cards held like a real hand: overlapping, fanned on an arc. The hand fills the space between the status strip and
@@ -1957,7 +1960,7 @@
       }
       if (v.demo) b += cheatsHTML();
       b += '<button class="btn ghost" data-act="home">' + icon('leave') + ' Leave room</button>';
-      return wrapModal('Room', b, true, null, 'Close').replace('<div class="modal-bg">', '<div class="modal-bg" data-act="bgclose">'); // a menu: nothing to cancel; a tap outside closes it
+      return wrapModal('Room', b, true, null, 'Close').replace('<div class="modal-bg">', '<div class="modal-bg" data-act="bgclose">').replace('<div class="modal">', '<div class="modal room-modal">'); // a menu: nothing to cancel; a tap outside closes it
     }
     // DEMO room only (demo.js): hand yourself cards, rig the deck, jump the turn, sit in another seat
     function cheatsHTML() {

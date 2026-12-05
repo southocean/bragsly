@@ -11,7 +11,7 @@ const REC = process.env.REC || 'brew';
 const PHONE_REC = /swipe|phone/.test(REC);
 const SCENE = { brew: 'tvdemo&host&code=DEMO', swipe: 'zoomfood&room=DEMO&cid=c0',
   zingerstv: 'cgrec&host&code=DEMO', zingersphone: 'cgrec&room=DEMO&cid=c0', oddonetv: 'sprec&host&code=DEMO', oddonephone: 'sprec&room=DEMO&cid=c0',
-  palettetv: 'bmrec&host&code=DEMO', palettephone: 'bmrec&room=DEMO&cid=c0' }[REC];
+  palettetv: 'palrec&host&code=DEMO', palettephone: 'palrec&room=DEMO&cid=c0' }[REC];
 const BASE = (process.argv[3] || 'http://localhost:5195') + '/test/shots.html?scene=' + SCENE;
 const EDGE = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
 const FFMPEG = process.env.FFMPEG || 'ffmpeg';
@@ -41,7 +41,7 @@ const SWIPE_STEPS = [
 // The other three games: bots at a human pace; on the phone recordings your own moves go through the game's recTap hook
 // (games/<id>/ui.js) when it has one. "You" are whoever sits in seat c0 of the scene.
 const GEN_AUTO = `(() => { window.__errs = []; window.addEventListener('error', e => window.__errs.push(e.message)); const F = window.__fake, G = window.Games, phone = !!document.querySelector('.pk-ph');
-  const UI = { zingers: window.ZingersUI || window.ChemGioUI, oddone: window.OddOneUI || window.SpyUI, palette: window.PaletteUI || window.BangMauUI }[F.S.gameId] || {};
+  const UI = { zingers: window.ZingersUI, oddone: window.OddOneUI, palette: window.PaletteUI }[F.S.gameId] || {};
   const ME = Object.keys(F.S.claims).find(n => F.S.claims[n] === 'c0');
   const GAP = UI.recGap || 1600; let busy = 0;
   setInterval(() => { try { const S = F.S; if (S.phase !== 'play' || Date.now() < busy) return; const need = G.needed(S);

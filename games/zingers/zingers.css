@@ -9,6 +9,16 @@
     repeating-linear-gradient(90deg, rgba(0, 0, 0, .2) 0 12px, rgba(255, 255, 255, .025) 12px 24px),
     linear-gradient(180deg, #3d1238, #1d0822 70%); }
 .pk-ph.cg.artbg { background: linear-gradient(180deg, rgba(30, 10, 38, .55), rgba(20, 6, 26, .82)), url("../../art/zingers/bg-ph.webp?v=3") 50% 50% / cover no-repeat, #24102e; }
+/* the shared phone bar (bubble-arena kept these in poker.css, which Bragsly doesn't ship): pinned to the bottom, 64 px buttons */
+body.pk-on .pk-ph.cg .pk-act { position: fixed; left: 0; right: 0; bottom: 0; z-index: 12; margin: 0; background: linear-gradient(transparent, var(--bg, #160a1e) 16%); }
+body.pk-on .pk-ph.cg .pk-act > * { max-width: 536px; margin: 0 auto; }
+.pk-ph.cg .pk-turn { display: flex; flex-direction: column; gap: 8px; position: relative; }
+.pk-ph.cg .pk-btns { display: grid; grid-template-columns: 1fr; gap: 8px; }
+.pk-ph.cg .pk-btns .btn { display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: 16px; }
+.pk-ph.cg .pk-wait-row { min-height: 64px; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 8px 14px; box-sizing: border-box; border-radius: 16px; border: 2px dashed rgba(255, 248, 231, .14); color: rgba(255, 243, 230, .75); font-weight: 700; text-align: center; line-height: 1.25; }
+.pk-ph.cg .pk-wait-row b { color: var(--cg-text); }
+.pk-ph.cg .pk-guide-btn { flex: none; margin: 0; font: inherit; font-size: 13px; font-weight: 800; padding: 4px 11px; border-radius: 99px; border: 1.5px solid rgba(255, 211, 107, .6); background: rgba(24, 8, 30, .6); color: var(--cg-gold); cursor: pointer; }
+.cg-modal .pk-rules { text-align: left; display: flex; flex-direction: column; gap: 10px; } .cg-modal .pk-rules p { margin: 0; }
 body.pk-on .phone:has(.pk-ph.cg) { padding-bottom: calc(var(--pk-act-h, 96px) + 8px); }
 body.pk-on .pk-ph.cg { height: calc(100dvh - 62px - var(--pk-act-h, 96px) - 8px); min-height: 0; box-sizing: border-box; }
 .pk-ph.cg > * { flex: none; }
@@ -502,3 +512,5 @@ body.cg-kb .pk-ph.cg .cg-count { font-size: 13px; color: rgba(42, 21, 48, .6); }
   .pk-ph.cg *, .cg-tv * { animation-duration: .01ms !important; transition: none !important; }
   .cg-rays { animation: none !important; }
 }
+.cg-rules .rules-cover { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; margin: 0 0 4px; }
+.pk-ph.cg .pk-turn:has(.tbar .bar) .pk-wait-row { padding-left: 74px; padding-right: 74px; } /* the clock pill sits in the bar's top-right corner */

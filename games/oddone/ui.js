@@ -12,7 +12,7 @@
   const ART = 'art/oddone/', AV = '?v=3';
   // The art switch. Until the masquerade art is drawn (art/oddone/WISHLIST.md) every picture is a CSS/SVG placeholder.
   // Drop the .webp into art/oddone/ and flip its name to true here.
-  const REAL = { back: true, civ: true, oddone: true, blank: true, caught: true, escape: true, bg: false, cover: false };
+  const REAL = { back: true, civ: true, oddone: true, blank: true, caught: true, escape: true, bg: false, cover: true };
   const img = (n, cls, extra) => '<img class="' + (cls || '') + '" src="' + ART + n + '.webp' + AV + '" alt=""' + (extra || '') + ' draggable="false">';
   // a Venetian eye mask (evenodd: the eye holes are cut out); the Odd One Out's has a plume, the Blank Mask is bare
   const mask = kind => '<svg class="oo-mask ' + kind + '" viewBox="0 0 120 72" aria-hidden="true">' +
@@ -154,6 +154,11 @@
     if (!W()) return '';
     const tile = (id, icon, name) => '<button class="sp-pack' + (cur === id ? ' on' : '') + '" ' + attr + '="gopts" data-arg="pack|' + id + '"><i>' + icon + '</i><b>' + name + '</b></button>';
     return '<div class="sp-packs"><span>Topic <small>· the Odd One Out only has to bluff inside it</small></span><div class="sp-pgrid">' + tile('all', '🎲', 'Mixed (secret)') + W().PACKS.map(k => tile(k.id, k.icon, k.name)).join('') + '</div></div>';
+  }
+
+  // one option row of the waiting room (the shell's CardTable helper is gone, so it lives here)
+  function optsRow(v, attr, key, label, list, o) {
+    return '<div class="pk-opt"><span>' + label + '</span>' + list.map(x => '<button class="btn sm' + (String(o[key]) === String(x[0]) ? '' : ' ghost') + '" ' + attr + '="gopts" data-arg="' + key + '|' + x[0] + '">' + x[1] + '</button>').join('') + '</div>';
   }
 
   /* ---------- modals ---------- */
@@ -310,7 +315,7 @@
     phone, tvHTML, onAct, phoneModal,
     onEvents: (evs, v, ctx, first) => { if (v.stage !== 'vote') sp.sel = null; events(evs, v, ctx, first, false); },
     tvEvents: (evs, v, first) => { const L0 = sp.seen || 0; events(evs.filter(e => e.seq > L0), v, null, first, true); sp.seen = evs.length ? evs[evs.length - 1].seq : L0; },
-    lobbyOptsHTML: (v, attr) => { const o = Object.assign({ pack: 'all', spyGuess: 1 }, v.spOpts || {}), R = (k, l, list) => C().optsRow(v, attr, k, l, list, o); return '<div class="pk-opts">' + packs(o.pack, attr) + R('spyGuess', 'If caught', [[1, 'Last guess'], [0, 'Out at once']]) + R('spies', 'Odd Ones Out', [[0, 'Auto'], [1, '1'], [2, '2']]) + R('blank', 'Blank Mask', [[0, 'No'], [1, 'Yes (6+)']]) + R('descSec', 'Describe time', [[0, 'Relaxed'], [30, '30s'], [60, '60s']]) + R('voteSec', 'Vote time', [[0, 'Relaxed'], [45, '45s'], [90, '90s']]) + '</div>'; },
+    lobbyOptsHTML: (v, attr) => { const o = Object.assign({ pack: 'all', spyGuess: 1 }, v.spOpts || {}), R = (k, l, list) => optsRow(v, attr, k, l, list, o); return '<div class="pk-opts">' + packs(o.pack, attr) + R('spyGuess', 'If caught', [[1, 'Last guess'], [0, 'Out at once']]) + R('spies', 'Odd Ones Out', [[0, 'Auto'], [1, '1'], [2, '2']]) + R('blank', 'Blank Mask', [[0, 'No'], [1, 'Yes (6+)']]) + R('descSec', 'Describe time', [[0, 'Relaxed'], [30, '30s'], [60, '60s']]) + R('voteSec', 'Vote time', [[0, 'Relaxed'], [45, '45s'], [90, '90s']]) + '</div>'; },
     rulesHTML: rules,
     mask // the placeholder mask, for the shell's game card until art/oddone/cover.webp is real
   };

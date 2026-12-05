@@ -12,7 +12,7 @@ const NAMES8 = E.NAMES;
 for (let g = 0; g < 6000; g++) {
   const s = E.newRoom();
   E.setExpansion(s, g % 2 === 0);
-  E.setPack(s, 'bua', g % 3 === 0);
+  E.setPack(s, 'charms', g % 3 === 0);
   const n = 2 + (g % 7);
   NAMES8.slice(0, n).forEach((nm, i) => E.claim(s, 'c' + i, nm));
   if (E.start(s)) throw 'start';
@@ -191,7 +191,7 @@ console.log('OK first draw is fair for 2–6 players, base and expansion');
 
 // Charms & Curses + frogs.
 (function () {
-  const mk = () => { const s = E.newRoom(); E.setPack(s, 'bua', true); ['Emma', 'Lukas', 'Sofia'].forEach((n, i) => E.claim(s, 'c' + i, n)); E.start(s); s.turn = 0; return s; };
+  const mk = () => { const s = E.newRoom(); E.setPack(s, 'charms', true); ['Emma', 'Lukas', 'Sofia'].forEach((n, i) => E.claim(s, 'c' + i, n)); E.start(s); s.turn = 0; return s; };
   // Lucky Charm: a drawn Boom Potion stays in hand; losing the charm sets it off.
   let s = mk(); const emma = s.players[0], lukas = s.players[1];
   emma.hand = emma.hand.filter(c => c.t !== 'charm' && c.t !== 'defuse'); lukas.hand = lukas.hand.filter(c => c.t !== 'charm');
@@ -241,7 +241,7 @@ console.log('OK first draw is fair for 2–6 players, base and expansion');
   for (let g = 0; g < 400; g++) {
     const s = E2.newRoom(); const n = 2 + (g % 7);
     for (let i = 0; i < n; i++) E2.claim(s, 'c' + i, 'P' + i);
-    E2.setPack(s, 'bua', g % 2 === 0); E2.setExpansion(s, g % 3 !== 0);
+    E2.setPack(s, 'charms', g % 2 === 0); E2.setExpansion(s, g % 3 !== 0);
     E2.start(s);
     let t = 0;
     for (let step = 0; step < 5000 && s.phase === 'play'; step++) {

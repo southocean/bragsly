@@ -159,7 +159,7 @@
         case 'free': if (S.phase === 'lobby') delete S.claims[a]; break;
         case 'kick': err = G.kick(S, a); break;
         case 'abort': if (S.phase === 'play') { S.phase = 'over'; G.again(S); } break;
-        case 'exp': err = E.setExpansion(S, !(S.expansion !== false)); break;
+        case 'exp': err = E.setExpansion(S, !S.expansion); break;
         case 'pack': err = E.setPack(S, a && a.pack, !!(a && a.on)); break;
         case 'seat': err = E.seat(S, a && a.name, a && a.d); break;
         case 'seats-shuffle': err = E.shuffleSeats(S); break;

@@ -23,7 +23,7 @@
     bomb:      { emo: '🧪', fam: 'danger', sub: 'Danger!', desc: 'Draw this and your cauldron blows: you turn into a frog! Unless you have a ' + L.defuse + '.' },
     defuse:    { emo: '🍾', fam: 'save', sub: 'Saves you', desc: 'Saves you from a ' + L.bomb + ' you drew. Then secretly hide it back in the deck.' },
     nope:      { emo: '✋', fam: 'block', sub: 'Blocks a card', desc: 'Block any card someone plays (not a ' + L.bomb + ' or a ' + L.defuse + '). Play it any time, even on another ' + L.nope + '.' },
-    attack:    { emo: '⚡', fam: 'dodge', sub: '2 turns for the next', desc: 'End your turn without drawing. The next player takes 2 turns.' },
+    attack:    { emo: '⚡', fam: 'dodge', sub: 'Next player takes 2', desc: 'End your turn without drawing. The next player takes 2 turns.' },
     skip:      { emo: '👣', fam: 'dodge', sub: 'End turn, no draw', desc: 'End your turn without drawing a card.' },
     favor:     { emo: '🤏', fam: 'take', sub: 'They give you one', desc: 'Pick a player. They must give you a card of their choice.' },
     shuffle:   { emo: '🥄', fam: 'stir', sub: 'Shuffle the deck', desc: 'Shuffle the deck. Nobody knows where the ' + L.bombs + ' are now!' },
@@ -39,15 +39,15 @@
     pepper:    { emo: '🌶️', fam: 'ingredient', exp: true, sub: 'Wild ingredient', desc: 'Counts as ANY ingredient in a pair or three of a kind. No power alone.' },
     alter:     { emo: '✨', fam: 'fate', exp: true, sub: 'Rearrange 3', desc: 'Look at the top 3 cards and put them back in any order you like.' },
     targeted:  { emo: '👉', fam: 'dodge', exp: true, sub: '2 turns for anyone', desc: 'End your turn without drawing. Pick ANY player: they take 2 turns.' },
-    charm:     { emo: '🍀', fam: 'save', bua: true, sub: 'Holds a ' + L.bomb, desc: 'Keep it in your hand. Draw a ' + L.bomb + ' and it stays safely in your hand instead of blowing up. Lose the charm and it goes off!' },
-    superskip: { emo: '💨', fam: 'dodge', bua: true, sub: 'Skip all you owe', desc: 'End your turn without drawing, and cancel EVERY turn you still owe from ' + L.attack + ' or ' + L.targeted + '.' },
-    future5:   { emo: '🦉', fam: 'fate', bua: true, sub: 'Peek at 5', desc: 'Secretly peek at the top 5 cards of the deck.' },
-    alter5:    { emo: '📜', fam: 'fate', bua: true, sub: 'Rearrange 5', desc: 'Look at the top 5 cards and put them back in any order you like.' },
-    swap:      { emo: '🙃', fam: 'stir', bua: true, sub: 'Top and bottom swap', desc: 'Swap the top card of the deck with the bottom card. Doesn’t end your turn.' },
-    garbage:   { emo: '🧹', fam: 'take', bua: true, sub: 'Everyone throws one in', desc: 'Every player picks a card from their hand to throw into the deck. Then it is shuffled.' },
-    catomic:   { emo: '♨️', fam: 'stir', bua: true, sub: 'Potions to the top', desc: 'Every ' + L.bomb + ' rises to the TOP of the deck (everyone knows how many). The rest is shuffled. Your turn ends without drawing.' },
-    mark:      { emo: '👁️', fam: 'take', bua: true, sub: 'Shows one card', desc: 'Pick a player: one random card in their hand is shown to everyone until it leaves their hand.' },
-    blind:     { emo: '🙈', fam: 'take', bua: true, sub: 'They play blind', desc: 'Pick a player: on their next turn they can’t see their own cards (shuffled, face-down).' },
+    charm:     { emo: '🍀', fam: 'save', charms: true, sub: 'Holds a ' + L.bomb, desc: 'Keep it in your hand. Draw a ' + L.bomb + ' and it stays safely in your hand instead of blowing up. Lose the charm and it goes off!' },
+    superskip: { emo: '💨', fam: 'dodge', charms: true, sub: 'Skip all you owe', desc: 'End your turn without drawing, and cancel EVERY turn you still owe from ' + L.attack + ' or ' + L.targeted + '.' },
+    future5:   { emo: '🦉', fam: 'fate', charms: true, sub: 'Peek at 5', desc: 'Secretly peek at the top 5 cards of the deck.' },
+    alter5:    { emo: '📜', fam: 'fate', charms: true, sub: 'Rearrange 5', desc: 'Look at the top 5 cards and put them back in any order you like.' },
+    swap:      { emo: '🙃', fam: 'stir', charms: true, sub: 'Top and bottom swap', desc: 'Swap the top card of the deck with the bottom card. Doesn’t end your turn.' },
+    garbage:   { emo: '🧹', fam: 'take', charms: true, sub: 'Everyone throws one in', desc: 'Every player picks a card from their hand to throw into the deck. Then it is shuffled.' },
+    catomic:   { emo: '♨️', fam: 'stir', charms: true, sub: 'Potions to the top', desc: 'Every ' + L.bomb + ' rises to the TOP of the deck (everyone knows how many). The rest is shuffled. Your turn ends without drawing.' },
+    mark:      { emo: '👁️', fam: 'take', charms: true, sub: 'Shows one card', desc: 'Pick a player: one random card in their hand is shown to everyone until it leaves their hand.' },
+    blind:     { emo: '🙈', fam: 'take', charms: true, sub: 'They play blind', desc: 'Pick a player: on their next turn they can’t see their own cards (shuffled, face-down).' },
     hidden:    { emo: '❓', fam: 'hidden', sub: 'You can’t see it', desc: 'You are blindfolded: tap a card to try playing it.' }
   };
   Object.keys(DEFS).forEach(k => {
@@ -61,10 +61,10 @@
     'future', 'future5', 'alter', 'alter5', 'mark', 'blind', 'pepper', 'toad', 'mandrake', 'batwing', 'garlic', 'cheese', 'bomb', 'mega', 'hidden'];
   const BASE_ORDER = ['bomb', 'defuse', 'nope', 'attack', 'skip', 'favor', 'shuffle', 'future', 'toad', 'mandrake', 'batwing', 'garlic', 'cheese'];
   const EXP_ORDER = ['mega', 'targeted', 'reverse', 'bottom', 'alter', 'pepper'];
-  const BUA_ORDER = ['charm', 'catomic', 'superskip', 'future5', 'alter5', 'swap', 'garbage', 'mark', 'blind'];
+  const CHARMS_ORDER = ['charm', 'catomic', 'superskip', 'future5', 'alter5', 'swap', 'garbage', 'mark', 'blind'];
   const COMBOS = ['toad', 'mandrake', 'batwing', 'garlic', 'cheese'];
   // Which cards are in a game with these packs switched on.
-  const inGame = packs => BASE_ORDER.concat(packs && packs.mega ? EXP_ORDER : [], packs && packs.bua ? BUA_ORDER : []);
+  const inGame = packs => BASE_ORDER.concat(packs && packs.mega ? EXP_ORDER : [], packs && packs.charms ? CHARMS_ORDER : []);
 
   /* Painted art: list a key here once art/brewcards/new/<key>.webp exists (card keys, plus 'back' and 'frog').
      Everything not listed gets the placeholder face. The wishlist is art/brewcards/WISHLIST.md. */
@@ -122,5 +122,5 @@
       COMBOS.map(t => DEFS[t].name).join(' · '), 'Pair = steal a card. Three = name the card you want. 5 different = take one from the discard pile.', FAM.ingredient);
   }
 
-  window.Cards = { DEFS, FAM, ORDER, BASE_ORDER, EXP_ORDER, BUA_ORDER, COMBOS, NEW_ART, inGame, art, img, frog, extra, power, card, back, reference };
+  window.Cards = { DEFS, FAM, ORDER, BASE_ORDER, EXP_ORDER, CHARMS_ORDER, COMBOS, NEW_ART, inGame, art, img, frog, extra, power, card, back, reference };
 })();

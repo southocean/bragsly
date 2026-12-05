@@ -8,13 +8,13 @@
   const CATS = ['toad', 'mandrake', 'batwing', 'garlic', 'cheese']; // the five ingredients (pair / three / five cards)
   const WILD = 'pepper';                        // Dragon Pepper: the wild ingredient (Big Cauldron Pack)
   const EXP = ['mega', 'reverse', 'bottom', 'pepper', 'alter', 'targeted'];        // Big Cauldron Pack
-  const BUA = ['charm', 'superskip', 'future5', 'alter5', 'swap', 'garbage', 'catomic', 'mark', 'blind']; // Charms & Curses
-  const PACKS = { mega: EXP, bua: BUA };
+  const CHARMS = ['charm', 'superskip', 'future5', 'alter5', 'swap', 'garbage', 'catomic', 'mark', 'blind']; // Charms & Curses
+  const PACKS = { mega: EXP, charms: CHARMS };
   // cards that do something when played alone
   const ACTIONS = ['attack', 'skip', 'favor', 'shuffle', 'future', 'reverse', 'bottom', 'alter', 'targeted',
     'superskip', 'future5', 'alter5', 'swap', 'garbage', 'catomic', 'mark', 'blind'];
   const TARGETED = ['favor', 'pair', 'triple', 'targeted', 'mark', 'blind'];
-  const ALL = ['bomb', 'defuse', 'nope', 'attack', 'skip', 'favor', 'shuffle', 'future'].concat(CATS, EXP, BUA);
+  const ALL = ['bomb', 'defuse', 'nope', 'attack', 'skip', 'favor', 'shuffle', 'future'].concat(CATS, EXP, CHARMS);
   // Every name a player sees. Keys are the engine's card ids (internal, never shown).
   const LABEL = {
     bomb: 'Boom Potion', bombs: 'Boom Potions', defuse: 'Cork', nope: 'Not Today', attack: 'Double Trouble', skip: 'Sneak Out',
@@ -24,9 +24,10 @@
     charm: 'Lucky Charm', superskip: 'Vanish', future5: 'Oracle', alter5: 'Rewrite Fate', swap: 'Topsy-Turvy',
     garbage: 'Spring Cleaning', catomic: 'Boil Over', mark: 'Snitch', blind: 'Blindfold',
     ghostBomb: 'Frog Trap', ghostGift: 'Frog’s Gift', frog: 'Frog', frogs: 'Frogs',
-    game: 'Boom Brew', packMega: 'Big Cauldron Pack', packBua: 'Charms & Curses', nopeStamp: 'NOT TODAY!'
+    game: 'Boom Brew', packMega: 'Big Cauldron Pack', packCharms: 'Charms & Curses', nopeStamp: 'NOT TODAY!'
   };
   const lab = k => LABEL[k];
+  const plural = k => k === 'garlic' ? LABEL[k] : LABEL[k] + 's'; // "a pair of Mandrakes"
   const GHOST_POWERS = ['peek', 'bomb', 'shuffle', 'gift']; // frog powers, each once per game; the first three are secret
   const NOPE_MS = 4000;     // window for anyone to play Not Today
   const PROMPT_MS = 30000;
@@ -85,7 +86,7 @@
     if (owner && owner !== clientId && !force) return name + ' is already taken';
     const mine = nameOf(s, clientId);
     if (s.phase !== 'lobby') {
-      if (!byName(s, name)) return 'A game is running — you can watch until the next round';
+      if (!byName(s, name)) return 'A game is running. You can watch until the next round';
       if (mine && mine !== name) return 'You are already playing as ' + mine;
     } else if (mine && mine !== name) {
       delete s.claims[mine];
@@ -142,7 +143,7 @@
     const names = seatOrder(s); // turns follow the seating order set in the lobby
     const n = names.length;
     if (n < 2) return 'Need at least 2 players';
-    const big = n >= 5, exp = s.expansion !== false, bua = packOn(s, 'bua');
+    const big = n >= 5, exp = packOn(s, 'mega'), charms = packOn(s, 'charms');
     const deck = [];
     const add = (t, c) => { for (let i = 0; i < c; i++) deck.push({ id: s.nid++, t }); };
     add('attack', big ? 6 : 4); add('skip', big ? 6 : 4); add('favor', big ? 5 : 4);
@@ -152,7 +153,7 @@
       add('reverse', big ? 5 : 4); add('bottom', big ? 5 : 4); add('pepper', big ? 5 : 4);
       add('alter', big ? 5 : 4); add('targeted', big ? 4 : 3);
     }
-    if (bua) { // like the real "streaking" pack: one of each big card, a few of the small ones
+    if (charms) { // like the real "streaking" pack: one of each big card, a few of the small ones
       add('superskip', 1); add('future5', 1); add('alter5', 1); add('garbage', 1); add('catomic', 1);
       add('swap', 3); add('mark', 3); add('blind', 2);
     }
@@ -165,16 +166,16 @@
     });
     // Always (players − 1) deadly cards; with the Big Cauldron Pack one of them is the Big Cauldron.
     // Charms & Curses adds the Lucky Charm (which can hold a Boom Potion) and one extra Boom Potion to make up for it.
-    const bombs = (exp ? Math.max(1, n - 2) : n - 1) + (bua ? 1 : 0);
+    const bombs = (exp ? Math.max(1, n - 2) : n - 1) + (charms ? 1 : 0);
     add('bomb', bombs); // 2 players + Big Cauldron Pack: 1 Boom Potion + the Big Cauldron
     if (exp) add('mega', 1);
-    if (bua) add('charm', 1);
+    if (charms) add('charm', 1);
     add('defuse', n <= 4 ? 2 : 1);
     shuffle(deck);
     s.deck = deck; s.discard = []; s.turn = rnd(n); s.turnsLeft = 1; s.again = false; s.dir = 1; s.turnNo = 1;
     s.pending = null; s.prompt = null; s.winner = null; s.phase = 'play'; s.log = []; s.game++; s.stats = {}; s.awards = null;
     s.firstGhost = null; s.moments = []; s.highlight = null;
-    log(s, '🧪 New game! ' + n + ' players, ' + bombs + ' ' + lab(bombs === 1 ? 'bomb' : 'bombs') + (exp ? ' + 1 ' + lab('mega') : '') + ' hidden on the shelf.');
+    log(s, '🧪 New game! ' + n + ' players, ' + bombs + ' ' + lab(bombs === 1 ? 'bomb' : 'bombs') + (exp ? ' + 1 ' + lab('mega') : '') + ' hidden in the deck.');
     log(s, cur(s).name + ' goes first.');
     ev(s, { type: 'start' });
     ev(s, { type: 'turn', who: cur(s).name, turns: 1 });
@@ -233,6 +234,7 @@
     const wasTurn = cur(s) === p;
     p.alive = false;
     p.place = alive(s).length + 1; // 2nd, 3rd… (the winner is 1st)
+    p.outTurn = s.turnNo; // the end screen tells the story: who turned into a frog when
     p.lastHand = p.hand.map(c => c.t); // shown face-up when the game ends
     p.blind = false;
     const first = !s.firstGhost; // the Frog Trap (a Boom Potion to the top) is strong: only the first frog gets it
@@ -245,8 +247,8 @@
 
   function explode(s, p, bomb) {
     s.discard.push(bomb);
-    if (bomb.t === 'mega') log(s, '🌋 BIG BOOM! ' + p.name + ' drew the face-up ' + lab('mega') + ' — no ' + lab('defuse') + ' can help. Ribbit!');
-    else log(s, '💥 BOOM! ' + p.name + '’s cauldron blows — ' + p.name + ' is a frog now 🐸');
+    if (bomb.t === 'mega') log(s, '🌋 BIG BOOM! ' + p.name + ' drew the face-up ' + lab('mega') + '. No ' + lab('defuse') + ' can help. Ribbit!');
+    else log(s, '💥 BOOM! ' + p.name + '’s cauldron blows! ' + p.name + ' is a frog now 🐸');
     ev(s, { type: 'explode', by: p.name, mega: bomb.t === 'mega' });
     const left = s.deck.length, last = alive(s).length === 2;
     moment(s, (bomb.t === 'mega' ? 75 : 50) + (left <= 3 ? 25 : left <= 8 ? 10 : 0) + (last ? 30 : 0), 'boom', p.name,
@@ -260,7 +262,7 @@
     const p = byName(s, name);
     if (!p) return 'You are not in this game';
     if (msg.type === 'ghost') return ghost(s, p, msg, now);
-    if (!p.alive) return 'You’re a frog now 🐸 — use your frog powers';
+    if (!p.alive) return 'You’re a frog now 🐸. Use your frog powers';
     switch (msg.type) {
       case 'junk': return junk(s, p, msg, now);
       case 'play': return play(s, p, msg, now);
@@ -278,7 +280,7 @@
   }
 
   function busy(s) {
-    if (s.pending) return s.pending.instant ? 'Wait a moment — players can still ' + lab('nope') + ' that' : 'Wait — an action is resolving';
+    if (s.pending) return s.pending.instant ? 'Wait a moment: players can still ' + lab('nope') + ' that' : 'Wait: an action is resolving';
     const pr = s.prompt;
     if (pr) {
       if (pr.kind === 'favor') return 'Waiting for ' + pr.from + ' to choose a card to give';
@@ -311,20 +313,20 @@
     const ids = Array.from(new Set((msg.ids || []).map(id => p.blind && id < 0 && p.hand[-id - 1] ? p.hand[-id - 1].id : id)));
     const cards = ids.map(id => p.hand.find(c => c.id === id));
     if (!cards.length || cards.some(c => !c)) return 'Pick cards from your hand';
-    if (p.blind && cards.length > 1) return 'You are blindfolded — play one card at a time';
+    if (p.blind && cards.length > 1) return 'You are blindfolded: play one card at a time';
     let kind, t;
     if (cards.length === 1) {
       t = cards[0].t;
       if (ACTIONS.indexOf(t) < 0) {
         if (p.blind) { // Blindfold: you find out what it was, and your hand gets mixed again
           shuffle(p.hand);
-          return '🙈 That was ' + lab(t) + ' — it can’t be played alone. Back in your hand, shuffled.';
+          return '🙈 That was ' + lab(t) + '. It can’t be played alone. Back in your hand, shuffled.';
         }
         if (t === 'nope') return lab('nope') + ' is played when someone else acts';
         if (t === 'defuse') return 'The ' + lab('defuse') + ' is used automatically when you draw a ' + lab('bomb');
-        if (t === 'bomb') return 'You’re holding a ' + lab('bomb') + ' with your ' + lab('charm') + ' — it can’t be played';
+        if (t === 'bomb') return 'You’re holding a ' + lab('bomb') + ' with your ' + lab('charm') + ': it can’t be played';
         if (t === 'charm') return lab('charm') + ' works by itself: keep it, and a ' + lab('bomb') + ' you draw stays safe in your hand';
-        return lab(t) + ' has no power alone — play 2 or 3 matching';
+        return lab(t) + ' has no power alone. Play 2 or 3 matching';
       }
       kind = t;
     } else if (cards.length <= 3) {
@@ -362,7 +364,7 @@
     stat(s, p.name, 'played', cards.length);
     s.pending = { by: p.name, kind, card: t, count: cards.length, target, named, nopes: 0, nopers: [], ids, deadline: now + NOPE_MS };
     let line;
-    const what = t === WILD ? lab('pepper') : lab(t);
+    const what = plural(t === WILD ? 'pepper' : t);
     if (kind === 'five') line = p.name + ' plays 5 different cards to take one from the discard pile';
     else if (kind === 'pair') line = p.name + ' plays a pair of ' + what + ' to steal from ' + target;
     else if (kind === 'triple') line = p.name + ' plays three ' + what + ' and secretly names a card to take from ' + target; // named card stays private
@@ -410,10 +412,10 @@
       const blocked = pd.nopes % 2 === 1;
       restore(s, blocked ? pd.before : pd.after);
       if (blocked) {
-        log(s, '🚫 ' + pd.by + "'s " + lab(pd.card) + ' is undone — back to ' + cur(s).name);
+        log(s, '🚫 ' + pd.by + "'s " + lab(pd.card) + ' is undone. Back to ' + cur(s).name);
         ev(s, { type: 'blocked', by: pd.by, card: pd.card });
       } else {
-        log(s, '↩️ The block was blocked — ' + lab(pd.card) + ' works again');
+        log(s, '↩️ The block was blocked: ' + lab(pd.card) + ' works again');
       }
       ev(s, { type: 'turn', who: cur(s).name, turns: s.turnsLeft, again: !!s.again });
     }
@@ -436,7 +438,7 @@
       if (!h) return 'The deck is empty';
       const b = h.hand.find(x => x.t === 'bomb');
       h.hand = h.hand.filter(x => x !== b);
-      log(s, '🍀 The deck is empty — ' + h.name + '’s ' + lab('charm') + ' gives out and the ' + lab('bomb') + ' goes off!');
+      log(s, '🍀 The deck is empty: ' + h.name + '’s ' + lab('charm') + ' gives out and the ' + lab('bomb') + ' goes off!');
       defuseOrExplode(s, h, b, now, true);
       return null;
     }
@@ -450,7 +452,7 @@
     if (c.t === 'mega') {
       if (c.up) { ev(s, { type: 'bomb', by: p.name, saved: false, mega: true }); explode(s, p, c); return; }
       s.prompt = { kind: 'mega', player: p.name, bomb: c, deadline: now + PROMPT_MS };
-      log(s, '🌋 ' + p.name + ' drew the ' + lab('mega') + where + '! It goes back in FACE-UP — everyone will see where.');
+      log(s, '🌋 ' + p.name + ' drew the ' + lab('mega') + where + '! It goes back in FACE-UP, so everyone will see where.');
       ev(s, { type: 'mega', by: p.name });
       return;
     }
@@ -461,7 +463,7 @@
       moment(s, 40, 'held', p.name, p.name + ' quietly pockets a live ' + lab('bomb') + ' with the ' + lab('charm'), ['bomb', 'charm'], null, null, shot(p, ['bomb']));
       log(s, p.name + ' draws a card' + where);
       ev(s, { type: 'draw', by: p.name });
-      notify(s, p, { kind: 'got', text: 'You drew a ' + lab('bomb') + ' — your ' + lab('charm') + ' keeps it safe in your hand. Lose the charm and it goes off!', cards: ['bomb'] });
+      notify(s, p, { kind: 'got', text: 'You drew a ' + lab('bomb') + '. Your ' + lab('charm') + ' keeps it safe in your hand. Lose the charm and it goes off!', cards: ['bomb'] });
       endTurn(s);
       return;
     }
@@ -473,7 +475,7 @@
     p.hand.push(c);
     log(s, p.name + ' draws a card' + where);
     ev(s, { type: 'draw', by: p.name });
-    notify(s, p, { kind: 'draw', text: p.blind ? 'You drew a card (you can’t see it — blindfolded!)' : 'You drew', cards: [p.blind ? 'hidden' : c.t] });
+    notify(s, p, { kind: 'draw', text: p.blind ? 'You drew a card (you can’t see it: blindfolded!)' : 'You drew', cards: [p.blind ? 'hidden' : c.t] });
     endTurn(s);
   }
 
@@ -508,7 +510,7 @@
     if (c.t === 'charm' && holdsBomb(from)) { // the charm left: the Boom Potion it was holding goes off
       const b = from.hand.find(x => x.t === 'bomb');
       from.hand = from.hand.filter(x => x !== b);
-      log(s, '🍀 ' + from.name + ' lost the ' + lab('charm') + ' — the ' + lab('bomb') + ' in their hand goes off!');
+      log(s, '🍀 ' + from.name + ' lost the ' + lab('charm') + ': the ' + lab('bomb') + ' in their hand goes off!');
       to.hand.push(c);
       defuseOrExplode(s, from, b, now, true);
       return;
@@ -537,7 +539,7 @@
     if (pr.kind === 'mega') {
       pr.bomb.up = true;
       const at = pos === s.deck.length - 1 ? 'at the bottom' : ord(pos + 1) + ' from the top';
-      log(s, '🌋 ' + p.name + ' put the ' + lab('mega') + ' back FACE-UP — ' + at + '. Draw it and you’re a frog!');
+      log(s, '🌋 ' + p.name + ' put the ' + lab('mega') + ' back FACE-UP, ' + at + '. Draw it and you’re a frog!');
       ev(s, { type: 'megaPlaced', by: p.name, pos });
     } else {
       log(s, '🤫 ' + p.name + ' secretly hid the ' + lab('bomb') + ' back in the deck');
@@ -570,7 +572,7 @@
     if (order.length !== p.hand.length || order.some(c => !c) || new Set(order).size !== order.length) return 'Put all your cards in order';
     p.hand = order;
     s.prompt = { kind: 'pick', from: p.name, to: pr.to, lifted: null, deadline: (now || Date.now()) + PICK_MS };
-    log(s, '🃏 ' + p.name + ' holds out ' + order.length + ' cards — ' + pr.to + ', pick one!');
+    log(s, '🃏 ' + p.name + ' holds out ' + order.length + ' cards. ' + pr.to + ', pick one!');
     ev(s, { type: 'present', from: p.name, to: pr.to, n: order.length });
     return null;
   }
@@ -661,7 +663,7 @@
       ev(s, { type: 'blocked', by: pd.by, card: pd.card });
       return;
     }
-    if (pd.nopes > 0) log(s, '↩️ The block was blocked — it goes through!');
+    if (pd.nopes > 0) log(s, '↩️ The block was blocked: it goes through!');
     effect(s, pd, now);
   }
 
@@ -684,12 +686,12 @@
         break;
       }
       case 'skip':
-        log(s, '👣 ' + pd.by + ' sneaks out — turn ends without drawing');
+        log(s, '👣 ' + pd.by + ' sneaks out: turn ends without drawing');
         endTurn(s);
         break;
       case 'reverse':
         s.dir = -(s.dir || 1);
-        log(s, '🔄 ' + lab('reverse') + '! Turn order is reversed — ' + pd.by + '’s turn ends');
+        log(s, '🔄 ' + lab('reverse') + '! Turn order is reversed and ' + pd.by + '’s turn ends');
         ev(s, { type: 'reverse', by: pd.by, dir: s.dir });
         endTurn(s);
         break;
@@ -724,7 +726,7 @@
           // Like at a real table: the victim arranges their hand face-down, then the thief picks one.
           if (tp.hand.length > 1) {
             s.prompt = { kind: 'arrange', from: tp.name, to: pd.by, deadline: now + ARRANGE_MS };
-            log(s, '🫳 ' + tp.name + ' arranges their hand face-down — then ' + pd.by + ' picks one');
+            log(s, '🫳 ' + tp.name + ' arranges their hand face-down, then ' + pd.by + ' picks one');
             ev(s, { type: 'arrange', from: tp.name, to: pd.by });
           } else {
             s.prompt = { kind: 'pick', from: tp.name, to: pd.by, lifted: null, deadline: now + PICK_MS };
@@ -736,14 +738,14 @@
         if (tp && tp.alive) {
           const c = tp.hand.find(x => x.t === pd.named);
           if (c) {
-            log(s, '🎯 ' + tp.name + ' had it — ' + pd.by + ' takes the card!');
+            log(s, '🎯 ' + tp.name + ' had it: ' + pd.by + ' takes the card!');
             notify(s, p, { kind: 'got', text: 'You took from ' + tp.name, cards: [c.t] });
             notify(s, tp, { kind: 'lost', text: pd.by + ' took your', cards: [c.t] });
             stat(s, p.name, 'sniped');
             moment(s, c.t === 'defuse' ? 70 : 42, 'snipe', p.name, p.name + ' names ' + lab(c.t) + ' and ' + tp.name + ' had it', [pd.card, pd.card, pd.card], tp.name, [c.t], shot(tp, [c.t]));
             handOver(s, tp, p, c, now);
           } else {
-            log(s, '🙅 ' + tp.name + " didn't have it — " + pd.by + ' gets nothing');
+            log(s, '🙅 ' + tp.name + " didn't have it, so " + pd.by + ' gets nothing');
             notify(s, p, { kind: 'miss', text: tp.name + " doesn't have a", cards: [pd.named] });
           }
           ev(s, { type: 'steal', by: pd.by, from: tp.name, hit: !!c, triple: true });
@@ -757,7 +759,7 @@
         break;
       /* ---- Charms & Curses ---- */
       case 'superskip':
-        log(s, '💨 ' + pd.by + ' vanishes — every turn they owe is gone');
+        log(s, '💨 ' + pd.by + ' vanishes: every turn they owe is gone');
         s.turnsLeft = 1;
         endTurn(s);
         break;
@@ -782,7 +784,7 @@
         const hot = s.deck.filter(c => c.t === 'bomb' || c.t === 'mega');
         const rest = shuffle(s.deck.filter(c => c.t !== 'bomb' && c.t !== 'mega'));
         s.deck = hot.concat(rest);
-        log(s, '♨️ ' + lab('catomic') + '! All ' + hot.length + ' ' + lab('bombs') + ' are now on TOP of the deck — ' + pd.by + '’s turn ends');
+        log(s, '♨️ ' + lab('catomic') + '! All ' + hot.length + ' ' + lab('bombs') + ' are now on TOP of the deck. ' + pd.by + '’s turn ends');
         moment(s, 30 + 10 * hot.length, 'catomic', pd.by, pd.by + ' sends all ' + hot.length + ' ' + lab('bombs') + ' to the top of the deck', ['catomic'], null, null, shot(s.players.find(x => x.name === pd.by), ['catomic'], ['catomic']));
         ev(s, { type: 'catomic', by: pd.by, n: hot.length });
         endTurn(s);
@@ -793,7 +795,7 @@
           const pool = tp.hand.filter(c => c.mk !== tp.name);
           const c = (pool.length ? pool : tp.hand)[rnd((pool.length ? pool : tp.hand).length)];
           c.mk = tp.name;
-          log(s, '👁️ ' + pd.by + ' snitches: ' + tp.name + ' is holding a ' + lab(c.t) + ' — everyone can see it now');
+          log(s, '👁️ ' + pd.by + ' snitches: ' + tp.name + ' is holding a ' + lab(c.t) + '. Everyone can see it now');
           ev(s, { type: 'mark', by: pd.by, target: tp.name, card: c.t });
         }
         break;
@@ -801,7 +803,7 @@
         if (tp && tp.alive) {
           tp.blind = true;
           shuffle(tp.hand);
-          log(s, '🙈 ' + tp.name + ' is blindfolded — they play their next turn without seeing their cards');
+          log(s, '🙈 ' + tp.name + ' is blindfolded: they play their next turn without seeing their cards');
           ev(s, { type: 'blind', by: pd.by, target: tp.name });
         }
         break;
@@ -837,7 +839,7 @@
         const h = byName(s, n), b = h && h.hand.find(x => x.t === 'bomb');
         if (!b || s.prompt) return;
         h.hand = h.hand.filter(x => x !== b);
-        log(s, '🍀 ' + n + ' threw away the ' + lab('charm') + ' — the ' + lab('bomb') + ' in their hand goes off!');
+        log(s, '🍀 ' + n + ' threw away the ' + lab('charm') + ': the ' + lab('bomb') + ' in their hand goes off!');
         defuseOrExplode(s, h, b, now, true);
       });
     }
@@ -854,7 +856,7 @@
     if (!g || GHOST_POWERS.indexOf(power) < 0) return 'Unknown power';
     if (power === 'bomb' && g.noBomb) return lab('ghostBomb') + ' was claimed by the first frog' + (s.firstGhost ? ' (' + s.firstGhost + ')' : '');
     if (!g[power]) return 'You already used that power';
-    if (g.turn === s.turnNo) return 'One frog power per turn — wait for the next turn';
+    if (g.turn === s.turnNo) return 'One frog power per turn. Wait for the next turn';
     if (s.pending || s.prompt) return 'Wait until the table is calm';
     if (power === 'peek') {
       if (!s.deck.length) return 'The deck is empty';
@@ -897,28 +899,28 @@
       const pr = s.prompt;
       if (pr.kind === 'favor') {
         const from = byName(s, pr.from);
-        if (from.hand.length) { log(s, '⏰ ' + from.name + ' took too long — a random card is given'); transferFavor(s, from, from.hand[rnd(from.hand.length)], now); }
+        if (from.hand.length) { log(s, '⏰ ' + from.name + ' took too long: a random card is given'); transferFavor(s, from, from.hand[rnd(from.hand.length)], now); }
         else s.prompt = null;
       } else if (pr.kind === 'arrange') {
-        log(s, '⏰ ' + pr.from + ' took too long — their hand is held out as it is');
+        log(s, '⏰ ' + pr.from + ' took too long: their hand is held out as it is');
         present(s, byName(s, pr.from), { order: byName(s, pr.from).hand.map(c => c.id) }, now);
       } else if (pr.kind === 'pick') {
         const n = byName(s, pr.from).hand.length;
         if (pr.lifted == null) pr.lifted = rnd(n);
-        log(s, '⏰ ' + pr.to + ' took too long — the card they reached for is taken');
+        log(s, '⏰ ' + pr.to + ' took too long: the card they reached for is taken');
         take(s, byName(s, pr.to), { i: pr.lifted }, now);
       } else if (pr.kind === 'garbage') {
-        log(s, '⏰ Time is up — a random card is thrown in for whoever didn’t choose');
+        log(s, '⏰ Time is up: a random card is thrown in for whoever didn’t choose');
         pr.waiting.slice().forEach(n => { const q = byName(s, n); if (s.prompt === pr) junk(s, q, { id: q.hand[rnd(q.hand.length)].id }, now); });
       } else if (pr.kind === 'dig') {
         const pool = digPool(s, pr.exclude);
-        log(s, '⏰ ' + pr.player + ' took too long — a random card is taken');
+        log(s, '⏰ ' + pr.player + ' took too long: a random card is taken');
         if (pool.length) dig(s, byName(s, pr.player), { t: pool[rnd(pool.length)].t }); else s.prompt = null;
       } else if (pr.kind === 'alter') {
-        log(s, '⏰ ' + pr.player + ' took too long — the future stays as it is');
+        log(s, '⏰ ' + pr.player + ' took too long: the future stays as it is');
         s.prompt = null;
       } else {
-        log(s, '⏰ Time is up — it goes back at random');
+        log(s, '⏰ Time is up: it goes back at random');
         hide(s, byName(s, pr.player), { pos: 'random' });
       }
       changed = true;
@@ -998,12 +1000,13 @@
     const back = pr && pr.bomb && (pr.kind === 'defuse' || pr.kind === 'mega') ? pr.bomb : null;
     const bombs = s.deck.filter(c => c.t === 'bomb').length + (back && back.t === 'bomb' ? 1 : 0);
     return {
-      phase: s.phase, game: s.game, me: name || null, host: s.host && s.claims[s.host] ? s.host : (seatOrder(s)[0] || null), expansion: s.expansion !== false,
+      phase: s.phase, game: s.game, me: name || null, host: s.host && s.claims[s.host] ? s.host : (seatOrder(s)[0] || null), expansion: !!s.expansion,
       claims: Object.keys(s.claims), seats: seatOrder(s),
-      packs: { mega: s.expansion !== false, bua: packOn(s, 'bua') },
+      packs: { mega: packOn(s, 'mega'), charms: packOn(s, 'charms') },
       players: s.players.map(p => ({ name: p.name, alive: p.alive, count: p.hand.length, place: p.place || null, blind: !!p.blind,
         marked: p.hand.filter(c => c.mk === p.name).map(c => c.t), ghostUsed: p.ghost ? p.ghost.used : 0,
-        lastHand: s.phase === 'over' ? p.lastHand || [] : null })),
+        lastHand: s.phase === 'over' ? p.lastHand || [] : null,
+        outTurn: s.phase === 'over' ? p.outTurn || null : null, corks: s.phase === 'over' ? ((s.stats || {})[p.name] || {}).defused || 0 : null })),
       turn: s.phase === 'play' && cur(s) ? cur(s).name : null,
       next: s.phase === 'play' && cur(s) ? s.players[nextAlive(s, s.turn)].name : null,
       turnsLeft: s.turnsLeft, again: !!s.again, dir: s.dir || 1,
@@ -1031,6 +1034,6 @@
     };
   }
 
-  const api = { needed, botMove, dig, ARRANGE_MS, PICK_MS, PROMPT_MS, nopeBlocked, comboType, NAMES, CATS, WILD, EXP, BUA, PACKS, TARGETED, GHOST_POWERS, ACTIONS, ALL, LABEL, NOPE_MS, newRoom, nameOf, claim, release, setExpansion, setPack, cleanName, seatOrder, seat, shuffleSeats, start, again, act, tick, kick, view };
+  const api = { plural, needed, botMove, dig, ARRANGE_MS, PICK_MS, PROMPT_MS, nopeBlocked, comboType, NAMES, CATS, WILD, EXP, CHARMS, PACKS, TARGETED, GHOST_POWERS, ACTIONS, ALL, LABEL, NOPE_MS, newRoom, nameOf, claim, release, setExpansion, setPack, cleanName, seatOrder, seat, shuffleSeats, start, again, act, tick, kick, view };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Engine = api;
 })(this);

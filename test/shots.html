@@ -42,7 +42,7 @@
   function game(opts) {
     opts = opts || {};
     claimAll(opts.names);
-    if (opts.bua) E.setPack(S, 'bua', true);
+    if (opts.charms) E.setPack(S, 'charms', true);
     E.start(S);
     S.turn = 0; S.turnsLeft = 1; S.pending = null; S.prompt = null; S.log = ['🧪 New game! 4 players', 'Emma goes first.', 'Lukas plays Sneak Out', 'Sofia draws a card', 'Finn plays a pair of Mandrake to steal from Lukas'];
     S.events = [];
@@ -63,7 +63,7 @@
       P('Finn').hand = ['nope', 'skip', 'garlic', 'favor', 'defuse', 'future', 'mandrake'].map(C); P('Sofia').hand = ['nope', 'skip', 'mandrake', 'toad', 'favor', 'future', 'shuffle', 'garlic'].map(C); S.deck = S.deck.filter(c => c.t !== 'bomb').slice(0, 9).concat([C('bomb')]); S.log = ['🧪 New game! 4 players', 'Emma goes first.']; },
     boomme: () => { game(); P('Emma').hand = ['skip', 'mandrake', 'toad', 'favor', 'nope'].map(C); S.deck.unshift(C('bomb')); },
     boomlive: () => { game(); S.turn = 3; P('Finn').hand = ['skip', 'mandrake', 'toad', 'favor'].map(C); S.deck.unshift(C('bomb')); },
-    charmhand: () => { game({ bua: true }); P('Emma').hand = ['charm', 'defuse', 'nope', 'skip', 'superskip', 'future5', 'batwing', 'favor'].map(C); },
+    charmhand: () => { game({ charms: true }); P('Emma').hand = ['charm', 'defuse', 'nope', 'skip', 'superskip', 'future5', 'batwing', 'favor'].map(C); },
     zoomfood: () => { game(); P('Emma').hand = ['defuse', 'nope', 'skip', 'shuffle', 'future', 'batwing', 'favor', 'attack'].map(C); },
     combo: () => { game(); P('Emma').hand = ['defuse', 'nope', 'skip', 'batwing', 'batwing', 'batwing', 'mandrake', 'favor'].map(C); },
     combowild: () => { game({ }); S.expansion = true; P('Emma').hand = ['defuse', 'skip', 'batwing', 'pepper', 'mandrake', 'mandrake', 'favor', 'attack'].map(C); },
@@ -77,10 +77,10 @@
     favor: () => { game({ n: 6 }); S.turn = 1; S.prompt = { kind: 'favor', from: 'Emma', to: 'Lukas', deadline: later(22000) }; },
     defuse: () => { game({ n: 6 }); S.prompt = { kind: 'defuse', player: 'Emma', bomb: C('bomb'), deadline: later(25000) }; },
     alter: () => { game({ n: 6 }); S.expansion = true; S.deck.unshift(C('bomb'), C('mandrake'), C('skip')); S.prompt = { kind: 'alter', player: 'Emma', deadline: later(20000) }; },
-    garbage: () => { game({ n: 6, bua: true }); S.turn = 1; S.prompt = { kind: 'garbage', player: 'Lukas', waiting: ['Emma', 'Sofia'], deadline: later(18000) }; },
-    ghost: () => { game({ bua: true }); S.turn = 1; const p = P('Emma'); p.alive = false; p.place = 4; p.hand = []; p.ghost = { peek: 1, bomb: 0, shuffle: 1, gift: 1, used: 1 }; S.discard.push(C('mandrake')); },
+    garbage: () => { game({ n: 6, charms: true }); S.turn = 1; S.prompt = { kind: 'garbage', player: 'Lukas', waiting: ['Emma', 'Sofia'], deadline: later(18000) }; },
+    ghost: () => { game({ charms: true }); S.turn = 1; const p = P('Emma'); p.alive = false; p.place = 4; p.hand = []; p.ghost = { peek: 1, bomb: 0, shuffle: 1, gift: 1, used: 1 }; S.discard.push(C('mandrake')); },
     away: () => { game(); F.away = { Emma: true }; },
-    blind: () => { game({ bua: true }); P('Emma').blind = true; },
+    blind: () => { game({ charms: true }); P('Emma').blind = true; },
     over: () => { game(); S.players.forEach((p, i) => { if (i) { p.alive = false; p.place = 5 - i; } }); S.phase = 'over'; S.winner = 'Emma'; F.lobbyIn = 21000; const hands = { Emma: ['defuse', 'nope', 'skip', 'mandrake', 'batwing'], Lukas: ['favor', 'shuffle'], Sofia: ['bomb', 'toad', 'skip', 'attack'], Finn: ['bomb', 'future', 'nope'] }; S.players.forEach(p => { p.lastHand = hands[p.name]; });
       S.highlight = { score: 82, kind: 'snipe', who: 'Lukas', other: 'Emma', text: 'Lukas names the Cork and Emma had it', play: ['mandrake', 'mandrake', 'mandrake'], got: ['defuse'], turnNo: 37, deck: 6,
         shot: { pov: 'Emma', hand: ['nope', 'defuse', 'skip', 'mandrake', 'batwing', 'favor'], lift: ['defuse'], banner: null },
@@ -91,8 +91,8 @@
     five: () => { game(); P('Emma').hand = ['defuse', 'nope', 'skip', 'shuffle', 'future', 'batwing', 'mandrake', 'favor', 'toad'].map(C); S.discard = ['defuse', 'attack', 'mandrake', 'skip'].map(C); },
     dig: () => { game({ n: 6 }); S.discard = ['defuse', 'attack', 'mandrake', 'skip', 'skip', 'nope', 'future', 'toad', 'shuffle'].map(C); S.prompt = { kind: 'dig', player: 'Emma', exclude: [], deadline: later(24000) }; },
     favor15: () => { game(); P('Emma').hand = ['defuse', 'nope', 'skip', 'skip', 'shuffle', 'shuffle', 'future', 'batwing', 'batwing', 'favor', 'attack', 'mandrake', 'toad', 'garlic', 'cheese'].map(C); S.turn = 1; S.prompt = { kind: 'favor', from: 'Emma', to: 'Lukas', deadline: later(22000) }; },
-    alter5: () => { game({ n: 6, bua: true }); S.deck.unshift(C('bomb'), C('mandrake'), C('skip'), C('defuse'), C('attack')); S.prompt = { kind: 'alter', player: 'Emma', n: 5, deadline: later(20000) }; },
-    ghost2: () => { game({ bua: true }); S.turn = 1; S.firstGhost = 'Finn'; const l = P('Finn'); l.alive = false; l.place = 4; l.hand = []; const p = P('Emma'); p.alive = false; p.place = 3; p.hand = []; p.ghost = { peek: 1, bomb: 0, noBomb: true, shuffle: 1, gift: 1, used: 0 }; S.discard.push(C('mandrake')); },
+    alter5: () => { game({ n: 6, charms: true }); S.deck.unshift(C('bomb'), C('mandrake'), C('skip'), C('defuse'), C('attack')); S.prompt = { kind: 'alter', player: 'Emma', n: 5, deadline: later(20000) }; },
+    ghost2: () => { game({ charms: true }); S.turn = 1; S.firstGhost = 'Finn'; const l = P('Finn'); l.alive = false; l.place = 4; l.hand = []; const p = P('Emma'); p.alive = false; p.place = 3; p.hand = []; p.ghost = { peek: 1, bomb: 0, noBomb: true, shuffle: 1, gift: 1, used: 0 }; S.discard.push(C('mandrake')); },
     tvplay: () => { game(); S.turn = 1; P('Lukas').hand = P('Lukas').hand.slice(0, 9); S.events.push({ seq: 990, type: 'turn', who: 'Lukas', turns: 1 }, { seq: 991, type: 'play', by: 'Lukas', card: 'mandrake', count: 2, kind: 'pair', target: 'Finn', cards: ['mandrake', 'mandrake'] }, { seq: 992, type: 'play', by: 'Lukas', card: 'favor', count: 1, kind: 'favor', target: 'Sofia', cards: ['favor'] }, { seq: 993, type: 'nope', by: 'Sofia', nopes: 1 }); S.seq = 993; S.deck = S.deck.slice(0, 9); },
     tvplay2: () => { game(); S.turn = 1; S.events.push({ seq: 990, type: 'turn', who: 'Lukas', turns: 1 }, { seq: 991, type: 'play', by: 'Lukas', card: 'mandrake', count: 2, kind: 'pair', target: 'Finn', cards: ['mandrake', 'mandrake'] }, { seq: 992, type: 'nope', by: 'Finn', nopes: 1 }, { seq: 993, type: 'nope', by: 'Lukas', nopes: 2 }, { seq: 994, type: 'play', by: 'Lukas', card: 'favor', count: 1, kind: 'favor', target: 'Sofia', cards: ['favor'] }, { seq: 995, type: 'nope', by: 'Sofia', nopes: 1 }); S.seq = 995; },
     tvmega: () => { game(); S.expansion = true; const m = C('mega'); m.up = true; S.deck.unshift(m); S.turn = 1; },

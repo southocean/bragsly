@@ -5,11 +5,12 @@
   const C = window.Cards, L = window.Engine.LABEL;
   const card = (t, cls) => C.card(t, { cls: 'tt-card ' + (cls || ''), noDesc: true });
   const back = cls => C.back('tt-card ' + (cls || ''));
+  const pw = (k, name) => '<span class="tt-pw">' + C.power(k) + '<b>' + name + '</b></span>'; // the frog powers, painted, named as in the game
   const who = (n, c) => '<span class="tt-av" style="background:' + c + '">' + n + '</span>';
 
   function scenes(packs) {
     const list = [
-      { title: L.game, sub: 'Don’t blow up your cauldron!', text: 'You are apprentice alchemists brewing from one shared shelf of cards. Hidden inside are ' + L.bombs + '. Draw one and your cauldron blows… unless you can cork it. The last alchemist standing wins.',
+      { title: L.game, sub: 'Don’t blow up your cauldron!', text: 'You are apprentice alchemists brewing from one shared deck of cards. Hidden inside are ' + L.bombs + '. Draw one and your cauldron blows… unless you can cork it. The last alchemist standing wins.',
         stage: '<img class="tt-scene" src="art/brew/scene.webp?v=1" alt="" onerror="this.remove()">' },
       { title: 'Your turn', sub: 'Play, then draw', text: 'On your turn, play as many cards as you like, or none. Then you must DRAW one card from the deck. That ends your turn. Drawing is the scary part.',
         stage: '<div class="tt-row"><div class="tt-hand">' + card('skip', 'tt-play') + card('toad') + card('favor') + '</div><div class="tt-arrow">→</div><div class="tt-discard"><span>played</span></div></div>' +
@@ -19,7 +20,7 @@
           '<div class="tt-row tt-late"><div class="tt-deck">' + back('tt-stack') + back('tt-stack s2') + '</div><div class="tt-label">🤫 hidden back… but where?</div></div>' },
       { title: 'Dodge the draw', sub: 'Don’t draw', text: L.skip + ' ends your turn without drawing. ' + L.attack + ' ends your turn too, and the next player has to take two turns in a row.',
         stage: '<div class="tt-row">' + card('skip', 'tt-pop') + card('attack', 'tt-pop d2') + '</div>' },
-      { title: 'See the future', sub: L.future + ' & ' + L.shuffle, text: L.future + ' lets you secretly peek at the top three cards. Spotted a ' + L.bomb + ' coming? ' + L.shuffle + ' shuffles the whole deck: now nobody knows where they are.',
+      { title: 'Peek ahead', sub: L.future + ' & ' + L.shuffle, text: L.future + ' lets you secretly peek at the top three cards. Spotted a ' + L.bomb + ' coming? ' + L.shuffle + ' shuffles the whole deck: now nobody knows where they are.',
         stage: '<div class="tt-row">' + card('future', 'tt-pop') + '<div class="tt-peek">' + card('garlic', 'tt-flip') + card('bomb', 'tt-flip d2') + card('nope', 'tt-flip d3') + '</div>' + card('shuffle', 'tt-pop d3') + '</div>' },
       { title: 'Take from others', sub: L.favor + ' & ingredients', text: L.favor + ': pick a player and they must choose a card to give you. Ingredients do nothing alone: play a matching pair to pick a face-down card from someone’s hand, or three of a kind to name exactly the card you want.',
         stage: '<div class="tt-row">' + card('favor', 'tt-pop') + '<div class="tt-gap"></div>' + card('batwing', 'tt-pop d2') + card('batwing', 'tt-pop d2') + '<div class="tt-arrow">→</div><div class="tt-fan">' + back() + back('tt-lift') + back() + '</div></div>' },
@@ -29,13 +30,13 @@
         stage: '<div class="tt-row"><div class="tt-phone"><div class="tt-ph-top">👉 YOUR TURN</div><div class="tt-ph-hand">' + card('skip') + card('cheese') + card('defuse') + '</div><div class="tt-ph-btn">DRAW</div></div>' +
           '<div class="tt-tv"><div class="tt-risk"><i></i></div>🧪 3 ' + L.bombs + ' · <b>18%</b> boom odds</div></div>' },
       { title: 'Out? You’re a frog', sub: 'Croak from the sidelines 🐸', text: 'Blew up? You are not done. As a frog you get four one-time powers: peek at the top card, set a ' + L.ghostBomb + ' (a ' + L.bomb + ' to the top), stir the deck (all secret) and ' + L.ghostGift + ': hand a living player an ingredient, in public.',
-        stage: '<div class="tt-row"><div class="tt-big tt-float">🐸</div><div class="tt-powers"><span>🔮 peek</span><span>🧪 ' + L.ghostBomb + '</span><span>🥄 stir</span><span>🎁 gift</span></div></div>' }
+        stage: '<div class="tt-row"><div class="tt-big tt-float">' + C.frog() + '</div><div class="tt-powers">' + pw('peek', 'Peek') + pw('bomb', L.ghostBomb) + pw('shuffle', 'Stir') + pw('gift', L.ghostGift) + '</div></div>' }
     ];
-    if (packs && (packs.mega || packs.bua)) {
+    if (packs && (packs.mega || packs.charms)) {
       if (packs.mega) list.push({ title: L.packMega + ' 🌋', sub: 'Expansion pack', text: 'The ' + L.mega + ' is the boom of all booms: the first time it’s drawn it goes back face-up, and the next person to draw it is a frog. No ' + L.defuse + ' can help. Plus ' + L.reverse + ' reverses the turn order, ' + L.bottom + ' draws from the bottom, ' + L.targeted + ' gives two turns to anyone, ' + L.alter + ' rearranges the future, and ' + L.pepper + ' is a wild ingredient.',
         stage: '<div class="tt-row tt-wrap">' + C.EXP_ORDER.map((t, i) => card(t, 'tt-pop d' + (i % 4))).join('') + '</div>' });
-      if (packs.bua) list.push({ title: L.packBua + ' 🍀', sub: 'Expansion pack', text: L.charm + ' lets you hold a drawn ' + L.bomb + ' safely in your hand, but lose the charm and it goes off. ' + L.catomic + ' brings every ' + L.bomb + ' to the top. ' + L.blind + ' blindfolds a player for a turn, ' + L.mark + ' reveals one of their cards, ' + L.garbage + ' makes everyone throw a card into the deck. ' + L.future5 + ' and ' + L.alter5 + ' work on five cards, ' + L.swap + ' swaps the top and bottom, and ' + L.superskip + ' skips every turn you owe.',
-        stage: '<div class="tt-row tt-wrap">' + C.BUA_ORDER.map((t, i) => card(t, 'tt-pop d' + (i % 4))).join('') + '</div>' });
+      if (packs.charms) list.push({ title: L.packCharms + ' 🍀', sub: 'Expansion pack', text: L.charm + ' lets you hold a drawn ' + L.bomb + ' safely in your hand, but lose the charm and it goes off. ' + L.catomic + ' brings every ' + L.bomb + ' to the top. ' + L.blind + ' blindfolds a player for a turn, ' + L.mark + ' reveals one of their cards, ' + L.garbage + ' makes everyone throw a card into the deck. ' + L.future5 + ' and ' + L.alter5 + ' work on five cards, ' + L.swap + ' swaps the top and bottom, and ' + L.superskip + ' skips every turn you owe.',
+        stage: '<div class="tt-row tt-wrap">' + C.CHARMS_ORDER.map((t, i) => card(t, 'tt-pop d' + (i % 4))).join('') + '</div>' });
     }
     list.push({ title: 'Ready?', sub: 'Let’s brew!', text: 'Grab your phone, scan the code, pick your name. And whatever you do… don’t be the one who goes boom.',
       stage: '<div class="tt-big tt-boom">💥</div>' });

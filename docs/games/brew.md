@@ -1,6 +1,6 @@
 # Boom Brew
 
-Apprentice alchemists draw from one shared shelf. Hidden in it are Boom Potions: draw one without a Cork and your
+Apprentice alchemists draw from one shared deck. Hidden in it are Boom Potions: draw one without a Cork and your
 cauldron blows, and you turn into a frog. The last alchemist standing wins. Phones hold the hands; a TV or laptop can
 be the big screen. 2–8 players.
 
@@ -10,12 +10,12 @@ Code: `games/brew/engine.js` (rules, also the room lobby every game uses), `game
 
 ## Rules as built
 
-- **Setup.** Everyone gets 7 cards (6 with 5–6 players, 5 with 7–8) plus one Cork. The shelf gets players − 1 deadly
+- **Setup.** Everyone gets 7 cards (6 with 5–6 players, 5 with 7–8) plus one Cork. The deck gets players − 1 deadly
   cards: with the Big Cauldron Pack one of them is the Big Cauldron (so players − 2 Boom Potions, at least 1), and
   Charms & Curses adds one more Boom Potion and the Lucky Charm. Two spare Corks go in with 2–4 players, one with 5+.
-  The Big Cauldron Pack is on by default; Charms & Curses is off. The host toggles packs in the waiting room.
+  Both packs are off by default (the classic game); the host toggles them in the waiting room. Internally the packs are `mega` and `charms`.
 - **A turn.** Play any number of cards, then draw one. Drawing ends the turn.
-- **Boom Potion.** Holding a Cork, it is used at once and you hide the potion back anywhere in the shelf, in secret
+- **Boom Potion.** Holding a Cork, it is used at once and you hide the potion back anywhere in the deck, in secret
   (30 s, then it goes in at random). No Cork: you are out and become a frog.
 - **Not Today.** After any play, everyone else has 4 s to block it; a Not Today can be blocked by another. Instant
   cards (Sneak Out, Double Trouble…) take effect at once and a Not Today rewinds them. Boom Potion and Cork cannot be
@@ -97,8 +97,19 @@ family colour (`art()` in cards.js). None of the old Vietnamese-coded pictures a
   and steam. Level 0–4 by boom odds: under 12 %, 12–25, 25–50, 50+, and 4 when the Big Cauldron is face-up on top.
   More and faster bubbles per level; from level 3 the pot rattles; at level 4 the bubbles turn orange. Bubble
   positions are deterministic so the DOM diff keeps them steady. Reduced motion: no animation.
+  Pass 2: the cauldron is the hero of the table's left column (deck and discard sit side by side on the right). Each
+  stage reads in a still: the brew shifts colour, the steam climbs higher, foam spills over the rim from level 3, and
+  under the pot the odds are written big with a stage word (Calm, Simmering, Bubbling, Boiling over, About to blow!).
 - **Sounds.** New synthesized `fizz` (a Boom Potion drawn), `croak` (frog moments), `erupt` (Big Cauldron); the cork
   pop is `saved`. Removed the sounds tied to the old theme (temple bell, rooster, moo…).
 - **Bots** in a room keep robot names (Beep, Boop…); the demo room and harness use the engine's European name list
   (Emma, Lukas, Sofia, Mateo, Amara, Finn, Chloé, Oskar, Lena, Yusuf, Ana, Niko).
-- Highlights, the end screen and the away-bot are unchanged apart from text.
+- **End screen (pass 2).** Its own page on the phone and the TV (the table and the turn chips are gone): the winner,
+  then the story (who turned into a frog on which turn, first frog first, and how many Corks each used; the engine
+  view carries `outTurn` and `corks` once the game is over), then the highlight. Confetti when the win lands.
+- **Phone layout (pass 2).** The play screen is one screen at 390×760 and 390×650: a column of header, status strip,
+  hand, button row. The hand's card size comes from the height left over (measured after each render). The button row
+  holds only real actions: Play (once a selection is playable) and DRAW on your turn, the Not Today button in the
+  window, otherwise the wait slot with its clock. The react button sits in the header. A Rules pill opens the rules
+  and the card library.
+- **House words.** End buttons "Back to room" (30 s ring) and "Play again", on phones and the TV, for every game.

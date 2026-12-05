@@ -263,3 +263,4 @@ body.pk-on.myturn .pk-ph.sp .pk-act { padding-left: 22px; padding-right: 22px; p
 .sp-rc > img { border: 2px solid rgba(232, 195, 106, .8); box-sizing: border-box; }
 .sp-topic { display: block; margin-top: 4px; font-size: .78em; font-weight: 700; color: rgba(233, 226, 207, .75); }
 .sp-secret.open .sp-topic { display: none; }
+.sp-bg::after { background: radial-gradient(ellipse at 50% 50%, rgba(18, 8, 28, .6), rgba(18, 8, 28, .4) 70%); } /* the painted ballroom is busy: calm it under the seats */

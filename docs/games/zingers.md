@@ -6,7 +6,7 @@ spotlight, a moustachioed host with a top hat and cane; the room throws **roses*
 at the other.
 
 Files: engine `games/zingers/engine.js` (state `s.cg`, options `s.cgOpts`, global `window.Zingers`), UI `games/zingers/ui.js`
-(`window.ZingersUI`, plus a temporary alias `window.ChemGioUI` until the shell reads the new id), CSS `games/zingers/zingers.css`,
+(`window.ZingersUI`, no legacy alias), CSS `games/zingers/zingers.css`,
 sim `test/zingers-sim.js`, scenes `test/scenes/zingers.js` (recording scene `cgrec`), rows `test/rows/zingers.mjs`
 (`cg01…`, big screen `cg50…`). The `cg` prefix (state, CSS classes, scene and row ids) is kept as an internal id.
 
@@ -39,8 +39,8 @@ sim `test/zingers-sim.js`, scenes `test/scenes/zingers.js` (recording scene `cgr
   compared as typed. The old fold kept only a–z, which would have jinxed any two different Greek or emoji answers.
   Covered in the sim.
 - **Numbers:** thousands with a comma (1,250).
-- **Content:** 326 original English round prompts (30 name a player via `{ai}`), each with two bot answers; 18 finale prompts
-  with 10 bot lines each; 21 stock lines. Everyday European/international life: flatmates, flat-pack furniture, office
+- **Content:** 325 original English round prompts (30 name a player via `{ai}`), each with two bot answers; 18 finale prompts
+  with 10 bot lines each; 20 stock lines. Everyday European/international life: flatmates, flat-pack furniture, office
   life, dating, weddings and parties, holidays and airports, Eurovision and TV, saunas and winter, grandparents, pets, gyms,
   food, phones, public transport, kids and school, sport, fairy tales and the weird. Nothing about nationalities, nothing
   sexual or cruel; `{ai}` teasing stays affectionate. Not translated from the old set, and written to avoid known

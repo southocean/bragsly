@@ -285,7 +285,7 @@
     ['Breaking news: “Police Called to Wedding After…”', 'The best man brought slides', 'Grandad found the karaoke machine'],
     ['The sauna club newsletter: “Sauna Etiquette Row Ends in…”', 'A 40-minute silent stand-off', 'Someone bringing a radio'],
     ['Push alert: “Airport Introduces New Security Rule:”', 'Every passenger must sing on the scanner', 'Shoes off, opinions too'],
-    ['The village newsletter: “Quiet Neighbour Revealed to Be…”', 'A retired opera singer', 'The street’s anonymous accordionist'],
+    ['The village newsletter: “Quiet Neighbour Revealed to Be…”', 'A retired lion tamer', 'The street’s anonymous accordionist'],
     ['Tomorrow’s headline: “Village Bans Garden Gnomes After…”', 'They unionised', 'One was seen moving'],
     ['The news ticker: “Eurovision Disqualifies Act For…”', 'Being genuinely good at singing', 'Bringing a real horse'],
     ['The local paper’s headline after your last house party', 'Neighbours Form Support Group', 'Flat 3B: Still Standing, Just'],
@@ -411,10 +411,9 @@
   const FALLBACK = [
     'Ask my mum', 'I’ll get back to you on that', 'Bread. The answer is always bread.', 'No comment, my lawyer is here',
     'Let me look that up', 'A swan. Somehow, a swan.', 'Same as last time', 'I only came for the crisps',
-    'A cup of tea and silence', 'Still thinking… still thinking…', 'Classified information', 'Toast. It’s always toast.',
-    'Back in five, don’t wait up', 'The answer is in your heart', 'I’ll roll the dice on this one', 'Can I phone a friend?',
-    'Just like Dad: nod and say nothing', 'A pigeon in a tiny hat', 'The next one will be better, promise', 'Can I have a hint?',
-    'My cat wrote this one'
+    'A cup of tea and silence', 'Still thinking… still thinking…', 'Classified information', 'Back in five, don’t wait up',
+    'The answer is in your heart', 'I’ll roll the dice on this one', 'Can I phone a friend?', 'Just like Dad: nod and say nothing',
+    'A pigeon in a tiny hat', 'The next one will be better, promise', 'Can I have a hint?', 'My cat wrote this one'
   ];
 
   function make(E) {

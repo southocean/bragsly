@@ -614,3 +614,20 @@ body.cg-kb .pk-ph.cg .cg-count { font-size: 13px; color: rgba(42, 21, 48, .6); }
 /* the crowned card rides on top so its crown shows whole; at 9-10 answers its glow is a tight ring, clear of the neighbours' pills */
 .pk-ph.cg .st-fshow .cg-fgrid.n9 .cg-fans:has(.cg-crown), .pk-ph.cg .st-fshow .cg-fgrid.n10 .cg-fans:has(.cg-crown) { z-index: 12; }
 .pk-ph.cg .st-fshow .cg-fgrid.n9 .cg-glow, .pk-ph.cg .st-fshow .cg-fgrid.n10 .cg-glow { inset: -1px; box-shadow: 0 0 0 3px var(--cg-gold); animation-name: cgFade; }
+
+/* ---------- Nam Int pass 3 ---------- */
+/* 1: at 650 with 7-10 players the voter faces keep 8 px apart, the tick on the avatar's lower-right like at 760 */
+@media (max-height: 720px) {
+  .pk-ph.cg .cg-match .cg-faces.n7, .pk-ph.cg .cg-match .cg-faces.n8, .pk-ph.cg .cg-match .cg-faces.n9, .pk-ph.cg .cg-match .cg-faces.n10 { gap: 10px; }
+  .pk-ph.cg .cg-match .cg-faces.n7 .cg-face, .pk-ph.cg .cg-match .cg-faces.n8 .cg-face, .pk-ph.cg .cg-match .cg-faces.n9 .cg-face, .pk-ph.cg .cg-match .cg-faces.n10 .cg-face { width: 25px; font-size: 12px; }
+  .pk-ph.cg .cg-match .cg-faces.n7 .cg-fav .cg-tick, .pk-ph.cg .cg-match .cg-faces.n8 .cg-fav .cg-tick, .pk-ph.cg .cg-match .cg-faces.n9 .cg-fav .cg-tick, .pk-ph.cg .cg-match .cg-faces.n10 .cg-fav .cg-tick { width: 12px; height: 12px; font-size: 8px; top: auto; left: auto; right: -1px; bottom: -4px; }
+}
+/* 2: the TV end plate hugs its content and sits centred on the stage; at 10 players the rows grow */
+.cg-tv.over .cg-end.tv { top: 50%; bottom: auto; translate: 0 -50%; max-height: 84vh; }
+.cg-end.tv .cg-rank.two li { padding-top: 1.1vh; padding-bottom: 1.1vh; } .cg-end.tv .cg-rank.two b, .cg-end.tv .cg-rank.two em { font-size: 2.6vh; }
+/* 6: the crowned card's frame keeps 8 px from the rose chip of the card below */
+.pk-ph.cg .st-fshow .cg-fgrid:not(.n9):not(.n10) .cg-glow { inset: 0; box-shadow: 0 0 0 3px var(--cg-gold), 0 0 14px rgba(255, 211, 107, .6); animation-name: cgFade; }
+.pk-ph.cg .st-fshow .cg-fgrid:not(.n9):not(.n10) { row-gap: 19px; }
+.pk-ph.cg .st-fshow .cg-fgrid:not(.n9):not(.n10) .cg-fcnt { top: -8px; }
+/* 6: on the big screen the host keeps clear of the left bubble */
+.cg-host { width: 23vh; height: 23vh; left: .8vw; }

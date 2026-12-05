@@ -220,7 +220,7 @@
     if (!me || me.gone) return '';
     const end = (v.receivedAt || Date.now()) + (v.ms || 0);
     const clock = lab => v.ms != null && v.msTotal && !v.beat ? A.tbar(end, v.msTotal, lab) : '';
-    const wait = (t, lab) => '<div class="pk-turn">' + (lab ? clock(lab) : '') + '<div class="pk-btns cols1"><div class="pk-wait-row cg-wait">' + t + '</div></div></div>';
+    const wait = (t, lab) => '<div class="pk-turn">' + (lab ? clock(lab) : '') + '<div class="pk-btns cols1"><div class="pk-wait-row cg-wait"><span>' + t + '</span></div></div></div>';
     const st = v.stage;
     if (st === 'intro') return wait(v.round === 3 ? 'The finale is coming' : 'Get ready to write…');
     if (st === 'write') {
@@ -340,7 +340,7 @@
     const after = R0 + n * RS + 300;
     const best = sto.best ? '<div class="cg-best" style="' + dl(after - el) + '"><h4>Zinger of the night</h4><small>' + esc(sto.best.q) + '</small><p>“' + esc(sto.best.text) + '”</p><span>' + av(sto.best.name, 'xs') + '<b>' + esc(sto.best.name) + '</b> · ' + sto.best.votes + (sto.best.final ? (sto.best.votes === 1 ? ' rose' : ' roses') : (sto.best.votes === 1 ? ' vote' : ' votes')) + (sto.best.sweep ? ' · 💐 Bravo' : '') + '</span></div>' : '';
     const hl = [];
-    if (sto.sweeps) hl.push('<li><span>💐 Most bravos</span><b>' + sto.sweeps.l.map(esc).join(', ') + '</b><small>' + sto.sweeps.n + '×</small></li>');
+    if (sto.sweeps) hl.push('<li><span>💐 Most bravos</span><b>' + sto.sweeps.l.map(esc).join(', ') + '</b><small>' + sto.sweeps.n + (sto.sweeps.n === 1 ? ' bravo' : ' bravos') + '</small></li>');
     if (sto.tomato) hl.push('<li class="tom"><span>' + img('vote-tomato') + ' Most tomatoes</span><b>' + sto.tomato.l.map(esc).join(', ') + '</b><small>' + sto.tomato.n + (sto.tomato.n === 1 ? ' tomato' : ' tomatoes') + '</small></li>');
     const dupe = sto.roses && sto.best && sto.best.final && sto.roses.l.length === 1 && sto.roses.l[0] === sto.best.name && sto.roses.n === sto.best.votes;
     if (sto.roses && !dupe) hl.push('<li><span>' + img('vote-rose') + ' Finale roses</span><b>' + sto.roses.l.map(esc).join(', ') + '</b><small>' + sto.roses.n + (sto.roses.n === 1 ? ' rose' : ' roses') + '</small></li>');
@@ -496,5 +496,4 @@
       return false;
     }
   };
-  window.ChemGioUI = UI;   // old id the shell (app.js MODS, test/record.mjs) still reads; drop once they use window.ZingersUI
 })();

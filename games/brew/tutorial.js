@@ -10,7 +10,7 @@
   function scenes(packs) {
     const list = [
       { title: L.game, sub: 'Don’t blow up your cauldron!', text: 'You are apprentice alchemists brewing from one shared shelf of cards. Hidden inside are ' + L.bombs + '. Draw one and your cauldron blows… unless you can cork it. The last alchemist standing wins.',
-        stage: '<div class="tt-table">' + who('E', '#ef476f') + who('L', '#118ab2') + '<div class="tt-deck">' + back('tt-stack') + back('tt-stack s2') + back('tt-stack s3') + '</div>' + who('S', '#06d6a0') + who('M', '#f77f00') + '</div>' + card('bomb', 'tt-bounce') },
+        stage: '<img class="tt-scene" src="art/brew/scene.webp?v=1" alt="" onerror="this.remove()">' },
       { title: 'Your turn', sub: 'Play, then draw', text: 'On your turn, play as many cards as you like, or none. Then you must DRAW one card from the deck. That ends your turn. Drawing is the scary part.',
         stage: '<div class="tt-row"><div class="tt-hand">' + card('skip', 'tt-play') + card('toad') + card('favor') + '</div><div class="tt-arrow">→</div><div class="tt-discard"><span>played</span></div></div>' +
           '<div class="tt-row"><div class="tt-deck">' + back('tt-stack') + back('tt-draw') + '</div><div class="tt-arrow">→</div><div class="tt-label">your hand</div></div>' },

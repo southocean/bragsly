@@ -168,7 +168,7 @@
     return '';
   }
   // the cover: three masks in a row, one of them not like the others
-  const cover = () => REAL.cover ? '<img class="rules-cover" src="' + ART + 'cover.webp' + AV + '" alt="" onerror="this.remove()">' : '<div class="rules-cover oo-cover" aria-hidden="true">' + mask('civ') + mask('oddone') + mask('civ') + '</div>';
+  const cover = () => REAL.cover ? '<img class="rules-cover" src="' + ART + 'scene.webp' + AV + '" alt="" onerror="this.remove()">' : '<div class="rules-cover oo-cover" aria-hidden="true">' + mask('civ') + mask('oddone') + mask('civ') + '</div>';
   function rules() {
     return '<div class="pk-rules sp-rules">' + cover() +
       '<p><b>Odd One Out</b>. 4–12 players. Welcome to the masked ball: every guest gets a secret word on their phone. Most are <b>Guests</b> and share the same word (say, <q>Croissant</q>). The <b>Odd One Out</b> (1 player; 2 from 7 players) gets a close but different word (<q>Pain au chocolat</q>). Nobody is told which they are!</p>' +

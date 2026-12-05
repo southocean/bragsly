@@ -285,7 +285,7 @@
   /* ---------- rules ---------- */
   function rules() {
     const sw = (i, t) => '<span class="bm-rsw" style="background:' + color(i) + '"><b>' + t + '</b></span>';
-    return '<div class="pk-rules bm-rules">' + (ART_READY.cover ? '<img class="rules-cover" src="' + ART + 'cover.webp' + AV + '" alt="" onerror="this.remove()">' : '') +
+    return '<div class="pk-rules bm-rules">' + (ART_READY.cover ? '<img class="rules-cover" src="' + ART + 'scene.webp' + AV + '" alt="" onerror="this.remove()">' : '') +
       '<p><b>Palette</b> · 3–10 players. 480 colour squares: hues run across, light to dark runs down.</p>' +
       '<p>The <b>cue giver</b> (taking turns) secretly picks one of 4 colours and types <b>one word</b>. No colour names, numbers or repeats.</p>' +
       '<p>Everyone places a pawn. Then a second cue of <b>up to two words</b> (no “lighter” or “darker”) and a second pawn.</p>' +

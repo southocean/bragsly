@@ -24,15 +24,13 @@ Nam's rule: **if there is any doubt that something is Vietnamese, think again.**
 - Also grep the game's files: `grep -nP "[\x{0102}\x{0103}\x{0110}\x{0111}\x{00C2}\x{00E2}\x{00CA}\x{00EA}\x{00D4}\x{00F4}\x{01A0}\x{01A1}\x{01AF}\x{01B0}\x{1EA0}-\x{1EF9}]"` in `games/<id>/`, `app.js`, `server/`, `test/scenes/<id>.js`. Every hit a player could see is a P0.
 
 ## Covers and thumbnails: judge the front page as a set (Nam, 5 Dec 2026)
-Nam's rule: **beautiful with style, with grace, with simplicity.** A cover that is lovely alone but busy on the front page is a fail. When every tile is busy, nothing stands out, and the page reads as a hotpot of AI slop however pretty each piece is. Think of the Wingspan box: one subject, calm ground, room to breathe.
-- **What a thumbnail is for:** to help a player pick the game that fits the vibe they want tonight (tense, silly, sneaky, calm). If the tiles all look alike, nobody can choose. The counter-example is the old friends' site front page, where 24 busy, warm chibi crowds blur into one.
-- **Always look at the covers together.** Put all the game tiles side by side, at the size the front page shows them, before you judge any single one.
-- **One idea per cover.** One hero subject (an object or a figure), a calm or flat background, and at least 40% empty space. No crowds, no props piled up the edges, no scene-filling detail.
-- **Each game owns a colour.** The dominant colours across the set are clearly different (not four warm ambers). Ask: could you find this game on the page with your eyes half shut?
-- **Few faces.** Not every cover gets grinning characters. A strong object or symbol often works better than a laughing cast.
-- **It reads small.** At 300 px wide you can still tell what the game is about. Squint test: the silhouette alone should say it.
-- **Restraint carries through:** the same applies to the TV backgrounds, rules covers and card backs. Busy art is reserved for moments, not for the wallpaper.
-Flag any tile that breaks this as a P1, with the side-by-side sheet as evidence.
+A thumbnail's job is to help a player pick the game that fits the vibe they want tonight (tense, silly, sneaky, calm). **Every game needs a signature: something that makes it itself and nothing else.** Nam's goal is beautiful with style, with grace, and with simplicity where it helps. **There is no recipe.** "Make them all simple" fails just like "make them all busy": when every tile follows the same formula, nothing stands out. The counter-example is the old friends' site, where 24 busy warm chibi crowds blur into one.
+- **Always look at the covers together**, side by side at the size the front page shows them, before judging any single one.
+- **Ask per game:** what is this game's signature, and does the cover show it? A quiet single object can be the signature (a potion about to pop); so can a loud, crowded scene (a cabaret where the crowd is the game).
+- **Ask of the set:** does each tile stand out from its neighbours *in its own way*, through colour, density, light or dark, subject, faces or no faces? If two tiles share the same treatment and colour family, one of them must change.
+- **It reads small:** at 300 px wide you can still tell what the game is and how it feels.
+- **Rich art still has a home.** A beautiful painted scene that doesn't work as a thumbnail goes inside the game: rules, tutorial, lobby. The box cover is the signature; the scene is the world inside.
+Flag a tile that blends in, or a set that has become one formula, as a P1, with the side-by-side sheet as evidence.
 
 ## How to play from the seat
 - Preview: `python test/serve.py <port> C:/projects/work/bragsly` (the lead gives you a port; start it in the background if `curl -s localhost:<port>` fails).

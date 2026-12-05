@@ -8,7 +8,7 @@
     linear-gradient(90deg, rgba(150, 16, 36, .9) 0, rgba(150, 16, 36, 0) 16px, rgba(150, 16, 36, 0) calc(100% - 16px), rgba(150, 16, 36, .9) 100%),
     repeating-linear-gradient(90deg, rgba(0, 0, 0, .2) 0 12px, rgba(255, 255, 255, .025) 12px 24px),
     linear-gradient(180deg, #3d1238, #1d0822 70%); }
-.pk-ph.cg.artbg { background: linear-gradient(180deg, rgba(30, 10, 38, .55), rgba(20, 6, 26, .82)), url("../../art/zingers/bg-ph.webp?v=1") 50% 42% / 250% auto no-repeat, #24102e; }
+.pk-ph.cg.artbg { background: linear-gradient(180deg, rgba(30, 10, 38, .55), rgba(20, 6, 26, .82)), url("../../art/zingers/bg-ph.webp?v=3") 50% 50% / cover no-repeat, #24102e; }
 body.pk-on .phone:has(.pk-ph.cg) { padding-bottom: calc(var(--pk-act-h, 96px) + 8px); }
 body.pk-on .pk-ph.cg { height: calc(100dvh - 62px - var(--pk-act-h, 96px) - 8px); min-height: 0; box-sizing: border-box; }
 .pk-ph.cg > * { flex: none; }

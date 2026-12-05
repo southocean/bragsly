@@ -16,11 +16,11 @@
   const K = () => window.Arena;
   const C = () => window.CardTable;
   const T = () => window.Zingers;
-  const ART = 'art/zingers/', AV = '?v=2';
+  const ART = 'art/zingers/', AV = '?v=3';
   // The art switch. The stage pictures are CSS/emoji placeholders until the cabaret art is drawn (art/zingers/WISHLIST.md):
   // drop the file in, flip its switch to true. bg = bg.webp (TV) + bg-ph.webp (phone), host = host-talk/laugh/shock/crown.webp,
   // cover = cover.webp in the rules sheet.
-  const ARTON = { bg: false, host: true, cover: false };
+  const ARTON = { bg: true, host: true, cover: true };
   const FACE = { talk: '🥸', laugh: '😂', shock: '😱', crown: '🥸' };
   // the host: the painted figure, or a top hat over a moustached face (a crown on top at the end)
   const hostArt = (pose, cls) => ARTON.host ? img('host-' + pose, cls) :
@@ -241,8 +241,12 @@
       '<p><b>Grand Finale:</b> everyone answers <b>the same prompt</b>. Throw <b>3 roses</b> at answers that aren’t yours (2 at 4 players, 1 at 3). Each rose +200, the most roses +300.</p>' +
       '<p><b>Out of time?</b> We fill in a stock answer for you, marked ⏰ so the room knows.</p></div>';
   }
+  // one option row of the waiting room (the shell's CardTable.optsRow is gone, so it lives here, like Odd One Out's)
+  function optsRow(v, attr, key, label, list, o) {
+    return '<div class="pk-opt"><span>' + label + '</span>' + list.map(x => '<button class="btn sm' + (String(o[key]) === String(x[0]) ? '' : ' ghost') + '" ' + attr + '="gopts" data-arg="' + key + '|' + x[0] + '">' + x[1] + '</button>').join('') + '</div>';
+  }
   function lobbyOptsHTML(v, attr) {
-    const o = v.cgOpts || {}, R = (k, l, list) => C().optsRow(v, attr, k, l, list, o), n = (v.claims || []).length;
+    const o = Object.assign({ writeSec: 90, voteSec: 20 }, v.cgOpts || {}), R = (k, l, list) => optsRow(v, attr, k, l, list, o), n = (v.claims || []).length;
     const line = n >= 3 && n <= 10 ? '<p class="cg-lobline">' + n + ' players: <b>' + n + ' prompts</b> a round, 2 answers each</p>' : '<p class="cg-lobline">Needs 3–10 players</p>';
     return '<div class="pk-opts">' + line + R('writeSec', 'Writing time', [[60, '60s'], [90, '90s'], [120, '2 min']]) + R('voteSec', 'Voting time', [[15, '15s'], [20, '20s'], [30, '30s']]) + '</div>';
   }

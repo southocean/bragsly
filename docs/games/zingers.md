@@ -45,14 +45,13 @@ sim `test/zingers-sim.js`, scenes `test/scenes/zingers.js` (recording scene `cgr
   Quiplash prompts. Typographic quotes and apostrophes (’ “ ”).
 - **Demo seats:** Sofia (the phone), Lukas, Erik, Amara, Mateo, Chloé; at 10 also Jonas, Priya, Luca, Ingrid.
 
-## Art: what is placeholder
-- Kept (neutral, fits the cabaret): `vote-rose.webp`, `vote-tomato.webp`, `trophy.webp` (gold microphone), `fx-vs.webp`.
-- Removed (East-Asian-coded: áo dài and nón lá on the cover; cloud motifs on the curtains; the host belonged to the old
-  cast and has no moustache, hat or cane): `cover.webp`, `bg.webp`, `bg-ph.webp`, `host-talk/laugh/shock/crown.webp`.
-- In their place, behind `ARTON = { bg, host, cover }` at the top of `ui.js`: a CSS velvet stage (drapes, fringed valance,
-  spotlight, boards) on the TV and a velvet-and-spotlight gradient on the phone; the host is 🎩 over 🥸 (😂 laughing,
-  😱 shocked, 👑 crowned); the rules sheet has no cover. Dropping a picture in and flipping its switch restores the
-  original layout (the phone's `artbg` class picks up `bg-ph.webp`). The list of pictures to draw: `art/zingers/WISHLIST.md`.
+## Art
+- New (5 Dec 2026): `cover.webp`, `bg.webp` (TV stage), `bg-ph.webp` (phone stage), `host-talk/laugh/shock/crown.webp`
+  (the moustachioed host in top hat, red waistcoat, tails and cane; sources in `art/zingers/src/`).
+- Kept from the old set (neutral): `vote-rose.webp`, `vote-tomato.webp`, `trophy.webp` (gold microphone), `fx-vs.webp`.
+- The old East-Asian-coded pictures (áo dài and nón lá on the cover, cloud motifs on the curtains, the old host) were removed.
+- `ARTON = { bg, host, cover }` at the top of `ui.js` (all on) switches each back to its fallback: a CSS velvet stage, the
+  host as 🎩 over 🥸, no cover in the rules sheet. Art cache stamp `?v=3` (ui.js `AV`, and the phone background in the CSS).
 
 ## QA
 - `node test/zingers-sim.js` (all pass: deal, `{ai}`, answers, beats, points, Bravo, Jinx incl. other scripts and emoji,

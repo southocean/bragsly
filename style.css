@@ -1733,12 +1733,14 @@ body.pk-on .pk-act:has(.btn.timed .tring) .tbar { display: none; }
 /* landing covers: 16:9 paintings fill the card; Boom Brew's action (cauldron, frog) sits right of centre */
 .gcard .gc-art > img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .gc-art.cover-brew { background: #134e4a; }
-.gc-art.cover-brew > img { object-position: 62% 50%; }
+/* the calm poster covers (Dec 2026) are composed for the full 16:9 frame: show all of it, never crop */
+.gcard .gc-art[class*="cover-"] { height: auto; aspect-ratio: 16 / 9; }
 .gc-emoji { font-size: 64px; }
 /* landing covers: 16:9 paintings fill the card; Boom Brew's action (cauldron, frog) sits right of centre */
 .gcard .gc-art > img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .gc-art.cover-brew { background: #134e4a; }
-.gc-art.cover-brew > img { object-position: 62% 50%; }
+/* the calm poster covers (Dec 2026) are composed for the full 16:9 frame: show all of it, never crop */
+.gcard .gc-art[class*="cover-"] { height: auto; aspect-ratio: 16 / 9; }
 .gc-emoji { font-size: 64px; }
 /* the cauldron's glow warms from green to orange-red as the odds rise */
 .cauldron::before { content: ''; position: absolute; left: 5%; right: 5%; top: 25%; bottom: 0; border-radius: 50%; z-index: 0; pointer-events: none;

@@ -261,7 +261,7 @@
       const used = (s.bm && s.bm.used) || [], list = [];
       WORDS.forEach(w => {
         if (w.n <= (k ? 3 : 2) && used.indexOf(w.w.toLowerCase()) < 0) list.push({ w: w.w, d: gd(w.home, t) });
-        if (k) Object.keys(MODS).forEach(m => { const ph = m + ' ' + w.w; if (w.n + 1 <= 4 && used.indexOf(ph.toLowerCase()) < 0) list.push({ w: ph, d: gd(shift(w.home, MODS[m]), t) + 0.35 }); });
+        if (k && used.indexOf(w.w.toLowerCase()) < 0) Object.keys(MODS).forEach(m => { const ph = m + ' ' + w.w; if (w.n + 1 <= 4 && used.indexOf(ph.toLowerCase()) < 0) list.push({ w: ph, d: gd(shift(w.home, MODS[m]), t) + 0.35 }); });
       });
       return list.sort((a, b) => a.d - b.d);
     }

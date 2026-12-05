@@ -203,7 +203,8 @@
     const c = v.cues, chip = (w, k, auto) => '<span class="bm-word k' + k + '" data-key="w' + v.round + k + '-' + esc(w) + '">' + (auto ? '<i title="Time ran out: the table gave this cue">⏰</i>' : '') + esc(w) + '</span>';
     const words = c.length ? c.map((w, k) => chip(w, k, v.auto[k])).join('<i class="bm-arr">›</i>') : '<span class="bm-wait">' + (v.giverMe && !tv ? 'Your turn to give a cue' : '…') + '</span>';
     const ans = v.stage === 'reveal' && v.target != null ? '<i class="bm-arr bm-eq" style="' + delay(T().FRAME_AT + 250 - since(v, v.stageAgo)) + '">=</i><span class="bm-answ" data-key="aw' + v.round + '" style="background:' + color(v.target) + ';' + delay(T().FRAME_AT + 250 - since(v, v.stageAgo)) + '"></span>' : '';
-    return '<div class="bm-cue' + (tv ? ' tv' : '') + '"><span class="bm-rnd">' + (v.round + 1) + '/' + v.rounds + '</span>' +
+    const len = c.join('').length;
+    return '<div class="bm-cue' + (tv ? ' tv' : '') + (len > 22 ? ' tight2' : len > 14 ? ' tight' : '') + '"><span class="bm-rnd">' + (v.round + 1) + '/' + v.rounds + '</span>' +
       '<span class="bm-giver">' + pawnImg(pOf(v, v.giver).pawn || 'beret', 'gv') + (tv ? '<b>' + esc(v.giver) + '</b>' : '') + '</span><span class="bm-words">' + words + ans + '</span>' +
       (tv ? '' : '<i class="fab-spot" aria-hidden="true"></i>') + '</div>';
   }
@@ -285,13 +286,13 @@
   function rules() {
     const sw = (i, t) => '<span class="bm-rsw" style="background:' + color(i) + '"><b>' + t + '</b></span>';
     return '<div class="pk-rules bm-rules">' + (ART_READY.cover ? '<img class="rules-cover" src="' + ART + 'cover.webp' + AV + '" alt="" onerror="this.remove()">' : '') +
-      '<p><b>Palette</b>. 3–10 players. The board has 480 colour squares: hues run across, light to dark runs down, marked A–P and 1–30.</p>' +
-      '<p>The <b>cue giver</b> (it goes round the table) secretly picks one of 4 colour cards and types <b>one word</b>. No colour names (red, blue, pink…), no numbers or squares, no cue already used.</p>' +
-      '<p>Everyone places a pawn on their guess; the pawns are shown together. The cue giver adds a second cue of <b>up to two words</b> (no “lighter”, “darker” or “than”), then everyone places a second pawn.</p>' +
-      '<p><b>The frame:</b> a 3×3 frame drops around the answer.</p>' +
+      '<p><b>Palette</b> · 3–10 players. 480 colour squares: hues run across, light to dark runs down.</p>' +
+      '<p>The <b>cue giver</b> (taking turns) secretly picks one of 4 colours and types <b>one word</b>. No colour names, numbers or repeats.</p>' +
+      '<p>Everyone places a pawn. Then a second cue of <b>up to two words</b> (no “lighter” or “darker”) and a second pawn.</p>' +
+      '<p>A 3×3 frame drops on the answer:</p>' +
       '<div class="bm-rex"><span>' + sw(132, '3') + '<small>on it</small></span><span>' + sw(133, '2') + '<small>in the frame</small></span><span>' + sw(134, '1') + '<small>touching</small></span></div>' +
-      '<p>The cue giver scores <b>1 point</b> per pawn inside the frame (2 at a 3-player table), 9 at most.</p>' +
-      '<p><b>The end:</b> everyone gives cues twice (3–6 players) or once (7–10). Most points wins.</p></div>';
+      '<p>The cue giver scores <b>1</b> per pawn in the frame (2 with 3 players), 9 at most.</p>' +
+      '<p>Everyone gives cues twice (3–6 players) or once (7–10). Most points wins.</p></div>';
   }
   function phoneModal() {
     if (bm.guide) return '<div class="modal-bg" data-act="bm-guide"><div class="modal bm-modal"><div class="bm-mscroll"><h3>🎨 Palette</h3>' + rules() + '</div><button class="btn ghost bm-close" data-act="bm-guide">Close</button></div></div>';

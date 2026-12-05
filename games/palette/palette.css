@@ -39,6 +39,10 @@ body.pk-on .pk-ph.bm:not(.over) { height: calc(100dvh - 62px - var(--pk-act-h, 8
 .bm-words { flex: 1; min-width: 0; display: flex; align-items: center; gap: 4px; overflow: hidden; }
 .bm-word { flex: none; max-width: 62%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 800; font-size: 17px; padding: 3px 10px; border-radius: 99px; background: var(--bm-paper); color: var(--bm-ink); }
 .bm-word.k1 { flex: 0 1 auto; background: var(--bm-gold); }
+/* English cues run longer: the chips get smaller before they cut */
+.bm-cue.tight:not(.tv) .bm-word { font-size: 14.5px; padding: 3px 8px; }
+.bm-cue.tight2:not(.tv) .bm-word { font-size: 13px; padding: 3px 7px; max-width: 58%; }
+.bm-cue:is(.tight, .tight2):not(.tv) .bm-words { gap: 3px; }
 .bm-word i { font-style: normal; font-size: .8em; margin-right: 3px; }
 .bm-arr { font-style: normal; color: var(--bm-gold); font-weight: 900; }
 .bm-wait { font-size: 14px; color: #cbbfae; font-style: italic; }

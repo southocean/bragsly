@@ -10,7 +10,7 @@
   const K = () => window.Arena;
   const C = () => window.CardTable;
   const B = () => window.Palette;
-  const ART = 'art/palette/', AV = '?v=4';
+  const ART = 'art/palette/', AV = '?v=5';
   // which pictures exist (art/palette/WISHLIST.md lists the rest). A missing one draws a clean placeholder, never old art:
   // a pawn id listed in PAWN_ART uses art/palette/pawn-<id>.webp, any other id is drawn as an SVG hat pawn (pawnSvg).
   const ART_READY = { cover: true, bg: true };
@@ -54,7 +54,6 @@
   const isCue = v => v.stage === 'cue1' || v.stage === 'cue2';
   const kOf = v => (v.stage === 'guess2' || v.stage === 'cue2' || v.stage === 'reveal' ? 1 : 0);
   const T = () => B() || { DONE_MS: 900, DROP_MS: 1400, FRAME_AT: 1500, POP_AT: 2500 };
-  const short = n => { const s = String(n); return s.length > 6 ? s.slice(0, 5) + '…' : s; };
   const nameOf = (v, n) => (n === v.me ? 'You' : esc(n));
   const delay = ms => 'animation-delay:' + Math.round(ms) + 'ms';
 
@@ -101,13 +100,13 @@
     return list.map(x => {
       const idx = x.k ? n2++ : n1++;
       if (colOf(x.i) < c0 || colOf(x.i) >= c0 + w || rowOf(x.i) < r0 || rowOf(x.i) >= r0 + h) return ''; // only pawns inside the window
-      const off = x.of > 1 ? (x.j - (x.of + 1) / 2) * 34 : 0;
+      const off = x.of > 1 ? (x.j - (x.of + 1) / 2) * (x.of > 2 ? 46 : 34) : 0;
       const key = 'pw' + v.round + x.n + x.k + (small ? 's' : '');
       const mine = x.n === v.me, old = (v.stage === 'cue2' || v.stage === 'guess2') && x.k === 0 && !mine;
       let fx = '', fd = 0;
       if (v.stage === 'reveal' && v.last && v.target != null) {
         const el = since(v, v.stageAgo), pts = ((v.last.per || {})[x.n] || [])[x.k];
-        if (x.i === v.target) { fx += ' aside'; fd = T().FRAME_AT + 250 - el; }
+        if (x.i === v.target) fx += ' bull'; // a bullseye stands on top of the answer square, gold-ringed (§0b)
         const pi = v.last.pops.findIndex(q => q.n === x.n && q.k === x.k);
         if (pts === 3 && pi >= 0) { fx += ' yay'; fd = popAt(v, pi) - el; } else if (!pts && x.k === 1) { fx += ' meh'; fd = T().POP_AT - el; }
       }
@@ -184,24 +183,24 @@
   function cards(v) {
     return '<div class="bm-cards">' + v.cards.map((i, n) => '<button class="bm-card' + (bm.card === n ? ' on' : '') + '" data-act="bm-card" data-n="' + n + '" data-key="cd' + v.round + n + '">' +
       '<span class="bm-sw" style="background:' + color(i) + '"><i>' + (n + 1) + '</i></span><b>' + coord(i) + '</b></button>').join('') + '</div>' +
-      '<p class="bm-ctip">' + (bm.card != null ? 'Type a one-word cue' : 'Pick a colour · only you see these') + '</p>';
+      '<p class="bm-ctip">' + (bm.card != null ? 'Type a one-word hint' : 'Pick a colour · only you see these') + '</p>';
   }
   function thinking(v) {
-    return '<div class="bm-think"><img src="' + ART + 'mascot-think.webp' + AV + '" alt="" onerror="this.remove()"><p><b>' + esc(v.giver) + '</b> is picking a colour and thinking of a cue…</p></div>';
+    return '<div class="bm-think"><img src="' + ART + 'mascot-think.webp' + AV + '" alt="" onerror="this.remove()"><p><b>' + esc(v.giver) + '</b> is picking a colour and thinking of a hint…</p></div>';
   }
   function seats(v, tv) {
     const st = v.stage, k = st === 'guess2' ? 1 : 0;
     return '<div class="bm-seats n' + v.players.length + (tv ? ' tv' : '') + '">' + v.players.map(p => {
       const giver = p.name === v.giver && v.phase === 'play', done = isGuess(v) && p.placed[k], gain = st === 'reveal' && p.gain && since(v, v.stageAgo) >= popsEnd(v);
       return '<div class="bm-seat' + (p.name === v.me ? ' me' : '') + (giver ? ' giver' : '') + (p.gone ? ' gone' : '') + '" data-key="st-' + esc(p.name) + '">' +
-        '<span class="bm-sp">' + pawnImg(p.pawn) + (giver ? '<i class="bm-brush" aria-label="Cue giver">🖌️</i>' : '') + (done ? '<i class="bm-tick">✓</i>' : '') +
+        '<span class="bm-sp">' + pawnImg(p.pawn) + (giver ? '<i class="bm-brush" aria-label="The Painter">🖌️</i>' : '') + (done ? '<i class="bm-tick">✓</i>' : '') +
         (gain ? '<em class="bm-gain" data-key="gn' + v.round + '" data-keep="gn' + v.round + '">+' + p.gain + '</em>' : '') + '</span>' +
-        '<small>' + esc(tv ? p.name : short(p.name)) + '</small><b>' + shownScore(v, p) + '</b></div>';
+        '<small>' + esc(p.name) + '</small><b>' + shownScore(v, p) + '</b></div>';
     }).join('') + '</div>';
   }
   function cueLine(v, tv) {
-    const c = v.cues, chip = (w, k, auto) => '<span class="bm-word k' + k + '" data-key="w' + v.round + k + '-' + esc(w) + '">' + (auto ? '<i title="Time ran out: the table gave this cue">⏰</i>' : '') + esc(w) + '</span>';
-    const words = c.length ? c.map((w, k) => chip(w, k, v.auto[k])).join('<i class="bm-arr">›</i>') : '<span class="bm-wait">' + (v.giverMe && !tv ? 'Your turn to give a cue' : '…') + '</span>';
+    const c = v.cues, chip = (w, k, auto) => '<span class="bm-word k' + k + '" data-key="w' + v.round + k + '-' + esc(w) + '">' + (auto ? '<i title="Time ran out: an auto hint">⏰</i>' : '') + esc(w) + '</span>';
+    const words = c.length ? c.map((w, k) => chip(w, k, v.auto[k])).join('<i class="bm-arr">›</i>') : '<span class="bm-wait">' + (v.giverMe && !tv ? 'You are the Painter: give a hint' : '') + '</span>';
     const ans = v.stage === 'reveal' && v.target != null ? '<i class="bm-arr bm-eq" style="' + delay(T().FRAME_AT + 250 - since(v, v.stageAgo)) + '">=</i><span class="bm-answ" data-key="aw' + v.round + '" style="background:' + color(v.target) + ';' + delay(T().FRAME_AT + 250 - since(v, v.stageAgo)) + '"></span>' : '';
     const len = c.join('').length;
     return '<div class="bm-cue' + (tv ? ' tv' : '') + (len > 22 ? ' tight2' : len > 14 ? ' tight' : '') + '"><span class="bm-rnd">' + (v.round + 1) + '/' + v.rounds + '</span>' +
@@ -220,14 +219,23 @@
     const gk = v.round + ':' + v.stage; if (bm.ghostKey !== gk) { bm.ghostKey = gk; bm.ghost = null; bm.word = ''; }
     lensFor(v); arm(v, ctx.render); autoPlace(v, ctx);
     return '<section class="pk-ph bm st-' + v.stage + '">' +
-      '<div class="bm-top">' + seats(v, false) + '<button class="pk-guide-btn" data-act="bm-guide">Rules</button></div>' +
+      '<div class="bm-top">' + seats(v, false) + '<button class="pk-guide-btn' + (v.players.length >= 8 ? ' bm-qbtn' : '') + '" data-act="bm-guide" aria-label="Rules">' + (v.players.length >= 8 ? '?' : 'Rules') + '</button></div>' +
       cueLine(v, false) + overview(v) + low(v) + '<div class="pk-act">' + actions(v) + '</div></section>';
   }
   // the end must fit the screen: first drop the mini board, then fold rounds until the list shows whole rows only
   function fitEnd(ctx) {
     if (bm.histOpen) return;
     const ol = document.querySelector('.pk-ph.bm.over .bm-ehist ol'); if (!ol) return;
-    if (ol.scrollHeight - ol.clientHeight <= 1) return;
+    if (ol.scrollHeight - ol.clientHeight <= 1) {
+      const end = document.querySelector('.pk-ph.bm.over .bm-end');
+      if (!bm.mini && !bm.miniBack && end) { // no empty band at the bottom (§7): give the spare room back to the board, or let the rounds breathe
+        const kids = [...end.children], used = kids.reduce((a, c) => a + c.offsetHeight, 0) + 7 * (kids.length - 1), spare = end.clientHeight - used - 7;
+        bm.miniBack = true;
+        if (bm.miniOk && spare >= 84) { bm.mini = true; bm.miniH = spare - 28; ctx.render(); } // the mini box adds 12px padding and a 7px gap
+        else if (spare > 12) { bm.fill = true; ctx.render(); }
+      }
+      return;
+    }
     if (bm.mini) {
       const mb = document.querySelector('.pk-ph.bm.over .bm-emini .bm-board'), over = ol.scrollHeight - ol.clientHeight;
       const hNow = mb ? mb.offsetHeight : 0, want = hNow - over - 6;
@@ -257,17 +265,17 @@
     const row = (inner, lab) => '<div class="pk-turn">' + clock(lab) + inner + '</div>';
     const st = v.stage, k = kOf(v), mine = v.pawns[v.me] || [];
     const guessing = v.players.filter(p => !p.gone && p.name !== v.giver), left = guessing.filter(p => !p.placed[k]);
-    if (v.beat) return row(wait('<b>' + (left.length ? 'Time’s up!' : 'All in!') + '</b> ' + (k ? 'Here comes the frame…' : 'Showing the pawns…')));
+    if (v.beat) return row(wait('<b>' + (left.length ? 'Time’s up!' : 'All in!') + '</b> ' + (left.some(p => p.name === v.me) ? 'No pawn this round' : k ? 'Here comes the frame…' : 'Showing the pawns…')));
     if (isCue(v)) {
       if (v.giverMe) {
         const ready = k || bm.card != null;
         return row('<div class="bm-cin"><input id="bm-word" maxlength="24" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" placeholder="' + (k ? 'Up to two words' : 'One word, no colour names') + '" value="' + esc(bm.word) + '"' + (ready ? '' : ' disabled') + '>' +
-          '<button class="btn" data-act="bm-send"' + (ready ? '' : ' disabled') + '>Send</button></div>', 'Auto cue at zero');
+          '<button class="btn" data-act="bm-send"' + (ready ? '' : ' disabled') + '>Send</button></div>', 'Auto hint at zero');
       }
-      return row(wait(k ? '<b>' + esc(v.giver) + '</b> is adding a second cue' : 'You guess as soon as the cue is in'), 'Auto cue at zero');
+      return row(wait(k ? '<b>' + esc(v.giver) + '</b> is adding a second hint' : 'You guess as soon as the Painter’s hint is in'), 'Auto hint at zero');
     }
     if (isGuess(v)) {
-      if (v.giverMe) return row(wait('Everyone is placing · ' + (guessing.length - left.length) + '/' + guessing.length), 'Pawns show at zero');
+      if (v.giverMe) return row(wait('Everyone is placing'), 'Pawns show at zero');
       if (mine[k] == null) {
         const g = bm.ghost;
         if (g == null) return row(wait('👆 Tap the board to pick ' + (k ? 'your second square' : 'a square')), 'No pawn if time runs out');
@@ -284,15 +292,22 @@
 
   /* ---------- rules ---------- */
   function rules() {
-    const sw = (i, t) => '<span class="bm-rsw" style="background:' + color(i) + '"><b>' + t + '</b></span>';
-    return '<div class="pk-rules bm-rules">' + (ART_READY.cover ? '<img class="rules-cover" src="' + ART + 'scene.webp' + AV + '" alt="" onerror="this.remove()">' : '') +
-      '<p><b>Palette</b> · 3–10 players. 480 colour squares: hues run across, light to dark runs down.</p>' +
-      '<p>The <b>cue giver</b> (taking turns) secretly picks one of 4 colours and types <b>one word</b>. No colour names, numbers or repeats.</p>' +
-      '<p>Everyone places a pawn. Then a second cue of <b>up to two words</b> (no “lighter” or “darker”) and a second pawn.</p>' +
-      '<p>A 3×3 frame drops on the answer:</p>' +
-      '<div class="bm-rex"><span>' + sw(132, '3') + '<small>on it</small></span><span>' + sw(133, '2') + '<small>in the frame</small></span><span>' + sw(134, '1') + '<small>touching</small></span></div>' +
-      '<p>The cue giver scores <b>1</b> per pawn in the frame (2 with 3 players), 9 at most.</p>' +
-      '<p>Everyone gives cues twice (3–6 players) or once (7–10). Most points wins.</p></div>';
+    // the scoring diagram: a 5 × 5 patch of the real board, the answer in the middle, the solid 3 × 3 frame and the dashed ring touching it
+    const R0 = 5, C0 = 12;
+    let cells = '';
+    for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++) {
+      const d = Math.max(Math.abs(r - 2), Math.abs(c - 2)), i = (R0 + r) * COLS + C0 + c;
+      cells += '<i style="background:' + color(i) + '"><b>' + (3 - d) + '</b></i>';
+    }
+    const dia = '<div class="bm-rdia"><div class="bm-rgrid">' + cells + '<span class="bm-rring"></span><span class="bm-rframe"></span></div>' +
+      '<ul><li><b>3</b> on the colour</li><li><b>2</b> inside the frame</li><li><b>1</b> touching it</li></ul></div>';
+    return '<div class="pk-rules bm-rules">' + (ART_READY.cover ? '<img class="rules-cover" src="' + ART + 'scene.webp' + AV + '" alt="" onerror="this.remove()">' : '') + dia +
+      '<p><b>Palette</b> · 3–10 players. 480 colours: hues run across, light to dark runs down.</p>' +
+      '<p><b>The Painter</b> (everyone takes turns) secretly picks one of 4 colours and gives a hint of <b>one word</b> (fire engine counts as one).</p>' +
+      '<p>No colour names in any language, no letters, numbers or places on the board, no emoji, no hint used before.</p>' +
+      '<p>Everyone places a pawn. Then the Painter’s second hint, <b>up to two words</b> (no “lighter” or “darkest”), and a second pawn.</p>' +
+      '<p>The Painter scores <b>1</b> per pawn inside the frame (2 with 3 players), 9 at most.</p>' +
+      '<p>Everyone is the Painter twice (3–6 players) or once (7–10). Most points wins.</p></div>';
   }
   function phoneModal() {
     if (bm.guide) return '<div class="modal-bg" data-act="bm-guide"><div class="modal bm-modal"><div class="bm-mscroll"><h3>🎨 Palette</h3>' + rules() + '</div><button class="btn ghost bm-close" data-act="bm-guide">Close</button></div></div>';
@@ -304,10 +319,10 @@
     arm(v, () => { if (bm.rerender) bm.rerender(); });
     if (v.phase === 'over') return '<main class="bm-tv over">' + bg() + endHTML(v, true) + '</main>';
     const st = v.stage, el = since(v, v.stageAgo), A = K();
-    const lab = { cue1: 'Auto cue at zero', cue2: 'Auto cue at zero', guess1: 'Pawns show at zero', guess2: 'Pawns show at zero' }[st];
+    const lab = { cue1: 'Auto hint at zero', cue2: 'Auto hint at zero', guess1: 'Pawns show at zero', guess2: 'Pawns show at zero' }[st];
     const clock = lab && v.ms != null && v.msTotal && !v.beat ? A.tbar((v.receivedAt || Date.now()) + v.ms, v.msTotal, lab) : '';
     const allIn = !v.players.some(p => !p.gone && p.name !== v.giver && !p.placed[kOf(v)]);
-    const say = v.beat ? (allIn ? 'All in!' : 'Time’s up!') : st === 'cue1' ? esc(v.giver) + ' is picking a colour…' : st === 'cue2' ? esc(v.giver) + ' is adding a cue…' : isGuess(v) ? 'Place your pawn on your phone!' : st === 'reveal' ? revealLine(v) : '';
+    const say = v.beat ? (allIn ? 'All in!' : 'Time’s up!') : st === 'cue1' ? esc(v.giver) + ' is picking a colour…' : st === 'cue2' ? esc(v.giver) + ' is adding a hint…' : isGuess(v) ? 'Place your pawn on your phone!' : st === 'reveal' ? revealLine(v) : '';
     const mascot = st === 'reveal' ? 'mascot-cheer' : isCue(v) ? 'mascot-think' : 'mascot-clue';
     const fr = v.target != null ? frame(v, v.target, 0, 0, COLS, ROWS, 'tfr' + v.round, st === 'reveal' ? T().FRAME_AT - el : null, st === 'reveal' && el > T().FRAME_AT + 900) : '';
     return '<main class="bm-tv st-' + st + '">' + bg() +
@@ -332,7 +347,7 @@
   function revealLine(v) {
     if (!v.last) return '';
     const ex = v.last.pops.filter(x => x.p === 3).map(x => x.n);
-    return since(v, v.stageAgo) < popsEnd(v) ? '<span class="bm-tplate" style="background:' + color(v.target) + '"></span>The colour' : ex.length ? '🎯 Bullseye: ' + ex.map(esc).join(', ') : esc(v.giver) + ' scores +' + v.last.gain + ' for the cue';
+    return since(v, v.stageAgo) < popsEnd(v) ? '<span class="bm-tplate" style="background:' + color(v.target) + '"></span>The colour' : ex.length ? '🎯 Bullseye: ' + ex.map(esc).join(', ') : 'The Painter, ' + esc(v.giver) + ', scores +' + v.last.gain;
   }
   // the studio wall: the painted picture once it exists, else a CSS wall with warm window light (palette.css .bm-bg.ph)
   const bg = () => (ART_READY.bg ? '<div class="bm-bg"><img src="' + ART + 'bg.webp' + AV + '" alt="" onerror="this.remove()"></div>' : '<div class="bm-bg ph" aria-hidden="true"><i class="bm-win"></i></div>');
@@ -358,18 +373,18 @@
       '<span class="bm-med">' + (MED[p.place - 1] || p.place) + '</span>' + pawnImg(p.pawn) + '<b>' + esc(p.name) + '</b><em>' + p.score + '</em></li>').join('');
     const st = story(v), hl = [];
     if (st.eye) hl.push('<li><span>Eagle eye</span><b>' + esc(st.eye.n) + '</b><small>' + st.eye.x + (st.eye.x === 1 ? ' bullseye' : ' bullseyes') + '</small></li>');
-    if (st.best) hl.push('<li><span>Best cue</span><b>' + esc(st.best.h.giver) + '</b><small>“' + esc(st.best.h.cues[0]) + '” · +' + st.best.gain + '</small></li>');
+    if (st.best) hl.push('<li><span>Best hint</span><b>' + esc(st.best.h.giver) + '</b><small>“' + esc(st.best.h.cues[0]) + '” · +' + st.best.gain + '</small></li>');
     if (st.far) hl.push('<li class="far"><span>Lost at sea</span><b>' + esc(st.far.n) + '</b><small>' + st.far.d + ' squares off · “' + esc(st.far.h.cues[0]) + '”</small></li>');
     // every round: the colour, the cues, who gave them, who came closest (tight space: the rest folds into one row)
     // the phone shows as many rounds as really fit (measured after drawing, see fitEnd); the rest fold behind one button
-    const fk = v.game + ':' + n + ':' + innerHeight; if (!tv && bm.fitKey !== fk) { bm.fitKey = fk; bm.fitRows = 99; bm.mini = n <= 5; bm.miniH = 0; }
+    const fk = v.game + ':' + n + ':' + innerHeight; if (!tv && bm.fitKey !== fk) { bm.fitKey = fk; bm.fitRows = 99; bm.mini = n <= 5; bm.miniOk = n <= 5; bm.miniBack = false; bm.fill = false; bm.miniH = 0; }
     const maxRows = tv ? 8 : bm.fitRows, many = !tv && v.hist.length > maxRows, fold = many && !bm.histOpen;
     const tvCut = tv && v.hist.length > maxRows ? v.hist.length - maxRows + 1 : 0;
     const shown = tv ? v.hist.slice(tvCut) : fold ? v.hist.slice(0, maxRows) : v.hist;
     const list = shown.map(h => {
       const bestN = Object.keys(h.pts).sort((a, b) => h.pts[b] - h.pts[a])[0];
       return '<li><span class="bm-hsw" style="background:' + color(h.target) + '"><b class="' + (dark(h.target) ? 'dk' : '') + '">' + (h.round + 1) + '</b></span>' + pawnImg(pOf(v, h.giver).pawn || 'beret', 'xs gv') +
-        '<span class="bm-hcue">' + h.cues.map(esc).join(' › ') + '</span>' + (bestN && h.pts[bestN] ? '<em>' + pawnImg(pOf(v, bestN).pawn, 'xs') + '+' + h.pts[bestN] + '</em>' : '<em></em>') + '</li>';
+        '<span class="bm-hcue">' + h.cues.map(esc).join(' › ') + '</span>' + (bestN && h.pts[bestN] ? '<em>' + pawnImg(pOf(v, bestN).pawn, 'xs') + (tv ? '<span class="bm-hwho">' + esc(bestN) + '</span>' : '') + '+' + h.pts[bestN] + '</em>' : '<em></em>') + '</li>';
     }).join('');
     const sum = tvCut ? '<li class="bm-hsum">Rounds 1–' + tvCut + ': ' + v.hist.slice(0, tvCut).map(h => esc(h.cues[0])).join(' · ') + '</li>' : '';
     const more = many ? '<div class="bm-hmore"><button data-act="bm-hist" aria-expanded="' + !!bm.histOpen + '">' + (bm.histOpen ? '▴ Show less' : '▾ ' + (v.hist.length - maxRows) + ' more rounds') + '</button></div>' : '';
@@ -377,7 +392,7 @@
     const mini = '<div class="bm-emini"><div class="bm-board"' + (!tv && bm.miniH ? ' style="width:' + Math.round(bm.miniH * 1.875) + 'px;margin:0 auto"' : '') + '>' + grid(false) + '<div class="bm-over">' + v.hist.map(h => '<span class="bm-emk" style="' + pos(h.target, 0, 0, COLS, ROWS) + '"><b>' + (h.round + 1) + '</b></span>').join('') + '</div></div></div>';
     const head = '<div class="bm-ehead"><span class="bm-eart"><i class="bm-rays"></i><img src="' + ART + 'mascot-cheer.webp' + AV + '" alt="" onerror="this.remove()"></span><div class="bm-etx"><h2 class="bm-etitle" style="animation-delay:' + (tEnd - ago) + 'ms">' + title + '</h2><p>' + sub + '</p>' +
 '</div>' + (tv ? '' : '<i class="fab-spot end-ok" aria-hidden="true"></i>') + '</div>';
-    const wrap = '<div class="bm-end' + (tv ? ' tv' : '') + (bm.histOpen && !tv ? ' open' : '') + (ago > tEnd + 1500 ? ' calm' : '') + '">';
+    const wrap = '<div class="bm-end' + (tv ? ' tv' : '') + (bm.histOpen && !tv ? ' open' : '') + (bm.fill && !tv && !bm.histOpen ? ' fill' : '') + (ago > tEnd + 1500 ? ' calm' : '') + '">';
     const hist = '<section class="bm-ehist"><h4>The rounds</h4><ol>' + sum + list + '</ol>' + more + '</section>';
     if (tv) return wrap + '<div class="bm-el">' + head + '<ol class="bm-rank n' + n + '">' + rows + '</ol><ul class="bm-hl">' + hl.join('') + '</ul></div><div class="bm-er">' + mini + hist + '</div></div>';
     return wrap + head + '<ol class="bm-rank n' + n + '">' + rows + '</ol>' + (bm.mini && !bm.histOpen ? mini : '') + hist + '<ul class="bm-hl" style="--hn:' + Math.max(1, hl.length) + '">' + hl.join('') + '</ul><div class="bm-eback">' + K().backBtn(v, v.receivedAt || Date.now(), true, 'Back to the lobby') + '</div></div>';
@@ -481,7 +496,7 @@
   }
   function lobbyOptsHTML(v, attr) {
     const o = Object.assign({ turns: 0, cueSec: 60, guessSec: 45 }, v.bmOpts || {}), R = (k, l, list) => optsRow(v, attr, k, l, list, o);
-    return '<div class="pk-opts">' + R('turns', 'Cues each', [[0, 'Auto'], [1, 'Once'], [2, 'Twice']]) + R('cueSec', 'Cue time', [[0, 'Off'], [45, '45s'], [60, '60s'], [90, '90s']]) + R('guessSec', 'Guess time', [[0, 'Off'], [30, '30s'], [45, '45s'], [60, '60s']]) + '</div>';
+    return '<div class="pk-opts">' + R('turns', 'Painter turns', [[0, 'Auto'], [1, 'Once'], [2, 'Twice']]) + R('cueSec', 'Hint time', [[0, 'Off'], [45, '45s'], [60, '60s'], [90, '90s']]) + R('guessSec', 'Guess time', [[0, 'Off'], [30, '30s'], [45, '45s'], [60, '60s']]) + '</div>';
   }
 
   // recording hooks (test/record.mjs GEN_AUTO): the phone player taps like a person

@@ -42,10 +42,16 @@ ok('3–10 players; everyone gives cues twice at 3–6, once at 7–10 (or as se
   assert(G.act(s, gv, { type: 'cue', card: 0, word: 'big fire engine' }), 'cue 1 is one word (≤ 2 tokens)');
   assert(/number/.test(G.act(s, gv, { type: 'cue', card: 0, word: 'F12' })));
   assert.strictEqual(G.checkCue(s, 'reduce', 0), null, 'reduce is not red');
-  assert.strictEqual(G.checkCue(s, 'ice cream', 0), null, 'a two-word compound fits cue 1');
+  assert.strictEqual(G.checkCue(s, 'fire engine', 0), null, 'a two-word compound fits hint 1');
+  assert(/one word/.test(G.checkCue(s, 'dark sea', 0)), 'a describing word + noun is two words');
+  ['rouge', 'blå', 'Grün', 'crimson', 'navy', 'gold'].forEach(x => assert(/colour name/.test(G.checkCue(s, x, 0)), x));
+  assert(/“Green…”/.test(G.checkCue(s, 'Greenland', 0)), 'shown as typed');
+  assert(/emoji/.test(G.checkCue(s, '💙', 0))); assert(/letters or numbers/.test(G.checkCue(s, 'H', 0))); assert(/letters or numbers/.test(G.checkCue(s, 'fourteen', 0)));
+  assert(/places/.test(G.checkCue(s, 'corner', 0))); assert(/comparison/.test(G.checkCue(s, 'darkest', 0)));
+  assert(/two words/.test(G.checkCue(s, 'wet sand at dusk', 1))); assert(/two words/.test(G.checkCue(s, 'sea at night', 1))); assert.strictEqual(G.checkCue(s, 'deep sea', 1), null);
   act(s, gv, { type: 'cue', card: 2, word: 'lime' }); assert.strictEqual(s.bm.stage, 'guess1'); assert.strictEqual(s.bm.target, s.bm.cards[2]);
   assert(/comparison/.test(G.checkCue(s, 'lighter lime', 1))); assert(/comparison/.test(G.checkCue(s, 'more lime', 1))); assert(/already used/.test(G.checkCue(s, 'Lime', 1))); assert.strictEqual(G.checkCue(s, 'pale lime', 1), null); }
-ok('only the cue giver; a card must be picked; one word, then up to two; no colour names, numbers, comparatives or repeats');
+ok('only the Painter; a card must be picked; one word, then up to two; no colour names (any language), emoji, letters, numbers, places, comparisons or repeats');
 
 // secrecy and placing
 { const s = room(5), gv = s.bm.giver, gs = guessers(s);
@@ -61,7 +67,7 @@ ok('only the cue giver; a card must be picked; one word, then up to two; no colo
   act(s, gv, { type: 'cue', word: 'deep sea' }); assert.strictEqual(s.bm.stage, 'guess2');
   assert(/another square/.test(G.act(s, gs[0], { type: 'place', i: 10 }))); act(s, gs[0], { type: 'place', i: 40 });
   assert.strictEqual(G.view(s, gs[1]).pawns[gs[0]][1], null); }
-ok('cards and target only on the cue giver’s phone; pawns hidden until all are in; the beat holds every ✓; first pawns shown at cue 2; second pawn on another square');
+ok('cards and target only on the Painter’s phone; pawns hidden until all are in; the beat holds every ✓; first pawns shown at cue 2; second pawn on another square');
 
 // scoring
 { const s = room(5), gv = s.bm.giver, gs = guessers(s);
@@ -73,14 +79,14 @@ ok('cards and target only on the cue giver’s phone; pawns hidden until all are
   gs.forEach(n => act(s, n, { type: 'place', i: plan[n][0] })); beatEnd(s); act(s, gv, { type: 'cue', word: 'pale lime' }); gs.forEach(n => act(s, n, { type: 'place', i: plan[n][1] })); beatEnd(s);
   assert.strictEqual(s.bm.stage, 'reveal'); const sc = n => s.players.find(p => p.name === n).score;
   assert.strictEqual(sc(gs[0]), 5); assert.strictEqual(sc(gs[1]), 3); assert.strictEqual(sc(gs[2]), 1); assert.strictEqual(sc(gs[3]), 0);
-  assert.strictEqual(sc(gv), 3, 'cue giver: 1 per pawn inside the frame');
+  assert.strictEqual(sc(gv), 3, 'Painter: 1 per pawn inside the frame');
   const pops = s.bm.last.pops.map(x => x.p); assert.deepStrictEqual(pops, pops.slice().sort((a, b) => a - b), 'pops far → near');
   assert.strictEqual(G.view(s, null).target, t); assert(G.view(s, null).pawns[gs[3]][1] != null);
   G.tick(s, s.bm.deadline); assert.strictEqual(s.bm.round, 1); assert.strictEqual(s.bm.stage, 'cue1'); assert.notStrictEqual(s.bm.giver, gv); }
 { const s = room(3), gv = s.bm.giver, gs = guessers(s); act(s, gv, { type: 'cue', card: 0, word: 'lime' }); const t = s.bm.target, c = t % 30, sx = c >= 1 ? -1 : 1;
   gs.forEach(n => act(s, n, { type: 'place', i: t })); beatEnd(s); act(s, gv, { type: 'cue', word: 'pale lime' }); gs.forEach(n => act(s, n, { type: 'place', i: t + sx })); beatEnd(s);
   assert.strictEqual(s.players.find(p => p.name === gv).score, 8, '3 players: 2 per pawn in the frame'); assert.strictEqual(s.players.find(p => p.name === gs[0]).score, 5); }
-ok('3 on the target, 2 inside the frame, 1 touching it, 0 beyond; cue giver 1 per pawn inside (2 at 3 players, max 9); points pop far → near; the next player gives cues');
+ok('3 on the target, 2 inside the frame, 1 touching it, 0 beyond; Painter 1 per pawn inside (2 at 3 players, max 9); points pop far → near; the next player gives cues');
 
 // clocks
 { const s = room(4, { cueSec: 45, guessSec: 30 }), gv = s.bm.giver; G.tick(s, s.bm.deadline);
@@ -95,7 +101,7 @@ ok('cue clock gives a table word (marked auto); guess clock ends the stage, miss
 { const s = room(4); const gv = s.bm.giver; assert.ifError(G.kick(s, gv)); assert.strictEqual(s.bm.stage, 'guess1'); assert(s.bm.auto[0]);
   const gs = guessers(s); gs.slice(0, -1).forEach(n => act(s, n, { type: 'place', i: 3 })); G.kick(s, gs[gs.length - 1]); assert(s.bm.beatEnd); }
 { const s = room(3); G.kick(s, names(s)[0]); G.kick(s, names(s)[1]); assert.strictEqual(s.phase, 'over'); }
-ok('a cue giver who leaves: the table gives the cue; a guesser who leaves is skipped; one player left ends the game');
+ok('a Painter who leaves: the table gives the cue; a guesser who leaves is skipped; one player left ends the game');
 
 // reserved types, host end
 { const s = room(4); ['claim', 'release', 'start', 'again', 'back', 'more', 'bot', 'admin', 'react', 'hold', 'ping'].forEach(t => assert(G.act(s, s.bm.giver, { type: t })));

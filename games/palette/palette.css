@@ -391,3 +391,36 @@ body.pk-on .pk-act:has(.bm-cin) .tbar { right: calc(var(--tb-r) + 104px); }
 svg.bm-pimg { overflow: visible; }
 /* the cover on top of the rules sheet: a 16:9 band (set here, the shared rules-cover style is not guaranteed) */
 .bm-rules .rules-cover { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; margin: 0 0 8px; }
+
+/* ---------- Nam Int pass 1 ---------- */
+/* the bullseye: the pawn on the answer stands on top of the answer square, full colour, gold-ringed */
+.bm-pawn.bull { z-index: 8; opacity: 1; }
+.bm-pawn.bull .bm-foot { background: rgba(255, 201, 74, .7); box-shadow: 0 0 0 2.5px #ffc94a, 0 0 10px 3px rgba(255, 201, 74, .85); }
+.bm-pawn.bull .bm-pimg { filter: drop-shadow(0 0 2px #ffc94a) drop-shadow(0 0 4px #ffc94a) drop-shadow(0 1px 1px rgba(0, 0, 0, .5)); }
+/* the ghost doll stands on the picked square (see-through, so it never reads as a placed pawn), base on the square's lower half */
+.bm-gdoll { right: auto; top: auto; left: 50%; bottom: 30%; width: 84%; height: 84%; translate: -50% 0; opacity: .7; }
+/* the lens column and row labels stay readable above tall hats */
+.bm-lens .bm-ctop, .bm-lens .bm-rleft { position: relative; z-index: 9; background: var(--bm-ink); }
+/* seats: the gain badge sits on the left shoulder (the brush keeps the right), names smaller at 8+ players */
+.bm-gain { left: -8px; translate: 0 0; top: -7px; }
+.bm-seats.tv .bm-gain { left: -1vh; font-size: 2.6vh; top: -1.2vh; padding: .15vh .8vh; }
+.bm-seats:is(.n8, .n9, .n10):not(.tv) small { font-size: 9px; letter-spacing: -.03em; }
+.bm-top .pk-guide-btn.bm-qbtn { width: 32px; height: 32px; padding: 0; border-radius: 50%; font-size: 16px; display: grid; place-items: center; }
+/* end: unfolded rounds take the room of the art and the ranking ("Show less" brings them back) */
+.bm-end.open:not(.tv) .bm-eart, .bm-end.open:not(.tv) .bm-rank { display: none; }
+.bm-ehist .bm-hwho { font-weight: 700; color: var(--bm-paper); margin: 0 .4vw 0 .2vw; font-size: .9em; }
+/* rules: a small scene, then the scoring diagram, then the text (left-aligned, clear of the scrollbar) */
+.bm-rules { text-align: left; padding-right: 12px; }
+.bm-rules p { margin: 0 0 7px; line-height: 1.35; }
+.bm-rules .rules-cover { aspect-ratio: 21 / 8; max-height: 120px; margin-bottom: 10px; }
+.bm-rdia { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 0 0 10px; }
+.bm-rgrid { position: relative; display: grid; grid-template-columns: repeat(5, 22px); grid-auto-rows: 22px; gap: 1px; padding: 3px; border-radius: 6px; background: var(--bm-ink, #1d1712); flex: none; }
+.bm-rgrid i { display: grid; place-items: center; border-radius: 2px; }
+.bm-rgrid i b { font-size: 11px; font-weight: 900; color: #fff; text-shadow: 0 1px 2px #000; }
+.bm-rframe { position: absolute; left: calc(3px + 23px - 2px); top: calc(3px + 23px - 2px); width: calc(23px * 3 + 3px); height: calc(23px * 3 + 3px); box-sizing: border-box; border: 3px solid #ffc94a; border-radius: 3px; }
+.bm-rring { position: absolute; left: 1px; top: 1px; right: 1px; bottom: 1px; box-sizing: border-box; border: 2px dashed #fff; border-radius: 5px; }
+.bm-rdia ul { list-style: none; margin: 0; padding: 0; font-size: 13px; line-height: 1.5; }
+.bm-rdia ul b { display: inline-block; width: 18px; color: #ffc94a; font-weight: 900; }
+/* the end with room to spare and no mini board: the rounds list takes the rest, rows spread out (no empty band) */
+.bm-end.fill:not(.tv) .bm-ehist { flex: 1 1 auto; }
+.bm-end.fill:not(.tv) .bm-ehist ol { flex: 1 1 auto; justify-content: space-evenly; }

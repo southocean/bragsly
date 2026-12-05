@@ -2000,3 +2000,6 @@ body.pk-on .phone { padding-bottom: calc(var(--pk-act-h, 140px) + 24px); }
 .cd-pot .cd-img { position: absolute; inset: 0; width: 100%; height: 100%; }
 /* a game's cover at the top of its rules sheet */
 .rules-cover { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; margin: 0 0 8px; }
+/* the frog screen fits a phone: smaller intro frog, compact power buttons */
+.ph-out .out-boom .art-img { width: 110px; height: 110px; }
+.gp-i .pw-img { width: 1.7em; height: 1.7em; }

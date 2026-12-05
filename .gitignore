@@ -1,0 +1,6 @@
+node_modules/
+.wrangler/
+
+# local review pages, watcher output (snapshots, reports)
+admin/
+admin.html

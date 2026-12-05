@@ -1,0 +1,33 @@
+// Odd One Out rows (moved out of shots.mjs). P = phone, T = TV.
+const P = 'phone', T = 'tv';
+const click = sel => `(() => { const e = ${sel}; if (!e) throw new Error('missing ${sel.replace(/'/g, '')}'); e.click(); })()`;
+export default [
+  ['g01-lobby', 'Gián Điệp — phone', 'Waiting room set to Gián Điệp', '', 'splobby', P, '&room=DEMO&cid=c0', [`document.querySelector('.pk-opts') && document.querySelector('.pk-opts').scrollIntoView({ block: 'center' })`]],
+  ['g02-see', 'Gián Điệp — phone', 'Your secret word, sealed', '', 'spsee', P, '&room=DEMO&cid=c0', []],
+  ['g03-see-open', 'Gián Điệp — phone', 'Opened: your word', '', 'spsee', P, '&room=DEMO&cid=c0', [`document.querySelector('.sp-secret').click()`]],
+  ['g04-see-blank', 'Gián Điệp — phone', 'You are the Mũ Trắng', '', 'spseeblank', P, '&room=DEMO&cid=c0', [`document.querySelector('.sp-secret').click()`]],
+  ['g05-desc', 'Gián Điệp — phone', 'Erik is describing', '', 'spdesc', P, '&room=DEMO&cid=c0', []],
+  ['g06-desc-me', 'Gián Điệp — phone', 'Your turn to describe', '', 'spdescme', P, '&room=DEMO&cid=c0', []],
+  ['g07-vote', 'Gián Điệp — phone', 'The vote: pick a face', '', 'spvote', P, '&room=DEMO&cid=c0', [`document.querySelectorAll('[data-act=sp-vote]')[1] && document.querySelectorAll('[data-act=sp-vote]')[1].click()`]],
+  ['g08-voted', 'Gián Điệp — phone', 'Voted, waiting', '', 'spvoted', P, '&room=DEMO&cid=c0', ['WAIT:900']],
+  ['g09-revote', 'Gián Điệp — phone', 'A tie: revote between two', '', 'sprevote', P, '&room=DEMO&cid=c0', []],
+  ['g10-out-civ', 'Gián Điệp — phone', 'Linh was a Dân thường', '', 'spoutcivil', P, '&room=DEMO&cid=c0', []],
+  ['g11-out-spy', 'Gián Điệp — phone', 'Erik was a spy', '', 'spoutspy', P, '&room=DEMO&cid=c0', []],
+  ['g12-guess', 'Gián Điệp — phone', 'You, the Mũ Trắng, guess the word', '', 'spguess', P, '&room=DEMO&cid=c0', []],
+  ['g12b-guess-spy', 'Gián Điệp — phone', 'You were the spy, caught: one last guess', '', 'spguessme', P, '&room=DEMO&cid=c0', []],
+  ['g12c-spy-guessing', 'Gián Điệp — phone', 'Erik, caught, gets his last guess', '', 'spoutspyguess', P, '&room=DEMO&cid=c0', []],
+  ['g13-dead', 'Gián Điệp — phone', 'Voted out: watching', '', 'spdead', P, '&room=DEMO&cid=c0', []],
+  ['g14-end-civ', 'Gián Điệp — phone', 'The end: Dân thường win', '', 'spendciv', P, '&room=DEMO&cid=c0', []],
+  ['g15-end-spy', 'Gián Điệp — phone', 'The end: the spies win (Nam lost)', '', 'spendspy', P, '&room=DEMO&cid=c0', []],
+  ['g15b-end-spyguess', 'Gián Điệp — phone', 'The end: the caught spy guessed the word', '', 'spendspyguess', P, '&room=DEMO&cid=c0', []],
+  ['g16-rules', 'Gián Điệp — phone', 'Rules', '', 'spdesc', P, '&room=DEMO&cid=c0', [`document.querySelector('[data-act=sp-guide]') && document.querySelector('[data-act=sp-guide]').click()`]],
+  ['g17-12', 'Gián Điệp — phone', '12 players: the vote', '', 'spvote', P, '&room=DEMO&cid=c0&n=12', []],
+  ['g20-tv-see', 'Gián Điệp — big screen', 'Big screen: everyone reads their word', '', 'spsee', T, '&host&code=DEMO', []],
+  ['g21-tv-desc', 'Gián Điệp — big screen', 'Big screen: Erik describes', '', 'spdesc', T, '&host&code=DEMO', []],
+  ['g22-tv-vote', 'Gián Điệp — big screen', 'Big screen: the vote', '', 'spvote', T, '&host&code=DEMO', []],
+  ['g22b-tv-voted', 'Gián Điệp — big screen', 'Big screen: the vote, Mít and Linh have voted', '', 'spvoted', T, '&host&code=DEMO', []],
+  ['g23-tv-out', 'Gián Điệp — big screen', 'Big screen: a spy turned over', '', 'spoutspy', T, '&host&code=DEMO', []],
+  ['g24-tv-guess', 'Gián Điệp — big screen', 'Big screen: the Mũ Trắng guesses', '', 'spguessother', T, '&host&code=DEMO', []],
+  ['g25-tv-end', 'Gián Điệp — big screen', 'Big screen: the end', '', 'spendciv', T, '&host&code=DEMO', []],
+  ['g26-tv-12', 'Gián Điệp — big screen', 'Big screen: 12 players', '', 'spdesc', T, '&host&code=DEMO&n=12', []],
+];

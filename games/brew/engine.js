@@ -1,57 +1,41 @@
-/* Pháo Nổ — game engine (host-authoritative, pure state machine).
-   Runs on the TV/observer device. Works in the browser (window.Engine) and in Node (tests). */
+/* Boom Brew — game engine (host-authoritative, pure state machine).
+   Runs on the room server and in the browser (window.Engine) and in Node (tests). */
 (function (root) {
   'use strict';
 
-  const NAMES = ['Huy', 'Nam', 'Mít', 'Emma', 'Út', 'Thu', 'Tony', 'Dauto', 'Joakim', 'Toàn', 'Sơn', 'Xuân'];
-  const CATS = ['banhmi', 'pho', 'trasua', 'chagio', 'saurieng'];
-  const WILD = 'nuocmam';                       // expansion wild combo card
-  const EXP = ['mega', 'reverse', 'bottom', 'nuocmam', 'alter', 'targeted'];        // Gói Pháo Cụ
-  const BUA = ['charm', 'superskip', 'future5', 'alter5', 'swap', 'garbage', 'catomic', 'mark', 'blind']; // Gói Bùa Chú
+  // Demo and test seats: European names with an international mix.
+  const NAMES = ['Emma', 'Lukas', 'Sofia', 'Mateo', 'Amara', 'Finn', 'Chloé', 'Oskar', 'Lena', 'Yusuf', 'Ana', 'Niko'];
+  const CATS = ['toadstool', 'mandrake', 'batwing', 'garlic', 'cheese']; // the five ingredients (pair / three / five cards)
+  const WILD = 'pepper';                        // Dragon Pepper: the wild ingredient (Big Cauldron Pack)
+  const EXP = ['mega', 'reverse', 'bottom', 'pepper', 'alter', 'targeted'];        // Big Cauldron Pack
+  const BUA = ['charm', 'superskip', 'future5', 'alter5', 'swap', 'garbage', 'catomic', 'mark', 'blind']; // Charms & Curses
   const PACKS = { mega: EXP, bua: BUA };
   // cards that do something when played alone
   const ACTIONS = ['attack', 'skip', 'favor', 'shuffle', 'future', 'reverse', 'bottom', 'alter', 'targeted',
     'superskip', 'future5', 'alter5', 'swap', 'garbage', 'catomic', 'mark', 'blind'];
   const TARGETED = ['favor', 'pair', 'triple', 'targeted', 'mark', 'blind'];
   const ALL = ['bomb', 'defuse', 'nope', 'attack', 'skip', 'favor', 'shuffle', 'future'].concat(CATS, EXP, BUA);
+  // Every name a player sees. Keys are the engine's card ids (internal, never shown).
   const LABEL = {
-    bomb: 'Pháo', defuse: 'Xô Nước', nope: 'Đéo!', attack: 'Tấn Công', skip: 'Trốn Tiết',
-    favor: 'Lì Xì', shuffle: 'Xào Bài', future: 'Mở Quẻ',
-    banhmi: 'Bánh Mì', pho: 'Phở', trasua: 'Trà Sữa', chagio: 'Chả Giò', saurieng: 'Sầu Riêng',
-    mega: 'Pháo Cụ', reverse: 'Quay Xe', bottom: 'Vét Đáy', nuocmam: 'Nước Mắm', alter: 'Đổi Vận', targeted: 'Úp Sọt',
-    charm: 'Bùa Hộ Mệnh', superskip: 'Trốn Học Cả Tuần', future5: 'Mở Quẻ Lớn', alter5: 'Đổi Vận Lớn', swap: 'Đầu Đuôi',
-    garbage: 'Gom Rác', catomic: 'Pháo Lên Nóc', mark: 'Chỉ Điểm', blind: 'Bịt Mắt',
-    ghostBomb: 'Gài Pháo', bombs: 'Pháo',
-    game: 'Pháo Nổ', packMega: 'Gói Pháo Cụ', packBua: 'Gói Bùa Chú', ghostGift: 'Lì Xì từ cõi âm', nopeStamp: 'ĐÉO!'
+    bomb: 'Boom Potion', bombs: 'Boom Potions', defuse: 'Cork', nope: 'Not Today', attack: 'Double Trouble', skip: 'Sneak Out',
+    favor: 'Borrow a Pinch', shuffle: 'Stir the Pot', future: 'Crystal Ball',
+    toadstool: 'Toadstool', mandrake: 'Mandrake', batwing: 'Bat Wing', garlic: 'Garlic', cheese: 'Stinky Cheese',
+    mega: 'Big Cauldron', reverse: 'Backwards Spell', bottom: 'Scrape the Bottom', pepper: 'Dragon Pepper', alter: 'Meddle', targeted: 'Point the Wand',
+    charm: 'Lucky Charm', superskip: 'Vanish', future5: 'Oracle', alter5: 'Rewrite Fate', swap: 'Topsy-Turvy',
+    garbage: 'Spring Cleaning', catomic: 'Boil Over', mark: 'Snitch', blind: 'Blindfold',
+    ghostBomb: 'Frog Trap', ghostGift: 'Frog’s Gift', frog: 'Frog', frogs: 'Frogs',
+    game: 'Boom Brew', packMega: 'Big Cauldron Pack', packBua: 'Charms & Curses', nopeStamp: 'NOT TODAY!'
   };
-  // International edition (docs/PIVOT.md). PLACEHOLDER names until the Pháo Nổ pilot settles them with Nam Ngu.
-  const LABEL_INTL = { // Pháo Nổ pilot names (Nam Ngu review, 5 Dec 2026)
-    bomb: 'Firecracker', bombs: 'Firecrackers', defuse: 'Water Bucket', nope: 'Hell No!', attack: 'Double Trouble', skip: 'Skip Class',
-    favor: 'Red Envelope', shuffle: 'Stir-Fry', future: 'Fortune Cookie',
-    banhmi: 'Pizza', pho: 'Ramen', trasua: 'Bubble Tea', chagio: 'Spring Rolls', saurieng: 'Stinky Durian',
-    mega: 'Grandpa Boom', reverse: 'U-Turn', bottom: 'Scrape the Bottom', nuocmam: 'Hot Sauce', alter: 'Change Fate', targeted: 'Ambush',
-    charm: 'Lucky Charm', superskip: 'Call in Sick', future5: 'Crystal Ball', alter5: 'Rewrite Destiny', swap: 'Flip It',
-    garbage: 'Spring Cleaning', catomic: 'Grand Finale', mark: 'Snitch', blind: 'Blindfold',
-    ghostBomb: 'Booby Trap',
-    game: 'Crackers!', packMega: 'Grandpa’s Pack', packBua: 'Charms & Curses', ghostGift: 'Ghost Gift', nopeStamp: 'HELL NO!'
-  };
-  const LABELS = { vn: LABEL, intl: LABEL_INTL };
-  // Demo and test seats. International: mostly European with an Asian mix (the mix is Nam's open decision).
-  const NAMES_BY = { vn: NAMES, intl: ['Emma', 'Lukas', 'Sofia', 'Mateo', 'Mei', 'Finn', 'Chloé', 'Oskar', 'Lena', 'Kenji', 'Ana', 'Maximilian'] };
-  // The page's edition (editions.js) in a browser; 'vn' on the room server, where each room carries its own (s.ed).
-  const PAGE_ED = root && root.EDITION && LABELS[root.EDITION.id] ? root.EDITION.id : 'vn';
-  // The room being handled right now. Engine calls are synchronous, so every api entry sets it (see the end of the file).
-  let ROOM = null;
-  const lab = k => (LABELS[ROOM && ROOM.ed] || LABELS[PAGE_ED])[k];
-  const GHOST_POWERS = ['peek', 'bomb', 'shuffle', 'lixi']; // each once per game; the first three are secret
-  const NOPE_MS = 4000;     // window for anyone to play Đéo!
+  const lab = k => LABEL[k];
+  const GHOST_POWERS = ['peek', 'bomb', 'shuffle', 'gift']; // frog powers, each once per game; the first three are secret
+  const NOPE_MS = 4000;     // window for anyone to play Not Today
   const PROMPT_MS = 30000;
   const ARRANGE_MS = 20000; // victim arranges their hand for a steal
   const PICK_MS = 15000;    // thief picks — its own clock, never what the victim left over
   const PROMPT_TOTAL = { arrange: ARRANGE_MS, pick: PICK_MS };
   const NO_DIG = ['bomb', 'mega']; // never fished out of the discard pile
   const digPool = (s, exclude) => s.discard.filter(c => NO_DIG.indexOf(c.t) < 0 && (exclude || []).indexOf(c.id) < 0);
-  // Cards that take effect straight away. The Đéo! window still runs, and a Đéo! rewinds the table to
+  // Cards that take effect straight away. The Not Today window still runs, and a Not Today rewinds the table to
   // just before the card. Everything that reveals a card or moves cards between players waits instead.
   const INSTANT = ['skip', 'attack', 'targeted', 'reverse', 'shuffle', 'superskip', 'swap', 'catomic', 'blind'];
   const TABLE = ['players', 'deck', 'discard', 'turn', 'turnsLeft', 'again', 'dir'];
@@ -65,16 +49,15 @@
   }
   const ord = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th');
 
-  function newRoom(ed = PAGE_ED) {
+  function newRoom() {
     return {
       phase: 'lobby', claims: {}, players: [], deck: [], discard: [], turn: 0, turnsLeft: 1, dir: 1, expansion: false, packs: {}, seats: [],
-      pending: null, prompt: null, log: [], events: [], seq: 0, winner: null, nid: 1, game: 0, turnNo: 0, stats: {},
-      ...(ed && ed !== 'vn' && LABELS[ed] ? { ed } : {}) // VN rooms look exactly as before
+      pending: null, prompt: null, log: [], events: [], seq: 0, winner: null, nid: 1, game: 0, turnNo: 0, stats: {}
     };
   }
   const packOn = (s, k) => k === 'mega' ? !!s.expansion : !!(s.packs && s.packs[k]);
   function stat(s, name, k, n) { const st = s.stats[name] || (s.stats[name] = {}); st[k] = (st[k] || 0) + (n == null ? 1 : n); }
-  // A card that changes hands stops being "marked" (Chỉ Điểm).
+  // A card that changes hands stops being "marked" (Snitch).
   const moved = c => { delete c.mk; return c; };
   // Any display name: 1–14 characters, matched without caring about upper/lower case.
   function cleanName(n) { return String(n == null ? '' : n).replace(/[<>&"'`]/g, '').replace(/\s+/g, ' ').trim().slice(0, 14); }
@@ -96,7 +79,7 @@
   function claim(s, clientId, name, force) {
     name = findName(s, name) || (s.phase === 'play' && s.players.find(p => p.name.toLowerCase() === cleanName(name).toLowerCase()) || {}).name || cleanName(name);
     if (!name) return 'Type a name';
-    const cap = { masoi: 19, baucua: 12, oddone: 12, matma: 12, giangho: 7, noigian: 10, khanhoang: 4, xuyenviet: 5, lathinh: 10, bayla: 12, thoikhoi: 7 , zingers: 10 , palette: 10 , cangua: 4 , dongtam: 4 , oanquan: 2 , chongoc: 5 , typhu: 6 , nhama: 6 }[s.gameId] || 8; // Ma Sói seats a whole village: 18 players and the narrator; the party games 12 (same table as Games.CAP)
+    const cap = { zingers: 10, oddone: 12, palette: 10 }[s.gameId] || 8; // seats per game (same table as Games.CAP)
     if (s.phase === 'lobby' && !s.claims[name] && Object.keys(s.claims).length >= cap) return 'The table is full (' + cap + ' players)';
     const owner = s.claims[name];
     if (owner && owner !== clientId && !force) return name + ' is already taken';
@@ -166,7 +149,7 @@
     add('shuffle', big ? 5 : 4); add('future', big ? 7 : 5); add('nope', big ? 7 : 5);
     CATS.forEach(c => add(c, big ? 5 : 4));
     if (exp) {
-      add('reverse', big ? 5 : 4); add('bottom', big ? 5 : 4); add('nuocmam', big ? 5 : 4);
+      add('reverse', big ? 5 : 4); add('bottom', big ? 5 : 4); add('pepper', big ? 5 : 4);
       add('alter', big ? 5 : 4); add('targeted', big ? 4 : 3);
     }
     if (bua) { // like the real "streaking" pack: one of each big card, a few of the small ones
@@ -180,10 +163,10 @@
       hand.push({ id: s.nid++, t: 'defuse' });
       return { name, alive: true, hand, notices: [] };
     });
-    // Always (players − 1) deadly cards; with the expansion one of them is the Pháo Cụ.
-    // Bùa Chú adds the charm (which can hold a Pháo) and one extra Pháo to make up for it.
+    // Always (players − 1) deadly cards; with the Big Cauldron Pack one of them is the Big Cauldron.
+    // Charms & Curses adds the Lucky Charm (which can hold a Boom Potion) and one extra Boom Potion to make up for it.
     const bombs = (exp ? Math.max(1, n - 2) : n - 1) + (bua ? 1 : 0);
-    add('bomb', bombs); // 2 players + expansion: 1 Pháo + Mega
+    add('bomb', bombs); // 2 players + Big Cauldron Pack: 1 Boom Potion + the Big Cauldron
     if (exp) add('mega', 1);
     if (bua) add('charm', 1);
     add('defuse', n <= 4 ? 2 : 1);
@@ -191,7 +174,7 @@
     s.deck = deck; s.discard = []; s.turn = rnd(n); s.turnsLeft = 1; s.again = false; s.dir = 1; s.turnNo = 1;
     s.pending = null; s.prompt = null; s.winner = null; s.phase = 'play'; s.log = []; s.game++; s.stats = {}; s.awards = null;
     s.firstGhost = null; s.moments = []; s.highlight = null;
-    log(s, '🧨 New game! ' + n + ' players, ' + bombs + ' ' + lab(bombs === 1 ? 'bomb' : 'bombs') + (exp ? ' + 1 ' + lab('mega') : '') + ' hidden in the deck.');
+    log(s, '🧪 New game! ' + n + ' players, ' + bombs + ' ' + lab(bombs === 1 ? 'bomb' : 'bombs') + (exp ? ' + 1 ' + lab('mega') : '') + ' hidden on the shelf.');
     log(s, cur(s).name + ' goes first.');
     ev(s, { type: 'start' });
     ev(s, { type: 'turn', who: cur(s).name, turns: 1 });
@@ -215,7 +198,7 @@
 
   function setTurn(s, i, turns) {
     const was = cur(s);
-    if (was && was.blind && was !== s.players[i]) { was.blind = false; log(s, '👀 ' + was.name + ' can see again'); } // Bịt Mắt lasts one turn
+    if (was && was.blind && was !== s.players[i]) { was.blind = false; log(s, '👀 ' + was.name + ' can see again'); } // a Blindfold lasts one turn
     s.turn = i; s.turnsLeft = turns; s.again = false; s.turnNo = (s.turnNo || 0) + 1;
     ev(s, { type: 'turn', who: cur(s).name, turns });
   }
@@ -225,7 +208,7 @@
     s.turnsLeft--;
     if (s.turnsLeft <= 0) advance(s, 1);
     else {
-      s.again = true; // still owes turns from a Tấn Công / Úp Sọt
+      s.again = true; // still owes turns from a Double Trouble / Point the Wand
       log(s, '↪ ' + cur(s).name + ' still owes ' + s.turnsLeft + ' more turn' + (s.turnsLeft > 1 ? 's' : ''));
       ev(s, { type: 'turn', who: cur(s).name, turns: s.turnsLeft, again: true });
     }
@@ -252,9 +235,9 @@
     p.place = alive(s).length + 1; // 2nd, 3rd… (the winner is 1st)
     p.lastHand = p.hand.map(c => c.t); // shown face-up when the game ends
     p.blind = false;
-    const first = !s.firstGhost; // Gài Pháo (a Pháo to the top) is strong: only the first ghost gets it
+    const first = !s.firstGhost; // the Frog Trap (a Boom Potion to the top) is strong: only the first frog gets it
     if (first) s.firstGhost = p.name;
-    p.ghost = { peek: 1, bomb: first ? 1 : 0, noBomb: !first, shuffle: 1, lixi: 1, used: 0 }; // 👻 powers for the rest of the game
+    p.ghost = { peek: 1, bomb: first ? 1 : 0, noBomb: !first, shuffle: 1, gift: 1, used: 0 }; // 🐸 frog powers for the rest of the game
     s.discard.unshift.apply(s.discard, p.hand.map(moved)); // bottom of the pile, so the top stays meaningful
     p.hand = [];
     if (!checkWin(s) && wasTurn) advance(s, 1);
@@ -262,12 +245,12 @@
 
   function explode(s, p, bomb) {
     s.discard.push(bomb);
-    if (bomb.t === 'mega') log(s, '🎆 MEGA BOOM! ' + p.name + ' drew the face-up ' + lab('mega') + ' — no ' + lab('defuse') + ' can help. Out!');
-    else log(s, '💥 ' + p.name + ' EXPLODED and is out!');
+    if (bomb.t === 'mega') log(s, '🌋 BIG BOOM! ' + p.name + ' drew the face-up ' + lab('mega') + ' — no ' + lab('defuse') + ' can help. Ribbit!');
+    else log(s, '💥 BOOM! ' + p.name + '’s cauldron blows — ' + p.name + ' is a frog now 🐸');
     ev(s, { type: 'explode', by: p.name, mega: bomb.t === 'mega' });
     const left = s.deck.length, last = alive(s).length === 2;
     moment(s, (bomb.t === 'mega' ? 75 : 50) + (left <= 3 ? 25 : left <= 8 ? 10 : 0) + (last ? 30 : 0), 'boom', p.name,
-      (bomb.t === 'mega' ? 'MEGA BOOM! ' : 'BOOM! ') + p.name + (last ? ' explodes in the final duel' : ' explodes') + (left <= 8 ? ' with ' + left + ' card' + (left === 1 ? '' : 's') + ' left' : ''), [bomb.t], null, null, shot(p, [bomb.t], [bomb.t]));
+      (bomb.t === 'mega' ? 'BIG BOOM! ' : 'BOOM! ') + p.name + (last ? ' blows up in the final duel' : ' blows up') + (left <= 8 ? ' with ' + left + ' card' + (left === 1 ? '' : 's') + ' left' : ''), [bomb.t], null, null, shot(p, [bomb.t], [bomb.t]));
     eliminate(s, p);
   }
 
@@ -277,7 +260,7 @@
     const p = byName(s, name);
     if (!p) return 'You are not in this game';
     if (msg.type === 'ghost') return ghost(s, p, msg, now);
-    if (!p.alive) return 'You have exploded 💥 — enjoy the show';
+    if (!p.alive) return 'You’re a frog now 🐸 — use your frog powers';
     switch (msg.type) {
       case 'junk': return junk(s, p, msg, now);
       case 'play': return play(s, p, msg, now);
@@ -309,7 +292,7 @@
     return null;
   }
 
-  /* Validate a 2–3 card combo. Nước Mắm is wild: it matches any food card. Returns {t} or an error string. */
+  /* Validate a 2–3 card combo. Dragon Pepper is wild: it matches any ingredient. Returns {t} or an error string. */
   function comboType(cards) {
     const plain = cards.filter(c => c.t !== WILD);
     const wilds = cards.length - plain.length;
@@ -317,7 +300,7 @@
     const t = plain[0].t;
     if (plain.some(c => c.t !== t)) return 'Combo cards must all match';
     if (t === 'nope' || t === 'defuse' || t === 'bomb' || t === 'mega' || t === 'charm') return 'That card cannot be used in a combo';
-    if (wilds && CATS.indexOf(t) < 0) return lab('nuocmam') + ' only matches food cards';
+    if (wilds && CATS.indexOf(t) < 0) return lab('pepper') + ' only matches ingredients';
     return { t };
   }
 
@@ -333,7 +316,7 @@
     if (cards.length === 1) {
       t = cards[0].t;
       if (ACTIONS.indexOf(t) < 0) {
-        if (p.blind) { // Bịt Mắt: you find out what it was, and your hand gets mixed again
+        if (p.blind) { // Blindfold: you find out what it was, and your hand gets mixed again
           shuffle(p.hand);
           return '🙈 That was ' + lab(t) + ' — it can’t be played alone. Back in your hand, shuffled.';
         }
@@ -379,11 +362,11 @@
     stat(s, p.name, 'played', cards.length);
     s.pending = { by: p.name, kind, card: t, count: cards.length, target, named, nopes: 0, nopers: [], ids, deadline: now + NOPE_MS };
     let line;
-    const what = t === WILD ? lab('nuocmam') : lab(t);
+    const what = t === WILD ? lab('pepper') : lab(t);
     if (kind === 'five') line = p.name + ' plays 5 different cards to take one from the discard pile';
     else if (kind === 'pair') line = p.name + ' plays a pair of ' + what + ' to steal from ' + target;
     else if (kind === 'triple') line = p.name + ' plays three ' + what + ' and secretly names a card to take from ' + target; // named card stays private
-    else if (kind === 'favor') line = p.name + ' plays ' + lab('favor') + ' on ' + target + ' 🧧';
+    else if (kind === 'favor') line = p.name + ' plays ' + lab('favor') + ' on ' + target + ' 🤏';
     else if (kind === 'targeted') line = p.name + ' plays ' + lab('targeted') + ' on ' + target + ' 👉';
     else if (kind === 'mark') line = p.name + ' plays ' + lab('mark') + ' on ' + target + ' 👁️';
     else if (kind === 'blind') line = p.name + ' plays ' + lab('blind') + ' on ' + target + ' 🙈';
@@ -397,7 +380,7 @@
       s.pending = null;
       effect(s, pd, now);           // it works straight away…
       s.pending = pd;
-      pd.after = snap(s);           // …and a Đéo! can flip between these two
+      pd.after = snap(s);           // …and a Not Today can flip between these two
     }
     return null;
   }
@@ -418,7 +401,7 @@
     ev(s, { type: 'nope', by: p.name, nopes: s.pending.nopes });
     const pd = s.pending;
     if (pd.instant) {
-      // the Đéo! card is spent in both versions of the table, then flip to the right one
+      // the Not Today card is spent in both versions of the table, then flip to the right one
       [pd.before, pd.after].forEach(t => {
         const q = t.players.find(x => x.name === p.name);
         q.hand = q.hand.filter(x => x.id !== c.id);
@@ -437,7 +420,7 @@
     return null;
   }
 
-  /* You can't block your own card, and you can't block your own Đéo! (it's already working for you). */
+  /* You can't block your own card, and you can't block your own Not Today (it's already working for you). */
   function nopeBlocked(pd, name) {
     const last = pd.nopers.length ? pd.nopers[pd.nopers.length - 1] : pd.by;
     if (last === name) return pd.nopes ? 'Your ' + lab('nope') + ' is already blocking it' : "You can't block your own card";
@@ -448,12 +431,12 @@
     const b = busy(s); if (b) return b;
     if (cur(s) !== p) return "It's not your turn";
     if (!s.deck.length) {
-      // Only possible when Pháo are being held with a charm: the charm gives out and the Pháo goes off.
+      // Only possible when Boom Potions are being held with a charm: the charm gives out and the potion goes off.
       const h = alive(s).find(holdsBomb);
       if (!h) return 'The deck is empty';
       const b = h.hand.find(x => x.t === 'bomb');
       h.hand = h.hand.filter(x => x !== b);
-      log(s, '🧿 The deck is empty — ' + h.name + '’s ' + lab('charm') + ' gives out and the ' + lab('bomb') + ' goes off!');
+      log(s, '🍀 The deck is empty — ' + h.name + '’s ' + lab('charm') + ' gives out and the ' + lab('bomb') + ' goes off!');
       defuseOrExplode(s, h, b, now, true);
       return null;
     }
@@ -461,18 +444,18 @@
     return null;
   }
 
-  /* Shared by a normal draw (top) and Vét Đáy. */
+  /* Shared by a normal draw (top) and Scrape the Bottom. */
   function drawCard(s, p, c, now, fromBottom) {
     const where = fromBottom ? ' from the bottom' : '';
     if (c.t === 'mega') {
       if (c.up) { ev(s, { type: 'bomb', by: p.name, saved: false, mega: true }); explode(s, p, c); return; }
       s.prompt = { kind: 'mega', player: p.name, bomb: c, deadline: now + PROMPT_MS };
-      log(s, '🎆 ' + p.name + ' drew the ' + lab('mega') + where + '! It goes back in FACE-UP — everyone will see where.');
+      log(s, '🌋 ' + p.name + ' drew the ' + lab('mega') + where + '! It goes back in FACE-UP — everyone will see where.');
       ev(s, { type: 'mega', by: p.name });
       return;
     }
     if (c.t === 'bomb' && canHold(p)) {
-      // Bùa Hộ Mệnh: the Pháo goes quietly into your hand. Nobody else is told.
+      // Lucky Charm: the Boom Potion goes quietly into your hand. Nobody else is told.
       p.hand.push(c);
       stat(s, p.name, 'held');
       moment(s, 40, 'held', p.name, p.name + ' quietly pockets a live ' + lab('bomb') + ' with the ' + lab('charm'), ['bomb', 'charm'], null, null, shot(p, ['bomb']));
@@ -483,7 +466,7 @@
       return;
     }
     if (c.t === 'bomb') {
-      log(s, '🧨 ' + p.name + ' drew a ' + lab('bomb') + where + '…');
+      log(s, '🧪 ' + p.name + ' drew a ' + lab('bomb') + where + '…');
       defuseOrExplode(s, p, c, now, false);
       return;
     }
@@ -498,7 +481,7 @@
   const holdsBomb = p => p.hand.some(x => x.t === 'bomb');
   const canHold = p => p.hand.some(x => x.t === 'charm') && !holdsBomb(p);
 
-  /* A live Pháo lands on p. A Xô Nước saves them (then they hide it); otherwise they're out.
+  /* A live Boom Potion lands on p. A Cork saves them (then they hide it); otherwise they turn into a frog.
      midTurn: it happened outside their own draw, so hiding it doesn't end anyone's turn. */
   function defuseOrExplode(s, p, c, now, midTurn) {
     const d = p.hand.find(x => x.t === 'defuse');
@@ -509,8 +492,8 @@
       stat(s, p.name, 'defused');
       const noneLeft = !p.hand.some(x => x.t === 'defuse');
       moment(s, 28 + (s.deck.length <= 5 ? 20 : 0) + (noneLeft ? 8 : 0) + (midTurn ? 15 : 0), 'save', p.name,
-        p.name + ' douses a ' + lab('bomb') + (midTurn ? ' they didn’t even draw' : '') + (noneLeft ? ' with their last ' + lab('defuse') : ''), ['bomb', 'defuse'], null, null, shot(p, ['bomb', 'defuse'], ['bomb', 'defuse']));
-      log(s, '💦 ' + p.name + ' douses it with a ' + lab('defuse') + '!');
+        p.name + ' corks a ' + lab('bomb') + (midTurn ? ' they didn’t even draw' : '') + (noneLeft ? ' with their last ' + lab('defuse') : ''), ['bomb', 'defuse'], null, null, shot(p, ['bomb', 'defuse'], ['bomb', 'defuse']));
+      log(s, '🍾 ' + p.name + ' slams in a ' + lab('defuse') + '!');
       ev(s, { type: 'bomb', by: p.name, saved: true });
     } else {
       ev(s, { type: 'bomb', by: p.name, saved: false });
@@ -522,23 +505,23 @@
   function handOver(s, from, to, c, now) {
     from.hand = from.hand.filter(x => x !== c);
     moved(c);
-    if (c.t === 'charm' && holdsBomb(from)) { // the charm left: the Pháo it was holding goes off
+    if (c.t === 'charm' && holdsBomb(from)) { // the charm left: the Boom Potion it was holding goes off
       const b = from.hand.find(x => x.t === 'bomb');
       from.hand = from.hand.filter(x => x !== b);
-      log(s, '🧿 ' + from.name + ' lost the ' + lab('charm') + ' — the ' + lab('bomb') + ' in their hand goes off!');
+      log(s, '🍀 ' + from.name + ' lost the ' + lab('charm') + ' — the ' + lab('bomb') + ' in their hand goes off!');
       to.hand.push(c);
       defuseOrExplode(s, from, b, now, true);
       return;
     }
     if (c.t === 'bomb' && !canHold(to)) {
-      log(s, '🧨 ' + to.name + ' got a live ' + lab('bomb') + ' from ' + from.name + '!');
+      log(s, '🧪 ' + to.name + ' got a live ' + lab('bomb') + ' from ' + from.name + '!');
       defuseOrExplode(s, to, c, now, true);
       return;
     }
     to.hand.push(c);
   }
 
-  /* Put a defused Pháo (secretly) or the Pháo Cụ (face-up) back into the deck. */
+  /* Put a corked Boom Potion (secretly) or the Big Cauldron (face-up) back into the deck. */
   function hide(s, p, msg) {
     const pr = s.prompt;
     if (!pr || (pr.kind !== 'defuse' && pr.kind !== 'mega') || pr.player !== p.name) return 'Nothing to put back';
@@ -554,7 +537,7 @@
     if (pr.kind === 'mega') {
       pr.bomb.up = true;
       const at = pos === s.deck.length - 1 ? 'at the bottom' : ord(pos + 1) + ' from the top';
-      log(s, '🎆 ' + p.name + ' put the ' + lab('mega') + ' back FACE-UP — ' + at + '. Draw it and you’re out!');
+      log(s, '🌋 ' + p.name + ' put the ' + lab('mega') + ' back FACE-UP — ' + at + '. Draw it and you’re a frog!');
       ev(s, { type: 'megaPlaced', by: p.name, pos });
     } else {
       log(s, '🤫 ' + p.name + ' secretly hid the ' + lab('bomb') + ' back in the deck');
@@ -662,7 +645,7 @@
   function transferFavor(s, from, c, now) {
     const to = byName(s, s.prompt.to);
     s.prompt = null;
-    log(s, '🧧 ' + from.name + ' gives ' + to.name + ' a card');
+    log(s, '🤏 ' + from.name + ' gives ' + to.name + ' a card');
     ev(s, { type: 'give', from: from.name, to: to.name });
     notify(s, to, { kind: 'got', text: from.name + ' gave you', cards: [c.t] });
     notify(s, from, { kind: 'lost', text: 'You gave ' + to.name, cards: [c.t] });
@@ -672,7 +655,7 @@
   function resolve(s, now) {
     const pd = s.pending;
     s.pending = null;
-    if (pd.instant) return; // already in effect (or already undone by a Đéo!)
+    if (pd.instant) return; // already in effect (or already undone by a Not Today)
     if (pd.nopes % 2 === 1) {
       log(s, '🚫 ' + pd.by + "'s " + (pd.count > 1 ? 'combo' : lab(pd.card)) + ' was blocked!');
       ev(s, { type: 'blocked', by: pd.by, card: pd.card });
@@ -701,7 +684,7 @@
         break;
       }
       case 'skip':
-        log(s, '🎒 ' + pd.by + ' skips class — turn ends without drawing');
+        log(s, '👣 ' + pd.by + ' sneaks out — turn ends without drawing');
         endTurn(s);
         break;
       case 'reverse':
@@ -733,7 +716,7 @@
       case 'favor':
         if (tp && tp.alive && tp.hand.length) {
           s.prompt = { kind: 'favor', from: tp.name, to: pd.by, deadline: now + PROMPT_MS };
-          log(s, '🧧 ' + tp.name + ' chooses a card to give ' + pd.by + '…');
+          log(s, '🤏 ' + tp.name + ' chooses a card to give ' + pd.by + '…');
         }
         break;
       case 'pair':
@@ -772,9 +755,9 @@
           log(s, '♻️ ' + pd.by + ' looks through the discard pile…');
         } else log(s, '♻️ Nothing in the discard pile to take');
         break;
-      /* ---- Gói Bùa Chú ---- */
+      /* ---- Charms & Curses ---- */
       case 'superskip':
-        log(s, '🏖️ ' + pd.by + ' skips the whole week — every turn they owe is gone');
+        log(s, '💨 ' + pd.by + ' vanishes — every turn they owe is gone');
         s.turnsLeft = 1;
         endTurn(s);
         break;
@@ -799,7 +782,7 @@
         const hot = s.deck.filter(c => c.t === 'bomb' || c.t === 'mega');
         const rest = shuffle(s.deck.filter(c => c.t !== 'bomb' && c.t !== 'mega'));
         s.deck = hot.concat(rest);
-        log(s, '🏠 ' + lab('catomic') + '! All ' + hot.length + ' ' + lab('bombs') + ' are now on TOP of the deck — ' + pd.by + '’s turn ends');
+        log(s, '♨️ ' + lab('catomic') + '! All ' + hot.length + ' ' + lab('bombs') + ' are now on TOP of the deck — ' + pd.by + '’s turn ends');
         moment(s, 30 + 10 * hot.length, 'catomic', pd.by, pd.by + ' sends all ' + hot.length + ' ' + lab('bombs') + ' to the top of the deck', ['catomic'], null, null, shot(s.players.find(x => x.name === pd.by), ['catomic'], ['catomic']));
         ev(s, { type: 'catomic', by: pd.by, n: hot.length });
         endTurn(s);
@@ -834,7 +817,7 @@
     }
   }
 
-  /* Gom Rác: each player picks a card to throw into the deck. When everyone has, the deck is shuffled. */
+  /* Spring Cleaning: each player picks a card to throw into the deck. When everyone has, the deck is shuffled. */
   function junk(s, p, msg, now) {
     const pr = s.prompt;
     if (!pr || pr.kind !== 'garbage' || pr.waiting.indexOf(p.name) < 0) return 'Nothing to throw in';
@@ -850,28 +833,28 @@
       s.prompt = null;
       log(s, '🔀 The deck is shuffled with everyone’s cards in it');
       ev(s, { type: 'shuffle', by: pr.player });
-      (pr.fuse || []).forEach(n => { // threw away the charm while holding a Pháo
+      (pr.fuse || []).forEach(n => { // threw away the charm while holding a Boom Potion
         const h = byName(s, n), b = h && h.hand.find(x => x.t === 'bomb');
         if (!b || s.prompt) return;
         h.hand = h.hand.filter(x => x !== b);
-        log(s, '🧿 ' + n + ' threw away the ' + lab('charm') + ' — the ' + lab('bomb') + ' in their hand goes off!');
+        log(s, '🍀 ' + n + ' threw away the ' + lab('charm') + ' — the ' + lab('bomb') + ' in their hand goes off!');
         defuseOrExplode(s, h, b, now, true);
       });
     }
     return null;
   }
 
-  /* 👻 Ghost powers: once out, each player gets four one-time powers for the rest of the game.
-     peek / bomb / shuffle are secret (everyone only sees "a ghost used a power");
-     lixi (a food card from the discard pile to a living player) is public. One power per turn. */
+  /* 🐸 Frog powers: once out, each player is a frog with four one-time powers for the rest of the game.
+     peek / bomb (Frog Trap) / shuffle are secret (everyone only sees "a frog used a power");
+     gift (an ingredient from the discard pile to a living player) is public. One power per turn. */
   function ghost(s, p, msg, now) {
-    if (p.alive) return 'Ghost powers are for players who are out';
+    if (p.alive) return 'Frog powers are for players who are out';
     const g = p.ghost;
     const power = msg.power;
     if (!g || GHOST_POWERS.indexOf(power) < 0) return 'Unknown power';
-    if (power === 'bomb' && g.noBomb) return lab('ghostBomb') + ' was claimed by the first ghost' + (s.firstGhost ? ' (' + s.firstGhost + ')' : '');
+    if (power === 'bomb' && g.noBomb) return lab('ghostBomb') + ' was claimed by the first frog' + (s.firstGhost ? ' (' + s.firstGhost + ')' : '');
     if (!g[power]) return 'You already used that power';
-    if (g.turn === s.turnNo) return 'One ghost power per turn — wait for the next turn';
+    if (g.turn === s.turnNo) return 'One frog power per turn — wait for the next turn';
     if (s.pending || s.prompt) return 'Wait until the table is calm';
     if (power === 'peek') {
       if (!s.deck.length) return 'The deck is empty';
@@ -882,25 +865,25 @@
       s.deck.unshift(s.deck.splice(i, 1)[0]);
     } else if (power === 'shuffle') {
       shuffle(s.deck);
-    } else if (power === 'lixi') {
+    } else if (power === 'gift') {
       const to = byName(s, msg.target);
       if (!to || !to.alive) return 'Pick a living player';
       const foods = s.discard.filter(c => CATS.indexOf(c.t) >= 0 || c.t === WILD);
-      if (!foods.length) return 'There are no food cards in the discard pile yet';
+      if (!foods.length) return 'No ingredients in the discard pile yet';
       const c = foods[rnd(foods.length)];
       s.discard = s.discard.filter(x => x !== c);
       to.hand.push(moved(c));
-      g.lixi = 0; g.used++; g.turn = s.turnNo;
+      g.gift = 0; g.used++; g.turn = s.turnNo;
       stat(s, p.name, 'ghost');
-      log(s, '👻🧧 ' + p.name + '’s ghost sends ' + to.name + ' a ' + lab(c.t) + ' from beyond');
-      moment(s, 22, 'ghost', p.name, p.name + '’s ghost sends ' + to.name + ' a gift from beyond', [c.t], to.name, null, shot(to, [c.t]));
+      log(s, '🐸🎁 ' + p.name + ' the frog sends ' + to.name + ' a ' + lab(c.t) + ' from the pond');
+      moment(s, 22, 'ghost', p.name, p.name + ' the frog sends ' + to.name + ' a gift from the pond', [c.t], to.name, null, shot(to, [c.t]));
       ev(s, { type: 'ghostgift', by: p.name, to: to.name, card: c.t });
-      notify(s, to, { kind: 'got', text: p.name + '’s ghost gave you', cards: [c.t] });
+      notify(s, to, { kind: 'got', text: p.name + ' the frog gave you', cards: [c.t] });
       return null;
     }
     g[power] = 0; g.used++; g.turn = s.turnNo;
     stat(s, p.name, 'ghost');
-    log(s, '👻 A ghost used one of their secret powers…');
+    log(s, '🐸 A frog used one of their secret powers…');
     ev(s, { type: 'ghost' });
     return null;
   }
@@ -948,7 +931,7 @@
     const p = byName(s, name);
     if (s.phase !== 'play' || !p || !p.alive) return 'Cannot remove';
     if (s.pending && s.pending.instant) s.pending = null; // keep the table as it is now
-    let bombGone = holdsBomb(p); // a Pháo held with the charm leaves with them
+    let bombGone = holdsBomb(p); // a Boom Potion held with the charm leaves with them
     if (s.prompt && s.prompt.kind === 'garbage' && s.prompt.waiting.indexOf(name) >= 0 && s.prompt.player !== name) {
       s.prompt.waiting = s.prompt.waiting.filter(n => n !== name);
       if (!s.prompt.waiting.length) { shuffle(s.deck); s.prompt = null; }
@@ -966,12 +949,12 @@
     log(s, '🚪 ' + name + ' left the game');
     ev(s, { type: 'kick', who: name });
     eliminate(s, p);
-    p.ghost = null; // gone home — no haunting
+    p.ghost = null; // gone home — no frog powers
     if (s.firstGhost === name) s.firstGhost = null;
     return null;
   }
 
-  /* Who the game is waiting on right now (for the away-bot). Nobody while a Đéo! window runs. */
+  /* Who the game is waiting on right now (for the away-bot). Nobody while a Not Today window runs. */
   function needed(s) {
     if (s.phase !== 'play' || s.pending) return [];
     const pr = s.prompt;
@@ -984,7 +967,7 @@
     return cur(s) && cur(s).alive ? [cur(s).name] : [];
   }
 
-  /* A deliberately simple stand-in for a player who is away: it just draws. If it draws a Pháo it hides it at random;
+  /* A deliberately simple stand-in for a player who is away: it just draws. If it draws a Boom Potion it hides it at random;
      anything else the game asks of it gets a random answer. */
   function botMove(s, name) {
     const p = byName(s, name), pr = s.prompt;
@@ -1010,7 +993,7 @@
     const pd = s.pending, pr = s.prompt;
     const megaPos = s.deck.findIndex(c => c.t === 'mega' && c.up);
     const megaIn = s.deck.some(c => c.t === 'mega');
-    // a Pháo someone is putting back (Xô Nước, Pháo Cụ) still counts as in the deck: it is on its way back, and showing
+    // a Boom Potion someone is putting back (Cork, Big Cauldron) still counts as in the deck: it is on its way back, and showing
     // "0 cards / Empty" for those seconds made the end of a game look broken
     const back = pr && pr.bomb && (pr.kind === 'defuse' || pr.kind === 'mega') ? pr.bomb : null;
     const bombs = s.deck.filter(c => c.t === 'bomb').length + (back && back.t === 'bomb' ? 1 : 0);
@@ -1036,8 +1019,8 @@
       digCards: pr && pr.kind === 'dig' && pr.player === name ? digPool(s, pr.exclude).reduce((o, c) => (o[c.t] = (o[c.t] || 0) + 1, o), {}) : null,
       discardCount: s.discard.length,
       highlight: s.phase === 'over' ? s.highlight || null : null,
-      ghost: me && !me.alive && me.ghost && s.phase === 'play' ? { peek: me.ghost.peek, bomb: me.ghost.bomb, shuffle: me.ghost.shuffle, lixi: me.ghost.lixi, waitTurn: me.ghost.turn === s.turnNo,
-        bombBy: me.ghost.noBomb ? (s.firstGhost || 'the first ghost') : null,
+      ghost: me && !me.alive && me.ghost && s.phase === 'play' ? { peek: me.ghost.peek, bomb: me.ghost.bomb, shuffle: me.ghost.shuffle, gift: me.ghost.gift, waitTurn: me.ghost.turn === s.turnNo,
+        bombBy: me.ghost.noBomb ? (s.firstGhost || 'the first frog') : null,
         foods: s.discard.filter(c => CATS.indexOf(c.t) >= 0 || c.t === WILD).length } : null,
       blind: !!(me && me.blind),
       awards: s.awards || null,
@@ -1048,14 +1031,6 @@
     };
   }
 
-  const api = { needed, botMove, dig, ARRANGE_MS, PICK_MS, PROMPT_MS, nopeBlocked, comboType, NAMES: NAMES_BY[PAGE_ED], CATS, WILD, EXP, BUA, PACKS, TARGETED, GHOST_POWERS, ACTIONS, ALL, LABEL: LABELS[PAGE_ED], LABELS, NOPE_MS, newRoom, nameOf, claim, release, setExpansion, setPack, cleanName, seatOrder, seat, shuffleSeats, start, again, act, tick, kick, view };
-  // Every entry that takes a room first makes it the current room, so lab() speaks that room's edition.
-  Object.keys(api).forEach(k => {
-    const f = api[k];
-    if (typeof f !== 'function' || k === 'newRoom') return;
-    api[k] = function (s) { const was = ROOM; if (s && typeof s === 'object' && 'phase' in s) ROOM = s; try { return f.apply(this, arguments); } finally { ROOM = was; } };
-  });
-  // Set a fresh room's edition (the room server does this when the first screen connects).
-  api.setEdition = (s, ed) => { if (LABELS[ed] && ed !== 'vn') s.ed = ed; else delete s.ed; };
+  const api = { needed, botMove, dig, ARRANGE_MS, PICK_MS, PROMPT_MS, nopeBlocked, comboType, NAMES, CATS, WILD, EXP, BUA, PACKS, TARGETED, GHOST_POWERS, ACTIONS, ALL, LABEL, NOPE_MS, newRoom, nameOf, claim, release, setExpansion, setPack, cleanName, seatOrder, seat, shuffleSeats, start, again, act, tick, kick, view };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Engine = api;
 })(this);

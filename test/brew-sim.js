@@ -8,7 +8,7 @@ function deadly(s) {
 }
 
 let games = 0, maxSteps = 0, ghostUses = 0, held = 0;
-const NAMES8 = E.NAMES.concat(['Linh', 'Bảo']);
+const NAMES8 = E.NAMES;
 for (let g = 0; g < 6000; g++) {
   const s = E.newRoom();
   E.setExpansion(s, g % 2 === 0);
@@ -77,12 +77,12 @@ for (let g = 0; g < 6000; g++) {
     const al = s.players.filter(p => p.alive).length;
     if (s.phase === 'play' && deadly(s) < al - 1) throw 'deadly invariant ' + deadly(s) + ' alive ' + al;
     if (s.phase === 'play' && !s.players[s.turn].alive) throw 'dead turn';
-    if (s.phase === 'play' && !s.deck.length && !s.prompt) throw 'deck ran dry'; // even with a Pháo held by the Bùa Hộ Mệnh
+    if (s.phase === 'play' && !s.deck.length && !s.prompt) throw 'deck ran dry'; // even with a Boom Potion held by the Lucky Charm
   }
   if (!s.winner) throw 'no winner';
   games++; maxSteps = Math.max(maxSteps, steps);
 }
-console.log('OK', games, 'games (Pháo Cụ ½, Bùa Chú ⅓, 2–8 players), max steps', maxSteps, '· ghost powers used', ghostUses, '· steps with a held Pháo', held);
+console.log('OK', games, 'games (Big Cauldron Pack ½, Charms & Curses ⅓, 2–8 players), max steps', maxSteps, '· frog powers used', ghostUses, '· steps with a held Boom Potion', held);
 
 // Regression: the first card drawn must not be deadly more often than chance.
 for (const exp of [false, true]) for (let n = 2; n <= 6; n++) {
@@ -101,8 +101,8 @@ console.log('OK first draw is fair for 2–6 players, base and expansion');
 
 // Targeted rules.
 (function () {
-  const mk = () => { const s = E.newRoom(); E.setExpansion(s, true); ['Huy', 'Nam', 'Mit'].forEach((n, i) => E.claim(s, 'c' + i, n)); E.start(s); return s; };
-  // Mega Pháo: first draw → face-up prompt (no bucket used); second draw → out even with a bucket.
+  const mk = () => { const s = E.newRoom(); E.setExpansion(s, true); ['Emma', 'Lukas', 'Sofia'].forEach((n, i) => E.claim(s, 'c' + i, n)); E.start(s); return s; };
+  // Big Cauldron: first draw → face-up prompt (no Cork used); second draw → out even with a Cork.
   let s = mk(); let p = s.players[s.turn];
   const mi = s.deck.findIndex(c => c.t === 'mega'); s.deck.unshift(s.deck.splice(mi, 1)[0]);
   const buckets = p.hand.filter(c => c.t === 'defuse').length;
@@ -118,120 +118,120 @@ console.log('OK first draw is fair for 2–6 players, base and expansion');
   const before = E.view(s, null, 0).next;
   E.act(s, p.name, { type: 'play', ids: [990] }, 0); E.tick(s, 99999);
   if (s.dir !== -1 || s.players[s.turn].name === before) throw 'reverse';
-  // Point Finger hands 2 turns to the chosen player.
+  // Point the Wand hands 2 turns to the chosen player.
   s = mk(); p = s.players[s.turn]; p.hand.push({ id: 991, t: 'targeted' });
   const tgt = s.players.find(x => x !== p && x.name !== E.view(s, null, 0).next);
   E.act(s, p.name, { type: 'play', ids: [991], target: tgt.name }, 0); E.tick(s, 99999);
   if (s.players[s.turn] !== tgt || s.turnsLeft !== 2) throw 'targeted';
-  // Nước Mắm works as a wild in a food pair; not with action cards.
-  s = mk(); p = s.players[s.turn]; p.hand.push({ id: 992, t: 'pho' }, { id: 993, t: 'nuocmam' }, { id: 994, t: 'skip' }, { id: 995, t: 'nuocmam' });
+  // Dragon Pepper works as a wild in an ingredient pair; not with action cards.
+  s = mk(); p = s.players[s.turn]; p.hand.push({ id: 992, t: 'toadstool' }, { id: 993, t: 'pepper' }, { id: 994, t: 'skip' }, { id: 995, t: 'pepper' });
   if (E.act(s, p.name, { type: 'play', ids: [994, 995], target: s.players.find(x => x !== p).name }, 0) === null) throw 'wild + action allowed';
   if (E.act(s, p.name, { type: 'play', ids: [992, 993], target: s.players.find(x => x !== p).name }, 0) !== null) throw 'wild pair rejected';
-  console.log('OK expansion rules: Pháo Cụ, Quay Xe, Úp Sọt, Nước Mắm');
+  console.log('OK Big Cauldron Pack rules: Big Cauldron, Backwards Spell, Point the Wand, Dragon Pepper');
 })();
 
 // Seating: start follows the lobby order; expansion is opt-in.
 (function () {
   const s = E.newRoom();
   if (s.expansion) throw 'expansion should be off by default';
-  ['Huy', 'Nam', 'Mit', 'Thu'].forEach((n, i) => E.claim(s, 'c' + i, n));
-  E.seat(s, 'Thu', -1); E.seat(s, 'Thu', -1); // Huy, Thu, Nam, Mit
-  if (E.seatOrder(s).join() !== 'Huy,Thu,Nam,Mit') throw 'seat move ' + E.seatOrder(s).join();
-  E.claim(s, 'c9', 'Ut');
-  if (E.seatOrder(s).join() !== 'Huy,Thu,Nam,Mit,Ut') throw 'newcomer sits last';
+  ['Emma', 'Lukas', 'Sofia', 'Finn'].forEach((n, i) => E.claim(s, 'c' + i, n));
+  E.seat(s, 'Finn', -1); E.seat(s, 'Finn', -1); // Emma, Finn, Lukas, Sofia
+  if (E.seatOrder(s).join() !== 'Emma,Finn,Lukas,Sofia') throw 'seat move ' + E.seatOrder(s).join();
+  E.claim(s, 'c9', 'Oskar');
+  if (E.seatOrder(s).join() !== 'Emma,Finn,Lukas,Sofia,Oskar') throw 'newcomer sits last';
   E.release(s, 'c2');
-  if (E.seatOrder(s).join() !== 'Huy,Thu,Nam,Ut') throw 'leaver removed ' + E.seatOrder(s).join();
+  if (E.seatOrder(s).join() !== 'Emma,Finn,Lukas,Oskar') throw 'leaver removed ' + E.seatOrder(s).join();
   E.start(s);
-  if (s.players.map(p => p.name).join() !== 'Huy,Thu,Nam,Ut') throw 'game uses seating';
-  if (E.seat(s, 'Huy', 1) === null) throw 'no seat changes mid-game';
+  if (s.players.map(p => p.name).join() !== 'Emma,Finn,Lukas,Oskar') throw 'game uses seating';
+  if (E.seat(s, 'Emma', 1) === null) throw 'no seat changes mid-game';
   console.log('OK seating order and opt-in expansion');
 })();
 
-// Instant cards: Trốn Tiết passes the turn at once; Đéo! rewinds it; a second Đéo! re-applies it.
+// Instant cards: Sneak Out passes the turn at once; Not Today rewinds it; a second Not Today re-applies it.
 (function () {
-  const s = E.newRoom(); ['Huy', 'Nam', 'Mit'].forEach((n, i) => E.claim(s, 'c' + i, n)); E.start(s);
-  s.turn = 0; const huy = s.players[0], nam = s.players[1], mit = s.players[2];
-  huy.hand.push({ id: 901, t: 'skip' }); nam.hand.push({ id: 902, t: 'nope' }); mit.hand.push({ id: 903, t: 'nope' });
+  const s = E.newRoom(); ['Emma', 'Lukas', 'Sofia'].forEach((n, i) => E.claim(s, 'c' + i, n)); E.start(s);
+  s.turn = 0; const emma = s.players[0], lukas = s.players[1], sofia = s.players[2];
+  emma.hand.push({ id: 901, t: 'skip' }); lukas.hand.push({ id: 902, t: 'nope' }); sofia.hand.push({ id: 903, t: 'nope' });
   const total = () => s.deck.length + s.discard.length + s.players.reduce((a, p) => a + p.hand.length, 0);
   const t0 = total();
-  E.act(s, 'Huy', { type: 'play', ids: [901] }, 0);
-  if (s.players[s.turn].name !== 'Nam') throw 'skip should pass the turn at once';
-  if (E.act(s, 'Nam', { type: 'draw' }, 100) === null) throw 'next player must wait for the Đéo! window';
-  E.act(s, 'Nam', { type: 'nope', id: 902 }, 1000);
-  if (s.players[s.turn].name !== 'Huy' || nam.hand !== s.players[1].hand && s.players[1].hand.some(c => c.id === 902)) throw 'Đéo! should rewind to Huy and spend the card';
+  E.act(s, 'Emma', { type: 'play', ids: [901] }, 0);
+  if (s.players[s.turn].name !== 'Lukas') throw 'skip should pass the turn at once';
+  if (E.act(s, 'Lukas', { type: 'draw' }, 100) === null) throw 'next player must wait for the Not Today window';
+  E.act(s, 'Lukas', { type: 'nope', id: 902 }, 1000);
+  if (s.players[s.turn].name !== 'Emma' || lukas.hand !== s.players[1].hand && s.players[1].hand.some(c => c.id === 902)) throw 'Not Today should rewind to Emma and spend the card';
   if (s.players[1].hand.some(c => c.id === 902)) throw 'nope card not spent';
-  E.act(s, 'Mit', { type: 'nope', id: 903 }, 2000);
-  if (s.players[s.turn].name !== 'Nam') throw 'second Đéo! re-applies the skip';
+  E.act(s, 'Sofia', { type: 'nope', id: 903 }, 2000);
+  if (s.players[s.turn].name !== 'Lukas') throw 'second Not Today re-applies the skip';
   if (total() !== t0) throw 'cards lost in rewind ' + total() + ' vs ' + t0;
   E.tick(s, 2000 + E.NOPE_MS + 1);
   if (s.pending) throw 'window should close';
-  if (E.act(s, 'Nam', { type: 'draw' }, 9000) !== null) throw 'Nam can play once the window closes';
-  console.log('OK instant cards: pass at once, Đéo! rewinds, double Đéo! re-applies');
+  if (E.act(s, 'Lukas', { type: 'draw' }, 9000) !== null) throw 'Lukas can play once the window closes';
+  console.log('OK instant cards: pass at once, Not Today rewinds, double Not Today re-applies');
 })();
 
 // Physical steal: the victim arranges, the thief lifts then takes exactly that card.
 (function () {
-  const s = E.newRoom(); ['Huy', 'Nam'].forEach((n, i) => E.claim(s, 'c' + i, n)); E.start(s);
-  s.turn = 0; const huy = s.players[0], nam = s.players[1];
-  huy.hand.push({ id: 911, t: 'pho' }, { id: 912, t: 'pho' });
-  E.act(s, 'Huy', { type: 'play', ids: [911, 912], target: 'Nam' }, 0);
+  const s = E.newRoom(); ['Emma', 'Lukas'].forEach((n, i) => E.claim(s, 'c' + i, n)); E.start(s);
+  s.turn = 0; const emma = s.players[0], lukas = s.players[1];
+  emma.hand.push({ id: 911, t: 'toadstool' }, { id: 912, t: 'toadstool' });
+  E.act(s, 'Emma', { type: 'play', ids: [911, 912], target: 'Lukas' }, 0);
   E.tick(s, E.NOPE_MS + 1);
-  if (!s.prompt || s.prompt.kind !== 'arrange' || s.prompt.from !== 'Nam') throw 'victim should arrange';
-  const bucket = nam.hand.find(c => c.t === 'defuse');
-  const order = nam.hand.filter(c => c !== bucket).map(c => c.id); order.splice(1, 0, bucket.id);
-  if (E.act(s, 'Nam', { type: 'present', order }, 10) !== null) throw 'present';
+  if (!s.prompt || s.prompt.kind !== 'arrange' || s.prompt.from !== 'Lukas') throw 'victim should arrange';
+  const bucket = lukas.hand.find(c => c.t === 'defuse');
+  const order = lukas.hand.filter(c => c !== bucket).map(c => c.id); order.splice(1, 0, bucket.id);
+  if (E.act(s, 'Lukas', { type: 'present', order }, 10) !== null) throw 'present';
   if (s.prompt.kind !== 'pick') throw 'thief should pick';
-  if (E.act(s, 'Huy', { type: 'take', i: 1 }, 20) === null) throw 'must lift before taking';
-  E.act(s, 'Huy', { type: 'lift', i: 0 }, 20); E.act(s, 'Huy', { type: 'lift', i: 1 }, 30);
+  if (E.act(s, 'Emma', { type: 'take', i: 1 }, 20) === null) throw 'must lift before taking';
+  E.act(s, 'Emma', { type: 'lift', i: 0 }, 20); E.act(s, 'Emma', { type: 'lift', i: 1 }, 30);
   if (E.view(s, null, 30).prompt.lifted !== 1) throw 'everyone sees the lifted card';
-  E.act(s, 'Huy', { type: 'take', i: 1 }, 40);
-  if (!huy.hand.includes(bucket) || nam.hand.includes(bucket)) throw 'thief should get exactly the 2nd card (the bucket)';
+  E.act(s, 'Emma', { type: 'take', i: 1 }, 40);
+  if (!emma.hand.includes(bucket) || lukas.hand.includes(bucket)) throw 'thief should get exactly the 2nd card (the bucket)';
   console.log('OK physical steal: arrange → lift → take the exact card');
 })();
 
-// Gói Bùa Chú + ghosts.
+// Charms & Curses + frogs.
 (function () {
-  const mk = () => { const s = E.newRoom(); E.setPack(s, 'bua', true); ['Huy', 'Nam', 'Mit'].forEach((n, i) => E.claim(s, 'c' + i, n)); E.start(s); s.turn = 0; return s; };
-  // Bùa Hộ Mệnh: a drawn Pháo stays in hand; losing the charm sets it off.
-  let s = mk(); const huy = s.players[0], nam = s.players[1];
-  huy.hand = huy.hand.filter(c => c.t !== 'charm' && c.t !== 'defuse'); nam.hand = nam.hand.filter(c => c.t !== 'charm');
-  huy.hand.push({ id: 801, t: 'charm' });
+  const mk = () => { const s = E.newRoom(); E.setPack(s, 'bua', true); ['Emma', 'Lukas', 'Sofia'].forEach((n, i) => E.claim(s, 'c' + i, n)); E.start(s); s.turn = 0; return s; };
+  // Lucky Charm: a drawn Boom Potion stays in hand; losing the charm sets it off.
+  let s = mk(); const emma = s.players[0], lukas = s.players[1];
+  emma.hand = emma.hand.filter(c => c.t !== 'charm' && c.t !== 'defuse'); lukas.hand = lukas.hand.filter(c => c.t !== 'charm');
+  emma.hand.push({ id: 801, t: 'charm' });
   const bi = s.deck.findIndex(c => c.t === 'bomb'); s.deck.unshift(s.deck.splice(bi, 1)[0]);
-  E.act(s, 'Huy', { type: 'draw' }, 0);
-  if (!huy.alive || !huy.hand.some(c => c.t === 'bomb')) throw 'charm should hold the Pháo';
-  if (s.log.some(l => /Pháo/.test(l) && /Huy/.test(l))) throw 'holding a Pháo must stay secret';
-  // Nam steals the charm from Huy → Huy has no bucket → out
-  s.turn = 1; nam.hand.push({ id: 802, t: 'pho' }, { id: 803, t: 'pho' });
-  E.act(s, 'Nam', { type: 'play', ids: [802, 803], target: 'Huy' }, 0); E.tick(s, 99999);
-  const order = huy.hand.map(c => c.id), ci = huy.hand.findIndex(c => c.t === 'charm');
-  E.act(s, 'Huy', { type: 'present', order }, 99999);
-  E.act(s, 'Nam', { type: 'lift', i: ci }, 99999); E.act(s, 'Nam', { type: 'take', i: ci }, 99999);
-  if (huy.alive) throw 'losing the charm while holding a Pháo should set it off';
-  if (!nam.hand.some(c => c.t === 'charm')) throw 'thief keeps the charm';
-  // Ghost: Huy is out → four powers, secret ones leave no trace of which.
-  const v = E.view(s, 'Huy', 99999);
+  E.act(s, 'Emma', { type: 'draw' }, 0);
+  if (!emma.alive || !emma.hand.some(c => c.t === 'bomb')) throw 'charm should hold the Boom Potion';
+  if (s.log.some(l => /Boom Potion/.test(l) && /Emma/.test(l))) throw 'holding a Boom Potion must stay secret';
+  // Lukas steals the charm from Emma → Emma has no Cork → frog
+  s.turn = 1; lukas.hand.push({ id: 802, t: 'toadstool' }, { id: 803, t: 'toadstool' });
+  E.act(s, 'Lukas', { type: 'play', ids: [802, 803], target: 'Emma' }, 0); E.tick(s, 99999);
+  const order = emma.hand.map(c => c.id), ci = emma.hand.findIndex(c => c.t === 'charm');
+  E.act(s, 'Emma', { type: 'present', order }, 99999);
+  E.act(s, 'Lukas', { type: 'lift', i: ci }, 99999); E.act(s, 'Lukas', { type: 'take', i: ci }, 99999);
+  if (emma.alive) throw 'losing the charm while holding a Boom Potion should set it off';
+  if (!lukas.hand.some(c => c.t === 'charm')) throw 'thief keeps the charm';
+  // Frog: Emma is out → four powers, secret ones leave no trace of which.
+  const v = E.view(s, 'Emma', 99999);
   if (!v.ghost || !v.ghost.peek || !v.ghost.bomb || !v.ghost.shuffle) throw 'ghost powers missing';
   const pub = s.events.length;
-  if (E.act(s, 'Huy', { type: 'ghost', power: 'bomb' }, 99999) !== null) throw 'ghost bomb';
-  if (s.deck[0].t !== 'bomb') throw 'ghost should put a Pháo on top';
+  if (E.act(s, 'Emma', { type: 'ghost', power: 'bomb' }, 99999) !== null) throw 'ghost bomb';
+  if (s.deck[0].t !== 'bomb') throw 'frog should put a Boom Potion on top';
   const e = s.events[s.events.length - 1];
-  if (e.type !== 'ghost' || e.power || /top|Pháo/.test(s.log[s.log.length - 1])) throw 'ghost power must stay anonymous';
-  if (E.act(s, 'Huy', { type: 'ghost', power: 'peek' }, 99999) === null) throw 'one ghost power per turn';
-  if (E.act(s, 'Huy', { type: 'ghost', power: 'bomb' }, 99999) === null) throw 'each power once';
-  // Pháo Lên Nóc: every Pháo on top.
+  if (e.type !== 'ghost' || e.power || /top|Boom/.test(s.log[s.log.length - 1])) throw 'ghost power must stay anonymous';
+  if (E.act(s, 'Emma', { type: 'ghost', power: 'peek' }, 99999) === null) throw 'one ghost power per turn';
+  if (E.act(s, 'Emma', { type: 'ghost', power: 'bomb' }, 99999) === null) throw 'each power once';
+  // Boil Over: every Boom Potion on top.
   s = mk(); const h2 = s.players[0]; h2.hand.push({ id: 810, t: 'catomic' });
   const nb = s.deck.filter(c => c.t === 'bomb').length;
-  E.act(s, 'Huy', { type: 'play', ids: [810] }, 0);
+  E.act(s, 'Emma', { type: 'play', ids: [810] }, 0);
   if (!s.deck.slice(0, nb).every(c => c.t === 'bomb')) throw 'catomic';
-  // Chỉ Điểm: everyone sees the marked card. Bịt Mắt: the target's own view hides their hand.
+  // Snitch: everyone sees the marked card. Blindfold: the target's own view hides their hand.
   s = mk(); s.players[0].hand.push({ id: 811, t: 'mark' }, { id: 812, t: 'blind' });
-  E.act(s, 'Huy', { type: 'play', ids: [811], target: 'Mit' }, 0); E.tick(s, 99999);
+  E.act(s, 'Emma', { type: 'play', ids: [811], target: 'Sofia' }, 0); E.tick(s, 99999);
   if (E.view(s, null, 99999).players[2].marked.length !== 1) throw 'mark should be public';
-  E.act(s, 'Huy', { type: 'play', ids: [812], target: 'Nam' }, 99999); E.tick(s, 999999);
-  const nv = E.view(s, 'Nam', 999999);
+  E.act(s, 'Emma', { type: 'play', ids: [812], target: 'Lukas' }, 99999); E.tick(s, 999999);
+  const nv = E.view(s, 'Lukas', 999999);
   if (nv.hand.some(c => c.id > 0)) throw 'blind ids must not leak';
   if (!nv.blind || nv.hand.some(c => c.t !== 'hidden')) throw 'blindfolded hand should be hidden';
-  console.log('OK Bùa Chú: charm holds & backfires, Pháo Lên Nóc, Chỉ Điểm, Bịt Mắt; ghost powers are secret and once each');
+  console.log('OK Charms & Curses: charm holds & backfires, Boil Over, Snitch, Blindfold; frog powers are secret and once each');
 })();
 
 // Away-bot: games played only by botMove always finish; a 1-card steal needs no lift; picker gets a fresh clock.
@@ -264,21 +264,21 @@ console.log('OK first draw is fair for 2–6 players, base and expansion');
   s.prompt = { kind: 'pick', from: 'B', to: 'A', lifted: null, deadline: 1e12 };
   assert.strictEqual(E2.act(s, 'A', { type: 'take', i: 0 }, 0), null);
   assert(A.hand.some(c => c.id === 501));
-  B.hand = [{ id: 601, t: 'pho' }, { id: 602, t: 'pho' }];
+  B.hand = [{ id: 601, t: 'toadstool' }, { id: 602, t: 'toadstool' }];
   s.prompt = { kind: 'arrange', from: 'B', to: 'A', deadline: 100 };
   E2.act(s, 'B', { type: 'present', order: [602, 601] }, 90);
   assert.strictEqual(s.prompt.deadline, 90 + E2.PICK_MS);
   console.log('OK away-bot finishes games; host; one-card take; separate pick clock');
 }
 
-// 5 different cards → take any card from the discard pile; only the first ghost gets Gài Pháo; a highlight is picked.
+// 5 different cards → take any card from the discard pile; only the first frog gets the Frog Trap; a highlight is picked.
 {
   const assert = require('assert');
   const E2 = require('../games/brew/engine.js');
   const s = E2.newRoom(); ['A', 'B', 'C'].forEach((n, i) => E2.claim(s, 'c' + i, n)); E2.start(s);
   s.turn = 0; s.pending = null; s.prompt = null;
   const A = s.players[0];
-  A.hand = [{ id: 901, t: 'pho' }, { id: 902, t: 'banhmi' }, { id: 903, t: 'skip' }, { id: 904, t: 'trasua' }, { id: 905, t: 'shuffle' }, { id: 906, t: 'pho' }];
+  A.hand = [{ id: 901, t: 'toadstool' }, { id: 902, t: 'mandrake' }, { id: 903, t: 'skip' }, { id: 904, t: 'batwing' }, { id: 905, t: 'shuffle' }, { id: 906, t: 'toadstool' }];
   s.discard = [{ id: 950, t: 'defuse' }, { id: 951, t: 'bomb' }];
   assert.match(E2.act(s, 'A', { type: 'play', ids: [901, 906, 902, 903, 904] }, 0), /different/);
   assert.strictEqual(E2.act(s, 'A', { type: 'play', ids: [901, 902, 903, 904, 905] }, 0), null);
@@ -286,23 +286,23 @@ console.log('OK first draw is fair for 2–6 players, base and expansion');
   E2.tick(s, E2.NOPE_MS + 1);
   assert.strictEqual(s.prompt.kind, 'dig');
   const v = E2.view(s, 'A', E2.NOPE_MS + 2);
-  assert.deepStrictEqual(Object.keys(v.digCards).sort(), ['defuse']); // own 5 cards and the Pháo can't be taken
+  assert.deepStrictEqual(Object.keys(v.digCards).sort(), ['defuse']); // own 5 cards and the Boom Potion can't be taken
   assert.match(E2.act(s, 'A', { type: 'dig', t: 'bomb' }, 0), /isn/);
   assert.strictEqual(E2.act(s, 'A', { type: 'dig', t: 'defuse' }, 0), null);
   assert(A.hand.some(c => c.id === 950) && !s.prompt);
   // first ghost only
   const g = E2.newRoom(); ['A', 'B', 'C', 'D', 'E'].forEach((n, i) => E2.claim(g, 'c' + i, n)); E2.start(g);
   g.pending = null; g.prompt = null;
-  E2.kick(g, 'E'); // leaving doesn't use up the first-ghost power
+  E2.kick(g, 'E'); // leaving doesn't use up the first-frog power
   const P = g.players, boom = q => { q.hand = q.hand.filter(c => c.t !== 'defuse'); g.turn = g.players.indexOf(q); g.deck.unshift({ id: 990 + g.players.indexOf(q), t: 'bomb' }); E2.act(g, q.name, { type: 'draw' }, 0); };
   boom(P[0]); boom(P[1]);
   assert.strictEqual(g.firstGhost, P[0].name);
   assert.strictEqual(P[0].ghost.bomb, 1);
   assert.strictEqual(P[1].ghost.bomb, 0);
-  assert.match(E2.act(g, P[1].name, { type: 'ghost', power: 'bomb' }, 0), /first ghost/);
+  assert.match(E2.act(g, P[1].name, { type: 'ghost', power: 'bomb' }, 0), /first frog/);
   assert(E2.view(g, P[1].name, 0).ghost.bombBy === P[0].name);
   boom(P[2]);
   assert.strictEqual(g.phase, 'over');
   assert(g.highlight && g.highlight.text && g.highlight.table.length === 5, 'highlight picked');
-  console.log('OK 5 different → dig the discard; first ghost only has Gài Pháo; highlight of the game');
+  console.log('OK 5 different → dig the discard; first frog only has the Frog Trap; highlight of the game');
 }

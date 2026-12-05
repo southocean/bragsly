@@ -17,8 +17,6 @@
   },
   // Append-only. v2 added the friends' Club; v3 removes it (Bragsly has no club; accounts come with M3).
   "migrations": [
-    { "tag": "v1", "new_sqlite_classes": ["Room"] },
-    { "tag": "v2", "new_sqlite_classes": ["Club"] },
-    { "tag": "v3", "deleted_classes": ["Club"] }
+    { "tag": "v1", "new_sqlite_classes": ["Room"] }
   ]
 }

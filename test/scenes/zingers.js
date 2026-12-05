@@ -1,11 +1,11 @@
-/* Chém Gió harness rigs (scene cgrec is the recording). 6 players by default: Nam Mít Erik Linh Huy Thu (seat order).
+/* Zingers harness rigs (scene cgrec is the recording). 6 players by default: Sofia Lukas Erik Amara Mateo Chloé (seat order; Sofia is the phone).
    Every state is reached with real engine moves; the head-to-head order is nudged so the one we want comes first,
    and the clock of a show is wound back (stageAt) to see its middle or its end. */
 window.MORE_SCENES.push(rig => {
   const { S, Gm, F, claimAll, seeded, later } = rig;
-  const N6 = ['Nam', 'Mít', 'Erik', 'Linh', 'Huy', 'Thu'];
-  const N10 = N6.concat(['Út', 'Khang', 'Lộc', 'Na']);
-  const N3 = ['Nam', 'Mít', 'Linh'];
+  const N6 = ['Sofia', 'Lukas', 'Erik', 'Amara', 'Mateo', 'Chloé'];
+  const N10 = N6.concat(['Jonas', 'Priya', 'Luca', 'Ingrid']);
+  const N3 = ['Sofia', 'Lukas', 'Amara'];
   const A = (n, m) => { const e = Gm.act(S, n, m, Date.now()); if (e) console.warn('cg scene:', n, JSON.stringify(m), e); };
   const g = () => S.cg;
   const done = () => { S.events = []; };
@@ -25,12 +25,12 @@ window.MORE_SCENES.push(rig => {
     }
   }
   const prOf = k => g().prompts[g().order[k]];
-  // put first the head-to-head that fits (Nam votes on it, or Nam wrote it)
+  // put first the head-to-head that fits (Sofia votes on it, or Sofia wrote it)
   function orderFor(test) {
     const o = g().order, i = o.findIndex(j => test(g().prompts[j]));
     if (i > 0) { const [x] = o.splice(i, 1); o.unshift(x); }
   }
-  const namVotes = pr => pr.by.indexOf('Nam') < 0, namWrote = pr => pr.by.indexOf('Nam') >= 0;
+  const meVotes = pr => pr.by.indexOf('Sofia') < 0, meWrote = pr => pr.by.indexOf('Sofia') >= 0;
   // a whole round from the intro: the bots write and vote, every show plays out
   function playRound() {
     tk(); writeAll(); tk();
@@ -42,8 +42,8 @@ window.MORE_SCENES.push(rig => {
   // to the first head-to-head of round 1; picks(voters) says who votes what
   function toVote(o) {
     o = o || {}; start(o); tk();
-    if (o.jinx) { orderFor(namVotes); const q = prOf(0); q.by.forEach(n => A(n, { type: 'answer', p: g().prompts.indexOf(q), text: 'Đi ngủ' })); }
-    writeAll(); orderFor(o.mine ? namWrote : namVotes); tk();
+    if (o.jinx) { orderFor(meVotes); const q = prOf(0); q.by.forEach(n => A(n, { type: 'answer', p: g().prompts.indexOf(q), text: 'Go to bed' })); }
+    writeAll(); orderFor(o.mine ? meWrote : meVotes); tk();
   }
   function votes(pickOf) { g().voters.forEach((n, i) => { const d = pickOf(n, i); if (d === 0 || d === 1) A(n, { type: 'vote', pick: d }); }); }
   function toFinal(o) { start(o); playRound(); tk(); playRound(); tk(); /* intro of the final */ }
@@ -58,16 +58,16 @@ window.MORE_SCENES.push(rig => {
     cglobby: () => { S.gameId = 'zingers'; claimAll(N6); done(); },
     cglobby10: () => { S.gameId = 'zingers'; claimAll(N10); S.cgOpts = { writeSec: 120, voteSec: 30 }; done(); },
     cgintro: () => { start(); hold(); done(); },
-    // writing: Nam has two prompts; Mít and Linh are done
-    cgwrite: () => { start(); tk(); writeAll(['Nam', 'Erik', 'Huy', 'Thu']); ['Erik'].forEach(n => A(n, Gm.botMove(S, n))); hold(64000); done(); },
-    cgwrite2: () => { start(); tk(); const p = g().prompts.findIndex(pr => pr.by.indexOf('Nam') >= 0); A('Nam', { type: 'answer', p, text: 'Giả vờ mất sóng' }); writeAll(['Nam', 'Huy', 'Thu']); hold(41000); done(); },
-    cgwritedone: () => { start(); tk(); writeAll(['Huy', 'Thu']); A('Huy', Gm.botMove(S, 'Huy')); hold(27000); done(); },
+    // writing: Sofia has two prompts; Lukas and Amara are done
+    cgwrite: () => { start(); tk(); writeAll(['Sofia', 'Erik', 'Mateo', 'Chloé']); ['Erik'].forEach(n => A(n, Gm.botMove(S, n))); hold(64000); done(); },
+    cgwrite2: () => { start(); tk(); const p = g().prompts.findIndex(pr => pr.by.indexOf('Sofia') >= 0); A('Sofia', { type: 'answer', p, text: 'Pretend I’m in a tunnel' }); writeAll(['Sofia', 'Mateo', 'Chloé']); hold(41000); done(); },
+    cgwritedone: () => { start(); tk(); writeAll(['Mateo', 'Chloé']); A('Mateo', Gm.botMove(S, 'Mateo')); hold(27000); done(); },
     cgwritebeat: () => { start(); tk(); writeAll(); hold(); done(); },
     cgfast: () => { start({ opts: { writeSec: 60 } }); tk(); hold(8000); done(); },
     // the head-to-head
     cgvotebeat: () => { toVote(); votes((n, i) => i % 2); hold(); done(); },
-    cgvote: () => { toVote(); votes((n, i) => (n !== 'Nam' && i < 2 ? i % 2 : null)); hold(16000); done(); },
-    cgvoted: () => { toVote(); votes((n, i) => (n === 'Nam' ? 1 : i < 2 ? 0 : null)); hold(11000); done(); },
+    cgvote: () => { toVote(); votes((n, i) => (n !== 'Sofia' && i < 2 ? i % 2 : null)); hold(16000); done(); },
+    cgvoted: () => { toVote(); votes((n, i) => (n === 'Sofia' ? 1 : i < 2 ? 0 : null)); hold(11000); done(); },
     cgvotemine: () => { toVote({ mine: 1 }); votes((n, i) => (i < 2 ? 1 : null)); hold(13000); done(); },
     cgshow: () => { toVote(); votes((n, i) => (i === 1 ? 1 : 0)); tk(); done(); },
     cgshowmid: () => { toVote(); votes((n, i) => (i === 1 ? 1 : 0)); tk(); ago(2300); done(); },
@@ -79,28 +79,28 @@ window.MORE_SCENES.push(rig => {
     cgboardend: () => { start(); playRound(); ago(6500); done(); },
     // the final
     cgfintro: () => { toFinal(); hold(); done(); },
-    cgfwrite: () => { toFinal(); tk(); writeAll(['Nam', 'Thu', 'Huy']); hold(52000); done(); },
+    cgfwrite: () => { toFinal(); tk(); writeAll(['Sofia', 'Chloé', 'Mateo']); hold(52000); done(); },
     cgfvotebeat: () => { toFvote(); roseAll(); hold(); done(); },
-    cgfvote: () => { toFvote(); roseAll(['Nam', 'Linh', 'Erik']); hold(34000); done(); },
-    cgfvotesel: () => { toFvote(); roseAll(['Nam', 'Linh', 'Erik']); const f = g().final, mine = f.order.indexOf('Nam');
-      f.order.map((_, i) => i).filter(i => i !== mine).slice(1, 4).forEach(i => A('Nam', { type: 'rose', i })); hold(28000); done(); },
+    cgfvote: () => { toFvote(); roseAll(['Sofia', 'Amara', 'Erik']); hold(34000); done(); },
+    cgfvotesel: () => { toFvote(); roseAll(['Sofia', 'Amara', 'Erik']); const f = g().final, mine = f.order.indexOf('Sofia');
+      f.order.map((_, i) => i).filter(i => i !== mine).slice(1, 4).forEach(i => A('Sofia', { type: 'rose', i })); hold(28000); done(); },
     cgfshow: () => { toFvote(); roseAll(); tk(); done(); },
     cgfshowmid: () => { toFvote(); roseAll(); tk(); ago(g().final.res.t.at[2] + 900); done(); },
     cgfshowend: () => { toFvote(); roseAll(); tk(); ago(g().final.res.t.end - 500); done(); },
     cgend: () => { toEnd(); g().stageAt = Date.now() - 9000; done(); },
     cgendfresh: () => { toEnd(); done(); },
     // the edges: 10 players, 3 players
-    cgmax: () => { toVote({ names: N10 }); votes((n, i) => (n !== 'Nam' && i < 5 ? i % 3 ? 0 : 1 : null)); hold(14000); done(); },
+    cgmax: () => { toVote({ names: N10 }); votes((n, i) => (n !== 'Sofia' && i < 5 ? i % 3 ? 0 : 1 : null)); hold(14000); done(); },
     cgmaxshow: () => { toVote({ names: N10 }); votes((n, i) => (i % 4 ? 0 : 1)); tk(); ago(g().res.t.end - 600); done(); },
-    cgmaxwrite: () => { start({ names: N10 }); tk(); writeAll(['Nam', 'Út', 'Na', 'Lộc']); hold(50000); done(); },
+    cgmaxwrite: () => { start({ names: N10 }); tk(); writeAll(['Sofia', 'Jonas', 'Ingrid', 'Luca']); hold(50000); done(); },
     cgmaxboard: () => { start({ names: N10 }); playRound(); ago(6500); done(); },
-    cgmaxf: () => { toFvote({ names: N10 }); roseAll(['Nam', 'Khang']); hold(40000); done(); },
+    cgmaxf: () => { toFvote({ names: N10 }); roseAll(['Sofia', 'Priya']); hold(40000); done(); },
     cgmaxfshow: () => { toFvote({ names: N10 }); roseAll(); tk(); ago(g().final.res.t.end - 500); done(); },
     cgmaxend: () => { toEnd({ names: N10 }); g().stageAt = Date.now() - 12000; done(); },
     cgmin: () => { toVote({ names: N3 }); hold(12000); done(); },
     cgminshow: () => { toVote({ names: N3 }); votes(() => 0); tk(); ago(g().res.t.end - 600); done(); },
     cgminf: () => { toFvote({ names: N3 }); hold(30000); done(); },
-    // the recording: a fresh 4-player game, the bots and Nam's phone play it through
-    cgrec: () => { start({ names: ['Nam', 'Mít', 'Linh', 'Erik'], seed: 5 }); done(); }
+    // the recording: a fresh 4-player game, the bots and Sofia's phone play it through
+    cgrec: () => { start({ names: ['Sofia', 'Lukas', 'Amara', 'Erik'], seed: 5 }); done(); }
   };
 });

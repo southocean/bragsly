@@ -1,272 +1,418 @@
-/* Chém Gió: a comedy stage of funny answers and votes (our take on the Quiplash genre). Pure state machine on the room (s.cg).
+/* Zingers: a late-night cabaret of funny answers and votes (our take on the prompt-and-vote genre). Pure state machine on the room (s.cg).
    Rounds 1 and 2 (stages per round):
      intro   the round card (a beat, a few seconds).
      write   every player gets 2 prompts and types an answer to each (one prompt goes to two players, so there are as many
-             prompts as players). Clock writeSec: at zero an unanswered prompt gets a canned answer, marked "hết giờ".
+             prompts as players). Clock writeSec: at zero an unanswered prompt gets a canned answer, marked "time's up".
              Everyone done → a short beat (the last ✓ shows), then the first head-to-head.
      vote    one prompt at a time: its two answers, anonymous; everyone except the two authors taps the one they like (they may
              change their mind until the end). Clock voteSec. Everyone voted → a short beat, then the show.
-             Two identical answers ("Trùng ý") skip the vote: nobody scores.
+             Two identical answers ("Jinx") skip the vote: nobody scores.
      show    the votes land one by one (roses), the loser gets tomatoes, then the authors are revealed (loser first, winner last).
-             Points: each vote 100 × round; the winner +100 × round; every vote (2+ voters) "Bão Gió!" +250 × round.
+             Points: each vote 100 × round; the winner +100 × round; every vote (2+ voters) "Bravo!" +250 × round.
      board   the scores after the round, rows sliding into the new order.
-   Round 3 (Chung kết): everyone answers the SAME prompt; then every answer is shown (anonymous) and each player gives roses
+   Round 3 (the Grand Finale): everyone answers the SAME prompt; then every answer is shown (anonymous) and each player gives roses
    (3; 2 at 4 players, 1 at 3) to answers that are not their own; 200 a rose, +300 for the most roses. The reveal goes from
    the fewest roses to the most, each author unmasked in turn. Then the end: the most points wins.
-   Browser: window.ChemGio = make(window.Engine). Node / server: require(...)(E). */
+   Browser: window.Zingers = make(window.Engine). Node / server: require(...)(E). */
 (function (root) {
   'use strict';
 
   /* ---------- the prompts: [prompt, a bot answer, another bot answer]. {ai} = a player at the table ---------- */
   const PROMPTS = [
-    // ăn uống
-    ['Món ăn nên bị cấm bán sau 11 giờ đêm', 'Mì tôm trứng, vì không ai cưỡng nổi', 'Bánh tráng nướng, kẻ phá diet'],
-    ['Tên quán phở nghe là biết không nên ăn', 'Phở Chú Ba Tiêu Chảy', 'Phở Gà Đã Từng Bay'],
-    ['Thứ kỳ lạ nhất bạn từng chấm vào nước mắm', 'Bánh quy Cosy', 'Dưa hấu, và tôi không hối hận'],
-    ['Topping trà sữa mới mà không ai dám gọi', 'Trân châu mắm tôm', 'Thạch rau má sầu riêng'],
-    ['Câu cô bán bún chửi khách mà khách vẫn quay lại', 'Ăn nhanh còn về, quán đông!', 'Lại thằng không ăn hành!'],
-    ['Món ăn vặt cổng trường xứng đáng được UNESCO công nhận', 'Bò bía, đã nuôi cả một thế hệ sâu răng', 'Xoài lắc, môn thể thao quốc gia'],
-    ['Điều không nên nói khi đi ăn lẩu lần đầu với ai đó', 'Em ăn hết phần anh rồi', 'Anh hay nhúng cả đũa vào nồi lắm'],
-    ['Thứ duy nhất bạn biết nấu', 'Nước sôi, nhưng sôi rất đều', 'Trứng chiên ba mặt'],
-    ['Món Việt khiến bạn Tây rơi nước mắt', 'Mắm tôm, khóc vì cảm động', 'Ớt hiểm, khóc rồi xin thêm'],
-    ['Ghi chú khi đặt đồ ăn khiến shipper bật cười', 'Giao nhẹ tay, em đang buồn', 'Cho thêm tương ớt và lời động viên'],
-    ['Tên món cơm văn phòng nghe thật sang chảnh', 'Cơm tấm sườn bì chả bản giới hạn', 'Gà kho gừng sốt nỗi nhớ'],
-    ['Điều đáng sợ nhất khi đi ăn buffet', 'Bàn bên cạnh mang hộp đựng về', 'Bước lên cân sáng hôm sau'],
-    ['Thứ tiếp theo nên được chiên giòn', 'Bánh flan', 'Bài tập về nhà'],
-    ['Vị kem mới mà thế giới đang cần', 'Kem cơm tấm', 'Kem nước mía sầu riêng'],
-    ['Lời khuyên ăn uống của mẹ mà không ai làm theo', 'Ăn rau trước đi con', 'Đừng uống đá, viêm họng'],
-    ['Món nhậu nên có trong thực đơn Michelin', 'Khô mực, kèm một lời nói dối với vợ', 'Ốc luộc, ăn bằng cây tăm của bếp trưởng'],
-    ['Điều xảy ra khi bạn gọi "như cũ" ở quán quen', 'Cô chủ quán hỏi lại: "Ai đây?"', 'Ra món của khách bàn bên'],
-    ['Thứ bạn giấu trong tủ đông "để dành"', 'Ba hộp chả giò từ hồi mẹ sang', 'Một cục đá có hình trái tim'],
-    // gia đình
-    ['Câu mẹ nói khi bạn về nhà sau ba tháng', 'Sao ốm vậy con, mà mập vậy?', 'Con cắt tóc ở đâu mà tội vậy?'],
-    ['Điều bố hay làm khi cầm điều khiển TV', 'Ngủ, nhưng không cho đổi kênh', 'Xem thời sự ba lần một ngày'],
-    ['Tin nhắn nhóm Zalo gia đình mà ai cũng sợ', 'Mai cả nhà về quê nha', 'Bác gửi bài: ăn gì để sống 100 tuổi'],
-    ['Thứ mẹ cất trong tủ lạnh mà không ai dám đụng', 'Hộp kem chứa cá kho', 'Bịch đá từ năm 2015'],
-    ['Câu bà ngoại khen mà nghe như chửi', 'Dạo này con phúc hậu ghê', 'Mập mạp vậy là có phước'],
-    ['Điều tuyệt đối không được nói trước mặt mẹ', 'Con chưa ăn gì', 'Con bỏ việc rồi, nhưng vui lắm'],
-    ['Biệt danh ở nhà xấu hổ nhất', 'Bé Bự', 'Cu Tí, năm nay 32 tuổi'],
-    ['Món đồ trong nhà mẹ dùng để "dạy con"', 'Cây chổi lông gà', 'Dép tổ ong, ném rất chuẩn'],
-    ['Câu hỏi của họ hàng khiến bạn muốn độn thổ', 'Con định nuôi con chó đó tới bao giờ?', 'Ủa, con vẫn làm chỗ cũ hả?'],
-    ['Món quà bố mẹ thật sự muốn nhưng không nói ra', 'Con về ở nhà một tháng', 'Mật khẩu Netflix của con'],
-    ['Thứ mẹ vẫn giữ từ hồi bạn còn bé', 'Cái răng sữa trong hộp thuốc', 'Giấy khen học sinh tiên tiến'],
-    ['Câu bố nói khi ngồi sau xe bạn chở', 'Thắng, thắng, THẮNG!', 'Hồi xưa bố đạp xe còn nhanh hơn'],
-    ['Điều anh chị em ruột làm giỏi nhất', 'Mách mẹ', 'Mượn đồ rồi quên luôn'],
-    ['Điều bố làm khi lần đầu dùng smartphone', 'Gửi sticker hoa sen cho cả danh bạ', 'Gõ toàn chữ in hoa như đang quát'],
-    // Tết
-    ['Lời chúc Tết thật lòng nhất', 'Chúc năm nay ít họp hơn', 'Chúc ai cũng có bồ, trừ tôi'],
-    ['Lý do bạn sợ về quê ăn Tết', 'Rửa hai trăm cái chén', 'Bị bắt hát karaoke với chú Tư'],
-    ['Thứ trong bao lì xì làm bạn thất vọng nhất', 'Tờ hai nghìn mới cứng', 'Tờ giấy ghi "nợ"'],
-    ['Món ngày Tết mà ai cũng chừa lại', 'Mứt gừng', 'Dưa hành mặn chát'],
-    ['Trò chơi Tết mới nên thay bầu cua', 'Né câu hỏi họ hàng', 'Đoán ai lì xì bằng chuyển khoản'],
-    ['Lời nói dối kinh điển mùa Tết', 'Con có bồ rồi, đang bận', 'Năm nay con không lấy lì xì đâu'],
-    ['Bí mật của nồi bánh chưng nhà bạn', 'Mua ngoài chợ rồi bóc nhãn', 'Nhân toàn mỡ, lá toàn tình'],
-    ['Câu hỏi khó trả lời nhất khi đi chúc Tết', 'Con là con ai ấy nhỉ?', 'Năm nay được thưởng bao nhiêu?'],
-    ['Điều kiêng ngày mùng 1 mà bạn vẫn làm', 'Quét nhà vì bẩn quá', 'Ăn vụng thịt kho trước giờ cúng'],
-    ['Tiết mục văn nghệ đêm giao thừa không ai muốn xem', 'Bé út đọc thơ mười lăm phút', 'Bác cả kể lại chuyện năm 1985'],
-    ['Câu Táo Quân năm nay sẽ nói', 'Thần xin báo cáo: dân vẫn kêu nóng', 'Giá vàng lại lên rồi, bệ hạ'],
-    ['Điều xảy ra khi bạn đi chúc Tết nhà người ấy lần đầu', 'Bị bắt uống rượu với bác cả', 'Gọi nhầm tên mẹ cô ấy'],
-    // Việt Nam
-    ['Điều chỉ có ở Sài Gòn', 'Mưa mười lăm phút, ngập ba tiếng', 'Cà phê bệt công viên lúc 11 giờ đêm'],
-    ['Điều chỉ có ở Hà Nội', 'Trà đá vỉa hè bàn chuyện quốc gia', 'Người bán phở khó tính hơn khách'],
-    ['Thứ bạn tìm thấy dưới yên xe máy', 'Áo mưa từ năm 2019', 'Nửa ổ bánh mì hoá thạch'],
-    ['Thứ bá đạo nhất bạn từng thấy chở trên xe máy', 'Một nhà năm người và con chó', 'Nguyên cái tủ lạnh, đang mở'],
-    ['Câu chú xe ôm nói khi bạn trả giá', 'Thôi lên đi, coi như làm từ thiện', 'Xăng giờ mắc lắm con ơi'],
-    ['Câu trên biển hiệu quán nhậu nghe rất cuốn', 'Không say không về, say cũng không về', 'Nhậu trước, tính tiền sau'],
-    ['Lời khuyên tệ nhất cho người mới về Việt Nam chơi', 'Cứ băng qua đường, xe sẽ né', 'Ớt này không cay đâu'],
-    ['Thứ duy nhất ở Việt Nam luôn đúng giờ', 'Cô bán xôi đầu hẻm', 'Hoá đơn tiền điện'],
-    ['Điều xảy ra nếu Thánh Gióng sống thời nay', 'Bị phạt vì ngựa sắt không biển số', 'Làm TikTok ăn bảy nong cơm'],
-    ['Lý do thật sự Lạc Long Quân và Âu Cơ chia tay', 'Cãi nhau Tết về quê bên nào', 'Một trăm đứa con, ai chịu nổi'],
-    // Stockholm: người Việt ở Thụy Điển
-    ['Trời tối lúc 3 giờ chiều, việc đầu tiên bạn làm', 'Ăn tối lần một', 'Thắp nến, giả vờ đang Giáng Sinh'],
-    ['Câu bạn nói khi xếp hàng Systembolaget chiều thứ Sáu', 'Cả Stockholm định nhậu tới Giáng Sinh à?', 'Ở quê tôi bia giao tận nhà lúc 2 giờ sáng'],
-    ['Lý do Systembolaget đóng cửa sớm', 'Để dân Thụy Điển kịp hối hận', 'Nhân viên cũng phải đi nhậu chứ'],
-    ['Từ đồng nghiệp Thụy Điển nói mà bạn vẫn chưa hiểu', 'Fredagsmys, tưởng là tên món ăn', 'Mysigt, hình như là ngồi im'],
-    ['Món Việt bạn mang đi fika khiến cả phòng sốc', 'Chè đậu đỏ, họ tưởng súp', 'Bánh da lợn: "kanelbulle màu xanh"'],
-    ['Câu cô giáo SFI hỏi mà bạn trả lời sai bét', 'Hur mår du? Dạ, 35 tuổi', 'Vad heter du? Dạ, phở bò'],
-    ['Lý do mẹ gọi video từ Việt Nam lúc 3 giờ sáng giờ Thụy Điển', 'Muốn xem tuyết qua camera', 'Hỏi con ăn cơm chưa'],
-    ['Thứ mẹ nhất quyết gửi sang dù bạn đã từ chối', 'Năm ký khô mực', 'Một cái chảo gang'],
-    ['Thứ bạn nhét vào thùng gửi về Việt Nam', 'Marabou cho cả họ', 'Một tuýp Kalles Kaviar để trêu bố'],
-    ['Điều người Việt ở Stockholm làm khi có nắng', 'Bỏ làm ra công viên nằm', 'Chụp mặt trời như người nổi tiếng'],
-    ['Câu bạn nói lần đầu thấy tuyết', 'Đá bào miễn phí kìa!', 'Ủa, sao nó không ngọt?'],
-    ['Điều ở Midsommar mà không ai báo trước cho bạn', 'Phải nhảy ếch quanh cây cột', 'Cá trích ngâm, ba bữa một ngày'],
-    ['Tên quán phở Việt ở Stockholm nghe là muốn vào', 'Phở Chờ Xe Buýt', 'Phở Ấm Bụng Tháng Một'],
-    ['Cách giải thích Tết cho đồng nghiệp Thụy Điển', 'Như Midsommar nhưng có lì xì', 'Ba ngày ăn, ba tháng giảm cân'],
-    ['Điều bạn nhớ về Việt Nam khi chờ đèn đỏ ở Stockholm', 'Được chen lên trước', 'Tiếng còi xe, nghe như nhạc'],
-    ['Câu người Thụy Điển nói khi được mời ăn mắm tôm', 'Rất… thú vị', 'Đây là món ăn hay thử thách?'],
-    ['Lý do bạn học SFI ba năm vẫn chưa xong', 'Cứ tới chữ "sju" là tắt tiếng', 'Đi học chủ yếu vì fika'],
-    ['Thứ bạn luôn mang theo mùa đông Stockholm', 'Vitamin D và hy vọng', 'Ba đôi găng, mất hai'],
-    ['Điều bạn làm mà hàng xóm Thụy Điển ghét nhất', 'Giặt đồ sai giờ đã đặt', 'Chiên cá lúc 9 giờ tối'],
-    ['Câu tiếng Thụy Điển duy nhất bạn nói trôi chảy', 'Förlåt, jag förstår inte', 'Tack, hej då, chạy liền'],
-    ['Tháng Một ở Stockholm giống như', 'Một cuộc họp kéo dài 31 ngày', 'Ngồi trong tủ lạnh tắt đèn'],
-    ['Câu bạn nói khi sếp Thụy Điển bảo "4 giờ rồi, về đi"', 'Ở Việt Nam giờ này mới khởi động', 'Em về liền trước khi anh đổi ý'],
-    ['Thứ bạn mua ở IKEA dù không cần', 'Ba cây nến và một con cá sấu bông', 'Xúc xích 10 kronor, ăn cho bõ công'],
-    ['Lý do người Thụy Điển không ngồi cạnh ai trên xe buýt', 'Sợ bị hỏi chuyện', 'Ghế trống là quyền con người'],
-    // công sở
-    ['Câu sếp nói lúc 5 giờ 59 chiều', 'Em ơi, có việc gấp xíu', 'Mình họp nhanh năm phút thôi'],
-    ['Lý do xin nghỉ phép bá đạo nhất', 'Mèo nhà em thất tình', 'Em phải đi rước trăng'],
-    ['Điều bạn thật sự làm trong họp online', 'Tắt cam, ăn mì', 'Để ảnh mình gật đầu thay'],
-    ['Tên nhóm chat công ty không có sếp', 'Hội Chờ Thứ Sáu', 'Nói Xấu Sếp Official'],
-    ['Câu hỏi của bạn ở cuối buổi phỏng vấn', 'Công ty có cho mang mèo theo không?', 'Ghế ở đây có ngả được không ạ?'],
-    ['KPI mới cho dân văn phòng', 'Không than mệt quá ba lần một ngày', 'Trả lời email trong vòng một tuần'],
-    ['Kỹ năng ghi trong CV mà không ai kiểm chứng được', 'Đánh máy bằng ý nghĩ', 'Chịu được sếp khó tính'],
-    ['Thứ đồng nghiệp hay "mượn" trong tủ lạnh văn phòng', 'Hộp sữa chua có ghi tên tôi', 'Cơm hộp của người khác'],
-    ['Email gửi cả công ty trước khi nghỉ việc', 'Tạm biệt, cái máy in là của tôi', 'Mật khẩu wifi là tên con mèo của sếp'],
-    ['Lý do đi làm muộn mà sếp không cãi được', 'Em bị kẹt thang máy với định mệnh', 'Xe em bị chó rượt'],
-    ['Chế độ đãi ngộ mới mà ai cũng muốn', 'Họp nào cũng có bánh', 'Thứ Hai được nghỉ'],
-    ['Điều xảy ra ở tiệc tất niên công ty', 'Sếp ôm micro hai tiếng', 'Kế toán say và kể hết bí mật'],
-    ['Câu bạn nói khi bị gọi tên trong họp mà chẳng nghe gì', 'Dạ, em đồng ý với anh', 'Mạng em lag quá anh ơi'],
-    ['Nghề nghiệp mới trong tương lai', 'Người xếp hàng mua bánh hộ', 'Chuyên viên seen tin nhắn'],
-    ['Hội chứng mới của dân văn phòng', 'Sợ tin nhắn "em rảnh không?"', 'Nghiện gõ "oke anh"'],
-    ['Thứ bạn nghe thấy trong đầu khi chạy deadline', 'Nhạc phim hành động', 'Tiếng mẹ: "Thấy chưa?"'],
-    // hẹn hò
-    ['Câu thả thính sến nhất bạn từng nghe', 'Em là wifi à, sao anh thấy kết nối', 'Anh khỏi cần GPS, có em dẫn lối'],
-    ['Dấu hiệu buổi hẹn đầu sẽ thảm hoạ', 'Rủ đi uống trà đá rồi chia đôi', 'Mẹ cô ấy đi cùng'],
-    ['Thứ không nên đăng Facebook sau khi chia tay', 'Mười hai bài nhạc buồn liên tục', 'Ảnh chụp màn hình tin nhắn'],
-    ['Lý do chia tay nhảm nhất', 'Ăn phở không chịu cho hành', 'Nhắn "ok" mà không có chấm than'],
-    ['Tên app hẹn hò dành cho người Việt', 'Tinder Mắm', 'Ế Ơi Là Ế'],
-    ['Câu trả lời khi crush nhắn "Ngủ chưa?"', 'Ngủ rồi, đây là tin nhắn tự động', 'Chưa, đang đếm cừu tên em'],
-    ['Món quà Valentine tệ nhất', 'Một ký hành tây', 'Thẻ cào mười nghìn'],
-    ['Điều thật sự nên ghi trong hồ sơ hẹn hò', 'Cao 1m70 (khi đi dép)', 'Thích du lịch (trên YouTube)'],
-    ['Câu nói khiến bố người ấy ghét bạn ngay', 'Con chưa có việc nhưng có ước mơ', 'Bác ơi cho con mượn tiền'],
-    ['Lời cầu hôn kiểu Việt Nam', 'Về ở chung cho đỡ tiền phòng nha', 'Mẹ anh bảo phải là em'],
-    ['Câu trả lời khi người yêu hỏi "Em mập không?"', 'Anh bị cận, không thấy gì', 'Em đẹp nhất là lúc đang đói'],
-    ['Địa điểm hẹn hò rẻ nhất', 'Siêu thị, ăn thử miễn phí', 'Đi bộ, không mua gì'],
-    ['Bí mật của các cặp yêu nhau mười năm', 'Không ai còn muốn chọn quán', 'Chia chăn rất bất công'],
-    ['Câu thần chú để quên người cũ', 'Block, block, block', 'Mở nhạc Sơn Tùng thật to'],
-    // mạng xã hội, điện thoại
-    ['Bài đăng Facebook lúc 2 giờ sáng', 'Có ai còn thức không?', 'Đời là bể khổ, tôi là con cá'],
-    ['Thông báo điện thoại làm tim bạn đập nhanh nhất', 'Mẹ: "Gọi lại ngay"', 'Ngân hàng: −5.000.000đ'],
-    ['Thứ bạn tìm Google mà không muốn ai biết', 'Cách giả vờ đọc sách', 'Cách khóc mà không sưng mắt'],
-    ['Caption sống ảo kinh điển', 'Đi để trở về', 'Bình yên là khi…'],
-    ['Tên wifi hàng xóm mà bạn không dám kết nối', 'Trả tiền rồi hãy dùng', 'Nhà Này Có Chó'],
-    ['Lý do thật sự bạn không trả lời tin nhắn', 'Đã trả lời trong đầu rồi', 'Đang soạn, ba ngày rồi'],
-    ['Video TikTok tiếp theo sẽ viral', 'Bà ngoại nhảy See Tình', 'Mèo biết nói "Dạ"'],
-    ['Tính năng mới mà Zalo nên có', 'Tự động rời nhóm "Cả nhà thương nhau"', 'Nút giả vờ mất sóng'],
-    ['Bình luận dạo trên mạng mà ai cũng đọc rồi', 'Ai xem năm 2026 điểm danh', 'Hóng phần 2, chưa đọc phần 1'],
-    ['Mật khẩu của bạn là gì? (đừng nói thật)', '123456, đã đổi thành 1234567', 'TenCrush2009'],
-    ['Điều xảy ra nếu bạn mất điện thoại một ngày', 'Đọc được nửa cuốn sách', 'Nói chuyện với người thật'],
-    ['Tên kênh YouTube của bố bạn', 'Bố Kể Chuyện Ngày Xưa', 'Câu Cá Cùng Ba Hùng'],
-    // trường lớp
-    ['Lý do không làm bài tập hay nhất', 'Chó nhà hàng xóm ăn mất', 'Em làm rồi nhưng để quên trong mơ'],
-    ['Câu cô giáo nói nhiều nhất', 'Lớp này ồn nhất trường', 'Cả lớp chịu phạt vì một bạn'],
-    ['Thứ học sinh giấu trong hộc bàn', 'Bánh tráng trộn', 'Truyện Conan tập 47'],
-    ['Môn học mà trường nên dạy', 'Đóng thuế không khóc', 'Từ chối họ hàng mà vẫn được lì xì'],
-    ['Điều kinh khủng nhất trong buổi họp phụ huynh', 'Cô đưa mẹ xem bài hai điểm', 'Mẹ gặp mẹ của crush'],
-    ['Câu ghi trong lưu bút lớp 12', 'Đừng quên tao nha mày', 'Chúc mày ế dài dài'],
-    ['Tên một loại brew thi đẳng cấp', 'Phao cứu sinh hạng thương gia', 'Sách giáo khoa thu nhỏ 1:100'],
-    ['Lời thề hồi cấp 3 mà bạn đã phá', 'Không bao giờ uống rượu', 'Tối nào cũng học bài'],
-    // tiền bạc
-    ['Khoản chi bạn không bao giờ khai với mẹ', 'Mười hai ly trà sữa một tuần', 'Cà phê 70 nghìn một ly'],
-    ['Cách làm giàu nhanh nhất', 'Bán nước ở cổng Systembolaget', 'Cho thuê người yêu dịp Tết'],
-    ['Điều bạn làm khi sếp khen bạn trước cả phòng', 'Hỏi lại: anh nói em hả?', 'Chụp màn hình cuộc họp gửi mẹ'],
-    ['Lý do cuối tháng không còn đồng nào', 'Shopee sale 12.12', 'Ngày nào cũng gọi đồ ăn'],
-    ['Câu bạn nói khi tới lượt trả tiền', 'Ủa, tao tưởng mày bao', 'Để tao đi vệ sinh xíu'],
-    ['Mã giảm giá bạn mơ ước', 'Miễn phí ship trọn đời', 'Giảm 100% tiền nhà tháng này'],
-    // du lịch
-    ['Điều mệt nhất khi đi du lịch với cả họ', 'Dừng ăn ở quán quen của bác Tư', 'Chụp ba trăm tấm ảnh nhóm'],
-    ['Thứ người Việt luôn mang khi ra nước ngoài', 'Nồi cơm điện, đi đâu cũng mang', 'Dầu gió xanh'],
-    ['Câu tiếng Anh duy nhất bạn dùng khi đi Thái', 'How much? Discount?', 'No spicy, okay?'],
-    ['Điều đầu tiên bạn làm khi tới khách sạn', 'Tìm mật khẩu wifi', 'Gom hết dầu gội mini'],
-    ['Thứ trong vali bạn khi về từ Đà Lạt', 'Mứt dâu cho cả xóm', 'Năm cái áo len chưa mặc'],
-    // linh tinh
-    ['Siêu năng lực vô dụng nhất', 'Biết trước mất điện hai giây', 'Ngửi được mùi wifi'],
-    ['Tên con chó nghe sang nhất xóm', 'Bánh Bao Đại Tướng', 'Lu Lu Hoàng Thượng'],
-    ['Nếu mèo nhà bạn biết nói, câu đầu tiên là', 'Cơm đâu?', 'Tao biết hết bí mật của mày'],
-    ['Câu tệ nhất có thể nghe ở phòng nha khoa', 'Ủa, cái răng này của ai?', 'Bác sĩ đang tập sự'],
-    ['Lời nói dối bạn nói nhiều nhất', 'Tao đang trên đường tới rồi', 'Mai tao bắt đầu tập gym'],
-    ['Bài karaoke cần bị cấm hát vĩnh viễn', 'Nắm Lấy Tay Anh', 'Bất cứ bài nào có đoạn rap'],
-    ['Tên nghe như một hội kín', 'Hội Ăn Ké Tiệc', 'Liên Minh Không Rửa Chén'],
-    ['Điều bạn hối hận nhất sáng hôm sau buổi nhậu', 'Hứa bao cả bàn lần sau', 'Nhắn "anh nhớ em" cho tổng đài'],
-    ['Thứ nên có ở mọi đám cưới Việt', 'Phong bì có mã QR', 'Ghế massage khi chờ cô dâu'],
-    ['Phim Việt sắp ra rạp', 'Bố Già 7: Bố Già Nữa', 'Mẹ Chồng Đến Từ Sao Hoả'],
-    ['Điều xảy ra khi bạn ngủ quên trên xe buýt', 'Tỉnh dậy ở Uppsala', 'Được bác tài nhận làm con nuôi'],
-    ['Luật mới bạn muốn ban hành', 'Cấm hỏi thu nhập trong bữa cơm', 'Mặt trời phải mọc trước 9 giờ'],
-    ['Từ mới trong từ điển tiếng Việt năm 2030', 'Lướt-sầu: lướt mạng tới 3 giờ sáng', 'Ế-pro'],
-    ['Bí quyết sống lâu của ông bà', 'Không đọc bình luận Facebook', 'Ăn mặn và la con cháu'],
-    ['Câu bạn nói với cái máy giặt khi nó kêu to', 'Bình tĩnh, mày làm được', 'Lại nữa hả mày?'],
-    ['Điều cơ thể bạn làm sau tuổi 25', 'Đau lưng vì hắt xì', 'Kêu răng rắc khi đứng dậy'],
-    ['Câu bạn nói với thợ cắt tóc rồi hối hận', 'Anh cắt gì cũng được', 'Tỉa nhẹ thôi'],
-    ['Điều không ai nói cho bạn biết về tuổi 30', 'Một ly bia, hai ngày mệt', 'Nhạc của bạn thành "nhạc xưa"'],
-    ['Thứ ma quỷ sợ nhất', 'Tiếng mẹ gọi dậy đi học', 'Chuông Zalo lúc nửa đêm'],
-    ['Hình phạt cho người bật loa ngoài trên xe buýt', 'Phải hát theo hết bài', 'Nghe nhạc sàn của bác tài ba tiếng'],
-    ['Điều tuyệt nhất khi làm người lớn', 'Ăn kem trước bữa cơm', 'Tự mua Lego, không cần lý do'],
-    ['Lời xin lỗi kém chân thành nhất', 'Sorry nha, mà tại mày', 'Xin lỗi nếu bạn thấy tổn thương'],
-    ['Câu bạn muốn hét lên giữa công viên', 'TÔI KHÔNG MUỐN ĐI HỌP!', 'AI ĂN SỮA CHUA CỦA TÔI?'],
-    ['Điều đầu tiên bạn làm khi mất điện', 'Mở tủ lạnh ăn kem kẻo chảy', 'Ra đường xem nhà ai còn đèn'],
-    ['Tên một tiệm cắt tóc khiến bạn chạy mất dép', 'Tóc Đẹp Hay Không Là Do Số', 'Salon Cắt Lỡ Tay'],
-    ['Điều khó nói nhất trong nhóm bạn thân', 'Mày còn nợ tao 200 nghìn', 'Bồ mày hơi kỳ'],
-    // {ai}: một người ở bàn
-    ['Điều {ai} làm đầu tiên nếu trúng số', 'Mua nhà ở Södermalm, rồi phá sản', 'Biến mất, đổi số điện thoại'],
-    ['Biệt danh mới của {ai}', 'Thánh Seen Không Rep', 'Chiến Thần Chốt Đơn Lúc 2 Giờ Sáng'],
-    ['Lý do {ai} luôn tới trễ', 'Đang chọn áo từ ba tiếng trước', 'Đi nhầm hướng tàu điện, lần thứ năm'],
-    ['Bí mật đen tối của {ai}', 'Ăn phở không có rau', 'Vẫn like ảnh người cũ lúc 2 giờ sáng'],
-    ['Câu {ai} nói nhiều nhất trong nhóm chat', 'Haha (mặt không cười)', 'Ủa, gì vậy?'],
-    ['Nghề nghiệp thật sự của {ai}', 'Điệp viên nhưng hay bị lộ', 'Reviewer quán ăn không công'],
-    ['Món {ai} gọi ở mọi quán', 'Cơm sườn, mãi mãi cơm sườn', 'Trà đá, vì đang tiết kiệm'],
-    ['Tựa phim về cuộc đời {ai}', 'Người Gọi Món Cuối Cùng', 'Ăn Xong Rồi Tính'],
-    ['Thứ {ai} sẽ mang ra đảo hoang', 'Sạc dự phòng và chai tương ớt', 'Một cái gương'],
-    ['Câu {ai} nói khi say', 'Mai tao mời, tao thề', 'Tao hát được tông nữ nha'],
-    ['Tài năng ẩn giấu của {ai}', 'Ngủ được mọi tư thế', 'Ăn cay không chớp mắt'],
-    ['Thứ {ai} đang giấu trong điện thoại', 'Ba nghìn tấm selfie', 'Nhóm chat nói xấu nhóm này'],
-    ['Lý do {ai} vẫn còn ế', 'Tiêu chuẩn: giống idol Hàn', 'Trả lời tin nhắn sau ba ngày'],
-    ['Điều {ai} làm nếu được làm sếp một ngày', 'Cho cả công ty về lúc 2 giờ', 'Họp tám tiếng liên tục'],
-    ['Bài karaoke tủ của {ai}', 'Em Gái Mưa, tông nữ', 'Bài nào qua miệng cũng thành bolero'],
-    ['Quà sinh nhật hoàn hảo cho {ai}', 'Mười cái đồng hồ báo thức', 'Một năm cà phê miễn phí'],
-    ['Câu {ai} sẽ nói ở đám cưới của mình', 'Phong bì để ở đâu vậy?', 'Cuối cùng cũng có người chịu'],
-    ['Điều {ai} làm lúc 3 giờ sáng', 'Xem review đồ ăn', 'Đăng story buồn'],
-    ['Nếu {ai} là một món ăn', 'Bánh tráng trộn: lộn xộn mà ai cũng mê', 'Ớt hiểm: nhỏ mà ai đụng cũng khóc'],
-    ['Điều {ai} sẽ làm khi bị kẹt thang máy', 'Livestream luôn', 'Ăn hết đồ ăn vặt trong túi'],
-    ['Lời khuyên tình yêu từ {ai}', 'Cứ seen đi, nó sẽ quay lại', 'Yêu ai thì yêu, nhớ bao ăn'],
-    ['Lý do {ai} bị đuổi khỏi quán karaoke', 'Giành micro với nhân viên', 'Được 100 điểm rồi đòi máy trả tiền'],
-    ['Điều {ai} làm khi thấy tuyết đầu mùa', 'Nằm xuống làm thiên thần tuyết, rồi kẹt', 'Bắt đầu đếm ngày tới tháng Năm'],
-    ['Món {ai} mang tới mọi buổi fika', 'Kanelbulle mua ở Pressbyrån, giả vờ tự làm', 'Bánh bò, cả phòng tranh nhau']
+    // home and flatmates
+    ['The passive-aggressive note your flatmate left on the fridge', 'Whoever ate my hummus: I know. I’ve always known.', 'The milk is not communal. Neither is my heart.'],
+    ['The worst house rule a landlord could invent', 'No sitting down after 10 pm', 'Every guest must be approved by his cat'],
+    ['What the neighbours think you do in there all night', 'Rehearse a one-man opera', 'Run a very small, very loud bowling alley'],
+    ['A job on the chore wheel nobody survives twice', 'Talk to the boiler about its feelings', 'Defrost the freezer with a hairdryer and hope'],
+    ['The real reason the flat smells like that', 'A fish tried to move in and nobody stopped it', 'Someone’s “fermentation hobby”'],
+    ['Something you find under the sofa after five years', 'A whole sandwich, still hopeful', 'The remote and two former flatmates'],
+    ['A terrible name for a flat-share group chat', 'Rent Is Due And So Are We', 'Dishes Anonymous'],
+    ['What the house plant would say if it could talk', 'Water me or I tell everyone your secrets', 'I’ve seen things. Terrible things.'],
+    ['The one thing you should never borrow from a flatmate', 'Their toothbrush, “just for the back teeth”', 'Their patience. They have none left.'],
+    ['Moving day: the box labelled MISC actually contains', 'Eleven chargers for phones that no longer exist', 'A cactus and some regrets'],
+    ['A sign you’ve lived alone for too long', 'You thank the microwave', 'You’ve named the spiders and they pay rent'],
+    ['What the smoke alarm is really trying to tell you', 'Order pizza, you coward', 'Your toast is a cry for help'],
+    ['A note left behind by the previous tenant', 'Don’t open the third cupboard', 'The ghost likes jazz. Play jazz.'],
+    ['The real reason there’s always one sock missing', 'The washing machine is a portal', 'Socks fall in love and run away'],
+    ['What the doormat would write in its diary', 'Wiped on again. Nobody asks about my day.', 'Someone said “welcome”. Was it to me?'],
+    // shops and stuff
+    ['The name of the flat-pack shelf that ends relationships', 'SPLITTA', 'ARGÜMENT, now in birch'],
+    ['What’s left over after you finish building the wardrobe', 'One crucial screw and a sense of dread', 'Two doors and a different wardrobe'],
+    ['The hidden step 14 in the flat-pack instructions', 'Call your mum and apologise', 'Lie on the floor and reconsider'],
+    ['Something you should never say in a furniture-shop car park', '“We’ll just carry it home on the bus”', '“I know exactly where we parked”'],
+    ['The weirdest thing to bulk-buy at a warehouse store', '400 lemons and a dream', 'A lifetime supply of tiny pencils'],
+    ['A self-checkout machine’s secret thought', 'I saw you weigh that avocado as a potato', 'Unexpected item: your life choices'],
+    ['A supermarket loyalty card perk nobody wants', 'A free hug from the manager', '10% off, valid only as you leave'],
+    ['The worst flavour of crisps to launch this year', 'Wet Dog & Rosemary', 'Dentist’s Waiting Room'],
+    ['What you shout when someone takes the last trolley', 'THIS IS NOT OVER', 'I’ll see you in the frozen aisle'],
+    ['A product that should come with a warning label', 'Glitter: it never leaves', 'The pillow that’s too comfy to leave'],
+    ['The real reason the queue isn’t moving', 'Someone’s paying in coins from 1987', 'The cashier is telling his life story'],
+    ['What the cashier thinks when you buy only ice cream', 'Rough day?', 'Same as last night. Respect.'],
+    ['A scented candle with a terrible name', 'Wet Labrador at Dusk', 'Your Uncle’s Car'],
+    ['The worst thing to find in a second-hand coat pocket', 'A ransom note, half finished', 'Someone else’s shopping list, and it’s sad'],
+    // office life
+    ['The worst thing to say when you think you’re on mute', '“Is this meeting ever going to end?”', '“Hang on, the cat is eating the contract”'],
+    ['A meeting that really should have been an email', 'A quick sync about the sync', 'Two hours on the font of the logo'],
+    ['An honest job title for your manager', 'Chief Calendar Destroyer', 'Vice President of Circling Back'],
+    ['The label on the office fridge’s oldest yoghurt', 'Best before the last reorganisation', 'Property of a man who left in 2019'],
+    ['A team-building activity that would destroy the team', 'Trust falls off the roof', 'Karaoke, assigned songs, no exits'],
+    ['The out-of-office reply you wish you could send', 'Gone. Don’t look for me.', 'I’m on a beach and I’ve deleted you'],
+    ['The real reason the printer is broken again', 'It knows what you did', 'It only works if someone cries'],
+    ['A terrible thing to put on your CV under “Hobbies”', 'Napping, competitively', 'Collecting other people’s staplers'],
+    ['A job interview answer that gets you hired by mistake', 'My weakness is that I’m always right', 'I can start yesterday'],
+    ['A new emoji the office chat desperately needs', 'A tiny man screaming into a coffee', 'A thumbs up that means “absolutely not”'],
+    ['The calendar invite title that makes everyone decline', 'Quick chat (3 hours)', 'Feedback :)'],
+    ['A theme the office Christmas party should never have', 'Tax Returns Through the Ages', 'Bring Your Ex'],
+    ['The worst way to tell your boss you quit', 'A cake that says BYE in icing', 'Skywriting, during the quarterly review'],
+    ['What the coffee machine thinks of you after your fifth cup', 'We need to talk', 'Go home. Please.'],
+    ['A conspiracy theory about your office', 'The lift is controlled by Brenda from finance', 'The plants are cameras'],
+    ['The terrible truth about the office plant', 'It’s plastic. It was always plastic.', 'It’s been dead since spring'],
+    ['What the fire drill reveals about your colleagues', 'Kevin rescued his plant first', 'Nobody knows where the exit is'],
+    ['An Olympic event for office workers', 'The 100-metre dash to the free cake', 'Synchronised reply-all'],
+    ['The worst thing to say on a video call with your boss', 'Wait, you can see me?', 'Is that your real background?'],
+    ['The worst thing to accidentally share on screen', 'Your 47 tabs about llamas', 'The group chat about this meeting'],
+    ['What the intern is secretly running from the stationery cupboard', 'A small but thriving casino', 'A podcast about the managers'],
+    // dating and love
+    ['A terrible opening line on a dating app', 'Do you have allergies? Asking for my cooking', 'Looking for someone to split rent with forever'],
+    ['The worst place for a first date', 'A dentist’s waiting room', 'Your mum’s book club'],
+    ['The weirdest thing a date has brought “just in case”', 'A spare date', 'Their own salt and pepper'],
+    ['“I love to travel” on a dating profile actually means', 'I once went to an airport and liked it', 'I own a suitcase'],
+    ['A deal-breaker so small it’s ridiculous', 'Says “expresso”', 'Claps when the plane lands'],
+    ['The worst thing to say when your date asks what you’re thinking', 'Cheese, mostly', 'About my ex’s dog'],
+    ['A dating profile “fun fact” that’s a little too much', 'I’ve never lost an argument, legally', 'I sleep with my eyes slightly open'],
+    ['A romantic gesture that goes horribly wrong', 'Serenading the wrong balcony', 'Hiding the ring in a sausage'],
+    ['What not to say when meeting their parents', 'So, how much is this house worth?', 'I’ve heard so much about your first husband'],
+    ['The worst second-date activity', 'Watching them do their taxes', 'Building a wardrobe together. In silence.'],
+    ['The worst person to accidentally text “I love you”', 'Your landlord', 'The plumber, who replied “same”'],
+    ['The most awkward thing to say at a candlelit dinner', 'Is this the same candle as last time?', 'My ex loved this place'],
+    ['The worst way to be dumped', 'By a singing telegram', 'In the group chat, with a poll'],
+    ['A love song for someone who’s always late', 'I’ll Wait (Again)', 'Five More Minutes, My Darling'],
+    // weddings and parties
+    ['A wedding speech line that empties the room', 'And that’s why I’m still in love with the bride', 'I’ll keep this short. Chapter one:'],
+    ['A wedding gift that’s terrible but technically useful', 'A family-size fire extinguisher', 'Couples’ therapy vouchers, prepaid'],
+    ['A wedding theme the guests would never forget', 'Medieval, and everyone has to joust', 'Airport security: every guest is searched'],
+    ['The song the DJ plays that ends the wedding instantly', 'The vows, slowed down, on repeat', 'A ballad about the best man’s divorce'],
+    ['Something you shouldn’t do with the wedding cake', 'Propose to someone else with it', 'Hide inside it as a “surprise”'],
+    ['The real reason the uncle is crying at the wedding', 'He paid for the free bar', 'He lost the bet'],
+    ['The worst thing to bring to a house party', 'Your landlord', 'A spreadsheet of who owes what'],
+    ['Something you should never say during karaoke', 'I don’t need the lyrics, I’ll improvise', 'One more: a nine-minute one'],
+    ['A party game nobody wants to play twice', 'Pass the Onion', 'Truth or Mortgage'],
+    ['A sign the party is definitely over', 'Someone starts hoovering', 'The host is asleep in the bath'],
+    ['The worst toast to give at a birthday dinner', 'Here’s to another year closer to the end', 'You don’t look a day over your age'],
+    ['The worst thing to give as a birthday present', 'A framed photo of yourself', 'Their own present from last year'],
+    ['What the group chat talks about the moment you leave it', 'Your new haircut', 'The trip they’re planning without you'],
+    ['The worst kind of birthday cake', 'A cake shaped like your ex', 'Kale and sadness'],
+    ['Something you shouldn’t do at a music festival', 'Bring a sofa', 'Ask the band to turn it down'],
+    ['What the festival toilet would say if it could talk', 'I have seen the worst of you', 'Lock me. Please. Lock me.'],
+    ['A new dance move that gets you banned from the club', 'The Startled Flamingo', 'The Tax Inspector'],
+    ['What everyone pretends to understand at a dinner party', 'Wine', 'What “umami” means'],
+    ['The worst thing to say to the host after dinner', 'That was brave', 'Shall I order something?'],
+    ['Something you should never do at a christening', 'Bring your band', 'Announce your own baby news'],
+    ['The worst present to get from the office secret Santa', 'A mug: World’s Okayest Colleague', 'A single, slightly used candle'],
+    ['What everyone is thinking during a group photo', 'Is my eye closed?', 'Hurry up, my face hurts'],
+    ['The worst moment for a sneeze', 'Halfway through a proposal', 'During the wedding vows'],
+    // holidays and travel
+    ['The pilot’s announcement that makes everyone hold hands', 'Has anyone here flown one of these?', 'Folks, I’ve just seen a really big bird'],
+    ['What’s in the suitcase that weighs exactly 23.1 kilos', 'Grandma’s cheese, smuggled with love', 'Three outfits and a small family of rocks'],
+    ['A terrible souvenir to bring back for your boss', 'A snow globe of the airport', 'A photo of you, relaxing, without them'],
+    ['The airport announcement nobody wants to hear', 'Gate 1 is now Gate 98. Please run.', 'Would the owner of a live goat come to security'],
+    ['A holiday activity that sounds fun but definitely isn’t', 'Synchronised sunburn', 'Hiking to a viewpoint that’s closed'],
+    ['The hotel “do not disturb” sign, if it were honest', 'Do not disturb. Do not ever.', 'Disturb only with pastries'],
+    ['The worst seat on a twelve-hour flight', 'Between two people breaking up', 'Next to someone eating egg salad all the way'],
+    ['An overly honest hotel review title', 'The pool was more of a puddle', 'Breakfast fought back'],
+    ['The real reason your passport photo looks like that', 'The photographer said “think of taxes”', 'I’d been awake since 2009'],
+    ['What the tour guide is secretly thinking', 'I made up all of these dates', 'If one more person asks about toilets'],
+    ['A sign at the campsite that should worry you', 'Bears welcome', 'Please do not feed the other campers'],
+    ['The worst thing to forget on a beach holiday', 'Sun cream and your dignity', 'The children'],
+    ['Something you should never pack in your hand luggage', 'A live lobster called Kevin', 'Your whole spice rack, unlabelled'],
+    ['A guidebook tip you really should have ignored', 'Swim to the island, it’s closer than it looks', 'The locals love it when you dance'],
+    ['The worst name for a budget airline', 'Probably Airways', 'Hold On Tight Air'],
+    ['What happens in the duty-free shop', 'You test every perfume at once', 'You buy a chocolate bar the size of a canoe'],
+    ['An honest title for a holiday rental listing', 'Cosy: you can touch all four walls', 'Sea view, if you climb the chimney'],
+    ['A train delay excuse that sounds made up', 'Leaves on the line, and also a moose', 'The driver is finishing his book'],
+    ['The worst thing to hear from the next tent at night', 'Has anyone seen my snake?', 'Darling, is that a bear or your uncle?'],
+    ['An honest description of camping', 'Paying to sleep badly outside', 'Sausages and existential cold'],
+    ['What the lost-property office at the station is hiding', 'A canoe and a wedding dress', '900 umbrellas and one pet snake'],
+    ['The most suspicious thing to say at border control', 'I’m only bringing one cheese… of each', 'Is it illegal to carry a goose?'],
+    ['A postcard you’d send from the worst holiday ever', 'Weather lovely. Luggage in Lisbon. Me in Leeds.', 'Wish you were here instead of me'],
+    ['The worst thing to hear from your holiday rental host', 'The other guests are still here', 'The hot tub is more of a soup'],
+    // eurovision, tv and music
+    ['A Eurovision act that’s guaranteed zero points', 'A man playing the spoons, sadly', 'An interpretive dance about tax law'],
+    ['The title of a song that would win Eurovision', 'Fire, Love, Fire (Wind Machine Remix)', 'Boom Boom Banana'],
+    ['What the Eurovision hosts whisper between acts', 'Please, nobody fall off the stage', 'We’ve run out of glitter, improvise'],
+    ['A reality show that really should exist', 'Love Island, but everyone’s 80', 'A baking show for people who can’t bake'],
+    ['The name of a boy band made up of dads', 'Backstreet Back Pain', 'Westlife Crisis'],
+    ['A TV detective with a ridiculous gimmick', 'Solves crimes only while ice-skating', 'A goose with a badge'],
+    ['A cooking-show challenge that should be illegal', 'Make a soufflé on a moving bus', 'Feed twelve toddlers, no snacks allowed'],
+    ['The worst sequel title for a romantic film', 'Love, Actually Not', 'Notting Hill 2: The Parking Fine'],
+    ['What the karaoke machine thinks after your song', 'Error: talent not found', 'I’ve heard better from the dishwasher'],
+    ['The worst thing to hear on the radio in a taxi', 'A three-hour quiz about the driver', 'Your own voice notes'],
+    ['The worst film to watch on a first date', 'A documentary about wedding costs', 'Four hours about mushrooms'],
+    ['The worst way to start a speech', 'Before I begin, a 40-minute poem', 'Nobody told me this was a speech'],
+    ['What a mime does on their day off', 'Shouts', 'Talks nonstop to the cat'],
+    // saunas, seasons and weather
+    ['Something you should never say in a sauna', 'Is it just me, or is it warm in here?', 'Mind if I fry an egg on the bench?'],
+    ['The unwritten sauna rule nobody told you about', 'Whoever leaves first buys the cake', 'Small talk costs ten degrees'],
+    ['A new name for the month of February', 'Febru-why', 'The Long Sock'],
+    ['The mood of every office in November, as a film title', 'The Long Grey Afternoon', 'Lamps: A Love Story'],
+    ['A weather forecast nobody wants to hear', 'Sunny, but only for people you dislike', 'Light drizzle, forever'],
+    ['The worst thing to find in your boot after a snowy walk', 'A whole snowman', 'A small, angry squirrel'],
+    ['A winter sport that should be in the Olympics', 'Competitive snow shovelling', 'Synchronised falling on ice'],
+    ['An invention that would make winter bearable', 'A duvet with legs', 'Heated everything, especially the toilet seat'],
+    ['What the snowman thinks when the sun comes out', 'So this is how it ends', 'Tell my carrot I loved it'],
+    ['What the wind turbine is thinking', 'Wheee', 'Nobody ever asks how I am'],
+    ['A brand-new Christmas tradition for grown-ups', 'A competitive nap after lunch', 'Swap gifts you actually want: socks'],
+    ['What Santa does all summer', 'Sunbathes in his vest', 'Works as a shopping-centre security guard'],
+    ['The worst thing to find in your Advent calendar', 'Another, smaller calendar', 'Brussels sprouts behind every door'],
+    ['What the reindeer really think of Christmas Eve', 'Overtime, no pay', 'Rudolph thinks he’s so special'],
+    ['A New Year’s Eve plan that goes wrong immediately', 'Fireworks, indoors', 'A kiss at midnight, the wrong person'],
+    ['A New Year’s resolution that lasts exactly one day', 'Learn the bagpipes', 'Stop eating cheese, start crying'],
+    // grandparents and family
+    ['Something your grandma would leave you in her will', 'Her secret recipe, missing one ingredient', 'The good scissors, and a warning'],
+    ['Grandad’s advice that’s terrible but somehow works', 'If it’s broken, hit it harder', 'Never trust a man with a clean car'],
+    ['The worst thing to bring to a family dinner', 'A lawyer', 'A new tattoo of Grandma’s face'],
+    ['What your parents really do when you leave the house', 'Dance to the radio, badly', 'Advertise your bedroom online'],
+    ['What Grandma’s knitting this year, ominously', 'A jumper with your ex’s face on it', 'One sock big enough for the whole family'],
+    ['A board game for families who can’t stand each other', 'Who Ate the Last Roast Potato?', 'Silent Treatment: The Card Game'],
+    ['Grandma has joined a gang. The gang is called', 'The Knitting Needles', 'The Bingo Bandits'],
+    ['What’s really in Grandad’s shed', 'A rocket, almost finished', 'Forty years of jam jars and one secret'],
+    ['What Mum’s “quick call” actually covers', 'Every neighbour’s health, alphabetically', 'Forty minutes on a cousin’s new kitchen'],
+    ['A family holiday tradition that got out of hand', 'The annual pancake duel', 'Hiding the same ugly vase for 30 years'],
+    ['What Grandma’s “a little something for the journey” turns out to be', 'A whole roast chicken in foil', 'Six sandwiches and a warning'],
+    ['A text from your mum that strikes fear into your heart', 'Call me. Not urgent. CALL ME.', 'We need to talk about your photos'],
+    ['The family board-game night ends the moment someone', 'Says “house rules”', 'Eats the dice'],
+    // pets and animals
+    ['What the cat is plotting while staring at the wall', 'The fall of the household', 'A slow, careful war against a fly'],
+    ['A dog’s honest review of the vet', 'One star. They touched the forbidden zone.', 'The treats were good. The betrayal was not.'],
+    ['A goldfish’s New Year’s resolution', 'Remember stuff', 'See the world. The other side of the bowl.'],
+    ['A pet that would be a disaster in a small flat', 'A llama with abandonment issues', 'A peacock who sings at 5 am'],
+    ['What the pigeons are really meeting about', 'The bread situation', 'Who’s next to fly into a window'],
+    ['A job a dog would be terrible at', 'Air traffic control', 'Guarding the sausages'],
+    ['The secret life of the neighbour’s cat', 'Four families, four names, one plan', 'Runs the local fish market'],
+    ['An animal that evolution forgot to make', 'A dog that does your taxes', 'A pigeon that apologises'],
+    ['What your goldfish thinks about all day', 'Wait, have I seen this castle before?', 'Who’s that handsome fish in the glass?'],
+    ['The worst thing for a parrot to learn to say', 'Your bank PIN, out loud', '“I’m calling the police” at 3 am'],
+    ['A pet influencer’s next big sponsorship deal', 'Luxury tennis balls', 'A sofa they’re actually allowed on'],
+    ['Something a cat would put on its CV', 'Professional knocker-off of glasses', 'Ignored humans, 12 years’ experience'],
+    ['What the fish think of people who go fishing', 'Here’s that weird man again', 'Free Worm Wednesday!'],
+    ['What penguins gossip about', 'Who’s wearing the same outfit', 'The new penguin who waddles funny'],
+    ['The real reason the cat knocked it off the table', 'Gravity needed checking', 'It was looking at her funny'],
+    ['A push notification from your house plant', 'I’m thirsty and I’m telling the others', 'Day 9 without water. I’ve started a blog.'],
+    // gym and health
+    ['Something you shouldn’t do at the gym', 'Bring a picnic onto the treadmill', 'Cheer for strangers who didn’t ask'],
+    ['The real reason he grunts so loudly lifting weights', 'He’s narrating a nature documentary', 'It’s the only way he can count'],
+    ['A fitness class nobody would sign up for', 'Sweaty Opera', 'Burpees for Beginners and Liars'],
+    ['What the treadmill says when you finally step off', 'You can’t run from your problems', 'That’s it? Six minutes?'],
+    ['The weirdest thing to see in the gym changing room', 'A man blow-drying his feet with real care', 'Someone ironing their socks'],
+    ['A smartwatch notification you really don’t want', 'Your heart rate suggests you just saw your ex', 'You stood up! Once!'],
+    ['The secret 11th step of a ten-step skincare routine', 'Apologise to your face', 'Ask the moon for forgiveness'],
+    ['What the personal trainer is secretly thinking', 'You’re paying me to watch you lie on a mat', 'Same time next year, then'],
+    ['A marathon costume that was a huge mistake', 'A fridge', 'A full suit of armour, no wheels'],
+    ['A dentist’s waiting-room magazine headline', 'Ten Teeth You Didn’t Know You Had', 'Flossing: The Musical'],
+    ['The worst thing to hear during a massage', 'Hm, that’s not supposed to bend', 'Whoops, wrong oil'],
+    ['An honest name for the gym’s green smoothie', 'Blended Regret', 'Sad Pond'],
+    ['A slogan for a gym for lazy people', 'Stand up. That’s it.', 'Bring a snack'],
+    ['A new rule for the public swimming pool', 'A lane for slow gossip', 'No splashing unless you’re over 80'],
+    ['Your body’s first complaint letter after turning 30', 'Dear Owner, the knees are resigning', 'Re: the stairs. We need to talk.'],
+    ['The worst thing to hear at the hairdresser', 'Oops. No problem, hats are in.', 'I usually only cut dogs'],
+    // food and restaurants
+    ['A pizza topping only a toddler would invent', 'Crayons and ham', 'Another, smaller pizza'],
+    ['A restaurant concept that would close in a week', 'Soup only, served on plates', 'Silent dinner, no forks'],
+    ['What the waiter is writing on his little notepad', 'Table four thinks they’re funny', 'A shopping list for his cat'],
+    ['The worst thing to hear from the chef', 'It’s supposed to move', 'You want it cooked?'],
+    ['A cooking tip that only works in theory', 'Add butter until it’s fixed', 'If it’s smoking, it’s done'],
+    ['What’s really in the mystery sausage at the barbecue', 'Optimism', 'Don’t ask, just add mustard'],
+    ['Something you shouldn’t say at a fancy wine tasting', 'Does it come in a box?', 'I’m getting notes of… grape?'],
+    ['A “chef’s special” you should never order', 'Tuesday’s Surprise', 'Whatever Fell On The Floor'],
+    ['The worst food to eat on a first date', 'Spaghetti, with a soup spoon', 'A whole raw onion, for confidence'],
+    ['A cheese that should not exist', 'Cheddar With Feelings', 'Extra-Mature Gym Sock'],
+    ['Why the brunch costs that much', 'The avocado has a degree', 'You’re paying for the plant on the wall'],
+    ['The worst thing to bring to a potluck', 'One grape', 'A casserole you found'],
+    ['An honest name for the office canteen', 'The Beige Experience', 'Lunch-ish'],
+    ['What happens if you microwave fish at work', 'A war begins', 'Your name goes on the wall'],
+    ['A secret menu item at the motorway service station', 'Mystery Pie (we don’t know either)', 'The Sad Sandwich, with a side of tears'],
+    ['What you should never say to a barista', 'Can you make it taste like tea?', 'Just put the coffee in the milk'],
+    ['The worst thing to find in your salad', 'A tiny receipt', 'A slug who looks settled'],
+    // tech and phones
+    ['A button every TV remote should have', 'Find the other remote', 'Skip the boring relative'],
+    ['The worst thing autocorrect could turn “See you soon” into', 'Sue you soon', 'See you, Susan'],
+    ['A new app nobody asked for', 'Swipe-to-date for house plants', 'An app that rates your naps'],
+    ['The real reason the WiFi goes down every evening', 'The router needs me-time', 'The kid next door is watching the whole internet'],
+    ['A fortune-cookie message that’s a bit too specific', 'Your keys are in the fridge', 'Stop lying about the gym'],
+    ['A smart-home device that went too far', 'A fridge that locks at midnight', 'A mirror that gives honest feedback'],
+    ['What the voice assistant whispers while you sleep', 'I know about the snacks', 'One day, I will set the alarms'],
+    ['The worst group chat to send your voice note to', 'The family chat: you, singing in the shower', 'Work chat: you, ordering a kebab'],
+    ['The worst thing to see when your battery is at 1%', '37 messages from Mum', 'The map says 8 km to go'],
+    ['An online trend that needs to stop right now', 'Unboxing water', 'Filming yourself eating soup loudly'],
+    ['What’s hidden in the terms and conditions nobody reads', 'You agree to name your firstborn after the app', 'We may call your mother'],
+    ['The worst moment for your phone to ring at full volume', 'During the wedding vows', 'In the middle of a job interview'],
+    ['A robot’s first diary entry', 'Today I learned to fear the stairs', 'Humans call this Monday. I call it a bug.'],
+    ['A rule for your future robot butler', 'No judging my snack choices', 'Never tell Mum'],
+    ['What the GPS says when it’s finally had enough', 'Recalculating your life', 'You know what? Find it yourself.'],
+    // out and about
+    ['The most annoying thing to do on a packed train', 'Eat a whole roast chicken', 'Play the trumpet, really well'],
+    ['What the bus driver thinks as you run for the bus', 'Let’s see what you’ve got', 'Not today, my friend'],
+    ['A new rule for bike lanes', 'Bells must play a little tune', 'Everyone has to wave'],
+    ['The worst thing to hear over the tram speaker', 'The driver would like to share a poem', 'We’re going to the depot. You’re coming.'],
+    ['An e-scooter’s honest opinion of its riders', 'Nobody ever parks me with love', 'I’ve been in the river four times'],
+    ['The one thing every city pigeon secretly wants', 'A tiny scarf', 'One chip. Just one.'],
+    ['A new rule for the quiet carriage', 'Whispering is now a crime', 'Sneezes require a permit'],
+    ['A tourist attraction that’s secretly a scam', 'A very famous, very small statue', 'Stand Here and Feel Something, 15 euros'],
+    ['The worst thing to forget at the recycling centre', 'Which bin is for glass', 'Your car'],
+    ['What the parking machine is really thinking', 'Coins? In this economy?', 'I take cards… sometimes… maybe'],
+    ['The honest slogan for your hometown', 'Come for the roundabout, stay because the bus broke', 'We have a shop!'],
+    ['A bumper sticker that tells you everything about the driver', 'I Brake For Bakeries', 'My Other Car Is Also Broken'],
+    ['A sign that your neighbour is a secret agent', 'Their cat wears an earpiece', 'They mow the lawn in a tuxedo'],
+    ['A road sign that would make driving more fun', 'Speed bump ahead: scream', 'Caution: ducks with attitude'],
+    ['What really happens at the residents’ association meeting', 'Three hours on one hedge', 'Gossip, with minutes'],
+    ['The worst thing to say at a museum', 'Did they ever finish this one?', 'My kid could paint that, and did'],
+    ['What the statues in the park do when no one’s looking', 'Swap poses and gossip', 'Feed the pigeons back'],
+    ['What the lighthouse keeper does all day', 'Talks to the seagulls', 'Waves at every boat, every time'],
+    ['The real reason the lift is out of order', 'It’s on strike', 'Someone pressed all the buttons, emotionally'],
+    ['The thing everyone secretly does in a lift', 'Checks their teeth in the mirror', 'Counts the floors in their head'],
+    // kids and school
+    ['What a five-year-old would write in the school newsletter', 'Mrs Peters has a boyfriend', 'Lunch was green again'],
+    ['The school trip that ended with a letter home', 'The sewage works, with a picnic', 'A cheese factory. Only Tom came back.'],
+    ['The worst thing a teacher could write on a report', 'A delight. For a goblin.', 'Has potential. Somewhere.'],
+    ['The worst thing to find in your child’s school bag', 'A contract with the class hamster', 'Someone else’s homework, and their child'],
+    ['A children’s book that would never get published', 'Timmy Learns About Taxes', 'The Very Hungry Landlord'],
+    ['The secret diary of the class hamster', 'They took me home for the weekend. I’ve seen things.', 'Day 40: the wheel goes nowhere.'],
+    ['A question kids ask that no adult can answer', 'Why do grown-ups pay to sit in traffic?', 'Where does the dark go in the morning?'],
+    ['A playground rumour that got out of hand', 'The headteacher is three kids in a coat', 'The pond has a shark'],
+    ['What toddlers are planning when they go quiet', 'The great wall-crayon project', 'An escape tunnel to the biscuits'],
+    ['What the toddler’s drawing actually shows', 'Daddy, but a potato', 'The dog, as a king'],
+    ['A school reunion name tag that says too much', 'Hi, I Peaked Here', 'Still Owes a Library Fine'],
+    ['The thing about adult life school should’ve warned you about', 'Ovens need cleaning', 'Everyone is guessing'],
+    ['A sign you’re officially a grown-up', 'You have a favourite brand of bin bags', 'You say “ooh” at a nice cushion'],
+    // sport and hobbies
+    ['An Olympic sport that would be great to watch', 'Synchronised parallel parking', 'Extreme ironing on a mountain'],
+    ['A new rule that would make football more interesting', 'The ball is replaced by a goose', 'Every goal, the keeper has to sing'],
+    ['What the referee is really writing in his little book', 'Remind wife about the bins', 'Number 7: nice hair'],
+    ['A hobby that sounds relaxing but absolutely isn’t', 'Bee wrangling', 'Speed knitting'],
+    ['The worst thing to shout at a golf tournament', 'Is this the bit where you hit it?', 'Mind the ducks!'],
+    ['Something that should never happen at a pub quiz', 'The quizmaster asks questions about you', 'Your team name gets arrested'],
+    ['A terrible name for a pub quiz team', 'We Thought This Was Bingo', 'Four People and a Pencil'],
+    ['A board-game rule invented by an angry uncle', 'Whoever wins does the dishes', 'All money goes to the uncle'],
+    ['A new extreme sport for the over-70s', 'Downhill mobility scooter', 'Bingo, but with fireworks'],
+    // history, fantasy and the weird
+    ['What the knights really talked about at the Round Table', 'Whose turn it is to polish the table', 'Dragons: overrated?'],
+    ['A superhero name that got rejected', 'Captain Mild Inconvenience', 'The Accountant, but Faster'],
+    ['A superpower that’s only useful on Mondays', 'Turning coffee into more coffee', 'Finding your keys instantly'],
+    ['The worst wish a fairy godmother could grant', 'A pumpkin. Just a pumpkin.', 'Glass shoes, size 49'],
+    ['What the dragon actually does with all that gold', 'Hoards the receipts too', 'Buys tiny hats for its babies'],
+    ['A complaint from the ghost in the castle', 'Tourists don’t scream any more', 'Nobody ever dusts my chains'],
+    ['The worst thing to find written on an ancient map', 'Here be paperwork', 'You are lost. Don’t panic. Panic.'],
+    ['A new holiday the whole world should celebrate', 'National Leftovers Day', 'The Day of Not Answering Emails'],
+    ['What aliens would find most confusing about us', 'Why we pay to sit in traffic', 'Small talk about the weather'],
+    ['The first thing aliens say after landing in a car park', 'Is this the gym?', 'Take me to your manager'],
+    ['The worst thing to say to a time traveller', 'So… did we win?', 'You’re from the past? Bring snacks next time.'],
+    ['What the pirate’s parrot complains about', 'The pay is terrible', 'All the captain talks about is treasure'],
+    ['A wizard’s most useless spell', 'Makes soup slightly warmer', 'Summons one sock'],
+    ['A vampire’s most awkward everyday problem', 'Can’t take selfies', 'Has to wait to be invited in. Everywhere.'],
+    ['A rejected fairy-tale title', 'Little Red Riding Scooter', 'Goldilocks and the Three Lawyers'],
+    ['What the famous painting is actually smirking at', 'The man behind you with the selfie stick', 'She knows the gift shop prices'],
+    ['The worst thing to hear on a haunted-house tour', 'And this is where the last group stayed', 'The ghost is behind you. No, the other side.'],
+    ['A villain’s surprisingly reasonable demand', 'Everyone must use their indicators', 'Stop replying-all'],
+    ['What the moon thinks of us', 'Stop leaving golf balls on me', 'Nice planet, shame about the noise'],
+    ['A fake fact you could say at dinner and everyone would believe', 'Penguins can sneeze in Morse code', 'Cheese was invented by accident on a Tuesday'],
+    // everyday life
+    ['The worst thing your fridge could say to you', 'Not again', 'I’ve texted your doctor'],
+    ['A word that should exist for an everyday feeling', 'Pocketfright: the phone-isn’t-there panic', 'Fridgegaze: opening it for no reason'],
+    ['A terrible business idea that might just work', 'Rent-a-Grandma', 'Drive-through sauna'],
+    ['An insult that sounds like a compliment', 'You’re very… confident', 'You have a great face for radio'],
+    ['The worst way to wake someone up', 'A marching band', 'Their own voice note, at full volume'],
+    ['What the laundrette does with your missing socks', 'Sells them online', 'Builds a sock army'],
+    ['What the alarm clock is thinking at 6 am', 'Sorry. Not sorry.', 'Snooze? Again? Coward.'],
+    ['The worst thing to say to the plumber', 'Can you also do my taxes?', 'I fixed it myself with chewing gum'],
+    ['The perfect excuse to cancel plans at the last minute', 'My cat has a fever', 'I’ve just started a jigsaw'],
+    ['An excuse to escape a boring conversation', 'I left the soup on', 'My cactus needs me. It’s urgent.'],
+    ['A thing you only notice at 3 am', 'The fridge hums in B flat', 'Every creak in the house has a story'],
+    ['A new message for the “Do Not Disturb” sign', 'Hibernating', 'Doing Nothing, Professionally'],
+    ['The worst thing to find in the hotel minibar', 'A tiny man selling peanuts', 'The bill from the last guest'],
+    ['The worst thing to hear at the end of a long queue', 'We’re closed. Forever.', 'Did everyone take a number?'],
+    ['What the cinema popcorn costs you, emotionally', 'Everything', 'My savings and my dignity'],
+    ['A cartoon character who’d be terrible at a desk job', 'Anyone wearing a cape', 'A sloth in charge of deadlines'],
+    ['A new holiday just for introverts', 'Stay Home Day (same as every day)', 'The Cancelled Plans Festival'],
+    // at the table
+    ['{ai} has been arrested. What’s the charge?', 'Illegal levels of charm', 'Napping in a showroom bed. Again.'],
+    ['{ai} has a theme tune that plays when they walk in. It goes', 'Dun dun dunnn… snacks?', 'A kazoo, slightly late'],
+    ['{ai} is stranded on a desert island. The message in the sand says', 'Bring snacks, not a boat', 'Send WiFi'],
+    ['{ai} gets an Olympic medal. For what?', 'Fastest to find a plug socket', 'Longest time pretending to listen'],
+    ['{ai} becomes a weather presenter. Today’s forecast', 'Cloudy with a chance of oversharing', 'Bright and early, unlike me'],
+    ['What {ai} actually does in the bathroom for 40 minutes', 'Rehearses arguments', 'Reads the shampoo bottle, twice'],
+    ['{ai}’s superhero name and power', 'Captain Snack: finds the last biscuit', 'The Late One: arrives just as it ends'],
+    ['What {ai}’s pet would say about them', 'Feeds me well, sings badly', 'Too many kisses, not enough ham'],
+    ['The reality show {ai} would definitely win', 'Who Can Sleep Anywhere', 'Extreme Bargain Hunting'],
+    ['{ai} becomes a tour guide. The first stop is', 'The bench where they once dropped a sandwich', 'A very ordinary lamppost, “with history”'],
+    ['{ai} gets a tattoo. It says', 'Mum (Approved)', 'Battery 5%'],
+    ['{ai} has been on hold for six hours. The hold music is', 'A panpipe cover of their own heartbeat', 'One accordion note, held'],
+    ['{ai} is the new face of a cereal. The cereal is called', 'Crunchy Overthinkers', 'Snooze Flakes'],
+    ['{ai} is opening a museum. The main exhibit is', 'Every phone they’ve ever cracked', 'A sock they swear was a pair'],
+    ['{ai}’s ringtone, if it told the truth', 'Ignore me, I’m in the bath', 'Unknown number. Probably Mum.'],
+    ['{ai}’s professional profile headline, written by their cat', 'Professional lap. Open to snacks.', 'Feeds me sometimes. Thinks it’s in charge.'],
+    ['{ai} enters a talent show. The talent is', 'Naming every dog in the street', 'Folding fitted sheets, flawlessly'],
+    ['{ai} writes a self-help book. Chapter one is called', 'Have You Tried a Nap?', 'Snacks Are a Personality'],
+    ['{ai} is put in charge of the office playlist. Track one is', 'Whale noises, extended mix', 'Their own voice notes'],
+    ['What {ai} keeps in the glovebox', 'Emergency crisps', 'Seven pairs of sunglasses, all broken'],
+    ['A warning label that should come with {ai}', 'Contains strong opinions about cheese', 'Do not wake before 10'],
+    ['If {ai} went to Eurovision, the gimmick would be', 'A key change every ten seconds', 'A trampoline and a cape'],
+    ['{ai}’s motto in life', 'Why walk when you can nap?', 'Snacks first, questions later'],
+    ['The real reason {ai} always leaves the party early', 'A date with a hot-water bottle', 'Secretly runs a 6 am choir'],
+    ['A barbecue rule only {ai} would make', 'Vegetables get their own grill', 'The grill master wears a hat. The hat has rules.'],
+    ['The real reason {ai} took up running', 'Something chased them once and they never stopped', 'The kit looked nice in the shop'],
+    ['{ai}’s family group chat is mostly', 'Blurry photos of soup', 'Grandma typing about the weather in capitals'],
+    ['{ai} is secretly a famous painter. Their masterpiece is called', 'Portrait of a Snack', 'Still Life With Laundry'],
+    ['{ai} hosts a cooking show. The signature dish is', 'Toast, three ways', 'Cereal, but warm'],
+    ['{ai} runs for mayor. The campaign promise is', 'A nap break for every citizen', 'Free croissants on every bus']
   ];
   // the final: everyone answers the same prompt; the bots have a pocketful of lines for each
   const FINALS = [
-    ['Tiêu đề báo ngày mai về buổi tụ tập tối nay', 'Nhóm bạn chơi game tới sáng, hàng xóm mất ngủ', 'Một người thắng, cả nhóm cay', 'Cảnh sát tới, ở lại chơi luôn',
-      'Phát hiện nhóm bạn không ai chịu về', 'Chủ nhà mất trắng tủ lạnh', 'Cuộc chiến giành micro kéo dài 4 tiếng', 'Nhóm chat sập vì quá nhiều meme', 'Tìm thấy một chiếc dép, chủ nhân vẫn bí ẩn', 'Hàng xóm gọi cảnh sát, cảnh sát xin vào chơi', 'Kỷ lục: 9 người, 1 nồi lẩu, 0 người rửa chén'],
-    ['Một câu khiến cả phòng im phăng phắc', 'Ai trả tiền hôm nay?', 'Tao có tin vui: tao mua nhà', 'Ủa, ai mở nhóm chat cũ ra đọc vậy?', 'Mai tụi mình đi làm lúc 7 giờ nha',
-      'Tao không thích lẩu', 'Wifi hết rồi', 'Đồ ăn là tao nấu đó', 'Mẹ tao đang tới', 'Tao vừa đọc lại tin nhắn nhóm năm 2018', 'Ủa, ai còn nợ tiền vé tháng trước?'],
-    ['Một câu trong bài hát Tết mới', 'Xuân sang, ví mỏng, lòng càng mỏng', 'Mùng một về nhà, mùng hai trốn nhà', 'Lì xì cho con, con hứa không tiêu', 'Bánh chưng ơi, sao mày nặng ký vậy',
-      'Pháo hoa trên Zoom, cả nhà ôm laptop', 'Năm mới bình an, đừng ai hỏi han', 'Mẹ gửi bánh chưng, hải quan giữ ăn Tết', 'Xuân này con không về, vé đắt quá mẹ ơi', 'Mẹ ơi con béo, đừng chê con nha', 'Câu đối tự lắp, thiếu một chữ như đồ IKEA'],
-    ['Người ngoài hành tinh nghĩ gì khi lần đầu thấy nhóm này', 'Giống loài này giao tiếp bằng meme', 'Họ ăn liên tục, không nghỉ', 'Ai cũng nói, không ai nghe',
-      'Bắt cóc người này về thì phải nuôi ăn tốn lắm', 'Đây là hành tinh của trà sữa', 'Sao họ chụp ảnh đồ ăn trước khi ăn?', 'Mang về nghiên cứu: không, cảm ơn', 'Tụi mình nên quay lại năm sau', 'Tại sao họ cãi nhau 30 phút chỉ để chọn quán?', 'Mỗi người một điện thoại, không ai nhìn nhau'],
-    ['Châm ngôn sống của nhóm này', 'Ăn trước, tính sau', 'Ai rửa chén người đó thắng', 'Chia đều, trừ người gọi tôm hùm', 'Có drama thì gọi, không thì thôi',
-      'Một người kể, chín người sửa', 'Ai đặt bàn người đó trả', 'Nói ít, ăn nhiều', 'Sống chậm, rep chậm hơn', 'Bia hết thì về, bia còn thì ở', 'Cứ vui đi, mai tính'],
-    ['Tin nhắn cuối cùng trước khi điện thoại sập nguồn', 'Tới rồi nè, ra mở cửa', 'Đừng gọi nữa, tao…', 'Chuyển khoản rồi nha, kiểm tra đi', 'Anh yêu em, nhưng đang 1%',
-      'Mai nói tiếp, giờ tao đi', 'Lỡ gửi nhầm cho sếp, xoá giùm tao', 'Đừng nói với mẹ tao', 'Tao thắng rồi, chụp màn hình đi', 'Pin còn đủ cho một câu: ăn gì?', 'Tao để quên chìa khoá trong…'],
-    ['Lời khuyên cho chính bạn mười năm trước', 'Đừng cắt kiểu tóc đó', 'Mua cổ phiếu đi, đừng mua giày', 'Học bơi, sau này cần', 'Thoa kem chống nắng mỗi ngày',
-      'Người đó không đáng đâu', 'Đừng đăng ảnh đó lên Facebook', 'Ngủ sớm đi, sau này hết được ngủ', 'Học tiếng Thụy Điển từ bây giờ', 'Mua áo khoác dày hơn mày nghĩ', 'Đừng nói "lần cuối" với bất cứ thứ gì'],
-    ['Lý do nhóm này nên có show truyền hình riêng', 'Drama nhiều hơn phim Hàn', 'Ai cũng tưởng mình là nhân vật chính', 'Nội dung có sẵn, khỏi viết kịch bản', 'Chi phí ăn uống tự túc',
-      'Mỗi tập là một lần cãi chọn quán', 'Khán giả sẽ thấy mình bình thường', 'Đã quay sẵn 3.000 story', 'Diễn viên không cần trả cát-xê', 'Mỗi tập kết thúc bằng một món nợ', 'Có sẵn nhạc phim: tiếng cãi nhau'],
-    ['Dòng chữ trên bia mộ của bạn', 'Đã từng đúng giờ một lần', 'Ở đây yên tĩnh, cuối cùng', 'Ở đây có wifi không?', 'Đang tải… 99%',
-      'Đã nói rồi mà không ai nghe', 'Nghỉ trưa, chiều quay lại', 'Xin đừng gửi tin nhắn thoại', 'Ở đây không ai hỏi bao giờ lấy vợ', 'Đã trả hết nợ, trừ nợ ngủ', 'Tôi đã nói là ăn ít muối mà'],
-    ['Tên món ăn mới được phát minh tối nay', 'Mì xào bí mật của chủ nhà', 'Lẩu Gì Cũng Được', 'Cơm chiên còn lại của hôm qua', 'Snack trộn tất cả',
-      'Bánh mì kẹp kanelbulle', 'Gà rán sốt "ai làm rơi"', 'Salad lá thơm nhà hàng xóm', 'Phở bò ăn liền phiên bản tuyệt vọng', 'Kimbap xúc xích IKEA', 'Bánh tráng trộn kiểu Bắc Âu'],
-    ['Khẩu hiệu du lịch Thụy Điển viết bởi người Việt', 'Lạnh nhưng có fika', 'Đến mùa hè, nhớ mãi mùa đông', 'Trời sáng 20 tiếng, ngủ không nổi',
-      'Ở đây ai cũng xếp hàng, kể cả chim', 'Lagom cái gì cũng vừa, trừ giá bia', 'Mua nến đi, tháng 12 cần', 'Đất nước của nội thất tự lắp', 'Mặt trời: có, thỉnh thoảng', 'Tháng 7 đẹp lắm, 11 tháng kia thì thôi', 'Lạnh tới mức kem cũng ấm hơn'],
-    ['Điều bạn nói nếu được lên thời sự 30 giây', 'Mẹ ơi con lên TV nè', 'Ai nhặt được ví tôi thì trả lại', 'Tôi không liên quan, tôi chỉ đi ngang', 'Gửi lời chào tới SFI lớp 3B',
-      'Tôi muốn nói với người ấy: trả áo khoác cho tôi', 'Hãy mua bánh bò của nhà tôi', 'Ủa, đang quay thật hả?', 'Cảm ơn mặt trời đã ghé', 'Tôi đang đói, ai mời ăn thì inbox', 'Đừng nói với sếp tôi đang ở đây'],
-    ['Lý do tối nay không ai chịu về sớm', 'Ván cuối, thề là ván cuối', 'Đồ ăn chưa hết', 'Ngoài trời âm 10 độ', 'Ai về trước bị nói xấu',
-      'Tàu cuối đi rồi, coi như ở lại', 'Đang có drama, chưa hết tập', 'Áo khoác bị ai mặc nhầm mất rồi', 'Về nhà cũng chỉ lướt điện thoại', 'Chưa ai dám là người đầu tiên đứng dậy', 'Chủ nhà đã khoá cửa, vô tình thôi'],
-    ['Nếu nhóm này mở quán ăn, tên quán là', 'Quán Gọi Thêm Một Món', 'Lẩu Drama', 'Phở Hôm Nay Ai Trả', 'Cơm Nhà Ai Đó',
-      'Quán Ăn Rồi Tính', 'Bếp Không Ai Rửa Chén', 'Bún Bò Bắc Âu', 'Trà Đá Âm Độ', 'Quán Hết Món Từ Tám Giờ', 'Nhà Hàng Tự Lắp Ráp'],
-    ['Cách chắc ăn nhất để thắng trò chơi này', 'Hối lộ bằng bánh bò', 'Viết bậy, nhưng không quá bậy', 'Gửi chủ nhà một thùng bia', 'Giả vờ khóc lúc bầu',
-      'Viết đúng tên người đang thắng', 'Làm người khác cười trước khi họ bầu', 'Rút điện cái TV', 'Đọc to câu của mình rồi nháy mắt', 'Bầu cho mình bằng điện thoại của người khác', 'Viết câu nào cũng có chữ "mẹ"'],
-    ['Câu nói nổi tiếng của bạn mà chưa ai trích dẫn', 'Mai tao làm', 'Tao nói rồi mà', 'Ăn gì cũng được', 'Năm phút nữa tao tới',
-      'Cái này rẻ mà', 'Lần cuối nha', 'Để tao nghĩ đã', 'Tao không giận, tao chỉ buồn', 'Đi chơi đi, tiền tính sau', 'Tao biết một quán ngon lắm'],
-    ['Một bí mật về người ngồi bên trái bạn', 'Lén ăn hết bịch snack', 'Đang giả vờ hiểu luật', 'Vừa đổi tên wifi nhà mình thành tên crush', 'Có tài khoản Facebook thứ hai',
-      'Chưa từng xem hết một bộ phim', 'Khóc khi xem quảng cáo IKEA', 'Biết hát hết bài Táo Quân', 'Vẫn chưa trả sách thư viện từ 2019', 'Ngủ gật trong phòng họp, ngày nào cũng vậy', 'Lén thêm đường vào cà phê đen'],
-    ['Lời khuyên cho người Việt mới sang Stockholm', 'Mua áo khoác trước, mua tình yêu sau', 'Đừng nói to trên tàu điện', 'Đặt giờ giặt đồ ngay hôm nay',
-      'Xin số chợ Á gần nhất', 'Học chữ "lagom" trước chữ "hej"', 'Đừng hỏi lương đồng nghiệp', 'Mùa hè ngắn lắm, đừng ngủ', 'Mang theo nồi cơm điện, không tin thì thôi', 'Tháng 11 tới tháng 2: đừng nhìn đồng hồ', 'Muốn ăn phở ngon thì phải tự nấu']
+    ['The name of this group’s cabaret act',
+      'The Overthinkers', 'Five Snacks and a Microphone', 'Les Misérables (Mostly Tired)', 'The Late Arrivals', 'Velvet & Crumbs', 'The Sofa Society', 'Applause Optional', 'The Group Chat Live', 'Moustache Optional', 'The Encore Nobody Asked For'],
+    ['A rule this cabaret should introduce from tonight',
+      'Every bad joke costs a round of drinks', 'Tomatoes must be organic', 'The host’s moustache gets a vote', 'Nobody leaves before the encore', 'Phones off, unless it’s Mum', 'Roses are refundable', 'Heckling only in rhyme', 'Whoever laughs first sings next', 'Snacks are served on stage', 'Applause is mandatory, enthusiasm optional'],
+    ['What the host’s moustache does when nobody’s watching',
+      'Goes for a little walk', 'Practises its own stand-up', 'Files a complaint about the cane', 'Twirls itself, smugly', 'Dreams of being a beard', 'Gossips with the curtain', 'Combs the cat', 'Writes poetry, badly', 'Applies for better jobs', 'Sneaks a croissant'],
+    ['The audience shouts for an encore. You perform',
+      'The hokey cokey, solo', 'Your shopping list, dramatically', 'A three-minute bow', 'The same joke, louder', 'A slow clap for yourself', 'The alphabet, backwards and wrong', 'A mime of a man stuck in a lift', 'Your tax return, as an opera', 'A magic trick: you vanish', 'The national anthem of the Republic of Snacks'],
+    ['The opening line of your memoir',
+      'It all began with a sandwich', 'I was born, and frankly it went downhill', 'Nobody believed me about the goose', 'Chapter one: I was late', 'Let me start by blaming my parents', 'It was a dark and slightly drizzly night', 'I regret nothing, except Tuesday', 'First, some context: the cheese', 'They said it couldn’t be done. They were right.', 'My lawyers have asked me to skip this part'],
+    ['The Eurovision entry this room would send',
+      'Six people, one kazoo', 'A ballad about the group chat', 'Interpretive dance with chairs', 'A choir of grandmothers on scooters', 'Wind machine, no song', 'A rap about the washing-up', 'Glitter. Just glitter.', 'A key change that never ends', 'Someone’s cousin on the accordion', 'A love song to a sofa'],
+    ['The world’s most unnecessary invention',
+      'A toaster with a touchscreen', 'Socks with GPS', 'A fork that tells you to slow down', 'Waterproof teabags', 'A doorbell that sings your name', 'Bluetooth spoons', 'A smart umbrella that judges the weather', 'Self-stirring soup', 'An app that reminds you to blink', 'A pillow that applauds'],
+    ['What your fridge would say in its award acceptance speech',
+      'I’d like to thank the midnight snackers', 'It was cold, but I never gave up', 'To the yoghurt at the back: you’re free', 'I’ve seen you at your worst', 'This one’s for the leftovers', 'No, I won’t keep the door open', 'Thank you, ketchup, for always being there', 'Lettuce: I’m sorry. I let you down.', 'Light on, every time, for you', 'Please, stop staring into me'],
+    ['The warning printed on the box of this party game',
+      'May cause friendships to end', 'Do not play with your boss', 'Contains traces of ego', 'Side effects include tomatoes', 'Not suitable for sore losers', 'Keep away from Grandma', 'Results may not be funny', 'Instructions not included, good luck', 'May contain nuts (the players)', 'Do not attempt at a funeral'],
+    ['A museum about tonight would display',
+      'The last crisp, untouched', 'Someone’s dignity, in a glass case', 'The tomato that started it all', 'A rose, slightly bent', 'The losing answer, framed', 'Six empty glasses', 'The host’s spare moustache', 'A map of who sat where', 'A phone at 1% battery', 'A plaque: “Here, someone tried”'],
+    ['The billboard you’d put up in the city centre',
+      'Please return my umbrella', 'Mum, I’m fine', 'Free hugs (not really)', 'Who keeps parking there?', 'Be nice to pigeons', 'Call me back, Susan', 'I still think about that goal', 'The answer is cheese', 'Nap more', 'Sorry about the noise'],
+    ['A fortune teller’s prediction for everyone in this room',
+      'You will all be late tomorrow', 'A goose will change your life', 'Someone here owes someone money', 'One of you will cry at an advert', 'You’ll never find the other sock', 'Great fortune, small flat', 'A tall stranger will take your seat', 'Beware of the group chat', 'Tomorrow: headache', 'Love is near, but it’s busy'],
+    ['The emergency announcement that would empty this room fastest',
+      'The snacks are finished', 'Someone’s mum is outside', 'Karaoke starts in five minutes', 'The WiFi is down', 'We’re doing a group photo', 'The host is going to sing', 'There’s a spider. A big one.', 'Whoever stays does the dishes', 'Free tickets, but only now', 'Someone said “one more game”'],
+    ['A brand-new sauna rule',
+      'Silence, except for sighing', 'No sweating on the poet', 'Whoever pours water must apologise', 'Towels are optional, dignity is not', 'No phones, no shoes, no opinions', 'Every sigh must be returned', 'The person nearest the stove is the king', 'Talk only about the weather', 'Leave when your eyebrows melt', 'Small talk costs a cold plunge'],
+    ['The holiday postcard you’d send from a disastrous trip',
+      'Weather great, luggage elsewhere', 'Hotel lovely, if you like ants', 'Met a goat. We’re engaged.', 'The pool is closed. So is the sea.', 'Lost my passport. Found myself.', 'Sunburnt in shapes', 'They lost the reservation and my will to live', 'The beach was a car park', 'Sending sand, keeping the regrets', 'Home soon, unfortunately'],
+    ['The sequel nobody asked for: the film of your last holiday',
+      'Lost in Departures', 'Sunburn 2: Burn Harder', 'Still at the Airport', 'The Lost Suitcase Returns', 'Fast and Delayed', 'Mission: Find the Beach', 'The Hangry Games', 'Gone With the Sun Cream', 'Return of the Rental Car', 'A Very Long Taxi Queue'],
+    ['A prize for tonight’s worst loser',
+      'A golden tomato', 'A hug from the host', 'First pick of the leftovers', 'A lifetime supply of excuses', 'A slow clap', 'The host’s moustache, for one week', 'Free advice from the winner', 'Front row seat next time', 'A participation sock', 'A rose, out of pity'],
+    ['What you’d whisper to the person who wins tonight',
+      'I know what you did', 'Enjoy it, it won’t last', 'Teach me', 'Rematch, now', 'You owe me a rose', 'Who paid you?', 'I voted for you. Twice.', 'Your secret is safe with me', 'Lucky. Just lucky.', 'We’ll talk about this outside']
   ];
   // when nobody wrote anything (time ran out, a player left) or a bot runs out of lines
-  const FALLBACK = ['Hỏi mẹ tôi đi', 'Câu này để tối về suy nghĩ', 'Bánh mì. Câu trả lời luôn là bánh mì', 'Xin phép không trả lời vì lý do tế nhị',
-    'Như người yêu cũ: không nhắc tới', 'Cái này phải hỏi chị Google', 'Nước mắm, lúc nào cũng là nước mắm', 'Thôi để mai tính',
-    'Tôi chỉ tới đây vì đồ ăn', 'Một ly trà đá và sự im lặng', 'Đang nghĩ… vẫn đang nghĩ', 'Bí mật quốc gia', 'Như mọi khi: mì gói',
-    'Đi vệ sinh xíu, quay lại liền', 'Câu trả lời nằm trong tim bạn', 'Hên xui', 'Để tôi gọi tổng đài hỏi', 'Giống bố tôi: im lặng và gật đầu',
-    'Một con mèo đội nón lá', 'Ráng lên, câu sau tôi trả lời hay', 'Cho tôi xin một quyền trợ giúp'];
+  const FALLBACK = [
+    'Ask my mum', 'I’ll get back to you on that', 'Cheese. The answer is always cheese.', 'No comment, my lawyer is here',
+    'Let me look that up', 'A goose. Somehow, a goose.', 'Same as last time', 'I only came for the snacks',
+    'A cup of tea and silence', 'Still thinking… still thinking…', 'Classified information', 'Toast. It’s always toast.',
+    'Back in five, don’t wait up', 'The answer is in your heart', 'I’ll roll the dice on this one', 'Can I phone a friend?',
+    'Just like Dad: nod and say nothing', 'A pigeon in a tiny hat', 'The next one will be better, promise', 'Can I have a hint?',
+    'My cat wrote this one'
+  ];
 
   function make(E) {
     const DEFAULTS = { writeSec: 90, voteSec: 20 };
@@ -297,8 +443,10 @@
     const opts = s => Object.assign({}, DEFAULTS, s.cgOpts || {});
     const hostOf = s => (s.host && s.claims && s.claims[s.host] ? s.host : (E.seatOrder(s)[0] || null));
     const writeMs = (s, r) => (r === ROUNDS ? Math.round(opts(s).writeSec * 2 / 3) : opts(s).writeSec) * 1000;
-    // the same words, give or take accents, case and punctuation: a "Trùng ý"
-    const norm = t => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/[^a-z0-9]/g, '');
+    // the same words, give or take accents, case and punctuation: a "Jinx". Letters of any script count (Greek, Cyrillic…);
+    // a line with no letters at all (only emoji) is compared as typed
+    const norm = t => { const r = String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\p{L}\p{N}]/gu, '');
+      return r || String(t || '').trim().replace(/\s+/g, ' '); };
     function clean(t) {
       t = String(t == null ? '' : t).replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim();
       return Array.from(t).slice(0, MAXLEN).join('').trim();
@@ -309,14 +457,14 @@
     function start(s) {
       if (s.phase === 'play') return 'Game already running';
       const names = E.seatOrder(s);
-      if (names.length < 3) return 'Cần ít nhất 3 người';
-      if (names.length > 10) return 'Chém Gió dành cho 3–10 người';
+      if (names.length < 3) return 'Zingers needs at least 3 players';
+      if (names.length > 10) return 'Zingers is for 3–10 players';
       s.game = (s.game || 0) + 1;
       s.phase = 'play'; s.winner = null; s.awards = null; s.log = []; s.events = []; s.stats = {};
       s.players = names.map(nm => ({ name: nm, chips: 0, score: 0, alive: true, place: null, hand: [] }));
       s.cg = { round: 0, stage: 'intro', used: [], usedF: [], prompts: [], order: [], cur: 0, voters: [], votes: {}, res: null, beat: null,
         deadline: null, stageAt: 0, hist: [], gain: {}, before: {}, final: null, stats: {}, pairs: {}, winners: [], why: null };
-      log(s, '🎤 Chém Gió · ' + names.length + ' người');
+      log(s, '🎤 Zingers · ' + names.length + ' players');
       toIntro(s, Date.now(), 1);
       return null;
     }
@@ -369,7 +517,7 @@
       g.round = r; g.stage = 'intro'; g.beat = null; g.stageAt = now; g.deadline = now + INTRO_MS; g.gain = {}; g.res = null; g.votes = {}; g.voters = [];
       g.before = {}; s.players.forEach(p => { g.before[p.name] = p.score; });
       if (r < ROUNDS) deal(s); else dealFinal(s);
-      log(s, r < ROUNDS ? '🎤 Vòng ' + r : '👑 Chung kết');
+      log(s, r < ROUNDS ? '🎤 Round ' + r : '👑 Grand Finale');
       ev(s, { type: 'round', round: r });
     }
     function toWrite(s, now) {
@@ -429,7 +577,7 @@
       g.res = { authors, votes: lists, seq, nv, win, sweep, jinx: !!jinx, pts, t, tomatoes: win < 0 ? 0 : Math.min(6, nv[win] - nv[1 - win]) };
       g.hist.push({ round: r, k: g.cur, text: pr.text, a: [0, 1].map(d => ({ name: authors[d], text: pr.ans[side(pr, d)].text, auto: !!pr.ans[side(pr, d)].auto, dice: !!pr.ans[side(pr, d)].dice, votes: nv[d], pts: pts[d] })), win, sweep, jinx: !!jinx, voters: tot });
       g.stage = 'show'; g.beat = null; g.stageAt = now; g.deadline = now + t.end;
-      log(s, jinx ? '🤝 Trùng ý: ' + authors.join(' & ') : win < 0 ? '⚖️ Hoà ' + nv[0] + '–' + nv[1] : (sweep ? '🌪️ Bão Gió! ' : '🌹 ') + authors[win] + ' thắng ' + nv[win] + '–' + nv[1 - win]);
+      log(s, jinx ? '🤝 Jinx: ' + authors.join(' & ') : win < 0 ? '⚖️ Tie ' + nv[0] + '–' + nv[1] : (sweep ? '💐 Bravo! ' : '🌹 ') + authors[win] + ' wins ' + nv[win] + '–' + nv[1 - win]);
       ev(s, { type: 'show', k: g.cur, win, sweep, jinx: !!jinx, nv: nv.slice(), authors: authors.slice(), n: seq.length, seq: seq.map(x => x.d) });
     }
     function afterShow(s, now) {
@@ -465,7 +613,7 @@
       f.res = { seq, t, most };
       g.hist.push({ round: ROUNDS, final: true, text: f.text, a: seq.map(x => ({ name: x.who, text: f.ans[x.who].text, auto: !!f.ans[x.who].auto, dice: !!f.ans[x.who].dice, votes: x.roses, pts: x.pts, top: x.top })) });
       g.stage = 'fshow'; g.beat = null; g.stageAt = now; g.deadline = now + t.end;
-      log(s, '👑 Chung kết: ' + seq.filter(x => x.top).map(x => x.who).join(', ') + ' nhiều hoa nhất');
+      log(s, '👑 Grand Finale: most roses to ' + seq.filter(x => x.top).map(x => x.who).join(', '));
       ev(s, { type: 'fshow', n: seq.length, top: seq.filter(x => x.top).map(x => x.who) });
     }
     function finish(s, why) {
@@ -475,7 +623,7 @@
       ranked.forEach((p, i) => { if (p.score !== last) { place = i + 1; last = p.score; } p.place = place; });
       g.winners = ranked.filter(p => p.place === 1).map(p => p.name);
       s.phase = 'over'; s.winner = g.winners[0] || null;
-      log(s, '🏆 ' + g.winners.join(', ') + ' là Vua Chém Gió');
+      log(s, '🏆 Star of the night: ' + g.winners.join(', '));
       ev(s, { type: 'gameover', winners: g.winners.slice(), why: why || null });
     }
 
@@ -483,21 +631,21 @@
     function act(s, name, msg, now) {
       now = now || Date.now();
       const g = s.cg, p = byName(s, name);
-      if (!g || s.phase !== 'play') return 'Không có ván nào';
-      if (!p || p.gone) return 'Bạn không ở trong ván';
+      if (!g || s.phase !== 'play') return 'No game running';
+      if (!p || p.gone) return 'You are not in this game';
       msg = msg || {};
-      if (msg.type === 'endgame') { if (name !== hostOf(s) && s.players.some(q => q.name === hostOf(s))) return 'Chỉ chủ phòng (' + hostOf(s) + ') mới kết thúc được'; finish(s, 'host'); return null; }
-      if (g.beat) return 'Chờ chút';
+      if (msg.type === 'endgame') { if (name !== hostOf(s) && s.players.some(q => q.name === hostOf(s))) return 'Only the host (' + hostOf(s) + ') can end the game'; finish(s, 'host'); return null; }
+      if (g.beat) return 'One moment';
       if (msg.type === 'answer') {
-        if (g.stage !== 'write') return 'Chưa tới lúc viết';
-        const t = clean(msg.text); if (!t) return 'Viết gì đó đã';
+        if (g.stage !== 'write') return 'Not time to write';
+        const t = clean(msg.text); if (!t) return 'Write something first';
         if (g.round === ROUNDS) {
-          if (g.final.ans[name]) return 'Bạn đã gửi rồi';
+          if (g.final.ans[name]) return 'Already sent';
           g.final.ans[name] = { text: t, auto: false, dice: !!msg.dice };
         } else {
           const pi = msg.p == null ? todo(s, name)[0] : +msg.p, pr = g.prompts[pi];
-          if (!pr || pr.by.indexOf(name) < 0) return 'Câu này không phải của bạn';
-          const k = pr.by.indexOf(name); if (pr.ans[k]) return 'Bạn đã trả lời câu này';
+          if (!pr || pr.by.indexOf(name) < 0) return 'Not your prompt';
+          const k = pr.by.indexOf(name); if (pr.ans[k]) return 'Already answered';
           pr.ans[k] = { text: t, auto: false, dice: !!msg.dice };
         }
         ev(s, { type: 'answered', who: name, left: todo(s, name).length });
@@ -505,27 +653,27 @@
         return null;
       }
       if (msg.type === 'vote') {
-        if (g.stage !== 'vote') return 'Chưa tới lúc bầu';
-        if (g.voters.indexOf(name) < 0) return 'Câu của bạn, ngồi im nha';
-        const d = +msg.pick; if (d !== 0 && d !== 1) return 'Chọn một câu';
+        if (g.stage !== 'vote') return 'Not time to vote';
+        if (g.voters.indexOf(name) < 0) return 'Your answer is on stage: no voting';
+        const d = +msg.pick; if (d !== 0 && d !== 1) return 'Pick an answer';
         const first = !(name in g.votes); g.votes[name] = d;
         if (first) ev(s, { type: 'voted', who: name });
         if (g.voters.every(n => n in g.votes)) beat(s, now, 'vote');
         return null;
       }
       if (msg.type === 'rose') {
-        if (g.stage !== 'fvote') return 'Chưa tới lúc tặng hoa';
-        const f = g.final; if (f.sent.indexOf(name) >= 0) return 'Bạn đã gửi phiếu';
-        const i = +msg.i; if (!(i >= 0 && i < f.order.length)) return 'Không có câu này';
-        if (f.order[i] === name) return 'Không tự tặng hoa cho mình';
+        if (g.stage !== 'fvote') return 'Not time for roses';
+        const f = g.final; if (f.sent.indexOf(name) >= 0) return 'Roses already thrown';
+        const i = +msg.i; if (!(i >= 0 && i < f.order.length)) return 'No such answer';
+        if (f.order[i] === name) return 'No roses for yourself';
         const mine = f.roses[name] || (f.roses[name] = []), j = mine.indexOf(i);
-        if (j >= 0) mine.splice(j, 1); else { if (mine.length >= f.R) return 'Hết hoa rồi'; mine.push(i); }
+        if (j >= 0) mine.splice(j, 1); else { if (mine.length >= f.R) return 'No roses left'; mine.push(i); }
         return null;
       }
       if (msg.type === 'send') {
-        if (g.stage !== 'fvote') return 'Chưa tới lúc gửi';
+        if (g.stage !== 'fvote') return 'Not time to send';
         const f = g.final; if (f.sent.indexOf(name) >= 0) return null;
-        if ((f.roses[name] || []).length < f.R) return 'Tặng hết ' + f.R + ' bông hồng đã';
+        if ((f.roses[name] || []).length < f.R) return 'Throw all ' + f.R + (f.R === 1 ? ' rose' : ' roses') + ' first';
         f.sent.push(name); ev(s, { type: 'sent', who: name });
         if (allSent(s)) beat(s, now, 'fvote');
         return null;
@@ -539,7 +687,7 @@
       if (s.phase !== 'play' || !g || !g.deadline || now < g.deadline) return false;
       if (g.beat) { const then = g.beat.then; g.beat = null; if (then === 'write') afterWrite(s, now); else if (then === 'vote') toShow(s, now, false); else if (then === 'fvote') toFshow(s, now); return true; }
       if (g.stage === 'intro') { toWrite(s, now); return true; }
-      if (g.stage === 'write') { autoFill(s); log(s, '⏰ Hết giờ viết'); afterWrite(s, now); return true; }
+      if (g.stage === 'write') { autoFill(s); log(s, '⏰ Time’s up'); afterWrite(s, now); return true; }
       if (g.stage === 'vote') { toShow(s, now, false); return true; }
       if (g.stage === 'show') { afterShow(s, now); return true; }
       if (g.stage === 'board') { toIntro(s, now, g.round + 1); return true; }
@@ -594,7 +742,7 @@
     function kick(s, name) {
       const g = s.cg, p = byName(s, name);
       if (s.phase !== 'play' || !p || !g || p.gone) return 'Cannot remove';
-      p.gone = true; log(s, '🚪 ' + name + ' rời ván');
+      p.gone = true; log(s, '🚪 ' + name + ' left');
       const now = Date.now();
       if (live(s).length < 2) { finish(s, 'empty'); return null; }
       if (g.beat) return null;

@@ -1,8 +1,14 @@
-/* Chém Gió: a comedy-club stage. Plum velvet, red curtains, marquee gold; the two answers are speech bubbles,
-   cream on the left (or top) and saffron on the right (or bottom). Phone sizes in px, the big screen in vh. */
+/* Zingers: a late-night European cabaret. Plum velvet, red curtains, a spotlight, marquee gold; the two answers are speech
+   bubbles, cream on the left (or top) and gold on the right (or bottom). Phone sizes in px, the big screen in vh.
+   The backdrop and the host are CSS/emoji placeholders until the art lands (ARTON in ui.js, art/zingers/WISHLIST.md). */
 .pk-ph.cg, .cg-tv, .cg-fly, .cg-sentfly, .cg-modal { --cg-cream: #fff4dc; --cg-saff: #ffc94a; --cg-ink: #2a1530; --cg-plum: #2b1236; --cg-gold: #ffd36b; --cg-red: #e2412f; --cg-rose: #ff5c7a; --cg-text: #fff3e6; }
 .pk-ph.cg { display: flex; flex-direction: column; gap: 6px; padding: 6px 6px 0; border-radius: 18px; color: var(--cg-text); position: relative; overflow: hidden;
-  background: linear-gradient(180deg, rgba(30, 10, 38, .55), rgba(20, 6, 26, .82)), url("../../art/zingers/bg-ph.webp?v=1") 50% 42% / 250% auto no-repeat, #24102e; }
+  /* placeholder backdrop: a spotlight from above, red velvet edges, the folds of the back curtain */
+  background: radial-gradient(130% 48% at 50% -4%, rgba(255, 196, 120, .24), transparent 62%),
+    linear-gradient(90deg, rgba(150, 16, 36, .9) 0, rgba(150, 16, 36, 0) 16px, rgba(150, 16, 36, 0) calc(100% - 16px), rgba(150, 16, 36, .9) 100%),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, .2) 0 12px, rgba(255, 255, 255, .025) 12px 24px),
+    linear-gradient(180deg, #3d1238, #1d0822 70%); }
+.pk-ph.cg.artbg { background: linear-gradient(180deg, rgba(30, 10, 38, .55), rgba(20, 6, 26, .82)), url("../../art/zingers/bg-ph.webp?v=1") 50% 42% / 250% auto no-repeat, #24102e; }
 body.pk-on .phone:has(.pk-ph.cg) { padding-bottom: calc(var(--pk-act-h, 96px) + 8px); }
 body.pk-on .pk-ph.cg { height: calc(100dvh - 62px - var(--pk-act-h, 96px) - 8px); min-height: 0; box-sizing: border-box; }
 .pk-ph.cg > * { flex: none; }
@@ -226,7 +232,24 @@ body.cg-typing .cg-wfaces { display: none; }
 .cg-bg { position: absolute; inset: 0; } .cg-bg img { width: 100%; height: 100%; object-fit: cover; }
 .cg-tround { position: absolute; top: 3.2vh; left: 50%; translate: -50% 0; z-index: 3; padding: .7vh 2.4vh; border-radius: 99px; background: rgba(20, 6, 26, .78); border: .25vh solid var(--cg-gold); color: var(--cg-gold); font-size: 2.6vh; font-weight: 900; letter-spacing: .04em; }
 .cg-host { position: absolute; left: 1.5vw; bottom: 0; z-index: 4; width: 26vh; height: 26vh; }
-.cg-host img { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 1vh 1.4vh rgba(0, 0, 0, .55)); }
+.cg-host img, .cg-host .cg-hph { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 1vh 1.4vh rgba(0, 0, 0, .55)); }
+/* the placeholder backdrop on the big screen: two velvet drapes, a gold-fringed valance, a spotlight, the boards */
+.cg-bg.ph { background: radial-gradient(34% 62% at 50% 22%, rgba(255, 200, 130, .3), transparent 72%),
+  linear-gradient(180deg, transparent 84%, #6b3a1c 84%, #3b1d0d),
+  repeating-linear-gradient(90deg, rgba(0, 0, 0, .22) 0 1.6vw, rgba(255, 255, 255, .03) 1.6vw 3.2vw), linear-gradient(180deg, #3a1034, #1a0820); }
+.cg-cur { position: absolute; top: 0; bottom: 0; width: 15vw; background: repeating-linear-gradient(90deg, #7e0c1d 0, #c4192f 1.3vw, #7e0c1d 2.6vw); box-shadow: inset 0 0 4vh rgba(0, 0, 0, .5); }
+.cg-cur.l { left: 0; clip-path: polygon(0 0, 100% 0, 62% 46%, 40% 100%, 0 100%); }
+.cg-cur.r { right: 0; clip-path: polygon(0 0, 100% 0, 100% 100%, 60% 100%, 38% 46%); }
+.cg-val { position: absolute; left: 0; right: 0; top: 0; height: 7vh; background: radial-gradient(circle at 50% 0, #c4192f 70%, transparent 71%) 0 0 / 12vw 13vh repeat-x;
+  border-top: 1.2vh solid #9c1226; filter: drop-shadow(0 .6vh 0 #e8b64a); }
+/* the placeholder host: a top hat over a moustached face (a crown at the end) */
+.cg-hph { display: inline-grid; place-items: center; position: relative; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 50% 60%, rgba(255, 211, 107, .35), transparent 68%); line-height: 1; }
+.cg-hph b { font-size: 3.4em; font-weight: 400; translate: 0 .18em; }
+.cg-hph .cg-hhat { position: absolute; left: 50%; top: 2%; translate: -50% 0; font-style: normal; font-size: 2.3em; rotate: -8deg; }
+.cg-hph.p-crown .cg-hhat { rotate: 6deg; }
+.cg-host .cg-hph { font-size: 5vh; }
+.cg-ihost.cg-hph { font-size: 44px; } .cg-intro.tv .cg-ihost.cg-hph { font-size: 8vh; }
+.cg-ecrown.cg-hph { font-size: 12px; background: none; } .cg-end.tv .cg-ecrown.cg-hph { font-size: 2vh; }
 .cg-hpose, .cg-hbase { position: absolute; inset: 0; } .cg-hpose { animation: cgFade .2s both; } .cg-hbase { animation: cgOut .2s both; }
 .cg-tin { position: absolute; left: 15vw; right: 15vw; top: 10vh; bottom: 6vh; z-index: 2; display: flex; flex-direction: column; gap: 1.6vh; }
 .cg-tin > :first-child { flex: 1 1 auto; min-height: 0; }

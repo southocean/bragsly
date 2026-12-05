@@ -1,4 +1,4 @@
-// node test/zingers-sim.js — Chém Gió engine: prompt assignment, answers, the vote, points (win, Bão Gió, Trùng ý), the final
+// node test/zingers-sim.js — Zingers engine: prompt assignment, answers, the vote, points (win, Bravo, Jinx), the final
 // roses, clocks (canned answers), leaving, bots, and hundreds of bot games that all end
 const E = require('../games/brew/engine.js');
 const G = require('../games/zingers/engine.js')(E);
@@ -16,7 +16,7 @@ const names = s => s.players.map(p => p.name);
 const run = s => G.tick(s, s.cg.deadline);              // let a timed moment run out
 const score = (s, n) => s.players.find(p => p.name === n).score;
 // everyone answers everything with a distinct line
-function writeAll(s, f) { let i = 0; for (const n of names(s)) { let m; while ((m = G.botMove(s, n))) { act(s, n, Object.assign({}, m, { text: f ? f(n, m, i) : n + ' viết câu ' + (i++) })); } } }
+function writeAll(s, f) { let i = 0; for (const n of names(s)) { let m; while ((m = G.botMove(s, n))) { act(s, n, Object.assign({}, m, { text: f ? f(n, m, i) : n + ' writes line ' + (i++) })); } } }
 const cur = s => s.cg.prompts[s.cg.order[s.cg.cur]];
 
 // seats: 3–10
@@ -46,8 +46,8 @@ ok('{ai} names a player at the table who is not answering it');
   const p0 = s.cg.prompts[0], a = p0.by[0], outsider = names(s).find(n => p0.by.indexOf(n) < 0);
   assert(G.act(s, outsider, { type: 'answer', p: 0, text: 'x' }));
   assert(G.act(s, a, { type: 'answer', p: 0, text: '   ' }));
-  act(s, a, { type: 'answer', p: 0, text: '  hai   từ\n' + 'x'.repeat(100) });
-  assert.strictEqual(p0.ans[0].text.length <= G.MAXLEN, true); assert(p0.ans[0].text.startsWith('hai từ x'));
+  act(s, a, { type: 'answer', p: 0, text: '  two   wörds\n' + 'x'.repeat(100) });
+  assert.strictEqual(p0.ans[0].text.length <= G.MAXLEN, true); assert(p0.ans[0].text.startsWith('two wörds x'));
   assert(G.act(s, a, { type: 'answer', p: 0, text: 'again' }));
   assert(G.act(s, a, { type: 'vote', pick: 0 }));
 }
@@ -75,7 +75,7 @@ ok('a beat when the last answer lands; voters are everyone but the two authors; 
   assert.strictEqual(score(s, r.authors[0]), 550); assert.strictEqual(r.tomatoes, 2);
   assert.strictEqual(r.authors[0], pr.by[pr.flip ? 1 : 0]);
 }
-ok('round 1: 100 a vote, +100 the winner, +250 Bão Gió (every vote, 2+ voters)');
+ok('round 1: 100 a vote, +100 the winner, +250 Bravo (every vote, 2+ voters)');
 
 // a split vote: no sweep; a tie: no win bonus, no tomatoes
 { const s = room(5); run(s); writeAll(s); run(s);
@@ -91,18 +91,23 @@ ok('round 1: 100 a vote, +100 the winner, +250 Bão Gió (every vote, 2+ voters)
 { const s = room(4); run(s); writeAll(s); run(s);
   const v = s.cg.voters; act(s, v[0], { type: 'vote', pick: 1 }); act(s, v[0], { type: 'vote', pick: 0 }); assert.strictEqual(s.events.filter(e => e.type === 'voted').length, 1); act(s, v[1], { type: 'vote', pick: 0 }); run(s);
   assert.deepStrictEqual(s.cg.res.nv, [2, 0]); }
-// 3 players: one voter, so a single vote never counts as Bão Gió
+// 3 players: one voter, so a single vote never counts as Bravo
 { const s = room(3); run(s); writeAll(s); run(s); assert.strictEqual(s.cg.voters.length, 1); act(s, s.cg.voters[0], { type: 'vote', pick: 0 }); run(s); assert(!s.cg.res.sweep); assert.deepStrictEqual(s.cg.res.pts, [200, 0]); }
 ok('split votes, ties, a changed vote, and the one-voter table');
 
-// Trùng ý: the same line (accents and case aside) skips the vote, nobody scores
-{ const s = room(4); run(s); writeAll(s, (n, m, i) => { const pr = s.cg.prompts[m.p]; return s.cg.order[0] === m.p ? (pr.by[0] === n ? 'Bánh Mì!' : 'banh mi') : n + ' câu ' + i; });
+// Jinx: the same line (accents and case aside) skips the vote, nobody scores
+{ const s = room(4); run(s); writeAll(s, (n, m, i) => { const pr = s.cg.prompts[m.p]; return s.cg.order[0] === m.p ? (pr.by[0] === n ? 'Café Olé!' : 'cafe ole') : n + ' line ' + i; });
   run(s); assert.strictEqual(s.cg.stage, 'show'); assert(s.cg.res.jinx); assert.deepStrictEqual(s.cg.res.pts, [0, 0]); assert.strictEqual(s.cg.res.t.end, G.JINX_MS); }
-ok('Trùng ý: identical answers skip the vote and score nothing');
+ok('Jinx: identical answers skip the vote and score nothing');
+// any script counts as letters (Greek, Cyrillic), and emoji-only lines are compared as typed: different lines never jinx
+assert.notStrictEqual(G.norm('Καλημέρα'), G.norm('Ευχαριστώ')); assert.strictEqual(G.norm('ΚΑΛΗΜΈΡΑ!'), G.norm('καλημερα'));
+assert.notStrictEqual(G.norm('Привет'), G.norm('Пока'));
+assert.notStrictEqual(G.norm('🐸🐸'), G.norm('🍕')); assert.strictEqual(G.norm(' 🐸 🐸 '), G.norm('🐸 🐸'));
+ok('Jinx compare: Greek and Cyrillic letters count; emoji-only answers compared as typed');
 
 // the clock: unanswered prompts get a canned line marked auto; the vote clock counts the votes in
 { const s = room(5, { writeSec: 60 }); run(s); const t0 = s.cg.deadline; assert.strictEqual(t0 - s.cg.stageAt, 60000);
-  act(s, 'A', Object.assign(G.botMove(s, 'A'), { text: 'chỉ một câu' }));
+  act(s, 'A', Object.assign(G.botMove(s, 'A'), { text: 'just one line' }));
   run(s); assert.strictEqual(s.cg.stage, 'vote');
   const autos = s.cg.prompts.reduce((a, p) => a + p.ans.filter(x => x.auto).length, 0); assert.strictEqual(autos, 9);
   s.cg.prompts.forEach(p => { assert(p.ans.every(Boolean)); assert(p.ans[0].text !== p.ans[1].text); });
@@ -127,7 +132,7 @@ ok('rounds: head-to-heads in turn, the board, round 2 doubles every value, new p
 function toFinal(n) { const s = room(n); for (let r = 0; r < 2; r++) { run(s); writeAll(s); run(s); while (s.cg.stage === 'vote' || s.cg.stage === 'show') { if (s.cg.stage === 'vote') s.cg.voters.forEach(x => act(s, x, G.botMove(s, x))); run(s); } assert.strictEqual(s.cg.stage, 'board'); run(s); } run(s); return s; }
 assert.strictEqual(G.rosesFor(3), 1); assert.strictEqual(G.rosesFor(4), 2); assert.strictEqual(G.rosesFor(5), 3); assert.strictEqual(G.rosesFor(10), 3);
 { const s = toFinal(5); assert.strictEqual(s.cg.stage, 'write'); assert.deepStrictEqual(G.view(s, 'A').mine.map(x => x.p), ['f']);
-  names(s).forEach((n, i) => act(s, n, { type: 'answer', text: 'chung kết ' + n }));
+  names(s).forEach((n, i) => act(s, n, { type: 'answer', text: 'finale ' + n }));
   run(s); assert.strictEqual(s.cg.stage, 'fvote'); const f = s.cg.final; assert.strictEqual(f.R, 3);
   const at = n => f.order.indexOf(n);
   assert(G.act(s, 'A', { type: 'rose', i: at('A') }));
@@ -199,7 +204,7 @@ ok('bot answers come from the prompt\'s own lines and never collide');
     // a game is about 3 + 2 × n head-to-heads long; check the clock time stays sane
     maxMs = Math.max(maxMs, t - s.cg.hist.length);
   }
-  ok(total + ' bot games (3–10 players, timeouts and leavers) all ended; points add up to the results; ' + jinx + ' Trùng ý, ' + sweeps + ' Bão Gió');
+  ok(total + ' bot games (3–10 players, timeouts and leavers) all ended; points add up to the results; ' + jinx + ' jinxes, ' + sweeps + ' bravos');
   for (const n of [3, 5, 8, 10]) {
     const row = []; for (let i = 0; i < n; i++) { const k = n + ':' + i; row.push(Math.round(100 * (wins[k] || 0) / (games[k] || 1)) + '%'); }
     console.log('   seat wins at ' + n + ': ' + row.join(' '));
@@ -231,7 +236,7 @@ ok('🎲 offers your own slot line (never the other author\'s) and the answer is
 // the final reveal never ends on (or crowns) a canned line when a written one ties with it
 { const fin = s => { s.cg.deadline = Date.now(); G.tick(s, Date.now()); };
   const toFvote = () => { const s = room(4); while (s.cg.round < 3 || s.cg.stage !== 'write') { if (s.cg.stage === 'write' || s.cg.stage === 'vote') { for (const n of G.needed(s)) { const m = G.botMove(s, n); if (m) act(s, n, m); } } fin(s); }
-    act(s, 'A', { type: 'answer', text: 'Câu thật của A' }); act(s, 'B', { type: 'answer', text: s.cg.final.bot[0], dice: true }); act(s, 'C', { type: 'answer', text: 'Câu thật của C' });
+    act(s, 'A', { type: 'answer', text: 'A real line from A' }); act(s, 'B', { type: 'answer', text: s.cg.final.bot[0], dice: true }); act(s, 'C', { type: 'answer', text: 'A real line from C' });
     for (let k = 0; k < 6 && s.cg.stage !== 'fvote'; k++) fin(s); assert.strictEqual(s.cg.stage, 'fvote'); assert(s.cg.final.ans.D.auto); return s; };
   for (let k = 0; k < 30; k++) {
     let s = toFvote(); s.cg.final.roses = {}; fin(s); const q = s.cg.final.res.seq;

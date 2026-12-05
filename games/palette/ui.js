@@ -10,14 +10,14 @@
   const K = () => window.Arena;
   const C = () => window.CardTable;
   const B = () => window.Palette;
-  const ART = 'art/palette/', AV = '?v=2';
+  const ART = 'art/palette/', AV = '?v=3';
   // which pictures exist (art/palette/WISHLIST.md lists the rest). A missing one draws a clean placeholder, never old art:
   // a pawn id listed in PAWN_ART uses art/palette/pawn-<id>.webp, any other id is drawn as an SVG hat pawn (pawnSvg).
   const ART_READY = { cover: false, bg: false };
-  const PAWN_ART = { tophat: 1, wizard: 1, bobble: 1 };
+  const PAWN_ART = { beret: 1, bowler: 1, crown: 1, feather: 1, viking: 1, wizard: 1, tophat: 1, cap: 1, bobble: 1, boater: 1, party: 1 };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
   const COLS = 30, ROWS = 16, LW = 9, LH = 6;
-  const HAT = { beret: '#d8322a', bowler: '#2a3f8f', crown: '#e8b420', feather: '#4caf50', viking: '#f08a24', wizard: '#7b3fb0', tophat: '#2a2a2a', party: '#ec6fa0', bobble: '#4aa8e8', boater: '#b07a3a' };
+  const HAT = { beret: '#d8322a', bowler: '#2a3f8f', crown: '#e8b420', feather: '#4caf50', viking: '#f08a24', wizard: '#7b3fb0', tophat: '#2a2a2a', cap: '#1f8f8a', party: '#f2c230', bobble: '#4aa8e8', boater: '#b07a3a' };
   const bm = { guide: false, card: null, ghost: null, lens: null, lensKey: '', word: '', born: {}, seen: 0, render: null, rerender: null, autoT: 0, autoKey: '', scoreT: 0, histOpen: false };
   const born = key => { const t = bm.born[key] || (bm.born[key] = Date.now()); return Date.now() - t; };
   const since = (v, ago) => Date.now() - ((v.receivedAt || Date.now()) - (ago || 0));
@@ -475,8 +475,12 @@
     });
   }
 
+  // one option row of the waiting room (the shell's CardTable.optsRow is gone, so it lives here, like Odd One Out's)
+  function optsRow(v, attr, key, label, list, o) {
+    return '<div class="pk-opt"><span>' + label + '</span>' + list.map(x => '<button class="btn sm' + (String(o[key]) === String(x[0]) ? '' : ' ghost') + '" ' + attr + '="gopts" data-arg="' + key + '|' + x[0] + '">' + x[1] + '</button>').join('') + '</div>';
+  }
   function lobbyOptsHTML(v, attr) {
-    const o = v.bmOpts || {}, R = (k, l, list) => C().optsRow(v, attr, k, l, list, o);
+    const o = Object.assign({ turns: 0, cueSec: 60, guessSec: 45 }, v.bmOpts || {}), R = (k, l, list) => optsRow(v, attr, k, l, list, o);
     return '<div class="pk-opts">' + R('turns', 'Cues each', [[0, 'Auto'], [1, 'Once'], [2, 'Twice']]) + R('cueSec', 'Cue time', [[0, 'Off'], [45, '45s'], [60, '60s'], [90, '90s']]) + R('guessSec', 'Guess time', [[0, 'Off'], [30, '30s'], [45, '45s'], [60, '60s']]) + '</div>';
   }
 

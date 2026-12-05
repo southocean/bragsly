@@ -38,8 +38,8 @@ Brag hook: "Bullseye from a one-word cue".
 ## Theme and art
 - Kept (checked, neutral): the palette mascot with a red beret (think / clue / cheer), pawns `tophat`, `wizard`, `bobble`.
 - Removed (Vietnamese or East-Asian coded): the conical-hat pawn, tiger-hood pawn, hair-bun-with-chopsticks pawn, and the sprout, beret, crown and boater pawns (their sashes carried lotus, blossom, bamboo or cloud motifs); the cover (conical hat, áo dài, Vietnamese faces); both backgrounds (lotus vases, bamboo, rice-field painting).
-- The pawn set is now ten studio hats: beret (red), bowler (navy), crown (gold), feather cap (green), Viking helmet (orange), wizard (purple), top hat (black), party hat (pink), bobble hat (sky), boater (brown).
-- **Placeholders:** pawns without art are drawn as SVG (cream wooden figure, sash and hat in the player's colour). The TV wall and the phone panel are CSS (warm plaster, window light, plank floor). No cover: the lobby card falls back to 🎨, the rules sheet has no picture. Switches: `ART_READY` and `PAWN_ART` in `games/palette/ui.js`. What to draw: `art/palette/WISHLIST.md`.
+- The pawn set is ten studio hats, all with real art (cream peg dolls, sashes with paint dabs): beret (red), bowler (navy), crown (gold), feather cap (green), Viking helmet (orange), wizard (purple), top hat (black), painter's cap (teal), bobble hat (sky), boater (brown). A yellow party-hat pawn exists as a spare (not in rotation: too close to the gold crown).
+- **Placeholders:** any pawn id without art falls back to an SVG hat pawn (`pawnSvg`). The TV wall and phone panel are CSS (warm plaster, window light, plank floor) until `bg.webp` lands. No cover yet: the lobby card falls back to 🎨, the rules sheet has no picture. Switches: `ART_READY` and `PAWN_ART` in `games/palette/ui.js`. What is still to draw: `art/palette/WISHLIST.md`.
 
 ## Harness
 - Sim: `node test/palette-sim.js`.
@@ -47,6 +47,6 @@ Brag hook: "Bullseye from a one-word cue".
 
 ## Open
 - Nam to approve the name "Palette" and the hat set.
-- Real art for the cover, the TV wall and seven pawns (WISHLIST).
+- Real art for the cover and the TV wall (coming).
 - Hear every sound on a real phone (existing library sounds only).
 - The internal ids still say `bm` (CSS classes `bm-…`, data-act `bm-…`, state `s.bm`, `bmOpts`): not visible to players, kept so the shell routing (`PREFIX bm: 'palette'`) and saved rooms keep working.

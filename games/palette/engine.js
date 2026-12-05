@@ -22,7 +22,7 @@
     const DONE_MS = 900;                                   // the last ✓ shows before the reveal (NAM-NGU §5b)
     const DROP_MS = 1400;                                  // the first pawns drop at the start of cue2
     const FRAME_AT = 1500, POP_AT = 2500, HOLD_MS = 2900;  // reveal: pawns drop, the frame drops, points pop, hold
-    const PAWNS = ['beret', 'bowler', 'crown', 'feather', 'viking', 'wizard', 'tophat', 'party', 'bobble', 'boater']; // the studio hats (ui.js draws them)
+    const PAWNS = ['beret', 'bowler', 'crown', 'feather', 'viking', 'wizard', 'tophat', 'cap', 'bobble', 'boater']; // the studio hats (art/palette/pawn-<id>.webp; 'party' is a spare)
     const rnd = n => Math.floor(Math.random() * n);
     const byName = (s, n) => s.players.find(p => p.name === n);
     function log(s, m) { s.log.push(m); if (s.log.length > 60) s.log.shift(); }

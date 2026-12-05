@@ -136,7 +136,7 @@
      whoever blew up; small (a card under the header) on everyone else's phone — enough to see who is out. */
   function boomStage(name, mega) {
     return '<div class="bf-stage' + (mega ? ' mega' : '') + '"><span class="bf-av">' + av(name, 'xl') + '</span><span class="bf-ghost">' + C.frog() + '</span>' +
-      '<img class="bf-burst" src="art/emoji/boom.webp?v=5" alt=""></div>';
+      C.extra('boom', '💥', 'bf-burst') + '</div>';
   }
   function boomFX(name, opts) {
     opts = opts || {};
@@ -404,10 +404,10 @@
   }
   function ghostRulesHTML() {
     return '<div class="ghost-rules"><h4>🐸 Out? You turn into a frog</h4><p>Frog powers, <b>once each</b>. Use them wisely:</p><ul>' +
-      '<li>🔮 <b>Peek</b>: see the top card (only you)</li>' +
-      '<li>🧪 <b>' + L.ghostBomb + '</b>: move a ' + L.bomb + ' to the top of the deck (first frog only)</li>' +
-      '<li>🥄 <b>Stir</b>: shuffle the deck</li>' +
-      '<li>🎁 <b>' + L.ghostGift + '</b>: give a living player an ingredient from the discard pile</li></ul>' +
+      '<li><span class="gr-i">' + C.power('peek') + '</span> <b>Peek</b>: see the top card (only you)</li>' +
+      '<li><span class="gr-i">' + C.power('bomb') + '</span> <b>' + L.ghostBomb + '</b>: move a ' + L.bomb + ' to the top of the deck (first frog only)</li>' +
+      '<li><span class="gr-i">' + C.power('shuffle') + '</span> <b>Stir</b>: shuffle the deck</li>' +
+      '<li><span class="gr-i">' + C.power('gift') + '</span> <b>' + L.ghostGift + '</b>: give a living player an ingredient from the discard pile</li></ul>' +
       '<p class="hint">The first three are secret. The gift is public.</p></div>';
   }
   // Every card, grouped by pack, so newcomers can learn while they wait.
@@ -441,8 +441,7 @@
     return '<div class="cauldron lvl-' + lvl + '" style="--heat:' + Math.min(100, d) + '" aria-hidden="true">' +
       '<div class="cd-steam"><span></span><span></span><span></span></div>' +
       '<div class="cd-bubs">' + bubs + '</div>' +
-      '<div class="cd-pot"><div class="cd-brew"></div></div>' +
-      '<div class="cd-fire"><span></span><span></span><span></span></div></div>';
+      '<div class="cd-pot">' + C.extra('cauldron', '🫕', 'cd-img') + '</div></div>';
   }
   const ordinal = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th');
   // The deck as a stack (top card last). A face-up Big Cauldron shows at its real place, sticking out so everyone sees it;
@@ -562,7 +561,7 @@
   /* Desktop notifications: waiting in a room with the tab in the background, you hear about it when someone joins.
      The browser only asks for permission after a tap, so the waiting room has a button for it. */
   const canNotify = () => typeof Notification !== 'undefined' && window.isSecureContext !== false;
-  const notifyOn = () => canNotify() && Notification.permission === 'granted' && load('notify-joins') !== false;
+  const notifyOn = () => canNotify() && Notification.permission === 'granted' && load('bragsly-notify') !== false;
   function notifyBtn(attr) {
     if (!canNotify() || Notification.permission === 'denied') return '';
     const on = notifyOn();
@@ -570,8 +569,8 @@
   }
   function toggleNotify(then) {
     if (!canNotify()) return;
-    if (Notification.permission === 'granted') { store('notify-joins', !notifyOn()); then(); return; }
-    Notification.requestPermission().then(p => { if (p === 'granted') { store('notify-joins', true); try { new Notification(BRAND, { body: 'You will hear when someone joins your room.', tag: 'ba-join' }); } catch (e) { /* ignore */ } } then(); });
+    if (Notification.permission === 'granted') { store('bragsly-notify', !notifyOn()); then(); return; }
+    Notification.requestPermission().then(p => { if (p === 'granted') { store('bragsly-notify', true); try { new Notification(BRAND, { body: 'You will hear when someone joins your room.', tag: 'ba-join' }); } catch (e) { /* ignore */ } } then(); });
   }
   function notifyJoins(prev, v, room) {
     if (!prev || !v || v.phase !== 'lobby' || prev.room !== v.room || !notifyOn() || !document.hidden) return;
@@ -617,6 +616,45 @@
   // the 3 s countdown to a new game, over whatever screen this device shows
   const startCountdown = (v, rcv) => v && v.startIn != null ? '<div class="start-cd"><span>New game</span><b class="secs" data-end="' + (rcv + v.startIn) + '">' + Math.max(1, Math.ceil(v.startIn / 1000)) + 's</b></div>' : '';
   window.Arena = { BRAND, profile, backBtn, icon, av, esc, sfx, score, clip, preloadClip, toast, tbar, ring, paint, colorOf, XSVG };
+  /* Table effects the game modules call through window.CardTable (each guards for it): confetti, a card slam, a shake. */
+  const calmMotion = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function fxShake(level, onMe) {
+    level = Math.max(1, Math.min(3, level || 1));
+    const el = document.querySelector('main, section');
+    if (el && !calmMotion()) {
+      const a = [0, 4, 8, 14][level], n = [0, 6, 8, 12][level], k = [];
+      for (let i = 0; i <= n; i++) { const f = 1 - i / n, x = (i % 2 ? 1 : -1) * a * f, y = ((i * 7) % 3 - 1) * a * 0.5 * f; k.push({ transform: 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px)' }); }
+      el.animate(k, { duration: [0, 320, 460, 720][level], easing: 'ease-out' });
+    }
+    if (onMe || level >= 3) {
+      const d = document.createElement('div'); d.className = 'ct-hit' + (onMe ? ' me' : ''); document.body.appendChild(d);
+      d.animate([{ opacity: 0 }, { opacity: level >= 2 ? 1 : 0.6, offset: 0.15 }, { opacity: 0 }], { duration: 500 + level * 150, easing: 'ease-out' }).onfinish = () => d.remove();
+    }
+  }
+  function fxSlam(sel, level) {
+    const host = typeof sel === 'string' ? document.querySelector(sel) : sel; if (!host || !host.animate) return;
+    const r = host.getBoundingClientRect(); if (!r.width) return;
+    host.animate([{ scale: 1 + 0.08 * level }, { scale: 1 }], { duration: 260, easing: 'cubic-bezier(.3,1.6,.5,1)' });
+    if (level < 2) return;
+    const d = document.createElement('div'); d.className = 'ct-shock';
+    Object.assign(d.style, { left: (r.left + r.width / 2) + 'px', top: (r.top + r.height / 2) + 'px' });
+    document.body.appendChild(d);
+    d.animate([{ transform: 'translate(-50%,-50%) scale(.4)', opacity: 0.9 }, { transform: 'translate(-50%,-50%) scale(' + (1.6 + level * 0.6) + ')', opacity: 0 }], { duration: 520, easing: 'ease-out' }).onfinish = () => d.remove();
+  }
+  function fxConfetti(n) {
+    if (calmMotion()) return;
+    const box = document.createElement('div'); box.className = 'ct-confetti';
+    const cols = ['#f2c14e', '#e85d75', '#7bd389', '#6ec8ff', '#fff8e7', '#9b7bff'];
+    for (let i = 0; i < (n || 90); i++) {
+      const p = document.createElement('i');
+      p.style.left = (Math.random() * 100) + '%'; p.style.background = cols[i % cols.length];
+      p.style.animationDelay = (Math.random() * 0.6) + 's'; p.style.animationDuration = (1.8 + Math.random() * 1.6) + 's';
+      p.style.setProperty('--dx', ((Math.random() - 0.5) * 160).toFixed(0) + 'px'); p.style.setProperty('--r', (Math.random() * 720 - 360).toFixed(0) + 'deg');
+      box.appendChild(p);
+    }
+    document.body.appendChild(box); setTimeout(() => box.remove(), 4200);
+  }
+  window.CardTable = window.CardTable || { confetti: fxConfetti, slam: fxSlam, shake: fxShake };
 
   /* =====================================================================
      LANDING
@@ -627,10 +665,10 @@
     document.body.className = 'landing arena-body';
     const lastRoom = load('bragsly-room');
     const last = lastRoom && typeof lastRoom === 'object' && Date.now() - lastRoom.t < 3 * 3600 * 1000 ? lastRoom.code : '';
-    // Covers: each game's art/<id>/cover.webp; Boom Brew's is a drawn placeholder until its painted cover lands.
-    const cover = k => k === 'brew'
-      ? '<div class="gc-art bb-cover" aria-hidden="true"><span class="bbc-pot"><i>🧪</i></span><span class="bbc-frog">🐸</span></div>'
-      : '<div class="gc-art cover-' + k + '"><img src="art/' + k + '/cover.webp?v=1" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'gc-emoji\',textContent:\'' + GAMES[k].icon + '\'}))"></div>';
+    // Covers: each game's art/<id>/cover.webp (16:9); a missing one falls back to the game's emoji.
+    const COVER_V = { brew: 2 };
+    const cover = k =>
+      '<div class="gc-art cover-' + k + '"><img src="art/' + k + '/cover.webp?v=' + (COVER_V[k] || 1) + '" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'gc-emoji\',textContent:\'' + GAMES[k].icon + '\'}))"></div>';
     const gameCard = k => { const g = GAMES[k]; return '<article class="gcard">' + cover(k) + '<div class="gc-body"><h3>' + g.icon + ' ' + g.name + '</h3>' +
       '<p class="gc-meta">' + g.players + ' players · ' + g.modes + '</p><p>' + g.desc + '</p>' +
       '<div class="gc-btns"><button class="btn" data-land="create" data-game="' + k + '">' + icon('play') + ' Play</button>' +
@@ -1703,8 +1741,8 @@
           const wait = g.waitTurn ? 'Next one next turn' : !calm ? 'Wait for the table' : '';
           gh = '<div class="ghost-box"><h3>🐸 Your frog powers</h3>' + (intro && !g.used ? '<p class="hint">Once each — use them wisely.</p>' : '') +
             (wait ? '<p class="hint gp-wait">' + icon('timer') + ' ' + wait + '</p>' : '') +
-            '<div class="gp-grid">' + btn('peek', '🔮', 'Peek', 'see the top card', 1) + btn('bomb', '🧪', L.ghostBomb, 'a ' + L.bomb + ' to the top', 1) +
-            btn('shuffle', '🥄', 'Stir', 'shuffle the deck', 1) + btn('gift', '🎁', L.ghostGift, g.foods ? 'gift an ingredient' : 'no ingredients in the discard yet') + '</div></div>';
+            '<div class="gp-grid">' + btn('peek', C.power('peek'), 'Peek', 'see the top card', 1) + btn('bomb', C.power('bomb'), L.ghostBomb, 'a ' + L.bomb + ' to the top', 1) +
+            btn('shuffle', C.power('shuffle'), 'Stir', 'shuffle the deck', 1) + btn('gift', C.power('gift'), L.ghostGift, g.foods ? 'gift an ingredient' : 'no ingredients in the discard yet') + '</div></div>';
         }
         // the big intro (frog, title, where you finished) shows once, for a few seconds; then the powers move up
         const gk = v.game + ':' + me;

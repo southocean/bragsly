@@ -68,8 +68,12 @@
 
   /* Painted art: list a key here once art/brewcards/new/<key>.webp exists (card keys, plus 'back' and 'frog').
      Everything not listed gets the placeholder face. The wishlist is art/brewcards/WISHLIST.md. */
-  const NEW_ART = [];
-  const V = '?v=1';
+  const NEW_ART = ['bomb', 'defuse', 'nope', 'attack', 'skip', 'favor', 'shuffle', 'future', 'toad', 'mandrake', 'batwing', 'garlic', 'cheese',
+    'mega', 'reverse', 'bottom', 'pepper', 'alter', 'targeted', 'charm', 'superskip', 'future5', 'alter5', 'swap', 'garbage', 'catomic', 'mark', 'blind',
+    'back', 'frog',
+    // not cards: frog powers (frogpeek, frogtrap, frogstir, gift), the TV's boom meter (cauldron) and the boom effect (boom)
+    'frogpeek', 'frogtrap', 'frogstir', 'gift', 'cauldron', 'boom'];
+  const V = '?v=2';
   const has = t => NEW_ART.indexOf(t) >= 0;
   const img = t => '<img class="art-img" src="art/brewcards/new/' + t + '.webp' + V + '" alt="" draggable="false" loading="lazy">';
   const ph = (emo, color) => '<span class="bb-ph" style="--fc:' + color + '"><span class="bb-glass"><i>' + emo + '</i></span></span>';
@@ -80,6 +84,10 @@
   }
   // The frog a player turns into (their "you're out" screen and the boom effect).
   const frog = () => has('frog') ? img('frog') : '<span class="bb-frog" aria-hidden="true">🐸</span>';
+  // Other painted pieces (frog powers, cauldron, boom burst), each with an emoji stand-in if its picture is missing.
+  const extra = (k, emo, cls) => has(k) ? '<img class="art-img ' + (cls || '') + '" src="art/brewcards/new/' + k + '.webp' + V + '" alt="" draggable="false">' : '<span class="bb-emo ' + (cls || '') + '" aria-hidden="true">' + emo + '</span>';
+  const POWER_ART = { peek: ['frogpeek', '🔮'], bomb: ['frogtrap', '🧪'], shuffle: ['frogstir', '🥄'], gift: ['gift', '🎁'] };
+  const power = k => extra(POWER_ART[k][0], POWER_ART[k][1], 'pw-img');
 
   /* opts: id, sel, cls, noDesc, style, attrs */
   function card(t, opts) {
@@ -114,5 +122,5 @@
       COMBOS.map(t => DEFS[t].name).join(' · '), 'Pair = steal a card. Three = name the card you want. 5 different = take one from the discard pile.', FAM.ingredient);
   }
 
-  window.Cards = { DEFS, FAM, ORDER, BASE_ORDER, EXP_ORDER, BUA_ORDER, COMBOS, NEW_ART, inGame, art, img, frog, card, back, reference };
+  window.Cards = { DEFS, FAM, ORDER, BASE_ORDER, EXP_ORDER, BUA_ORDER, COMBOS, NEW_ART, inGame, art, img, frog, extra, power, card, back, reference };
 })();

@@ -1319,11 +1319,9 @@ h4 small { color: var(--muted); font-weight: 600; font-size: .75em; margin-left:
 .ar-logo { display: flex; align-items: center; gap: 10px; }
 .ar-logo b { display: block; font: 800 1.45em/1 'Baloo 2', sans-serif; color: var(--gold); letter-spacing: .01em; }
 .ar-logo small { display: block; color: var(--muted); font-weight: 700; font-size: .85em; }
-.ar-bubs { position: relative; width: 44px; height: 40px; flex: none; }
-.ar-bubs i { position: absolute; border-radius: 50%; background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, .95) 0 8%, rgba(255, 248, 231, .35) 9% 30%, rgba(242, 193, 78, .25) 60%, rgba(242, 193, 78, .65)); box-shadow: inset 0 0 0 1.5px rgba(242, 193, 78, .8); animation: bubBob 3.2s ease-in-out infinite; }
-.ar-bubs i:nth-child(1) { width: 26px; height: 26px; left: 0; top: 10px; }
-.ar-bubs i:nth-child(2) { width: 18px; height: 18px; left: 22px; top: 0; animation-delay: -.8s; }
-.ar-bubs i:nth-child(3) { width: 13px; height: 13px; left: 30px; top: 24px; animation-delay: -1.6s; }
+/* the Bragsly mark: a gold speech bubble with a star (bragging = talking up your win) */
+.ar-bubs { position: relative; width: 40px; height: 36px; flex: none; display: grid; place-items: center; border-radius: 50% 50% 50% 12%; background: linear-gradient(160deg, #ffd977, #e8a93a); box-shadow: inset 0 -3px 0 rgba(0,0,0,.15), 0 2px 8px rgba(232,169,58,.35); }
+.ar-bubs b { font-size: 20px; line-height: 1; color: #2a1f3d; transform: translateY(-1px); }
 @keyframes bubBob { 50% { transform: translateY(-3px) scale(1.04); } }
 .ar-top nav { display: flex; gap: 8px; }
 .ar-hero { text-align: center; padding: 14px 4px 6px; }

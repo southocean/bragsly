@@ -534,7 +534,7 @@
   const prefixOf = p => { const m = MODS(); const k = Object.keys(m).find(g => m[g] && m[g].prefix === p); return k || PREFIX_BASE[p] || null; };
   /* Top left of every room screen: the Bragsly mark, a link back to the landing. In the waiting room it says the brand;
      during a game, the game's name. Mid-game the first tap only warns, the second leaves (a stray tap never drops you out). */
-  const BUBS = '<span class="ar-bubs mini" aria-hidden="true"><i></i><i></i><i></i></span>';
+  const BUBS = '<span class="ar-bubs mini" aria-hidden="true"><b>★</b></span>';
   const brandHTML = (v, tv) => {
     const inGame = v && v.phase !== 'lobby' && v.gameId && GAMES[v.gameId], g = inGame ? GAMES[v.gameId] : null;
     return '<a class="brand-link" href="' + baseUrl() + '" data-home' + (v && v.phase === 'play' ? ' data-guard="1"' : '') + ' title="' + BRAND + ': all games">' + BUBS +
@@ -687,7 +687,7 @@
     };
     $app.innerHTML = paint(
       '<div class="arena">' +
-      '<header class="ar-top"><div class="ar-logo"><span class="ar-bubs" aria-hidden="true"><i></i><i></i><i></i></span><span><b>' + BRAND + '</b></span></div>' +
+      '<header class="ar-top"><div class="ar-logo"><span class="ar-bubs" aria-hidden="true"><b>★</b></span><span><b>' + BRAND + '</b></span></div>' +
       '<nav><button class="btn sm" data-land="create">' + icon('play') + ' Create room</button></nav></header>' +
       '<section class="ar-hero"><h1>Game night, <span>one link.</span></h1><p>Pick a game, make a room, everyone joins with their phone. Got a TV or laptop? Make it the big screen.</p>' +
       '<form id="joinf" class="entry-join ar-join"><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="CODE" aria-label="Room code" value="' + esc(last || '') + '"><button class="btn">' + icon('join') + ' Join room</button></form></section>' +
@@ -1678,7 +1678,7 @@
         h += (view.host === me
           ? '<button class="btn big" data-act="start"' + (view.claims.length < 2 ? ' disabled' : '') + '>' + icon('play') + ' Start game</button>'
           : '<p class="waiting-host">' + icon('timer') + ' Waiting for ' + icon('crown') + ' <b>' + esc(view.host || '?') + '</b> to start…</p>') +
-          '<button class="btn ghost" data-act="release">Not me — pick again</button>';
+          '<button class="btn ghost" data-act="release">Not me · pick again</button>';
       }
       if (modOf(view)) {
         h += '<h3 class="sec">Table settings</h3>' + modOf(view).lobbyOptsHTML(view, 'data-act') + seatsHTML(view, 'data-act');

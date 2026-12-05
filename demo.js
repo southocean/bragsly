@@ -1,4 +1,4 @@
-/* Pháo Nổ — the DEMO room (cheat room for testing). Room code DEMO never touches the server: the whole room runs in
+/* Bragsly: the DEMO room (cheat room for testing). Room code DEMO never touches the server: the whole room runs in
    this browser, with bots in the empty seats and a cheat menu on the phone (☰ → Cheats).
    Open ?room=DEMO in one tab and ?host&code=DEMO in another tab of the same browser: the first tab holds the room and
    the others plug into it through a BroadcastChannel, so phone + big screen can be tested side by side. */
@@ -6,15 +6,15 @@
   'use strict';
   const E = root.Engine, G = root.Games;
   if (!E || !G) return;
-  // Bots are 3 random people from the club, never the name this phone plays as (so you can always sit as yourself).
-  const POOL = window.Engine.NAMES; // the edition's seats (friends in VN)
-  const myName = () => { try { const p = JSON.parse(localStorage.getItem('brew-me')) || {}; return String(p.name || '').toLowerCase(); } catch (e) { return ''; } };
+  // Bots get 3 random names from the engine's list, never the name this phone plays as (so you can always sit as yourself).
+  const POOL = window.Engine.NAMES;
+  const myName = () => { try { const p = JSON.parse(localStorage.getItem('bragsly-me')) || {}; return String(p.name || '').toLowerCase(); } catch (e) { return ''; } };
   const shuffled = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const BOTS = shuffled(POOL.filter(n => n.toLowerCase() !== myName())).slice(0, 3);
   const isBot = (S, n) => /^bot\d+$/.test(S.claims[n] || '');
   const freeBotName = S => { const me = myName(), taken = Object.keys(S.claims).map(n => n.toLowerCase()); return shuffled(POOL).find(n => n.toLowerCase() !== me && taken.indexOf(n.toLowerCase()) < 0); };
   const SPEED = { fast: 450, normal: 1500, slow: 3500 }; // how long a bot "thinks" before each move
-  const ch = 'BroadcastChannel' in root ? new BroadcastChannel('brew-demo-v1') : null;
+  const ch = 'BroadcastChannel' in root ? new BroadcastChannel('bragsly-demo-v1') : null;
   const rnd = n => Math.floor(Math.random() * n);
   let room = null;          // only in the tab that holds the room
   const local = new Map();  // sockets of this tab: id -> { role, cid, deliver }
@@ -31,9 +31,7 @@
   const humans = r => online(r);
   const botNames = r => {
     if (r.S.phase !== 'play') return [];
-    const b = r.S.players.filter(p => (p.alive || G.id(r.S) === 'masoi') && humans(r).indexOf(p.name) < 0).map(p => p.name);
-    if (G.id(r.S) === 'masoi' && r.S.ms && humans(r).indexOf(r.S.ms.narrator) < 0) b.push(r.S.ms.narrator); // a bot narrator runs the script
-    return b;
+    return r.S.players.filter(p => p.alive && humans(r).indexOf(p.name) < 0).map(p => p.name);
   };
   const nextId = S => { let m = S.nid || 1; [S.deck, S.discard].concat(S.players.map(p => p.hand)).forEach(a => a.forEach(c => { if (c.id >= m) m = c.id + 1; })); S.nid = m + 1; return m; };
   const P = (S, n) => S.players.find(p => p.name === n);
@@ -57,7 +55,7 @@
   // Bots: a little livelier than the server's away-bot (which only draws), so there is something to watch.
   function botTurn(r, n) {
     const S = r.S, p = P(S, n), now = Date.now();
-    if (G.id(S) !== 'brew') { const m = G.botMove(S, n); if (m && G.act(S, n, m, now)) G.act(S, n, { type: 'fold' }, now); return true; }
+    if (G.id(S) !== 'brew') { const m = G.botMove(S, n); if (m) G.act(S, n, m, now); return true; }
     const key = S.turnNo + ':' + n, plays = r.botPlays[key] || 0;
     if (!S.prompt && plays < 2 && Math.random() < 0.55) {
       r.botPlays[key] = plays + 1;
@@ -80,7 +78,7 @@
     let changed = G.tick(S, now);
     if (S.phase === 'play' && !r.paused) {
       const bots = botNames(r);
-      // a bot with a Đéo! sometimes answers a play (never its own)
+      // a bot with a Not Today sometimes answers a play (never its own)
       const pd = G.id(S) === 'brew' && S.pending;
       if (pd && pd.deadline - now > 900) {
         bots.forEach(n => {
@@ -132,21 +130,6 @@
         if (online(r).indexOf(arg) >= 0) return arg + ' is someone else';
         return E.claim(S, cid, arg, true);
       }
-      case 'pkhand': { // deal me a chosen starting hand (swapped with the deck so nothing is duplicated)
-        if (!me || !S.pk || !me.hole.length) return 'Wait for the next hand';
-        const want = { AA: ['As', 'Ah'], KK: ['Ks', 'Kd'], AKs: ['Ah', 'Kh'], '72': ['7c', '2d'] }[arg];
-        if (!want) return 'Pick a hand';
-        want.forEach((c, i) => {
-          const holder = S.players.find(q => q !== me && q.hole.indexOf(c) >= 0), di = S.pk.deck.indexOf(c), bi = S.pk.board.indexOf(c), old = me.hole[i];
-          if (old === c) return;
-          if (holder) holder.hole[holder.hole.indexOf(c)] = old; else if (di >= 0) S.pk.deck[di] = old; else if (bi >= 0) S.pk.board[bi] = old;
-          if (me.hole.indexOf(c) >= 0) me.hole[me.hole.indexOf(c)] = old;
-          me.hole[i] = c;
-        });
-        return null;
-      }
-      case 'pkchips': if (!me) return 'You are not in the game'; me.chips += 1000; return null;
-      case 'pkpeek': if (!S.pk) return 'No hand running'; S.pk.reveal = !S.pk.reveal; S.players.forEach(q => { if (q.hole.length && S.pk.board.length >= 0) q.shown = null; }); return null;
       case 'speed': if (SPEED[arg]) r.speed = arg; return null;
       case 'pause': r.paused = !r.paused; return null;
       case 'reset': { clearInterval(r.timer); const n = makeRoom(); n.socks = r.socks; room = n; Object.assign(r, { dead: true }); return null; }
@@ -171,7 +154,6 @@
         case 'start': err = G.start(S); break;
         case 'again': err = G.again(S); break;
         case 'game': err = G.setGame(S, a); break;
-        case 'pkopts': err = G.setPokerOpts(S, a); break;
         case 'gopts': err = G.setOpts(S, a); break;
         case 'host': if (S.claims[a]) S.host = a; break;
         case 'free': if (S.phase === 'lobby') delete S.claims[a]; break;
@@ -251,5 +233,5 @@
       close() { local.delete(id); if (room) room.socks.delete(id); else if (ch) ch.postMessage({ kind: 'close', id }); }
     };
   }
-  root.PhaoDemo = { link, BOTS };
+  root.BragslyDemo = { link, BOTS };
 })(this);

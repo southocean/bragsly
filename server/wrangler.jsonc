@@ -1,10 +1,24 @@
 {
+  // Bragsly: one Worker serves the site (static files from ../dist, built by `node tools/build.mjs`) and the rooms.
   "name": "bragsly",
   "main": "src/index.js",
   "compatibility_date": "2026-11-01",
   "observability": { "enabled": true },
-  "durable_objects": {
-    "bindings": [{ "name": "ROOMS", "class_name": "Room" }, { "name": "CLUB", "class_name": "Club" }]
+  "assets": {
+    "directory": "../dist",
+    "binding": "ASSETS",
+    // unknown paths get index.html (the app reads ?room= / ?host from the query string)
+    "not_found_handling": "single-page-application",
+    // rooms (WebSocket) and the API always reach the Worker, never a static file
+    "run_worker_first": ["/room/*", "/api/*"]
   },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }, { "tag": "v2", "new_sqlite_classes": ["Club"] }]
+  "durable_objects": {
+    "bindings": [{ "name": "ROOMS", "class_name": "Room" }]
+  },
+  // Append-only. v2 added the friends' Club; v3 removes it (Bragsly has no club; accounts come with M3).
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["Room"] },
+    { "tag": "v2", "new_sqlite_classes": ["Club"] },
+    { "tag": "v3", "deleted_classes": ["Club"] }
+  ]
 }

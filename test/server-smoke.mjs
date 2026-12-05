@@ -20,7 +20,7 @@ function client(role, cid) {
 const assert = (ok, msg) => { if (!ok) { console.error('FAIL:', msg); process.exit(1); } console.log('ok -', msg); };
 
 const tv = client('tv', 'tv');
-const ps = ['Huy', 'Nam', 'Mit'].map((n, i) => Object.assign(client('player', 'smoke' + i), { name: n }));
+const ps = ['Emma', 'Lukas', 'Sofia'].map((n, i) => Object.assign(client('player', 'smoke' + i), { name: n }));
 await Promise.all([tv.ready, ...ps.map(p => p.ready)]);
 await wait(300);
 assert(tv.view && tv.view.room === code && tv.view.phase === 'lobby', 'TV sees an empty lobby for room ' + code);
@@ -30,7 +30,7 @@ await wait(400);
 assert(tv.view.claims.length === 3, 'three names claimed');
 assert(tv.view.online.length === 3, 'three players shown online');
 
-ps[1].send({ type: 'claim', name: 'Huy' });
+ps[1].send({ type: 'claim', name: 'Emma' });
 await wait(300);
 assert(ps[1].errors.some(e => /taken/.test(e)), 'cannot steal a name someone online holds');
 
@@ -51,13 +51,13 @@ turn.send({ type: 'draw' });
 await wait(400);
 assert(tv.view.deckCount === before - 1, turn.name + ' drew a card (deck ' + before + ' → ' + tv.view.deckCount + ')');
 
-// A one-card action opens the 4-second Không! window; the server's alarm must resolve it on its own.
+// A one-card action opens the 4-second Not Today window; the server's alarm must resolve it on its own.
 const actor = ps.find(p => p.name === tv.view.turn);
 const act = actor.view.hand.find(c => ['skip', 'shuffle', 'future'].includes(c.t));
 if (act && !tv.view.prompt) {
   actor.send({ type: 'play', ids: [act.id] });
   await wait(400);
-  assert(!!tv.view.pending, actor.name + ' played ' + act.t + ' — Không! window open');
+  assert(!!tv.view.pending, actor.name + ' played ' + act.t + ' — Not Today window open');
   await wait(4600);
   assert(!tv.view.pending, 'the server resolved the window by itself after 4 s');
 } else console.log('skip - no single action card in hand this run');

@@ -394,9 +394,12 @@ svg.bm-pimg { overflow: visible; }
 
 /* ---------- Nam Int pass 1 ---------- */
 /* the bullseye: the pawn on the answer stands on top of the answer square, full colour, gold-ringed */
-.bm-pawn.bull { z-index: 8; opacity: 1; }
-.bm-pawn.bull .bm-foot { background: rgba(255, 201, 74, .7); box-shadow: 0 0 0 2.5px #ffc94a, 0 0 10px 3px rgba(255, 201, 74, .85); }
-.bm-pawn.bull .bm-pimg { filter: drop-shadow(0 0 2px #ffc94a) drop-shadow(0 0 4px #ffc94a) drop-shadow(0 1px 1px rgba(0, 0, 0, .5)); }
+/* pass 2: the ring and glow start at that pawn's own pop (--fd), never before the frame lands; the owner's pawn stands in front */
+.bm-pawn.bull { opacity: 1; --bz: 8; animation: bmBull .3s ease-out both; animation-delay: var(--fd, 0ms); }
+.bm-pawn.bull.me { --bz: 9; }
+.bm-pawn.bull .bm-foot { animation: bmBullFoot .3s ease-out both; animation-delay: var(--fd, 0ms); }
+@keyframes bmBull { from { z-index: 2; filter: none; } to { z-index: var(--bz); filter: drop-shadow(0 0 2px #ffc94a) drop-shadow(0 0 4px #ffc94a); } }
+@keyframes bmBullFoot { from { } to { background: rgba(255, 201, 74, .7); box-shadow: 0 0 0 2.5px #ffc94a, 0 0 10px 3px rgba(255, 201, 74, .85); } }
 /* the ghost doll stands on the picked square (see-through, so it never reads as a placed pawn), base on the square's lower half */
 .bm-gdoll { right: auto; top: auto; left: 50%; bottom: 30%; width: 84%; height: 84%; translate: -50% 0; opacity: .7; }
 /* the lens column and row labels stay readable above tall hats */
@@ -407,7 +410,8 @@ svg.bm-pimg { overflow: visible; }
 .bm-seats:is(.n8, .n9, .n10):not(.tv) small { font-size: 9px; letter-spacing: -.03em; }
 .bm-top .pk-guide-btn.bm-qbtn { width: 32px; height: 32px; padding: 0; border-radius: 50%; font-size: 16px; display: grid; place-items: center; }
 /* end: unfolded rounds take the room of the art and the ranking ("Show less" brings them back) */
-.bm-end.open:not(.tv) .bm-eart, .bm-end.open:not(.tv) .bm-rank { display: none; }
+.bm-end.open:not(.tv) .bm-rank > li:nth-child(n+4) { display: none; }
+.bm-end.open.tight:not(.tv) .bm-eart, .bm-end.open.tight:not(.tv) .bm-rank { display: none; }
 .bm-ehist .bm-hwho { font-weight: 700; color: var(--bm-paper); margin: 0 .4vw 0 .2vw; font-size: .9em; }
 /* rules: a small scene, then the scoring diagram, then the text (left-aligned, clear of the scrollbar) */
 .bm-rules { text-align: left; padding-right: 12px; }
@@ -424,3 +428,14 @@ svg.bm-pimg { overflow: visible; }
 /* the end with room to spare and no mini board: the rounds list takes the rest, rows spread out (no empty band) */
 .bm-end.fill:not(.tv) .bm-ehist { flex: 1 1 auto; }
 .bm-end.fill:not(.tv) .bm-ehist ol { flex: 1 1 auto; justify-content: space-evenly; }
+/* ---------- Nam Int pass 2 ---------- */
+/* three or more on one square: smaller, in two rows, all inside the square (the back row a little higher and behind) */
+.bm-pawn { width: calc(var(--pw, 22px) * var(--ps, 1)); height: calc(var(--pw, 22px) * var(--ps, 1)); transform: translate(calc(-50% + var(--off, 0%)), calc(var(--base, 84%) * -1 + var(--offy, 0%))); }
+.bm-pawn.bm-fan { --ps: .7; }
+.bm-pawn.bm-fan.bm-bk { z-index: 1; }
+.bm-pawn.bm-fan.bm-bk.k2 { z-index: 2; }
+/* TV: the gain badge sits under the name, clear of the hat (the name keeps its full width) */
+.bm-seats.tv .bm-snm { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: .3vh; }
+.bm-seats.tv .bm-snm small { flex: none; max-width: 100%; }
+.bm-seats.tv .bm-gain { position: static; translate: none; font-size: 2vh; line-height: 1.1; padding: .1vh .8vh; }
+.bm-seats.tv:is(.n9, .n10) .bm-gain { font-size: 1.6vh; }

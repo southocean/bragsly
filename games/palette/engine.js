@@ -91,73 +91,122 @@
     // describing words for the second hint (not comparisons: "lighter" and "than" are banned): they move a word lighter or darker.
     // The bots only put one in front of things that read right with it ("pale lime", "deep sea", "dark chocolate"), never "ripe glacier".
     const MODS = { soft: -3, pale: -4, faded: -4, deep: 4, dark: 5 };
-    const MODOK = ['forest', 'sea', 'ocean', 'sky', 'chocolate', 'coffee', 'wine', 'sand', 'grass', 'leaf', 'moss', 'olive', 'lime', 'mint', 'peach', 'plum', 'denim',
-      'lavender', 'coral', 'salmon', 'apricot', 'honey', 'caramel', 'oak', 'pine', 'jade', 'emerald', 'sapphire', 'lilac', 'heather', 'blush', 'pistachio', 'avocado',
-      'mustard', 'brick', 'rust', 'copper', 'straw', 'wheat', 'cloud', 'sunset', 'lagoon', 'grape', 'raspberry', 'strawberry', 'clover', 'basil', 'matcha', 'iris', 'crocus', 'cornflower'];
+    // which things each describing word suits, the way people talk: soft / pale / faded with light, natural things; deep / dark with liquids, woods, jewels and leaves
+    const MODOK = {
+      soft: ['peach', 'lilac', 'lavender', 'mint', 'blush', 'apricot', 'coral', 'cloud', 'sand', 'honey', 'heather', 'pistachio', 'salmon', 'caramel'],
+      pale: ['sky', 'lime', 'mint', 'peach', 'lavender', 'lilac', 'sand', 'straw', 'wheat', 'honey', 'jade', 'emerald', 'pistachio', 'olive', 'iris', 'crocus', 'cornflower',
+        'grass', 'clover', 'matcha', 'coral', 'salmon', 'apricot'],
+      faded: ['denim', 'lavender', 'lilac', 'coral', 'peach', 'olive', 'sunset', 'heather', 'mint'],
+      deep: ['sea', 'ocean', 'forest', 'sapphire', 'emerald', 'jade', 'wine', 'plum', 'lagoon', 'raspberry', 'grape'],
+      dark: ['chocolate', 'coffee', 'forest', 'oak', 'pine', 'wine', 'plum', 'grape', 'moss', 'olive', 'leaf', 'basil', 'sea', 'ocean', 'denim', 'honey', 'caramel', 'rust',
+        'copper', 'avocado', 'strawberry', 'emerald', 'jade', 'sapphire']
+    };
     // what a guess reads as lighter / darker (the bots' guessing also understands a few words the bots never give)
     const SHIFT = Object.assign({ light: -3, baby: -3, bright: -1, ripe: 2, rich: 3 }, MODS);
-    // what a hint may not say (strict, so a mixed European table has nothing to argue about):
-    // basic English colour names: the word, its plural and anything built on it (bluish, blueberry, Greenland); "red" only in its colour forms
+    // what a hint may not say (strict, so a mixed European table has nothing to argue about, but never an ordinary English word):
+    // basic English colour names: the word, its plural and anything built on it (blueberry, Greenland); "red" only in its colour forms and red+ things
     const BAN = ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'violet', 'pink', 'brown', 'black', 'white', 'grey', 'gray', 'cyan', 'teal', 'magenta', 'indigo',
       'beige', 'turquoise', 'maroon', 'colour', 'color'];
-    const RED = ['red', 'reds', 'reddish', 'redder', 'reddest'];
-    // the common English colour names that are mostly colour words (the word and its -s/-y/-ish/-ed forms; "goldfish" is a thing, so it passes)
+    const RED = ['red', 'reds', 'reddish', 'redder', 'reddest', 'reddy', 'bluish', 'blueish', 'whitish', 'greyish', 'grayish'];
+    const REDX = ['redhead', 'redheads', 'redheaded', 'redwood', 'redwoods', 'redcurrant', 'redcurrants', 'redbreast', 'redcoat', 'redcoats', 'redneck', 'rednecks',
+      'redbrick', 'redfish', 'redstart', 'redshift', 'redskin', 'redskins', 'redcap', 'redcaps'];
+    // the common English colour names that are mostly colour words (the word and its -s/-y/-ish/-ed/-en forms; "goldfish" is a thing, so it passes)
     const NAMED = ['crimson', 'scarlet', 'vermilion', 'vermillion', 'carmine', 'cerise', 'fuchsia', 'navy', 'azure', 'cerulean', 'ultramarine', 'aqua', 'aquamarine', 'cobalt',
       'gold', 'golden', 'silver', 'silvery', 'bronze', 'cream', 'ivory', 'khaki', 'amber', 'mauve', 'ochre', 'ocher', 'sepia', 'taupe', 'tan', 'umber', 'sienna', 'burgundy',
       'puce', 'chartreuse', 'rose'];
-    // the basic colour words of the table's other languages (FR DE ES IT NL SV DA NO PL PT), as written
+    // the basic colour words of the table's other languages (FR DE ES IT NL SV DA NO PL PT), whole words only, matched without accents
+    // (grün = grun = gruen, blå = bla = blaa, rød = rod = roed, żółty = zolty). Left out because they are everyday English words: rot, wit, sort, viola, nero, lila.
     const FOREIGN = ['rouge', 'bleu', 'bleue', 'vert', 'verte', 'jaune', 'noir', 'noire', 'blanc', 'blanche', 'gris', 'grise', 'marron', 'brun', 'brune',
-      'rot', 'blau', 'grün', 'gruen', 'gelb', 'schwarz', 'weiß', 'weiss', 'rosa', 'grau', 'lila', 'braun',
+      'blau', 'grün', 'gelb', 'schwarz', 'weiß', 'rosa', 'grau', 'braun',
       'rojo', 'roja', 'azul', 'verde', 'amarillo', 'amarilla', 'negro', 'negra', 'blanco', 'blanca', 'morado', 'morada', 'marrón', 'naranja',
-      'rosso', 'rossa', 'blu', 'azzurro', 'giallo', 'gialla', 'nero', 'nera', 'bianco', 'bianca', 'grigio', 'grigia', 'viola', 'marrone', 'arancione',
-      'rood', 'blauw', 'groen', 'geel', 'zwart', 'wit', 'roze', 'grijs', 'paars', 'bruin', 'oranje',
-      'röd', 'blå', 'grön', 'gul', 'svart', 'vit', 'grå', 'brun', 'rød', 'grøn', 'grønn', 'sort', 'hvid', 'hvit', 'lilla', 'lyserød',
+      'rosso', 'rossa', 'blu', 'azzurro', 'giallo', 'gialla', 'nera', 'bianco', 'bianca', 'grigio', 'grigia', 'marrone', 'arancione',
+      'rood', 'blauw', 'groen', 'geel', 'zwart', 'roze', 'grijs', 'paars', 'bruin', 'oranje',
+      'röd', 'blå', 'grön', 'gul', 'svart', 'vit', 'grå', 'rød', 'grøn', 'grønn', 'hvid', 'hvit', 'lilla', 'lyserød',
       'czerwony', 'niebieski', 'zielony', 'żółty', 'czarny', 'biały', 'różowy', 'szary', 'fioletowy', 'brązowy', 'pomarańczowy',
       'vermelho', 'vermelha', 'amarelo', 'amarela', 'preto', 'preta', 'branco', 'branca', 'cinza', 'roxo', 'roxa', 'castanho', 'laranja'];
-    // comparisons and superlatives (the second hint may not lean on the first)
-    const COMPARE = ['lighter', 'darker', 'brighter', 'paler', 'deeper', 'duller', 'softer', 'richer', 'stronger', 'weaker', 'warmer', 'cooler', 'than', 'more', 'less',
-      'lightest', 'darkest', 'brightest', 'palest', 'deepest', 'dullest', 'softest', 'richest', 'strongest', 'weakest', 'warmest', 'coolest', 'most', 'least'];
-    // places on the board and numbers in words (a hint is never a coordinate)
-    const PLACE = ['top', 'bottom', 'left', 'right', 'corner', 'corners', 'middle', 'centre', 'center', 'edge', 'edges', 'row', 'rows', 'column', 'columns', 'side', 'upper', 'lower', 'above', 'below'];
+    // accents folded: NFD marks dropped, plus the letters NFD keeps (ß ø æ ł)
+    const fold = x => String(x).toLowerCase().replace(/ß/g, 'ss').replace(/ø/g, 'o').replace(/æ/g, 'ae').replace(/ł/g, 'l').normalize('NFD').replace(/\p{M}/gu, '');
+    const FOREIGN_F = (() => {
+      const out = new Set();
+      FOREIGN.forEach(x => {
+        out.add(fold(x));   // grün → grun, blå → bla
+        out.add(fold(x.replace(/ü/g, 'ue').replace(/[öø]/g, 'oe').replace(/ä/g, 'ae').replace(/å/g, 'aa')));   // gruen, roed, blaa
+      });
+      return out;
+    })();
+    // comparisons and superlatives (the second hint is a new hint, not a correction)
+    const COMPARE = ['lighter', 'darker', 'brighter', 'paler', 'deeper', 'duller', 'softer', 'richer', 'stronger', 'weaker', 'warmer', 'cooler', 'colder', 'hotter', 'than', 'more', 'less',
+      'lightest', 'darkest', 'brightest', 'palest', 'deepest', 'dullest', 'softest', 'richest', 'strongest', 'weakest', 'warmest', 'coolest', 'coldest', 'hottest', 'most', 'least'];
+    // places and directions on the board, and numbers in words (a hint is never a coordinate)
+    const PLACE = ['top', 'bottom', 'left', 'right', 'corner', 'corners', 'middle', 'centre', 'center', 'edge', 'edges', 'row', 'rows', 'column', 'columns', 'side', 'upper', 'lower',
+      'above', 'below', 'up', 'down', 'north', 'south', 'east', 'west', 'under', 'beneath', 'near', 'nearby', 'close', 'closer', 'far', 'farther', 'further', 'next',
+      'neighbour', 'neighbor', 'neighbours', 'neighbors', 'opposite', 'beside', 'around', 'here', 'there'];
+    // feedback on the first pawns (the Painter sees them: no hot and cold)
+    const FEEDBACK = ['yes', 'yeah', 'yep', 'no', 'nope', 'not', 'nah', 'same', 'again', 'wrong', 'correct', 'exactly', 'almost', 'nearly', 'oops', 'miss', 'missed'];
     const NUMS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen',
       'seventeen', 'eighteen', 'nineteen', 'twenty', 'thirty', 'first', 'second', 'third', 'fourth', 'fifth'];
-    // the honest word count: one word, or an open compound ("fire engine", "swimming pool"); a compound never starts with a describing word or a small word
+    // the honest word count: one word or one compound. A compound is two plain words ("fire engine"), a capitalised name ("New York", "Little Mermaid", "The Hulk"),
+    // "X and Y" ("salt and pepper"), or a common one that starts with a describing word or holds a colour name ("ice cream", "hot chocolate")
     const DESCR = ['very', 'dark', 'light', 'pale', 'deep', 'bright', 'soft', 'faded', 'dull', 'warm', 'cool', 'cold', 'hot', 'wet', 'dry', 'old', 'new', 'young', 'fresh',
       'dirty', 'rich', 'ripe', 'raw', 'burnt', 'rotten', 'little', 'big', 'small', 'tiny', 'huge', 'dusty', 'misty', 'muddy', 'rusty', 'sunny', 'stormy', 'really', 'quite', 'super', 'so', 'too'];
-    const SMALL = ['a', 'an', 'the', 'at', 'in', 'of', 'on', 'with', 'by', 'for', 'from', 'after', 'before', 'under', 'like', 'and', 'or', 'to', 'my', 'your', 'our', 'its', 'this', 'that'];
+    const TONE = ['very', 'dark', 'light', 'pale', 'deep', 'bright', 'soft', 'faded', 'dull', 'really', 'quite', 'super', 'so', 'too'];   // never start a name: "Dark Sea" is still two hints
+    const SMALL = ['a', 'an', 'the', 'at', 'in', 'of', 'on', 'with', 'by', 'for', 'from', 'after', 'before', 'like', 'and', 'or', 'to', 'my', 'your', 'our', 'its', 'this', 'that'];
+    const COMPOUNDS = ['ice cream', 'sour cream', 'whipped cream', 'clotted cream', 'cream cheese', 'cream soda', 'cream tea', 'sun cream', 'shaving cream', 'cream puff',
+      'hot chocolate', 'hot sauce', 'hot dog', 'dry ice', 'new moon', 'wet paint', 'new york', 'little mermaid', 'big ben', 'old trafford', 'big bird'];
+    const isD = x => DESCR.indexOf(fold(x)) >= 0, isS = x => SMALL.indexOf(fold(x)) >= 0, plainW = x => !isD(x) && !isS(x);
+    const cap = x => /^\p{Lu}/u.test(x);
     const colourHit = x => {
-      if (RED.indexOf(x) >= 0 || FOREIGN.indexOf(x) >= 0) return 'name';
+      if (RED.indexOf(x) >= 0 || FOREIGN_F.has(x)) return 'name';
+      if (REDX.indexOf(x) >= 0) return 'red';
       if (NAMED.some(b => x === b || ['s', 'y', 'ish', 'ed', 'en'].some(e => x === b + e))) return 'name';
       const b = BAN.find(b => x === b || x === b + 's' || (b.length >= 4 && x.indexOf(b) === 0));
       return b ? (x === b || x === b + 's' ? 'name' : b) : null;
     };
-    const norm = w => String(w || '').normalize('NFC').trim().replace(/\s+/g, ' ');
+    const norm = w => String(w || '').normalize('NFC').replace(/\s*&\s*/g, ' and ').trim().replace(/\s+/g, ' ');
     // tokens: lower case, apostrophes dropped ("Smurf's" → smurfs), hyphens split ("sky-blue" → sky, blue)
     const raws = w => norm(w).replace(/['’]/g, '').split(/[\s,.;:!?"()\-–—/]+/).filter(Boolean);
     const toks = w => raws(w).map(x => x.toLowerCase());
+    // a repeat is the same hint, give or take a plural (tomato = tomatoes)
+    const sameTok = (a, b) => a === b || a === b + 's' || b === a + 's' || a === b + 'es' || b === a + 'es';
+    const usedBefore = (used, t) => (used || []).some(u => { const v = String(u).split(' ').map(fold); return v.length === t.length && v.every((x, i) => sameTok(x, t[i])); });
+    // the units of a hint: words, with compounds merged (a hyphenated word counts once); `skip` marks words inside a known compound (no colour check: ice cream)
+    function units(w) {
+      const ws = w.split(' ').filter(x => /\p{L}/u.test(x)), out = [], skip = new Set();
+      for (let i = 0; i < ws.length;) {
+        const a = ws[i], b = ws[i + 1], c = ws[i + 2];
+        if (b && COMPOUNDS.indexOf(fold(a + ' ' + b)) >= 0) { out.push(a + ' ' + b); skip.add(fold(a)); skip.add(fold(b)); i += 2; continue; }
+        if (b && c && fold(b) === 'and' && plainW(a) && plainW(c)) { out.push(a + ' and ' + c); i += 3; continue; }
+        if (b && cap(a) && cap(b) && TONE.indexOf(fold(a)) < 0 && (!isS(a) || fold(a) === 'the') && !isS(b)) { out.push(a + ' ' + b); i += 2; continue; }
+        if (b && plainW(a) && plainW(b)) { out.push(a + ' ' + b); i += 2; continue; }
+        out.push(a); i += 1;
+      }
+      return { list: out, skip };
+    }
     const EMOJI = /\p{Extended_Pictographic}|\p{Regional_Indicator}|[\u{1F3FB}-\u{1F3FF}\u{FE0F}\u{20E3}]/u;
     function checkCue(s, word, k) {
-      const w = norm(word), t = toks(w), r = raws(w);
+      const w = norm(word), r = raws(w), t = r.map(fold);
       if (!w) return 'Type a hint';
       if (EMOJI.test(w)) return 'No emoji: words only';
       if (!t.length) return 'Type a hint';
       if (w.length > 24) return 'That hint is too long';
-      const words = w.split(' ').filter(x => /\p{L}/u.test(x));   // a hyphenated word counts once
-      const open = words.length === 2 && words.every(x => DESCR.indexOf(x.toLowerCase()) < 0 && SMALL.indexOf(x.toLowerCase()) < 0);
-      if (!k && words.length > 1 && !open) return 'Hint 1 is one word (fire engine counts as one)';
-      const plain = x => DESCR.indexOf(x.toLowerCase()) < 0 && SMALL.indexOf(x.toLowerCase()) < 0;
-      if (k && (words.length > 3 || (words.length === 3 && (SMALL.indexOf(words[0].toLowerCase()) >= 0 || !plain(words[1]) || !plain(words[2]))))) return 'Hint 2 is up to two words';
-      const i0 = t.findIndex((x, i) => /\d/.test(x) || (x.length === 1 && SMALL.indexOf(x) < 0) || NUMS.indexOf(x) >= 0);
+      const u = units(w);
+      if (!k && u.list.length > 1) return 'Hint 1 is one word (ice cream counts as one)';
+      if (k && u.list.length > 2) return 'Hint 2 is up to two words';
+      const i0 = t.findIndex(x => /\d/.test(x) || (x.length === 1 && (t.length === 1 || x !== 'a')) || NUMS.indexOf(x) >= 0);
       if (i0 >= 0) return 'No letters or numbers (“' + r[i0] + '”)';
       const ip = t.findIndex(x => PLACE.indexOf(x) >= 0);
-      if (ip >= 0) return 'No places on the board (“' + r[ip] + '”)';
+      if (ip >= 0) return 'No places or directions (“' + r[ip] + '”)';
       const ic = t.findIndex(x => COMPARE.indexOf(x) >= 0);
       if (ic >= 0) return 'No comparisons (“' + r[ic] + '”)';
+      const ifb = t.findIndex(x => FEEDBACK.indexOf(x) >= 0);
+      if (ifb >= 0) return 'A new hint, not feedback (“' + r[ifb] + '”)';
       for (let i = 0; i < t.length; i++) {
+        if (u.skip.has(t[i])) continue;
         const h = colourHit(t[i]); if (!h) continue;
         return h === 'name' ? 'No colour names (“' + r[i] + '”)' : 'Built on a colour name (“' + r[i].slice(0, h.length) + '…”)';
       }
-      if (s.bm && (s.bm.used || []).indexOf(t.join(' ')) >= 0) return 'That hint was already used';
+      if (k && t.every(x => DESCR.indexOf(x) >= 0 || SMALL.indexOf(x) >= 0)) return 'Add a thing: ' + r.join(' ') + ' what?';
+      if (s.bm && usedBefore(s.bm.used, t)) return 'That hint was already used';
       return null;
     }
 
@@ -309,7 +358,7 @@
       const used = (s.bm && s.bm.used) || [], list = [];
       WORDS.forEach(w => {
         if (w.n <= (k ? 3 : 2) && used.indexOf(w.w.toLowerCase()) < 0) list.push({ w: w.w, d: gd(w.home, t) });
-        if (k && MODOK.indexOf(w.w.toLowerCase()) >= 0 && used.indexOf(w.w.toLowerCase()) < 0) Object.keys(MODS).forEach(m => { const ph = m + ' ' + w.w; if (w.n + 1 <= 4 && used.indexOf(ph.toLowerCase()) < 0) list.push({ w: ph, d: gd(shift(w.home, MODS[m]), t) + 0.35 }); });
+        if (k && used.indexOf(w.w.toLowerCase()) < 0) Object.keys(MODS).forEach(m => { if (MODOK[m].indexOf(w.w.toLowerCase()) < 0) return; const ph = m + ' ' + w.w; if (w.n + 1 <= 4 && used.indexOf(ph.toLowerCase()) < 0) list.push({ w: ph, d: gd(shift(w.home, MODS[m]), t) + 0.35 }); });
       });
       return list.sort((a, b) => a.d - b.d);
     }
@@ -389,7 +438,7 @@
         stage: st || null, round: g.round || 0, rounds: g.rounds || 0, giver: g.giver || null, giverMe,
         cards: giverMe && st === 'cue1' ? g.cards.slice() : [], pick: giverMe || show2 ? g.pick : null,
         target: (giverMe && g.target != null) || show2 ? g.target : null,
-        cues: (g.cues || []).slice(), auto: (g.auto || []).slice(), pawns, beat: !!g.beatEnd, beatK: st === 'guess2' ? 1 : 0,
+        cues: (g.cues || []).slice(), used: (g.used || []).slice(), auto: (g.auto || []).slice(), pawns, beat: !!g.beatEnd, beatK: st === 'guess2' ? 1 : 0,
         last: show2 && g.last ? { per: g.last.per, pts: g.last.pts, gain: g.last.gain, inFrame: g.last.inFrame, pops: g.last.pops, step: g.last.step } : null,
         hist: over ? g.hist.map(h => ({ round: h.round, giver: h.giver, target: h.target, cues: h.cues.slice(), auto: h.auto.slice(), pawns: h.pawns, per: h.per, pts: h.pts, gain: h.gain })) : [],
         histN: (g.hist || []).length,
@@ -401,7 +450,7 @@
       };
     }
 
-    return { DEFAULTS, OPTS_OK, COLS, ROWS, N, LETTERS, COLORS, PAWNS, WORDS, MODS, BAN, NAMED, FOREIGN, COMPARE, PLACE, DONE_MS, DROP_MS, FRAME_AT, POP_AT, HOLD_MS,
+    return { DEFAULTS, OPTS_OK, COLS, ROWS, N, LETTERS, COLORS, PAWNS, WORDS, MODS, MODOK, BAN, NAMED, FOREIGN, COMPARE, PLACE, FEEDBACK, COMPOUNDS, fold, DONE_MS, DROP_MS, FRAME_AT, POP_AT, HOLD_MS,
       coord, dist, ptsFor, darkCell, checkCue, readCue, nearest,
       start, again, act, tick, due, needed, botMove, kick, view };
   }

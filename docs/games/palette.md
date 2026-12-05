@@ -1,6 +1,6 @@
 # Palette (`palette`)
 
-Ported 5 Dec 2026 from the friends' site game Bảng Màu (engine and mechanics unchanged). A colour-guessing party game for 3–10 players, about 10–15 minutes. Theme: a painters' studio in Montmartre. One player, **the Painter**, sees a secret colour and gives a one-word **hint**; everyone places a pawn on the colour board; a second hint of up to two words, a second pawn; a gold frame drops on the real colour.
+Ported 5 Dec 2026 from the friends' site colour game (engine and mechanics unchanged). A colour-guessing party game for 3–10 players, about 10–15 minutes. Theme: a painters' studio in Montmartre. One player, **the Painter**, sees a secret colour and gives a one-word **hint**; everyone places a pawn on the colour board; a second hint of up to two words, a second pawn; a gold frame drops on the real colour.
 
 Brag hook: "Bullseye from a one-word hint".
 
@@ -16,15 +16,18 @@ Brag hook: "Bullseye from a one-word hint".
 2. Everyone else picks a square in the zoom lens (or taps the big board) and confirms with **Place on H14**. When the last ✓ is in, a short beat.
 3. The first pawns drop onto the board. The Painter, who sees where everyone went, adds a second hint of **up to two words**.
 4. Everyone places a second pawn, on a different square from their own first one. Beat.
-5. Reveal: the second pawns drop, the 3 × 3 frame slams down on the target, the true colour pops on its square, points pop far → near and fly to the seats. A **bullseye** pawn stands on top of the answer square, full colour with a gold ring, with confetti and "Bullseye!". The TV zooms into the frame for the points.
+5. Reveal: the second pawns drop, the 3 × 3 frame slams down on the target, the true colour pops on its square, points pop far → near and fly to the seats. A **bullseye** pawn stands on top of the answer square, full colour, and its gold ring lights at its own pop (never before the frame), with confetti and "Bullseye!". Two bullseyes spread across the square, the owner's in front. The TV zooms into the frame for the points.
 6. The next player is the Painter. Everyone paints **twice at 3–6 players, once at 7–10** (lobby option). Highest total wins; ties share the place.
 
 ## Hint rules (strict; checked on the phone and again in the engine)
-- **Word count, honestly:** hint 1 is one word; an open compound counts as one ("fire engine", "swimming pool"), but not a describing word + noun ("dark sea", "very dark"). Hint 2 is up to two words (three tokens allowed only for a modifier + compound such as "pale swimming pool", never with a small word: "sea at night" fails). Hyphenated words count once. At most 24 characters.
-- **No colour names:** basic English ones (red, orange, yellow, green, blue, purple, violet, pink, brown, black, white, grey/gray, cyan, teal, magenta, indigo, beige, turquoise, maroon, colour/color) and anything built on them of 4+ letters (bluish, blueberry, Greenland: "Built on a colour name (“Green…”)"); "red" only as red/reds/reddish/redder/reddest, so "reduce" passes. The common English colour names (crimson, scarlet, vermilion, carmine, cerise, fuchsia, navy, azure, cerulean, ultramarine, aqua(marine), cobalt, gold(en), silver, bronze, cream, ivory, khaki, amber, mauve, ochre, sepia, taupe, tan, umber, sienna, burgundy, puce, chartreuse, rose) and their -s/-y/-ish/-ed/-en forms ("goldfish" is a thing and passes). The basic colour words of French, German, Spanish, Italian, Dutch, Swedish, Danish, Norwegian, Polish and Portuguese.
-- **No emoji, no letters or numbers** (digits, bare letters, one…twenty, thirty, first…fifth), **no places on the board** (top, bottom, left, right, corner, middle, centre, edge, row, column, side, upper, lower, above, below).
-- **No comparisons or superlatives:** lighter/darker/brighter/paler/deeper/…, than, more, less; lightest/darkest/…, most, least.
-- No hint already used this game (case-insensitive).
+A false reject annoys a table more than a leak, so the lists never catch an ordinary English word.
+- **Word count, honestly:** hint 1 is one word or one compound; hint 2 is up to two (a describing word + a word or compound: "pale ice cream"). Compounds: two plain words ("fire engine", "swimming pool"), a capitalised name ("New York", "Little Mermaid"; never starting with dark/light/pale/deep/soft/faded/bright/very, so "Dark Sea" is two words), "X and Y" ("salt & pepper", & reads as and), and a short list of common ones that start with a describing word or hold a colour name ("ice cream", "sour cream", "hot chocolate", "hot dog", "dry ice"…). "dark sea" and "sea at night" are not compounds. Hyphenated words count once. At most 24 characters.
+- **No colour names:** basic English ones (red, orange, yellow, green, blue, purple, violet, pink, brown, black, white, grey/gray, cyan, teal, magenta, indigo, beige, turquoise, maroon, colour/color) and anything built on them of 4+ letters (blueberry, Greenland: "Built on a colour name (“Green…”)"); red only as red/reds/reddish/redder and red+ things (redhead, redwood, redcurrant, redneck…), so "reduce" passes; bluish, whitish. The common English colour names (crimson, scarlet, navy, azure, cobalt, gold, silver, bronze, cream, ivory, khaki, amber, mauve, ochre, sepia, taupe, tan, burgundy, rose…) and their -s/-y/-ish/-ed/-en forms ("goldfish" passes; "ice cream" passes as a compound). The basic colour words of French, German, Spanish, Italian, Dutch, Swedish, Danish, Norwegian, Polish and Portuguese, as whole words, matched without accents (grün = grun = gruen, blå = bla = blaa, rød = roed, żółty = zolty). Left out because they are English words: rot, wit, sort, viola, nero, lila.
+- **No emoji, no letters or numbers** (digits, a bare letter including "A", one…twenty, thirty, first…fifth).
+- **No places or directions:** top, bottom, left, right, corner, middle, centre, edge, row, column, side, upper, lower, above, below, up, down, north/south/east/west, under, beneath, near(by), close(r), far, next, neighbour, opposite, beside, around, here, there.
+- **No comparisons or superlatives:** lighter/darker/…/colder/hotter, than, more, less; lightest/darkest/…, most, least.
+- **Hint 2 is a new hint, not feedback:** no yes/no/nope/not/same/again/wrong/correct/exactly/almost/nearly/miss, and not just describing words ("dark" alone: "Add a thing: dark what?").
+- No hint already used this game, plurals included (tomatoes after tomato). The phone checks against the hints so far before sending.
 - Rejected words are quoted as typed.
 
 ## Options (lobby)
@@ -34,15 +37,15 @@ Brag hook: "Bullseye from a one-word hint".
 
 ## Bots
 - The word list is 111 English things with a colour (blood, chilli, tomato, fire engine, wine, coral, carrot, saffron, honey, mustard, latte, pistachio, moss, matcha, jade, lagoon, Riviera, Smurf, denim, ink, abyss, lavender, aubergine, flamingo, Barbie, peach, glacier, cornflower…). Each word's home is its nearest square in OKLab. No word breaks the hint rules (the sim checks).
-- Hint 2 is either a second noun ("frost › soft cloud", "honey › mustard") or a describing word in front of a word it suits: soft, pale, faded (lighter) · deep, dark (darker), only with natural things, food and materials ("pale lime", "deep sea", "dark chocolate"; never "ripe glacier"). The bots' guessing also reads light, baby, bright, ripe, rich.
+- Hint 2 is either a second noun ("frost › cloud", "honey › mustard") or a describing word in front of a word it suits, the way people talk (`MODOK`): soft / pale / faded with light, natural things ("pale lime", "soft peach", "faded denim"); deep / dark with liquids, woods, jewels and leaves ("deep sea", "dark chocolate", "dark oak"). No "faded chocolate" or "deep straw". The bots' guessing also reads light, baby, bright, ripe, rich.
 - Sim: 400 bot games at 3–10 players, 3320 rounds, about 83% of pawns score, 10% exact, about 3.3 points per round for every seat.
 
 ## Screens
 - Phone seats: names shrink at 8+ players (the Rules button turns into a round "?" to give them room); the +N gain sits on the hat's left shoulder, the Painter's 🖌️ on the right.
-- Stacked pawns fan out wider when three or more share a square. The lens labels stay above tall hats. The ghost doll stands on the picked square.
+- Two pawns on a square stand side by side; three or more shrink and stand in two rows inside the square. The TV's +N gain sits between the name and the score. The lens labels stay above tall hats. The ghost doll stands on the picked square.
 - The Painter's wait slot says "Everyone is placing" (the ✓ on the seats are the count).
 - Rules sheet: a small studio scene (`scene.webp`), a 5 × 5 scoring diagram (the answer, the solid frame, the dashed ring, 3/2/1), then short rules.
-- End: the mini board comes back if there's room after it was dropped (no empty band); unfolding all rounds hides the art and ranking so the list fits; the TV names each round's closest guess.
+- End: the mini board comes back if there's room after it was dropped (no empty band); unfolding all rounds keeps the mascot and the top 3 when the list still fits, else hides them; the TV names each round's closest guess.
 
 ## Theme and art
 - Kept (checked, neutral): the palette mascot with a red beret (think / clue / cheer), pawns `tophat`, `wizard`, `bobble`.

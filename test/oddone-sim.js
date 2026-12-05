@@ -1,4 +1,4 @@
-// node test/oddone-sim.js — Ai Là Gián Điệp engine: the deal, describing in turn, votes and revotes, the Mũ Trắng's guess, who wins
+// node test/oddone-sim.js — Odd One Out engine: the deal, describing in turn, votes and revotes, the last guess, who wins
 const E = require('../games/brew/engine.js');
 const Y = require('../games/oddone/engine.js')(E);
 const assert = require('assert');
@@ -23,7 +23,7 @@ const next = s => { if (s.sp.stage === 'out') Y.tick(s, s.sp.deadline); };
 { const s = room(4, { blank: 1 }); assert.strictEqual(role(s, 'blank').length, 0); }
 { const s = E.newRoom(); s.gameId = 'oddone'; ['A', 'B', 'C'].forEach((n, i) => E.claim(s, 'c' + i, n)); assert(Y.start(s)); }
 { const s = room(5); const v = Y.view(s, role(s, 'oddone')[0]); assert.strictEqual(v.myRole, null); assert(v.myWord); assert.strictEqual(v.players.every(p => p.role == null), true); }
-ok('1 spy for 4–6, 2 for 7+; Mũ Trắng only at 6+ and gets no word; nobody is told their role');
+ok('1 Odd One Out for 4–6, 2 for 7+; Blank Mask only at 6+ and gets no word; nobody is told their role');
 
 // describing: one at a time in order; the clock skips a slow speaker; then the vote opens
 { const s = room(5); assert.strictEqual(s.sp.deadline, null); seeAll(s); assert.strictEqual(s.sp.deadline, null); speakAll(s); assert.strictEqual(s.sp.stage, 'vote'); assert.strictEqual(s.sp.deadline, null); assert.strictEqual(Y.tick(s, Date.now() + 1e9), false); }
@@ -43,33 +43,33 @@ ok('describe in turn; not your turn is refused; the clock moves on; then the vot
   assert.strictEqual(s.sp.stage, 'out'); assert.strictEqual(s.sp.out.name, null); assert.strictEqual(s.sp.out.why, 'tie'); assert(s.players.every(p => p.alive)); }
 ok('no voting for yourself; majority out; tie → revote between the tied; second tie → nobody out');
 
-// the spy caught → Dân thường win
+// the Odd One Out caught → the Guests win
 { const s = room(5, { spyGuess: 0 }); seeAll(s); speakAll(s); voteOut(s, role(s, 'oddone')[0]); assert.strictEqual(s.sp.out.word, undefined); next(s); assert.strictEqual(s.phase, 'over'); assert.strictEqual(s.winner, 'civ'); }
 ok('the reveal shows the role, never the word');
-// the caught spy gets a last guess at the Dân thường word (on by default): wrong → Dân thường win, right → spies win
+// the caught Odd One Out gets a last guess at the Guests' word (on by default): wrong → Guests win, right → Odd Ones Out win
 { const s = room(5); seeAll(s); speakAll(s); const sp = role(s, 'oddone')[0]; voteOut(s, sp); assert.strictEqual(s.sp.stage, 'guess'); assert.strictEqual(Y.view(s, 'A').out.word, undefined);
   act(s, sp, { type: 'guess', text: 'nope' }); assert.strictEqual(s.sp.stage, 'out'); next(s); assert.strictEqual(s.phase, 'over'); assert.strictEqual(s.winner, 'civ'); }
 { const s = room(5); seeAll(s); speakAll(s); const sp = role(s, 'oddone')[0]; voteOut(s, sp); act(s, sp, { type: 'guess', text: s.sp.pair[0] }); assert.strictEqual(s.phase, 'over'); assert.strictEqual(s.winner, 'oddone'); assert.strictEqual(s.sp.why, 'guess'); assert.deepStrictEqual(s.sp.winners, [sp]); }
-ok('a caught spy guesses: right wins for the spies, wrong loses');
+ok('a caught Odd One Out guesses: right wins for their side, wrong loses');
 // word packs: only that pack's pairs; the topic is shown; mixed keeps it secret until the end
-{ const W = require('../games/oddone/words.js'); for (let g = 0; g < 30; g++) { const s = room(5, { pack: 'animal' }); assert(W.byId.animal.pairs.some(p => p.indexOf(s.sp.pair[0]) >= 0)); assert.strictEqual(Y.view(s, 'A').theme, 'Con vật'); }
+{ const W = require('../games/oddone/words.js'); for (let g = 0; g < 30; g++) { const s = room(5, { pack: 'animal' }); assert(W.byId.animal.pairs.some(p => p.indexOf(s.sp.pair[0]) >= 0)); assert.strictEqual(Y.view(s, 'A').theme, 'Animals'); }
   const s = room(5); assert.strictEqual(Y.view(s, 'A').theme, null); }
-ok('a pack limits the words and everyone sees its name; Trộn tất cả hides it');
+ok('a pack limits the words and everyone sees its name; Mixed hides it');
 { const s = room(5); seeAll(s); speakAll(s); const sp = role(s, 'oddone')[0]; voteOut(s, sp); act(s, sp, { type: 'guess', text: 'nope' }); next(s); assert.strictEqual(s.phase, 'over'); assert.strictEqual(s.winner, 'civ');
   const v = Y.view(s, 'A'); assert(v.pair); assert(v.players.every(p => p.role && (p.word || p.role === 'blank'))); assert(s.players.filter(p => p.place === 1).every(p => s.sp.roles[p.name] === 'civ')); }
-ok('the spy put out → Dân thường win; all roles and words shown at the end');
+ok('the Odd One Out unmasked → Guests win; all roles and words shown at the end');
 
-// spies win when they are as many as the Dân thường left
+// the Odd One Out wins once a single Guest is left
 { const s = room(4); seeAll(s); speakAll(s); voteOut(s, role(s, 'civ')[0]); next(s); assert.strictEqual(s.phase, 'play'); speakAll(s); voteOut(s, role(s, 'civ')[0]); next(s); assert.strictEqual(s.phase, 'over'); assert.strictEqual(s.winner, 'oddone'); }
-ok('the spy survives to 1 vs 1 → Gián điệp win');
+ok('the Odd One Out survives to 1 vs 1 → Odd One Out wins');
 
-// the Mũ Trắng put out guesses: right → wins alone; wrong → game goes on
+// the Blank Mask unmasked guesses: right → wins alone; wrong → game goes on
 { const s = room(6, { blank: 1 }); seeAll(s); speakAll(s); const b = role(s, 'blank')[0]; voteOut(s, b); assert.strictEqual(s.sp.stage, 'guess');
-  assert(Y.act(s, 'X', { type: 'guess', text: 'x' })); act(s, b, { type: 'guess', text: ' ' + s.sp.pair[0].toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g, '') + ' ' });
+  assert(Y.act(s, 'X', { type: 'guess', text: 'x' })); act(s, b, { type: 'guess', text: ' ' + s.sp.pair[0].toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '') + ' ' });
   assert.strictEqual(s.phase, 'over'); assert.strictEqual(s.winner, 'blank'); assert.deepStrictEqual(s.sp.winners, [b]); }
 { const s = room(6, { blank: 1 }); seeAll(s); speakAll(s); const b = role(s, 'blank')[0]; voteOut(s, b); act(s, b, { type: 'guess', text: 'zzz' }); assert.strictEqual(s.sp.stage, 'out'); next(s); assert.strictEqual(s.phase, 'play'); }
 { const s = room(6, { blank: 1, descSec: 20 }); seeAll(s); speakAll(s); const b = role(s, 'blank')[0]; voteOut(s, b); Y.tick(s, s.sp.deadline); assert.strictEqual(s.sp.stage, 'out'); }
-ok('Mũ Trắng guess: tone marks and case ignored; right wins alone, wrong or late goes on');
+ok('Blank Mask guess: accents and case ignored; right wins alone, wrong or late goes on');
 
 // the dead can't vote or speak; kick moves on
 { const s = room(5); seeAll(s); speakAll(s); const c = role(s, 'civ')[0]; voteOut(s, c); next(s); assert(Y.act(s, c, { type: 'vote', target: 'A' })); assert(Y.view(s, null).order.indexOf(c) < 0);
@@ -92,10 +92,16 @@ ok('the voted-out are skipped; a kicked speaker hands the turn on');
   }
   console.log('   bot games won by', JSON.stringify(wins)); }
 ok('40 bot games finish; no word pair twice in a session');
-console.log('all Gián Điệp checks passed');
 
-// Vòng sau: everyone ready → the next round after the card has turned (2.5 s), dead players too
+// Next round: everyone ready → the next round after the card has turned (2.5 s), dead players too
 { const s = room(5); seeAll(s); speakAll(s); voteOut(s, role(s, 'civ')[0]); const t0 = s.sp.outAt, r = s.sp.round;
   s.players.forEach(p => act(s, p.name, { type: 'next' })); assert(s.sp.deadline <= t0 + 2500 || s.sp.deadline <= Date.now() + 5);
   Y.tick(s, Math.max(t0 + 2500, Date.now())); assert.strictEqual(s.sp.round, r + 1); assert.strictEqual(s.sp.stage, 'desc'); }
-ok('Vòng sau: all ready (the voted-out too) → next round early');
+ok('Next round: all ready (the unmasked too) → next round early');
+
+// English guesses: accents, case, punctuation and a leading article don't matter; every pack word is a clean string
+{ assert.strictEqual(Y.norm('The Crème Brûlée'), Y.norm('creme brulee')); assert.strictEqual(Y.norm('a  pain-au-chocolat!'), Y.norm('Pain au chocolat')); assert.notStrictEqual(Y.norm('Cat'), Y.norm('Lynx'));
+  const W = require('../games/oddone/words.js'); assert(W.ALL.length >= 150); W.ALL.forEach(p => { assert(p.a && p.b && p.a !== p.b && Y.norm(p.a) && Y.norm(p.a) !== Y.norm(p.b)); });
+  assert.deepStrictEqual(Y.OPTS_OK.pack, W.IDS); }
+ok('guesses forgive accents, case and articles; ' + require('../games/oddone/words.js').ALL.length + ' pairs, all distinct');
+console.log('all Odd One Out checks passed');

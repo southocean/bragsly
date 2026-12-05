@@ -78,6 +78,7 @@
 <script>window.MORE_SCENES = [];</script>
 <script src="test/scenes/zingers.js"></script>
 <script src="test/scenes/palette.js"></script>
+<script src="test/scenes/oddone.js"></script>
 <script>
 /* Dev-only: runs the real engine in the page behind a fake WebSocket, so the UI can be put into any state
    (test/shots.mjs drives it with headless Edge). ?scene=<name>&room=DEMO&cid=c0 (phone) or ?host&code=DEMO&scene=… (TV). */
@@ -431,41 +432,6 @@
     bcend: () => { bcStart({ rounds: 6 }); bcPast(5); bcBets(); bcRoll(['cua', 'tom', 'cua']); S.bc.rollAt = 0; Gm.tick(S, Date.now()); S.bc.showAt = 0; Gm.tick(S, Date.now()); F.lobbyIn = 21000; },
     bcbig12: () => { bcStart(); bcPast(4); BC_NAMES.forEach((n, i) => bcB(n, ['nai', 'bau', 'ga', 'ca', 'cua', 'tom'][i % 6], 5 + i)); bcB('Nam', 'cua', 10); BC_NAMES.slice(0, 7).forEach(n => Gm.act(S, n, { type: 'done' }, Date.now())); }
   });
-  // Gián Điệp rig: 7 at the table (2 spies + a Mũ Trắng); roles fixed so the shots are stable
-  const SP_NAMES = ['Nam', 'Mít', 'Erik', 'Linh', 'Huy', 'Thu', 'Út'];
-  if (XN) ['Khang', 'Lộc', 'Na', 'Emma', 'Bảo'].forEach(n => { if (SP_NAMES.length < XN) SP_NAMES.push(n); });
-  function spStart(roles) {
-    Math.random = seeded(23); S.gameId = 'oddone'; claimAll(SP_NAMES); S.spOpts = { blank: 1, pack: 'food' }; Gm.start(S);
-    const t = S.sp, R = Object.assign({ Erik: 'oddone', Thu: 'oddone', Huy: 'blank' }, roles || {});
-    SP_NAMES.forEach(n => { t.roles[n] = R[n] || 'civ'; t.words[n] = t.roles[n] === 'oddone' ? t.pair[1] : t.roles[n] === 'blank' ? null : t.pair[0]; });
-    t.order = SP_NAMES.slice(); S.events = [];
-  }
-  const spSee = () => SP_NAMES.forEach(n => Gm.act(S, n, { type: 'seen' }, Date.now()));
-  const spSpk = () => Gm.needed(S)[0];
-  function spSpeakTo(who) { let g = 0; while (S.sp.stage === 'desc' && spSpk() !== who && g++ < 20) Gm.act(S, spSpk(), { type: 'done' }, Date.now()); }
-  function spVoteOut(x) { const al = S.players.filter(p => p.alive); al.forEach(p => Gm.act(S, p.name, { type: 'vote', target: p.name === x ? al.find(q => q.name !== x).name : x }, Date.now())); }
-  function spMiss() { if (S.sp.stage === 'guess') Gm.act(S, S.sp.guess.who, { type: 'guess', text: 'Bánh xèo' }, Date.now()); } // a caught spy / Mũ Trắng guesses wrong
-  function spNext() { if (S.sp.stage === 'out') { S.sp.deadline = 1; Gm.tick(S, Date.now()); } }
-  Object.assign(SCENES, {
-    splobby: () => { claimAll(SP_NAMES); S.gameId = 'oddone'; S.events = []; },
-    spsee: () => { spStart(); ['Erik', 'Linh', 'Út'].forEach(n => Gm.act(S, n, { type: 'seen' }, Date.now())); },
-    spseeblank: () => { spStart({ Nam: 'blank', Huy: 'civ' }); },
-    spdesc: () => { spStart(); spSee(); spSpeakTo('Erik'); },
-    spdescme: () => { spStart(); spSee(); spSpeakTo('Nam'); },
-    spvote: () => { spStart(); spSee(); spSpeakTo('-'); ['Mít', 'Linh'].forEach(n => Gm.act(S, n, { type: 'vote', target: 'Erik' }, Date.now())); },
-    spvoted: () => { SCENES.spvote(); Gm.act(S, 'Nam', { type: 'vote', target: 'Erik' }, Date.now()); },
-    sprevote: () => { spStart(); spSee(); spSpeakTo('-'); const v = { Nam: 'Erik', 'Mít': 'Erik', Erik: 'Linh', Linh: 'Erik', Huy: 'Linh', Thu: 'Linh', 'Út': null }; Object.keys(v).forEach(n => Gm.act(S, n, { type: 'vote', target: v[n] }, Date.now())); },
-    spoutcivil: () => { spStart(); spSee(); spSpeakTo('-'); spVoteOut('Linh'); },
-    spoutspy: () => { spStart(); spSee(); spSpeakTo('-'); spVoteOut('Erik'); spMiss(); },
-    spoutspyguess: () => { spStart(); spSee(); spSpeakTo('-'); spVoteOut('Erik'); },
-    spguessme: () => { spStart({ Nam: 'oddone', Erik: 'civ' }); spSee(); spSpeakTo('-'); spVoteOut('Nam'); },
-    spendspyguess: () => { spStart(); spSee(); spSpeakTo('-'); spVoteOut('Erik'); Gm.act(S, 'Erik', { type: 'guess', text: S.sp.pair[0] }, Date.now()); F.lobbyIn = 21000; },
-    spguess: () => { spStart({ Nam: 'blank', Huy: 'civ' }); spSee(); spSpeakTo('-'); spVoteOut('Nam'); },
-    spguessother: () => { spStart(); spSee(); spSpeakTo('-'); spVoteOut('Huy'); },
-    spdead: () => { spStart(); spSee(); spSpeakTo('-'); spVoteOut('Nam'); spNext(); spSpeakTo('Mít'); },
-    spendciv: () => { spStart(); spSee(); spSpeakTo('-'); spVoteOut('Erik'); spMiss(); spNext(); spSpeakTo('-'); spVoteOut('Thu'); spMiss(); spNext(); spSpeakTo('-'); spVoteOut('Huy'); spMiss(); spNext(); F.lobbyIn = 21000; },
-    spendspy: () => { spStart(); spSee(); ['Linh', 'Út', 'Mít'].forEach(x => { spSpeakTo('-'); spVoteOut(x); spNext(); }); F.lobbyIn = 21000; }
-  });
   // Mật Mã rig: 8 players; Đỏ = Nam Mít Linh Thu (Trùm Mít, or Nam), Xanh = Erik Huy Út Khang (Trùm Erik); Đỏ starts
   const MM_NAMES = ['Nam', 'Mít', 'Erik', 'Linh', 'Huy', 'Thu', 'Út', 'Khang'];
   if (XN) ['Lộc', 'Na', 'Emma', 'Bảo'].forEach(n => { if (MM_NAMES.length < XN) MM_NAMES.push(n); });
@@ -499,7 +465,6 @@
   // recordings: whole games from the start (test/record.mjs drives them)
   Object.assign(SCENES, {
     bcrec: () => { bcStart({ rounds: 4, betSec: 15 }); },
-    sprec: () => { spStart({ Nam: 'civ', Huy: 'civ', Thu: 'civ' }); S.sp.nSpy = 1; S.sp.blank = 0; S.sp.deadline = Date.now() + 30000; }, // short: one spy (Erik), caught in round 2
     mmrec: () => { mmStart(false, true); S.mmOpts = { clueSec: 0, guessSec: 0 }; }
   });
   // Poker rig: 4 players (or 6) — Linh deals, Nam small blind, Mít big blind, Erik first to act (6: Huy first after Erik… see seats)

@@ -1,12 +1,13 @@
-/* Ai Là Gián Điệp — the odd-one-out word game. Pure state machine on the shared room object (state in s.sp).
-   Everyone gets the Dân thường word except the Gián điệp (a close word) and, if on, one Mũ Trắng (no word). Nobody is told
-   which they are. A round: everyone describes their word out loud, one at a time (the phones point at the speaker, a
-   short clock each) → everyone votes who to put out (tie: a revote between the tied; a second tie: nobody) → the one put
-   out is turned over: their ROLE only, never their word (the words stay the same all game, and whoever is caught still
-   gets a last guess at the Dân thường word: a Gián điệp who guesses it wins for the spies, a Mũ Trắng wins alone)
-   → next round, until a side wins. The host picks a word pack (chủ đề) everyone knows; 'all' keeps the topic secret.
-   Dân thường win when every Gián điệp and Mũ Trắng is out; the Gián điệp (with the Mũ Trắng) win once only one Dân
-   thường is left. Browser: window.Spy = make(window.Engine, window.SpyWords). Node: require(...)(E). */
+/* Odd One Out: the word-impostor game at a Venetian masquerade ball. Pure state machine on the shared room object (state in s.sp).
+   Every Guest gets the same secret word except the Odd One(s) Out (a close word) and, if on, one Blank Mask (no word). Nobody is
+   told which they are. A round: everyone describes their word out loud, one at a time (the phones point at the speaker, an
+   optional clock each) -> everyone votes who to unmask (tie: a revote between the tied; a second tie: nobody) -> the one unmasked
+   is turned over: their ROLE only, never their word (the words stay the same all game, and whoever is caught still gets a last
+   guess at the Guests' word: an Odd One Out who guesses it wins for their side, a Blank Mask wins alone) -> next round, until a
+   side wins. The host picks a word pack (topic) everyone knows; 'all' keeps the topic secret.
+   Guests win when every Odd One Out and Blank Mask is unmasked; the Odd Ones Out (with the Blank Mask) win once only one Guest
+   is left. Role keys: civ (Guest) | oddone (Odd One Out) | blank (Blank Mask).
+   Browser: window.OddOne = make(window.Engine, window.OddOneWords). Node: require(...)(E). */
 (function (root) {
   'use strict';
 
@@ -14,11 +15,11 @@
     if (!W && typeof require === 'function') W = require('./words.js');
     const DEFAULTS = { pack: 'all', spies: 0, blank: 0, spyGuess: 1, descSec: 0, voteSec: 0 }; // 0 = no clock: a talking game, people take their time (the host may set one)
     const clk = (now, sec) => sec ? now + sec * 1000 : null;
-    const SEE_MS = 30000;            // everyone looks at their word (or Đã xem)
+    const SEE_MS = 30000;            // everyone looks at their word (or taps Seen it)
     const OUT_MS = 7000;             // the reveal of who was put out
-    const MIN_OUT_MS = 2500;         // everyone tapped Vòng sau: still let the card turn over
-    const GUESS_MS = 30000;          // a Mũ Trắng put out guesses the word
-    const ROLE = { civ: 'Dân thường', oddone: 'Gián điệp', blank: 'Mũ Trắng' };
+    const MIN_OUT_MS = 2500;         // everyone tapped Next round: still let the card turn over
+    const GUESS_MS = 30000;          // whoever is caught guesses the Guests' word
+    const ROLE = { civ: 'Guest', oddone: 'Odd One Out', blank: 'Blank Mask' };
     const rnd = n => Math.floor(Math.random() * n);
     const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
     const byName = (s, n) => s.players.find(p => p.name === n);
@@ -28,8 +29,8 @@
     const hostOf = s => (s.host && s.claims && s.claims[s.host] ? s.host : (E.seatOrder(s)[0] || null));
     const alive = s => s.players.filter(p => p.alive);
     const spiesFor = (n, o) => o.spies || (n >= 7 ? 2 : 1);
-    // Vietnamese answers: case, spaces and tone marks don't matter ("bun bo" = "Bún bò")
-    const norm = t => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/[^a-z0-9]+/g, ' ').trim();
+    // the last guess: case, accents, spaces, punctuation and a leading article don't matter ("the creme brulee" = "Crème brûlée")
+    const norm = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim().replace(/^(the|a|an) /, '');
 
     function pickPair(s) {
       const used = s.spUsed = s.spUsed || [];
@@ -38,15 +39,15 @@
       let pool = src.filter(p => used.indexOf(key(p)) < 0);
       if (!pool.length) { s.spUsed = used.filter(k => !src.some(p => key(p) === k)); pool = src.slice(); }
       const p = pool[rnd(pool.length)]; s.spUsed.push(key(p));
-      const pair = Math.random() < 0.5 ? [p.a, p.b] : [p.b, p.a]; pair.theme = p.t; // either word of the pair can be the spies'
+      const pair = Math.random() < 0.5 ? [p.a, p.b] : [p.b, p.a]; pair.theme = p.t; // either word of the pair can be the Odd One Out's
       return pair;
     }
 
     function start(s) {
       if (s.phase === 'play') return 'Game already running';
       const names = E.seatOrder(s), o = opts(s);
-      if (names.length < 4) return 'Cần ít nhất 4 người';
-      if (names.length > 12) return 'Gián Điệp dành cho 4–12 người';
+      if (names.length < 4) return 'Odd One Out needs at least 4 players';
+      if (names.length > 12) return 'Odd One Out is for 4 to 12 players';
       s.game = (s.game || 0) + 1;
       s.phase = 'play'; s.winner = null; s.awards = null; s.log = []; s.events = []; s.stats = {};
       s.players = names.map(n => ({ name: n, chips: 0, alive: true, place: null, hand: [] }));
@@ -55,7 +56,7 @@
       deal.forEach((n, i) => { roles[n] = i < nSpy ? 'oddone' : i < nSpy + blank ? 'blank' : 'civ'; words[n] = roles[n] === 'oddone' ? pair[1] : roles[n] === 'blank' ? null : pair[0]; });
       s.sp = { round: 0, stage: 'see', pair: pair.slice(), theme: pair.theme, roles, words, nSpy, blank, seen: [], order: shuffle(names.slice()), first: 0, turn: 0, spoken: [], deadline: null,
         votes: {}, revote: null, out: null, outs: [], guess: null, why: null };
-      log(s, '🕵️ Ai Là Gián Điệp · ' + names.length + ' người · ' + nSpy + ' gián điệp' + (blank ? ' · 1 Mũ Trắng' : ''));
+      log(s, '🎭 Odd One Out · ' + names.length + ' guests · ' + nSpy + ' odd one' + (nSpy > 1 ? 's' : '') + ' out' + (blank ? ' · 1 Blank Mask' : ''));
       ev(s, { type: 'deal' });
       return null;
     }
@@ -94,18 +95,18 @@
       const board = {}; Object.keys(t.votes).forEach(v => { const x = t.votes[v]; if (x) (board[x] = board[x] || []).push(v); });
       if (!max) { reveal(s, now, null, board, 'none'); return; }
       if (top.length > 1) {
-        if (!t.revote) { ev(s, { type: 'tie', tied: top.slice(), board }); log(s, '⚖️ Hoà phiếu: ' + top.join(', ') + ' — bầu lại'); openVote(s, now, top); return; }
+        if (!t.revote) { ev(s, { type: 'tie', tied: top.slice(), board }); log(s, '⚖️ Tie: ' + top.join(', ') + ' (revote)'); openVote(s, now, top); return; }
         reveal(s, now, null, board, 'tie'); return;
       }
       reveal(s, now, top[0], board, null);
     }
     function reveal(s, now, name, board, none) {
       const t = s.sp; t.stage = 'out'; t.deadline = now + OUT_MS; t.ready = []; t.outAt = now;
-      if (!name) { t.out = { name: null, why: none, board }; log(s, '🤷 Không ai bị loại'); ev(s, { type: 'out', name: null, why: none }); return; }
+      if (!name) { t.out = { name: null, why: none, board }; log(s, '🤷 Nobody unmasked'); ev(s, { type: 'out', name: null, why: none }); return; }
       const p = byName(s, name); p.alive = false;
       const role = t.roles[name];
       t.out = { name, role, board, round: t.round }; // the role only: the word stays secret (the same words go on, and whoever is caught guesses it) t.outs.push({ name, role, round: t.round });
-      log(s, '🚪 ' + name + ' bị loại: ' + ROLE[role]);
+      log(s, '🎭 ' + name + ' unmasked: ' + ROLE[role]);
       ev(s, { type: 'out', name, role });
       if (role === 'blank' || (role === 'oddone' && opts(s).spyGuess)) { t.stage = 'guess'; t.deadline = opts(s).descSec ? now + GUESS_MS : null; t.guess = { who: name, text: null, ok: null }; }
     }
@@ -113,7 +114,7 @@
       const t = s.sp, al = alive(s), n = r => al.filter(p => t.roles[p.name] === r).length;
       const civ = n('civ'), spy = n('oddone'), blank = n('blank');
       if (!spy && !blank) return 'civ';
-      if (civ <= 1) return spy ? 'oddone' : 'blank'; // like Undercover: the hidden ones win once a single Dân thường is left
+      if (civ <= 1) return spy ? 'oddone' : 'blank'; // the hidden ones win once a single Guest is left
       return null;
     }
     function afterOut(s, now) {
@@ -122,21 +123,21 @@
     }
     function finish(s, w, why) {
       const t = s.sp; t.stage = 'end'; t.deadline = null; t.why = why || null;
-      s.phase = 'over'; s.winner = w; // a side: civ | spy | blank
+      s.phase = 'over'; s.winner = w; // a side: civ | oddone | blank
       const side = n => t.roles[n] === 'blank' ? (w === 'oddone' && why !== 'guess' ? 'oddone' : 'blank') : t.roles[n];
       s.players.forEach(p => { p.place = side(p.name) === w ? 1 : 2; });
       t.winners = s.players.filter(p => p.place === 1).map(p => p.name);
-      log(s, w === 'civ' ? '🏘️ Dân thường thắng' : w === 'oddone' ? '🕵️ Gián điệp thắng' : '🎩 Mũ Trắng thắng');
+      log(s, w === 'civ' ? '🥂 The Guests win' : w === 'oddone' ? '🎭 The Odd One Out wins' : w === 'blank' ? '⚪ The Blank Mask wins' : '🏁 Game ended');
       ev(s, { type: 'gameover', winner: w, winners: t.winners.slice() });
     }
 
     function act(s, name, msg, now) {
       now = now || Date.now();
       const t = s.sp, p = byName(s, name);
-      if (!t || s.phase !== 'play') return 'Không có ván nào';
-      if (!p) return 'Bạn không ở trong ván';
+      if (!t || s.phase !== 'play') return 'No game running';
+      if (!p) return 'You are not in this game';
       if (msg.type === 'endgame') {
-        if (name !== hostOf(s) && s.players.some(q => q.name === hostOf(s))) return 'Chỉ chủ phòng (' + hostOf(s) + ') mới kết thúc được';
+        if (name !== hostOf(s) && s.players.some(q => q.name === hostOf(s))) return 'Only the host (' + hostOf(s) + ') can end the game';
         finish(s, winnerOf(s) || 'none', 'host'); return null;
       }
       if (msg.type === 'seen') {
@@ -146,22 +147,22 @@
         if (t.seen.length >= s.players.length) newRound(s, now);
         return null;
       }
-      if (msg.type === 'next') { // the reveal: Vòng sau (everyone ready → on at once, after the card has turned)
+      if (msg.type === 'next') { // the reveal: Next round (everyone ready → on at once, after the card has turned)
         if (t.stage !== 'out') return null;
         if (t.ready.indexOf(name) < 0) t.ready.push(name);
         if (s.players.every(q => t.ready.indexOf(q.name) >= 0)) t.deadline = Math.min(t.deadline, Math.max(now, (t.outAt || now) + MIN_OUT_MS));
         return null;
       }
-      if (!p.alive) return 'Bạn đã bị loại';
+      if (!p.alive) return 'You have been unmasked';
       if (msg.type === 'done') {
-        if (t.stage !== 'desc') return 'Chưa tới lượt tả';
-        if (speaker(s) !== name) return 'Chưa tới lượt bạn';
+        if (t.stage !== 'desc') return 'Not time to describe yet';
+        if (speaker(s) !== name) return 'Not your turn yet';
         nextSpeaker(s, now); return null;
       }
       if (msg.type === 'vote') {
-        if (t.stage !== 'vote') return 'Chưa tới lúc bỏ phiếu';
-        if (msg.target === name) return 'Không bỏ phiếu cho mình được';
-        if (msg.target && !canVote(s, name, msg.target)) return t.revote ? 'Bầu lại chỉ giữa ' + t.revote.join(', ') : 'Không bỏ phiếu cho người này được';
+        if (t.stage !== 'vote') return 'Not time to vote yet';
+        if (msg.target === name) return 'You cannot vote for yourself';
+        if (msg.target && !canVote(s, name, msg.target)) return t.revote ? 'Revote only between ' + t.revote.join(', ') : 'You cannot vote for them';
         t.votes[name] = msg.target || null;
         ev(s, { type: 'voted', who: name });
         if (voters(s).every(n => n in t.votes)) tally(s, now);
@@ -170,12 +171,12 @@
       if (msg.type === 'unvote') { if (t.stage === 'vote') delete t.votes[name]; return null; }
       return 'Not a move';
     }
-    function guessAct(s, name, msg, now) { // the Mũ Trắng who is out guesses (they are not alive any more, so this sits apart)
+    function guessAct(s, name, msg, now) { // whoever was caught guesses (they are not alive any more, so this sits apart)
       const t = s.sp;
-      if (!t || t.stage !== 'guess' || !t.guess || t.guess.who !== name) return 'Không phải lúc đoán';
-      const txt = String(msg.text || '').slice(0, 40).trim(); if (!txt) return 'Gõ từ bạn đoán';
+      if (!t || t.stage !== 'guess' || !t.guess || t.guess.who !== name) return 'Not your guess';
+      const txt = String(msg.text || '').slice(0, 40).trim(); if (!txt) return 'Type your guess';
       t.guess.text = txt; t.guess.ok = norm(txt) === norm(t.pair[0]);
-      log(s, '🎩 ' + name + ' đoán "' + txt + '": ' + (t.guess.ok ? 'đúng!' : 'sai'));
+      log(s, '🔍 ' + name + ' guesses "' + txt + '": ' + (t.guess.ok ? 'right!' : 'wrong'));
       ev(s, { type: 'guess', who: name, text: txt, ok: t.guess.ok });
       if (t.guess.ok) { finish(s, t.roles[name] === 'oddone' ? 'oddone' : 'blank', 'guess'); return null; }
       t.stage = 'out'; t.deadline = now + 3500; t.ready = []; t.outAt = now - OUT_MS + 3500;
@@ -225,7 +226,7 @@
       s.players = s.players.filter(q => q !== p); t.order = t.order.filter(n => n !== name);
       t.seen = t.seen.filter(n => n !== name); delete t.votes[name];
       Object.keys(t.votes).forEach(v => { if (t.votes[v] === name) delete t.votes[v]; });
-      log(s, '🚪 ' + name + ' rời ván');
+      log(s, '🚪 ' + name + ' left the ball');
       const w = winnerOf(s); if (w) { finish(s, w); return null; }
       if (t.stage === 'desc' && t.turn >= speakers(s).length) openVote(s, Date.now(), null);
       else if (t.stage === 'vote' && voters(s).every(n => n in t.votes)) tally(s, Date.now());
@@ -262,5 +263,5 @@
     return { DEFAULTS, OPTS_OK, ROLE, SEE_MS, OUT_MS, GUESS_MS, norm, start, again, act: (s, n, m, t) => (m && m.type === 'guess' ? guessAct(s, n, m, t || Date.now()) : act(s, n, m, t)), tick, due, needed, botMove, kick, view };
   }
 
-  if (typeof module !== 'undefined' && module.exports) module.exports = make; else root.OddOne = make(root.Engine, root.SpyWords);
+  if (typeof module !== 'undefined' && module.exports) module.exports = make; else root.OddOne = make(root.Engine, root.OddOneWords);
 })(this);

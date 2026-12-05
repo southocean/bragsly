@@ -128,10 +128,10 @@ for (const [file, group, title, note, scene, device, extra, steps] of SHOTS) {
   await cdp('Emulation.setUserAgentOverride', { userAgent: phone ? PHONE_UA : 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36 Edg/130.0' });
   await cdp('Emulation.setTouchEmulationEnabled', { enabled: phone, maxTouchPoints: phone ? 5 : 0 });
   loadErr = 0;
-  await cdp('Page.navigate', { url: BASE + '?scene=' + scene + extra + (process.env.SHOTS_EXTRA || '') }); // SHOTS_EXTRA='&ed=intl' shoots the international edition
+  await cdp('Page.navigate', { url: BASE + '?scene=' + scene + extra + (process.env.SHOTS_EXTRA || '') }); // SHOTS_EXTRA adds query parameters to every row
   await wait(1400);
   // under load a script can arrive cut short (one engine missing → the router throws): reload until the page came up with no load error
-  for (let k = 0; k < 3; k++) { const up = await cdp('Runtime.evaluate', { expression: '!!(window.Games && window.Poker && window.__fake && window.__fake.S)', returnByValue: true }); if (up.result && up.result.result && up.result.result.value && !loadErr) break; if (k) console.log('RELOAD', file, loadErr ? 'after page error' : 'harness not up'); loadErr = 0; await cdp('Page.reload', { ignoreCache: true }); await wait(2200); }
+  for (let k = 0; k < 3; k++) { const up = await cdp('Runtime.evaluate', { expression: '!!(window.Games && window.Cards && window.__fake && window.__fake.S)', returnByValue: true }); if (up.result && up.result.result && up.result.result.value && !loadErr) break; if (k) console.log('RELOAD', file, loadErr ? 'after page error' : 'harness not up'); loadErr = 0; await cdp('Page.reload', { ignoreCache: true }); await wait(2200); }
   let err = null;
   for (const s of steps) {
     if (s.startsWith('WAIT:')) { await wait(+s.slice(5)); continue; } // let an animation reach the frame we want

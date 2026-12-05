@@ -1,0 +1,104 @@
+# Boom Brew
+
+Apprentice alchemists draw from one shared shelf. Hidden in it are Boom Potions: draw one without a Cork and your
+cauldron blows, and you turn into a frog. The last alchemist standing wins. Phones hold the hands; a TV or laptop can
+be the big screen. 2–8 players.
+
+Code: `games/brew/engine.js` (rules, also the room lobby every game uses), `games/brew/cards.js` (card table and faces),
+`games/brew/tutorial.js` (the how-to-play scenes); the phone and TV screens live in `app.js`. Simulation:
+`node test/brew-sim.js` (6000 bot games plus targeted rule tests; passes).
+
+## Rules as built
+
+- **Setup.** Everyone gets 7 cards (6 with 5–6 players, 5 with 7–8) plus one Cork. The shelf gets players − 1 deadly
+  cards: with the Big Cauldron Pack one of them is the Big Cauldron (so players − 2 Boom Potions, at least 1), and
+  Charms & Curses adds one more Boom Potion and the Lucky Charm. Two spare Corks go in with 2–4 players, one with 5+.
+  The Big Cauldron Pack is on by default; Charms & Curses is off. The host toggles packs in the waiting room.
+- **A turn.** Play any number of cards, then draw one. Drawing ends the turn.
+- **Boom Potion.** Holding a Cork, it is used at once and you hide the potion back anywhere in the shelf, in secret
+  (30 s, then it goes in at random). No Cork: you are out and become a frog.
+- **Not Today.** After any play, everyone else has 4 s to block it; a Not Today can be blocked by another. Instant
+  cards (Sneak Out, Double Trouble…) take effect at once and a Not Today rewinds them. Boom Potion and Cork cannot be
+  blocked.
+- **Ingredients** (Toad, Mandrake, Bat Wing, Garlic, Stinky Cheese; Dragon Pepper is wild): a pair steals a face-down
+  card (the victim arranges their hand for 20 s, the thief picks within 15 s), three of a kind names the card you
+  want, five different take any card from the discard pile.
+- **Frog powers.** A player who blows up keeps playing as a frog, with four one-time powers: Peek (top card, secret),
+  Frog Trap (a Boom Potion to the top; first frog only, secret), Stir (shuffle, secret) and Frog's Gift (give a living
+  player a random ingredient from the discard pile, public). One power per turn of the table.
+- **Big Cauldron.** The first person to draw it puts it back face-up wherever they like; whoever draws it face-up is
+  out, Cork or not.
+- **Lucky Charm.** Held in hand, it keeps a drawn Boom Potion safely in your hand; lose the charm and the potion goes off.
+- **Clocks.** 4 s for Not Today, 30 s for prompts, 45 s idle on your turn before a bot plays for you (10 s if your
+  phone drops). Unchanged from the original.
+
+Mechanics, timers and deck sizes are exactly the original game's; only names, art and text changed.
+
+## Card table
+
+The old key is what the original game used (and the art file name before); internal keys that were already English
+stay as they were (`bomb`, `defuse`, `ghost`…), the Vietnamese-named keys were renamed.
+
+| old key | key now | name | family |
+|---|---|---|---|
+| bomb | bomb | Boom Potion | danger |
+| defuse | defuse | Cork | save |
+| nope | nope | Not Today | block |
+| attack | attack | Double Trouble | dodge |
+| skip | skip | Sneak Out | dodge |
+| favor | favor | Borrow a Pinch | take |
+| shuffle | shuffle | Stir the Pot | stir |
+| future | future | Crystal Ball | fate |
+| banhmi | toad | Toad | ingredient |
+| pho | mandrake | Mandrake | ingredient |
+| trasua | batwing | Bat Wing | ingredient |
+| chagio | garlic | Garlic | ingredient |
+| saurieng | cheese | Stinky Cheese | ingredient |
+| mega | mega | Big Cauldron | danger (pack) |
+| reverse | reverse | Backwards Spell | dodge (pack) |
+| bottom | bottom | Scrape the Bottom | dodge (pack) |
+| nuocmam | pepper | Dragon Pepper | ingredient, wild (pack) |
+| alter | alter | Meddle | fate (pack) |
+| targeted | targeted | Point the Wand | dodge (pack) |
+| charm | charm | Lucky Charm | save (Charms & Curses) |
+| superskip | superskip | Vanish | dodge (C&C) |
+| future5 | future5 | Oracle | fate (C&C) |
+| alter5 | alter5 | Rewrite Fate | fate (C&C) |
+| swap | swap | Topsy-Turvy | stir (C&C) |
+| garbage | garbage | Spring Cleaning | take (C&C) |
+| catomic | catomic | Boil Over | stir (C&C) |
+| mark | mark | Snitch | take (C&C) |
+| blind | blind | Blindfold | take (C&C) |
+| ghost (player state) | ghost (internal) | Frog | — |
+| ghost power `lixi` | `gift` | Frog's Gift | — |
+| ghost bomb | ghostBomb (label) | Frog Trap | — |
+
+Packs: Big Cauldron Pack (was the expansion), Charms & Curses (was the charm pack).
+
+All player-visible names come from one table, `LABEL` in `games/brew/engine.js`; `cards.js`, the tutorial, the
+phone and TV all read it.
+
+## Art
+
+All 28 card faces, the card back emblem, the frog and six extra pieces are painted (art/brewcards/new/, listed in
+`NEW_ART` in `games/brew/cards.js`; descriptions in `art/brewcards/WISHLIST.md`). The extras are used like this:
+frogpeek / frogtrap / frogstir / gift on the frog-power buttons and in the frog rules; cauldron as the TV boom meter;
+boom as the burst in the explosion effect. The cover is `art/brew/cover.webp`.
+
+A key missing from `NEW_ART` falls back to a placeholder: the card's emoji in a round glass flask tinted by its
+family colour (`art()` in cards.js). None of the old Vietnamese-coded pictures are referenced or shipped (deleted).
+
+## Decisions
+
+- **Toad, not Toadstool.** The ingredient is a toad (the painted art is a toad). A player who blows up is a *frog*
+  in a wizard hat; the toad card has no hat and is an ingredient, which keeps the two apart.
+- **Boil Over** for `catomic` (everything rises to the top, like a pot boiling over).
+- **TV twist: the cauldron meter.** The danger bar on the big screen is now a cauldron (painted) with rising bubbles
+  and steam. Level 0–4 by boom odds: under 12 %, 12–25, 25–50, 50+, and 4 when the Big Cauldron is face-up on top.
+  More and faster bubbles per level; from level 3 the pot rattles; at level 4 the bubbles turn orange. Bubble
+  positions are deterministic so the DOM diff keeps them steady. Reduced motion: no animation.
+- **Sounds.** New synthesized `fizz` (a Boom Potion drawn), `croak` (frog moments), `erupt` (Big Cauldron); the cork
+  pop is `saved`. Removed the sounds tied to the old theme (temple bell, rooster, moo…).
+- **Bots** in a room keep robot names (Beep, Boop…); the demo room and harness use the engine's European name list
+  (Emma, Lukas, Sofia, Mateo, Amara, Finn, Chloé, Oskar, Lena, Yusuf, Ana, Niko).
+- Highlights, the end screen and the away-bot are unchanged apart from text.

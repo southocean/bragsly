@@ -1,0 +1,363 @@
+/* Bubble Arena (Đấu Trường Bọt Game) room server — Pháo Nổ, Poker, … — — one Durable Object per room code.
+   The game engine (../../games/brew/engine.js) runs here, so the room lives on Cloudflare instead of on the TV.
+   Phones and TVs connect with a WebSocket to /room/<CODE>?role=player|tv&cid=<clientId>. */
+import { DurableObject } from 'cloudflare:workers';
+import '../../editions.js'; // globalThis.EDITIONS: which games each edition has
+import E from '../../games/brew/engine.js';
+import makeGames from '../../games/index.js';
+import makeZingers from '../../games/zingers/engine.js';
+import makeOddOne from '../../games/oddone/engine.js';
+import makePalette from '../../games/palette/engine.js';
+const G = makeGames(E, makeZingers(E), makeOddOne(E), makePalette(E)); // the room's current game (Pháo Nổ or Poker); the lobby stays E's
+import { Club } from './club.js';
+export { Club };
+
+const CODE_RE = /^[A-Z]{4}$/;
+const IDLE_WIPE_MS = 24 * 3600 * 1000; // forget a room a day after the last person leaves
+const OFFLINE_AWAY_MS = 10000;  // the game needs you and your phone has been gone this long → a bot steps in
+const IDLE_AWAY_MS = 45000;     // your turn and you haven't touched anything for this long → a bot steps in
+const BOT_MS = 1500;            // how long the bot "thinks" before each move
+const LOBBY_MS = 30000;         // after a game, back to the waiting room by itself
+const START_MS = 3000;          // a new game started while others are still on the result screen: everyone gets a 3 s countdown
+// Emoji reactions (sent as keys, so the art can be reskinned without touching the server).
+const REACTIONS = ['laugh', 'shock', 'sweat', 'rage', 'pray', 'clap', 'fire', 'skull', 'cry', 'love', 'cool', 'ghost'];
+const REACT_GAP_MS = 700;
+// Bots the host can sit at the table (robot names, so they never land in a real person's club history)
+const BOT_NAMES = ['Bíp', 'Bốp', 'Robo', 'Chíp', 'Tèo', 'Mèo', 'Cún', 'Bơ', 'Nấm', 'Kẹo', 'Bông', 'Su'];
+const BOT_NAMES_INTL = ['Beep', 'Boop', 'Robo', 'Chip', 'Pixel', 'Buzz', 'Sprocket', 'Bolt', 'Gizmo', 'Nugget', 'Bleep', 'Dot'];
+const isBot = (S, n) => /^bot:/.test((S.claims || {})[n] || '');
+
+export class Room extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    this.S = null;
+    this.code = null;
+    // Answer keep-alive pings without waking the room (keeps it hibernating = free).
+    ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('{"type":"ping"}', '{"type":"pong"}'));
+    ctx.blockConcurrencyWhile(async () => {
+      this.S = (await ctx.storage.get('state')) || E.newRoom();
+      this.code = (await ctx.storage.get('code')) || null;
+    });
+  }
+
+  async fetch(request) {
+    if (request.headers.get('Upgrade') !== 'websocket') return new Response('Expected a WebSocket', { status: 426 });
+    const url = new URL(request.url);
+    const code = url.pathname.split('/').pop().toUpperCase();
+    if (this.code !== code) { this.code = code; await this.ctx.storage.put('code', code); }
+    const role = url.searchParams.get('role') === 'tv' ? 'tv' : 'player';
+    const cid = String(url.searchParams.get('cid') || '').slice(0, 40);
+    // A fresh room takes the edition of the first screen that opens it (?ed=intl from the international site).
+    const ed = url.searchParams.get('ed');
+    if (ed && this.S.phase === 'lobby' && !Object.keys(this.S.claims).length && !this.sockets().length) { E.setEdition(this.S, ed); await this.save(); }
+    const pair = new WebSocketPair();
+    this.ctx.acceptWebSocket(pair[1], [role]);
+    pair[1].serializeAttachment({ role, cid });
+    await this.ctx.storage.deleteAlarm(); // someone's here: cancel any pending clean-up
+    await this.schedule();
+    this.broadcast();
+    return new Response(null, { status: 101, webSocket: pair[0] });
+  }
+
+  // ---- helpers ----
+  meta(ws) { return ws.deserializeAttachment() || {}; }
+  // Open sockets only. A socket that is closing is still listed inside its own close handler, so leaving
+  // it out (skip) is what makes a dropped phone show as offline straight away.
+  sockets(skip) { return this.ctx.getWebSockets().filter(ws => ws !== skip && ws.readyState === 1); }
+  online(skip) {
+    const set = new Set();
+    for (const ws of this.sockets(skip)) { const m = this.meta(ws); const n = m.cid && E.nameOf(this.S, m.cid); if (n) set.add(n); }
+    return Array.from(set);
+  }
+  send(ws, msg) { try { ws.send(JSON.stringify(msg)); } catch (e) { /* closed */ } }
+
+  broadcast(skip) {
+    const t = Date.now(), on = this.online(skip);
+    const tvs = this.sockets(skip).filter(w => this.meta(w).role === 'tv').length; // phones show the table themselves when no big screen watches
+    for (const ws of this.sockets(skip)) {
+      const m = this.meta(ws);
+      const name = m.role === 'player' && m.cid ? E.nameOf(this.S, m.cid) : null;
+      const v = G.view(this.S, name, t); v.online = on; v.room = this.code; v.serverTime = t;
+      v.away = Object.keys(this.S.away || {}); v.tvs = tvs; v.bots = Object.keys(this.S.claims).filter(n => isBot(this.S, n)); v.online = on.concat(v.bots); // a bot is always at the table
+      if (this.S.phase !== 'lobby' && !on.includes(v.host)) v.host = this.hostName(on);
+      v.turnIdle = this.idleFor(t, on);
+      v.lobbyIn = this.S.phase === 'over' && this.S.overAt && !this.S.startAt && !this.pauses() ? Math.max(0, this.S.overAt + LOBBY_MS - t) : null;
+      v.startIn = this.S.startAt ? Math.max(0, this.S.startAt - t) : null;
+      v.more = this.S.phase === 'over' ? (this.S.more || []).concat(v.bots.filter(b => this.S.claims[b])) : [];
+      // after a game: the waiting room as it will look, for phones that tapped "Back to waiting room" before the clock ran out
+      if (this.S.phase === 'over') { const L = Object.assign({}, this.S, { phase: 'lobby', players: [], winner: null, awards: null }); v.lobbyView = G.view(L, name, t); }
+      this.send(ws, { type: 'state', view: v, ed: this.S.ed || 'vn' }); // the client moves to the right site if it is on the other one
+    }
+  }
+
+  // Tá Lả and Sâm end on a final screen (scores, chart, who pays whom) that stays until people leave it
+  pauses() { const g = G.id(this.S); return g === 'tala' || g === 'sam' || g === 'tienlen' || g === 'uno' || g === 'masoi' || g === 'tranhke'; } // Gián Điệp and Mật Mã count down to the waiting room like Pháo Nổ and Bầu Cua
+  // From the waiting room a game starts at once; while the room is still on the result screen it starts after a countdown
+  startGame(now) {
+    const S = this.S;
+    if (S.phase !== 'over') return G.start(S);
+    if (!S.startAt) S.startAt = now + START_MS;
+    return null;
+  }
+
+  /* Một ván nữa: on the result screen each phone may ask for one more game (a toggle; its avatar piles on the button).
+     Once every online player still on the result screen asks, the next game starts after the usual 3 s countdown,
+     with no host needed. Bots always agree; a phone that went back to the waiting room ('left') is not waited for. */
+  oneMore(name, now, kind) {
+    const S = this.S;
+    if (!name || !S.claims[name]) return 'Pick your name first';
+    if (S.phase !== 'over') return 'The game is still on';
+    S.more = S.more || []; S.left = S.left || [];
+    const i = S.more.indexOf(name);
+    if (kind === 'left') { if (i >= 0) S.more.splice(i, 1); if (S.left.indexOf(name) < 0) S.left.push(name); }
+    else { if (i >= 0) S.more.splice(i, 1); else S.more.push(name); const j = S.left.indexOf(name); if (j >= 0) S.left.splice(j, 1); }
+    const on = this.online(), stay = Object.keys(S.claims).filter(n => !isBot(S, n) && on.includes(n) && S.left.indexOf(n) < 0);
+    const all = S.more.length > 0 && stay.every(n => S.more.indexOf(n) >= 0);
+    if (all && !S.startAt) { S.moreGo = true; return this.startGame(now); }
+    if (!all && S.moreGo && S.startAt) { S.startAt = null; S.moreGo = false; } // someone changed their mind during the countdown
+    return null;
+  }
+
+  async save() { await this.ctx.storage.put('state', this.S); }
+
+  // The host runs the room (starts games). If they're offline, the first online player in seat order stands in.
+  hostName(on) {
+    const S = this.S; on = on || this.online();
+    if (S.host && S.claims[S.host] && on.includes(S.host)) return S.host;
+    return E.seatOrder(S).find(n => on.includes(n)) || S.host || null;
+  }
+
+  /* Away players: keep track of who the game is waiting on and since when, and let a bot play for anyone
+     who is gone (offline) or not responding, so a missing player stalls the game only once. */
+  track(now) {
+    const S = this.S, on = this.online();
+    S.wait = S.wait || {}; S.away = S.away || {}; S.offSince = S.offSince || {};
+    if (S.phase !== 'play') { S.wait = {}; S.away = {}; S.offSince = {}; }
+    else {
+      const need = G.needed(S);
+      Object.keys(S.wait).forEach(n => { if (!need.includes(n)) delete S.wait[n]; });
+      need.forEach(n => { if (!S.wait[n]) S.wait[n] = now; });
+      E.seatOrder(S).forEach(n => { if (on.includes(n)) delete S.offSince[n]; else if (!S.offSince[n]) S.offSince[n] = now; });
+      Object.keys(S.away).forEach(n => { const p = S.players.find(x => x.name === n); if (!p || !p.alive) delete S.away[n]; });
+      S.players.forEach(p => { if (p.alive && isBot(S, p.name) && !S.away[p.name]) S.away[p.name] = true; }); // bot seats play by themselves
+    }
+    if (S.phase === 'over' && !S.overAt) S.overAt = now;
+    if (S.phase !== 'over') { S.overAt = null; S.startAt = null; S.more = []; S.left = []; S.moreGo = false; }
+  }
+  // The current turn's "a bot takes over in…" clock (only for a plain turn — prompts have their own clocks).
+  idleFor(t, on) {
+    const S = this.S; if (S.phase !== 'play' || S.prompt || S.pending) return null;
+    if (G.id(S) === 'poker') return null; // poker has its own turn clock
+    const need = G.needed(S); if (need.length !== 1) return null;
+    const n = need[0], since = S.wait && S.wait[n];
+    if (!since || (S.away && S.away[n]) || !on.includes(n)) return null;
+    return { name: n, ms: Math.max(0, since + IDLE_AWAY_MS - t), total: IDLE_AWAY_MS };
+  }
+  // When does the next away/bot thing happen?
+  awayDue() {
+    const S = this.S, due = [];
+    if (S.phase !== 'play') return due;
+    const on = this.online();
+    for (const n in (S.wait || {})) {
+      const since = S.wait[n];
+      if (S.away[n]) due.push(since + BOT_MS);
+      else if (!on.includes(n)) due.push(Math.max(since, S.offSince[n] || since) + OFFLINE_AWAY_MS);
+      else if (G.needed(S).length === 1) due.push(since + IDLE_AWAY_MS); // only a turn waits on one person; prompts time out by themselves
+    }
+    return due;
+  }
+  // Run every bot move that's due. Returns true when something changed.
+  botStep(now) {
+    const S = this.S; let changed = false;
+    for (let guard = 0; guard < 12 && S.phase === 'play'; guard++) {
+      this.track(now);
+      const on = this.online();
+      let acted = false;
+      for (const n of G.needed(S)) {
+        if (G.id(S) === 'masoi' && !isBot(S, n)) continue; // Ma Sói: nobody plays for a missing person (the narrator waits); only bot seats move
+        const since = S.wait[n] || now;
+        if (!S.away[n]) {
+          const off = !on.includes(n) && now >= Math.max(since, S.offSince[n] || since) + OFFLINE_AWAY_MS;
+          const idle = on.includes(n) && G.needed(S).length === 1 && now >= since + IDLE_AWAY_MS;
+          if (off || idle) { S.away[n] = true; S.wait[n] = now; changed = true; S.log.push('🤖 ' + n + ' is away — a bot plays for them'); }
+          continue;
+        }
+        if (now < since + BOT_MS) continue;
+        const m = G.botMove(S, n), fb = G.id(S) === 'poker' ? { type: 'fold' } : { type: 'draw' };
+        if (m) { const err = G.act(S, n, m, now); if (err && m.type !== fb.type) G.act(S, n, fb, now); }
+        S.wait[n] = now; changed = true; acted = true;
+        break; // state changed: work out who's needed again
+      }
+      if (!acted) break;
+    }
+    if (changed) this.track(now);
+    return changed;
+  }
+
+  // One alarm per object: the next game deadline (Đéo! window / stalled prompt),
+  // or — when the room is empty — the clean-up time.
+  async schedule(skip) {
+    const S = this.S;
+    const due = [S.pending && S.pending.deadline, S.prompt && S.prompt.deadline, S.phase === 'over' && S.overAt && !S.startAt && !this.pauses() && S.overAt + LOBBY_MS, S.startAt].filter(Boolean).concat(G.due(S), this.awayDue());
+    if (due.length) await this.ctx.storage.setAlarm(Math.min(...due) + 20);
+    else if (!this.sockets(skip).length) await this.ctx.storage.setAlarm(Date.now() + IDLE_WIPE_MS);
+  }
+
+  async alarm() {
+    const S = this.S;
+    if (!S.pending && !S.prompt && !this.sockets().length) { await this.ctx.storage.deleteAll(); this.S = E.newRoom(); return; }
+    const now = Date.now();
+    let changed = G.tick(S, now);
+    if (S.startAt && now >= S.startAt) { S.startAt = null; G.start(S); changed = true; }
+    else if (S.phase === 'over' && S.overAt && !this.pauses() && now >= S.overAt + LOBBY_MS) { G.again(S); changed = true; }
+    this.track(now);
+    if (this.botStep(now)) changed = true;
+    if (changed) { await this.save(); this.broadcast(); }
+    await this.schedule();
+    await this.report();
+  }
+
+  async webSocketMessage(ws, raw) {
+    let msg;
+    try { msg = JSON.parse(raw); } catch (e) { return; }
+    if (!msg || typeof msg !== 'object') return;
+    if (msg.type === 'ping') { this.send(ws, { type: 'pong' }); return; }
+    const m = this.meta(ws), S = this.S, now = Date.now();
+    if (msg.type === 'react') { // passes straight through to every screen; nothing is stored
+      const name = m.role === 'player' && m.cid ? E.nameOf(S, m.cid) : null;
+      this.lastReact = this.lastReact || {};
+      if (!name || REACTIONS.indexOf(msg.e) < 0 || now - (this.lastReact[m.cid] || 0) < REACT_GAP_MS) return;
+      this.lastReact[m.cid] = now;
+      const out = JSON.stringify({ type: 'react', name, e: msg.e, id: now + '' + Math.floor(Math.random() * 1000) });
+      for (const w of this.sockets()) { try { w.send(out); } catch (e) { /* closed */ } }
+      return;
+    }
+    if (msg.type === 'hold') { // which cards the player on turn has lifted (positions in their sorted hand) — for the table view; not stored
+      const name = m.role === 'player' && m.cid ? E.nameOf(S, m.cid) : null;
+      const p = S.phase === 'play' ? S.players[S.turn] : null;
+      if (!name || !p || p.name !== name || !Array.isArray(msg.idx)) return;
+      const idx = msg.idx.filter(i => Number.isInteger(i) && i >= 0 && i < p.hand.length).slice(0, 10);
+      const out = JSON.stringify({ type: 'hold', name, idx });
+      for (const w of this.sockets()) { try { if (this.meta(w).cid !== m.cid) w.send(out); } catch (e) { /* closed */ } } // TVs, and phones when no TV watches
+      return;
+    }
+    let err = null;
+
+    if (msg.type === 'admin') {
+      // TV controls (any connected screen in the room may use them — it's a friends' game)
+      const arg = msg.arg;
+      switch (msg.kind) {
+        case 'start': err = this.startGame(now); break;
+        case 'again': err = G.again(S); break;
+        case 'game': err = S.ed && globalThis.EDITIONS[S.ed] && (globalThis.EDITIONS[S.ed].skip || []).indexOf(arg) >= 0 ? 'Not in this edition' : G.setGame(S, arg); break;
+        case 'gopts': err = G.setOpts(S, arg); break;
+        case 'host': if (S.claims[arg]) S.host = arg; break;
+        case 'free': if (S.phase === 'lobby') delete S.claims[arg]; break;
+        case 'kick': err = G.kick(S, arg); break;
+        case 'abort': if (S.phase === 'play') { S.phase = 'over'; G.again(S); } break;
+        case 'exp': err = E.setExpansion(S, !(S.expansion !== false)); break;
+        case 'pack': err = E.setPack(S, arg && arg.pack, !!(arg && arg.on)); break;
+        case 'seat': err = E.seat(S, arg && arg.name, arg && arg.d); break;
+        case 'seats-shuffle': err = E.shuffleSeats(S); break;
+        default: return;
+      }
+    } else if (m.role === 'player' && m.cid) {
+      const name = E.nameOf(S, m.cid);
+      switch (msg.type) {
+        case 'claim': {
+          const want = E.cleanName(msg.name).toLowerCase();
+          const nm = Object.keys(S.claims).find(x => x.toLowerCase() === want) || msg.name;
+          const owner = S.claims[nm];
+          if (owner && owner !== m.cid && this.online().indexOf(nm) >= 0) err = nm + ' is already taken';
+          else err = E.claim(S, m.cid, msg.name, !!owner);
+          // remember which device profile sits in this seat, so the result lands in their history
+          const got = E.nameOf(S, m.cid);
+          if (!err && got && typeof msg.key === 'string' && /^[a-z0-9]{12,40}$/.test(msg.key)) (S.keys = S.keys || {})[got] = msg.key;
+          break;
+        }
+        case 'release': err = E.release(S, m.cid); break;
+        case 'bot': { // the host adds or removes a bot seat between games
+          if (!name || name !== this.hostName()) { err = 'Only the host can add bots'; break; }
+          if (S.phase === 'play') { err = 'Between games'; break; }
+          if (msg.op === 'add') {
+            if (Object.keys(S.claims).length >= G.cap(G.id(S))) { err = 'The table is full (' + G.cap(G.id(S)) + ')'; break; }
+            const nm = (S.ed === 'intl' ? BOT_NAMES_INTL : BOT_NAMES).find(b => !Object.keys(S.claims).some(c => c.toLowerCase() === b.toLowerCase()));
+            if (!nm) { err = 'No more bots'; break; }
+            const host = S.host; err = E.claim(S, 'bot:' + nm, nm, false); S.host = host;
+          } else if (msg.name && isBot(S, msg.name)) { delete S.claims[msg.name]; S.seats = (S.seats || []).filter(n => n !== msg.name); }
+          break;
+        }
+        case 'start': err = !name ? 'Pick your name first' : name !== this.hostName() ? 'Only ' + this.hostName() + ' (the host) can start the game' : this.startGame(now); break;
+        case 'back': if (S.away) { delete S.away[name]; if (S.wait && S.wait[name]) S.wait[name] = now; } break;
+        case 'again': if (S.phase !== 'over') err = G.again(S); else this.oneMore(name, now, 'left'); break; // after a game each phone goes back to the waiting room by itself (see lobbyView)
+        case 'more': err = this.oneMore(name, now, 'more'); break; // Một ván nữa: everyone who stays on the result screen taps it → the next game starts by itself
+        default:
+          if (name && S.away && S.away[name]) err = 'A bot is playing for you — tap “I’m back” first';
+          else { err = name ? G.act(S, name, msg, now) : 'Pick your name first'; if (!err && S.wait && S.wait[name]) S.wait[name] = now; }
+      }
+    } else return;
+
+    if (err) this.send(ws, { type: 'error', msg: err });
+    this.track(now);
+    this.botStep(now);
+    await this.save();
+    await this.schedule();
+    this.broadcast();
+    await this.report();
+  }
+
+  // When a game ends, send the result to the club (history, stats, achievements) once.
+  async report() {
+    const S = this.S;
+    if (S.phase !== 'over' || !S.winner || S.recorded === S.game) return;
+    S.recorded = S.game;
+    await this.save();
+    const keys = S.keys || {};
+    const players = S.players.filter(p => !isBot(S, p.name)).map(p => ({ name: p.name, key: keys[p.name] || null, place: G.id(S) === 'brew' ? (p.alive ? 1 : p.place) : (p.place || 1), stats: (S.stats || {})[p.name] || {} }));
+    try {
+      const awards = await this.env.CLUB.getByName('club').record({ room: this.code, packs: { game: G.id(S), mega: S.expansion !== false, bua: !!(S.packs && S.packs.bua) }, players });
+      if (S.recorded === S.game && S.phase === 'over' && awards && Object.keys(awards).length) { S.awards = awards; await this.save(); this.broadcast(); }
+    } catch (e) { console.log('club record failed', e && e.message); }
+  }
+
+  async webSocketClose(ws, code) {
+    try { ws.close(code === 1005 || code === 1006 ? 1000 : code, 'bye'); } catch (e) { /* already closed */ }
+    this.track(Date.now());
+    await this.save();
+    this.broadcast(ws);
+    await this.schedule(ws);
+  }
+  async webSocketError(ws) { this.broadcast(ws); await this.schedule(ws); }
+}
+
+const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, POST, OPTIONS', 'access-control-allow-headers': 'content-type' };
+const json = (o, status) => new Response(JSON.stringify(o), { status: status || 200, headers: Object.assign({ 'content-type': 'application/json; charset=utf-8' }, CORS) });
+const KEY_RE = /^[a-z0-9]{12,40}$/;
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    if (url.pathname.startsWith('/api/')) {
+      if (request.method === 'OPTIONS') return new Response(null, { headers: CORS });
+      const club = env.CLUB.getByName('club');
+      if (url.pathname === '/api/club') return json(await club.board());
+      if (request.method !== 'POST') return json({ error: 'POST only' }, 405);
+      let body = {};
+      try { body = JSON.parse(await request.text()) || {}; } catch (e) { return json({ error: 'Bad JSON' }, 400); }
+      if (!KEY_RE.test(String(body.key || ''))) return json({ error: 'Bad key' }, 400);
+      if (url.pathname === '/api/me') return json(await club.me(body.key, body.name ? E.cleanName(body.name) : null));
+      if (url.pathname === '/api/swish') return json({ ok: await club.setSwish(E.cleanName(body.name), body.number) });
+      if (url.pathname === '/api/swish-get') return json(await club.getSwish(Array.isArray(body.names) ? body.names.map(n => E.cleanName(n)) : []));
+      if (url.pathname === '/api/rename') return json({ ok: await club.rename(body.key, E.cleanName(body.name) || '?') });
+      return json({ error: 'Not found' }, 404);
+    }
+    const m = url.pathname.match(/^\/room\/([A-Za-z]{4})$/);
+    if (m) {
+      const code = m[1].toUpperCase();
+      if (!CODE_RE.test(code)) return new Response('Bad room code', { status: 400 });
+      return env.ROOMS.getByName(code).fetch(request);
+    }
+    if (url.pathname === '/') return new Response('Pháo Nổ room server is running 🧨\n', { headers: { 'content-type': 'text/plain; charset=utf-8' } });
+    return new Response('Not found', { status: 404 });
+  }
+};

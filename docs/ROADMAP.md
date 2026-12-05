@@ -18,6 +18,23 @@ Bragsly is where friends play party games and light strategy on their phones, wi
 
 ---
 
+## How we get players and publishers (the playbook)
+
+From how Board Game Arena, Jackbox and Among Us started (`research/EARLY-GROWTH-AND-LICENSING-2026-12.md`). None of them had anything to show at first.
+
+- **Players:**
+  - Start free, in the browser, with no install, and get to the first laugh within seconds.
+  - Win one place first: Sweden and Nam's network, then the Nordics. BGA was France-only for years.
+  - Expect slow numbers. BGA took 8 years to reach 1M accounts, and Among Us sat at ~1,800 peak players for a year. Slow early growth is normal, not failure.
+  - Build for streamers: an audience mode where viewers vote from their phones (basic in M2, scaled in M5). Target mid-size streamers; cold messages to big names rarely work.
+- **Publishers:**
+  - Offer BGA's zero-risk deal: non-exclusive, €0 cost to them, removable at any time, and a revenue share by play time. Pitch it as marketing for their physical game, because people buy games they've played online.
+  - Ask for one light party game per publisher at a time. Hits and famous brands are out of reach early.
+  - **No company and no audience are needed to start.** A pitch email or a fair demo is free; a sole trader can sign. Start as soon as one of our own games shows well (from M2).
+- **Money:** our own games stay free to bring players in; licensed games become the paid tier (BGA's model).
+
+---
+
 ## The Game Gate: every game passes it before it ships
 
 A one-page **game brief** per game (`docs/games/<id>.md`), approved by Nam before any build:
@@ -41,9 +58,9 @@ Durations are rough build time with Nam steering part-time and two Claude sessio
 Goal: the legal and practical floor, before money or users.
 
 - [x] Private repo with the persona, design principles, economics and the watcher (this repo).
-- [ ] **Nam:** buy bragsly.com (and point its DNS at Cloudflare). Later: bragsley.com redirect, a short join domain.
+- [ ] **Nam:** buy bragsly.com through Cloudflare Registrar (still unregistered on 5 Dec 2026). Turn on two-factor login first; keep the receipt. Later: bragsley.com redirect, a short join domain.
 - [ ] **Nam ⚖:** check the employment contract: side-business rules (bisyssla) and who owns IP made outside work. Build only on own time and own machine.
-- [ ] **Trademark clearance:** search "Bragsly" in TMview, EUIPO eSearch, PRV and USPTO (classes 9, 41, 42), plus app stores and BGG. (Claude can run the searches; filing comes in M4.)
+- [x] **Trademark clearance (5 Dec 2026):** no "Bragsly" mark anywhere in the WIPO Global Brand Database (EUIPO, PRV, USPTO, UK and more). Nearest marks in gaming are the BRAGG family (Bragg Gaming, EU, casino content). Details: `business/research/TRADEMARK-CHECK-2026-12.md`. Filing comes in M4.
 - [ ] **Watcher weekly:** run `node tools/watcher/watch.mjs` every week. Growth figures start with the second snapshot.
   - **Nam:** decide on the BoardGameGeek API key. Its terms say **non-commercial only**, so for a commercial company ask BGG for a commercial agreement, or skip it and rely on Board Game Arena data plus awards and press feeds.
 - [ ] **Decide the starter set** (M2 below).
@@ -76,6 +93,9 @@ Goal: **five or six games** that are fun the first night, carry no IP risk and s
 | 6 | **Push your luck** | the old Đào Vàng (stay or leave) or the Crackers! engine | a new motif from the top; players secretly plant the hazards | The draw-and-scream moment. Only after a fresh concept (not firecrackers). |
 
 - Brag cards from day one: the end screen makes a shareable card (who won, the best moment).
+- **Basic audience mode from day one** (Jackbox's lesson: streamers found it by accident). Extra people join a room as viewers and vote or react from their phones; it scales up in M5.
+- **Time to first laugh:** a new group laughs within the first minute of every game, with no rules screen longer than one TV slide.
+- **The first good game is also the publisher demo:** once one game passes the exit test, M6 outreach can start.
 - **Exit test:** each game gets three Nam Ngu passes, then a real party of non-gamers plays three games in a row and asks for a fourth.
 
 ### M3 · Accounts and the competitive layer (~4 weeks)
@@ -92,7 +112,8 @@ Goal: the "brag" in Bragsly, which is the reason to come back.
 Goal: legal, paid and small. Friends of friends and a few Nordic groups.
 
 - **Nam ⚖: register a sole trader (enskild näringsverksamhet)** at verksamt.se.
-  - Registration is free; apply for F-tax (F-skatt) and VAT (moms) together.
+  - Registration is free; apply for FA-tax (FA-skatt, for people with a salary too) and VAT (moms) together. Skatteverket takes ~1–3 weeks, so file at least a month before the paid beta (or now: it's free).
+  - No business bank account required; confirm that Stripe Managed Payments accepts sole traders before building checkout.
   - Losses can be set against salary: up to 100,000 kr a year for the first 5 years.
   - Bookkeeping: Bokio or Fortnox, about 270–420 kr/month.
   - **Switch to a limited company (AB)** before signing publisher deals that carry guarantees or indemnities, or once profit passes roughly 150–250k kr a year. It needs 25,000 kr of share capital.
@@ -116,12 +137,14 @@ Goal: legal, paid and small. Friends of friends and a few Nordic groups.
   - Cloudflare's and Stripe's data processing agreements;
   - **no cookie banner needed if we use only necessary storage and cookieless analytics** (Cloudflare Web Analytics).
 - **Terms of service:** Swedish law, consumer rights intact, rules for user content (drawings, answers) and a report button.
-- **Trademark ⚖:** file "Bragsly" as an EU trade mark, about €1,050 for classes 9, 41 and 42 (or €900 for 41 and 42 only). Watch for the 2027 EU SME Fund, which refunds 75% but needs the voucher before filing.
+- **Trademark ⚖ (optional, before marketing spend):** not required to trade. First a one-hour attorney check on the BRAGG marks (~1,500–3,000 kr). Then file in Sweden at PRV (2,700 kr, class 41), and as an EU trade mark (€850 for one class) when going EU-wide. Watch for the 2027 EU SME Fund, which refunds 75% but needs the voucher before filing. Logo: don't split it as a big "BRAG" + small "sly".
 - **Exit test:** 20 crews play in a closed beta, 5 of them buy a pass, and no support issue goes unanswered.
 
 ### M5 · Public launch and growth (~ongoing from ~3 months in)
+- **One place first:** Sweden and Nam's network, then the Nordics, before spending on other countries.
 - An English landing page, a page per game and short "brag moment" clips for TikTok, Shorts and Reels (the Flip 7 and TikTok-hit pattern: a 30-second teach and shareable bust moments).
-- **Spectator and streamer mode:** the audience votes from their phones. One room can take hundreds of voters; shard beyond that.
+- **Spectator and streamer mode, scaled up:** one room can take hundreds of voters; shard beyond that. Reach out to mid-size party-game streamers (Among Us broke through via a few mid-size creators, not cold messages to stars).
+- **Optional proof:** a small Kickstarter for a new game or pack (Quiplash asked $15k, raised $30k+) gives numbers to quote to publishers.
 - **Lane B games**, one at a time through the gate, each with a real twist: Codenames-like, Exploding-Kittens-like, Catan-like, at party length.
 - **More languages:** the wordless games first (cheap), then the word games with native content.
 - **Metrics to watch:**
@@ -144,9 +167,12 @@ Goal: a pipeline of licensed and co-built games, approached **before** they get 
   - Scout, Insider, A Fake Artist (Oink);
   - Herd Mentality line (Big Potato): their phones+TV Steam pack was pulled, so ask why.
 - **Avoid by default:** Asmodee studio titles. They route digital rights to BGA (which Asmodee owns), and Asmodee is buying Exploding Kittens.
-- **The spec pitch** (`business/ECONOMICS.md`): build a private vertical slice, show it on a per-publisher review page, and offer co-build terms (`business/TERM-SHEET.md`, `LICENSING-EMAIL.md`).
+- **The default offer is BGA's zero-risk deal:** non-exclusive, €0 cost to the publisher, their only work is one or two test games and a go, removable at any time, and a revenue share by play time in the paid tier. Pitch it as marketing for the physical game. One light party game per publisher at a time.
+- **Bigger deals later:** the co-build terms (`business/TERM-SHEET.md`) once we have player numbers. Industry norm for digital ports is roughly 70/30–80/20 of profit to the developer; no money up front either way for a newcomer.
+- **The spec pitch** (`business/ECONOMICS.md`, `LICENSING-EMAIL.md`): build a private vertical slice of their game, show it on a per-publisher review page and on a TV with phones.
   - Use the September 2026 model licensing contract from the Tabletop Game Designers' Association (TTGDA) as a checklist.
-  - Meet publishers at Spielwarenmesse (Nuremberg, January–February) and Spiel (Essen, October).
+  - Meet publishers at Spielwarenmesse (Nuremberg, January–February), Cannes FIJ (February), Gen Con (August) and Spiel (Essen, October), with the game running on a TV and phones.
+- **No company needed to start.** Emails and demos are free; a sole trader can sign; an AB only when a deal carries guarantees.
 - **Order:** 1–2 small publishers first (proof), then mid-size, giants last with player numbers in hand.
 - **Exit test:** one signed co-build deal, its game live, and the publisher promoting it to their audience.
 

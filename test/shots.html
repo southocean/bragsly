@@ -1,0 +1,639 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="../">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pháo Nổ — UI states (test harness)</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="games/poker/poker.css">
+<link rel="stylesheet" href="games/cards/cards.css">
+<link rel="stylesheet" href="games/uno/uno.css">
+<link rel="stylesheet" href="games/masoi/masoi.css">
+<link rel="stylesheet" href="games/tranhke/tranhke.css">
+<link rel="stylesheet" href="games/baucua/baucua.css">
+<link rel="stylesheet" href="games/oddone/oddone.css">
+<link rel="stylesheet" href="games/matma/matma.css">
+<link rel="stylesheet" href="games/giangho/giangho.css">
+<link rel="stylesheet" href="games/noigian/noigian.css">
+<link rel="stylesheet" href="games/khanhoang/khanhoang.css">
+<link rel="stylesheet" href="games/xuyenviet/xuyenviet.css">
+<link rel="stylesheet" href="games/lathinh/lathinh.css">
+<link rel="stylesheet" href="games/bayla/bayla.css">
+<link rel="stylesheet" href="games/thoikhoi/thoikhoi.css">
+<link rel="stylesheet" href="games/daovang/daovang.css">
+<link rel="stylesheet" href="games/zingers/zingers.css">
+<link rel="stylesheet" href="games/palette/palette.css">
+<link rel="stylesheet" href="games/nhanhmat/nhanhmat.css">
+<link rel="stylesheet" href="games/cangua/cangua.css">
+<link rel="stylesheet" href="games/dongtam/dongtam.css">
+<link rel="stylesheet" href="games/oanquan/oanquan.css">
+<link rel="stylesheet" href="games/duatrau/duatrau.css">
+<link rel="stylesheet" href="games/chongoc/chongoc.css">
+<link rel="stylesheet" href="games/typhu/typhu.css">
+<link rel="stylesheet" href="games/nhama/nhama.css">
+<link rel="stylesheet" href="games/tamquoc/tamquoc.css">
+</head>
+<body>
+<div id="app"></div>
+<div id="modal"></div>
+<div id="toasts"></div>
+<div id="fx"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="editions.js"></script>
+<script src="games/brew/engine.js"></script>
+<script src="games/poker/engine.js"></script>
+<script src="games/tala/engine.js"></script>
+<script src="games/sam/engine.js"></script>
+<script src="games/tienlen/engine.js"></script>
+<script src="games/uno/engine.js"></script>
+<script src="games/masoi/engine.js"></script>
+<script src="games/tranhke/engine.js"></script>
+<script src="games/baucua/engine.js"></script>
+<script src="games/oddone/words.js"></script>
+<script src="games/oddone/engine.js"></script>
+<script src="games/matma/words.js"></script>
+<script src="games/matma/engine.js"></script>
+<script src="games/giangho/engine.js"></script>
+<script src="games/noigian/engine.js"></script>
+<script src="games/khanhoang/engine.js"></script>
+<script src="games/xuyenviet/engine.js"></script>
+<script src="games/lathinh/engine.js"></script>
+<script src="games/bayla/engine.js"></script>
+<script src="games/thoikhoi/engine.js"></script>
+<script src="games/daovang/engine.js"></script>
+<script src="games/zingers/engine.js"></script>
+<script src="games/palette/engine.js"></script>
+<script src="games/nhanhmat/engine.js"></script>
+<script src="games/cangua/engine.js"></script>
+<script src="games/dongtam/engine.js"></script>
+<script src="games/oanquan/engine.js"></script>
+<script src="games/duatrau/engine.js"></script>
+<script src="games/chongoc/engine.js"></script>
+<script src="games/typhu/engine.js"></script>
+<script src="games/nhama/engine.js"></script>
+<script src="games/tamquoc/engine.js"></script>
+<script src="games/index.js"></script>
+<script>window.MORE_SCENES = [];</script>
+<script src="test/scenes/giangho.js"></script>
+<script src="test/scenes/noigian.js"></script>
+<script src="test/scenes/khanhoang.js"></script>
+<script src="test/scenes/xuyenviet.js"></script>
+<script src="test/scenes/lathinh.js"></script>
+<script src="test/scenes/bayla.js"></script>
+<script src="test/scenes/thoikhoi.js"></script>
+<script src="test/scenes/daovang.js"></script>
+<script src="test/scenes/zingers.js"></script>
+<script src="test/scenes/palette.js"></script>
+<script src="test/scenes/nhanhmat.js"></script>
+<script src="test/scenes/cangua.js"></script>
+<script src="test/scenes/dongtam.js"></script>
+<script src="test/scenes/oanquan.js"></script>
+<script src="test/scenes/duatrau.js"></script>
+<script src="test/scenes/chongoc.js"></script>
+<script src="test/scenes/typhu.js"></script>
+<script src="test/scenes/nhama.js"></script>
+<script src="test/scenes/tamquoc.js"></script>
+<script>
+/* Dev-only: runs the real engine in the page behind a fake WebSocket, so the UI can be put into any state
+   (test/shots.mjs drives it with headless Edge). ?scene=<name>&room=DEMO&cid=c0 (phone) or ?host&code=DEMO&scene=… (TV). */
+(function () {
+  const E = window.Engine, Gm = window.Games, q = new URLSearchParams(location.search);
+  const NAMES = ['Nam', 'Mít', 'Erik', 'Linh'];
+  const S = E.newRoom();
+  const F = window.__fake = { S, socks: [], offline: [], away: {}, lobbyIn: null, turnIdle: null };
+  let nid = 900;
+  const C = t => ({ id: nid++, t });
+  const P = n => S.players.find(p => p.name === n);
+  function claimAll(names) { (names || NAMES).forEach((n, i) => E.claim(S, 'c' + i, n)); }
+  function game(opts) {
+    opts = opts || {};
+    claimAll(opts.names);
+    if (opts.bua) E.setPack(S, 'bua', true);
+    E.start(S);
+    S.turn = 0; S.turnsLeft = 1; S.pending = null; S.prompt = null; S.log = ['🧨 New game! 4 players', 'Nam goes first.', 'Mít plays Trốn Tiết', 'Erik draws a card', 'Linh plays a pair of Phở to steal from Mít'];
+    S.events = [];
+    P('Nam').hand = ['defuse', 'nope', 'skip', 'skip', 'shuffle', 'shuffle', 'future', 'trasua', 'trasua', 'favor'].slice(0, opts.n || 10).map(C);
+  }
+  const later = ms => Date.now() + ms;
+  const SCENES = {
+    landing: () => {},
+    lobby: () => { claimAll(); S.events = []; },
+    alone: () => { claimAll(['Nam']); S.events = []; },
+    lobbyfew: () => { claimAll(['Nam', 'Mít']); },
+    lobbyoff: () => { claimAll(); F.offline = NAMES.slice(); },
+    turn: () => { game(); F.turnIdle = { name: 'Nam', ms: 31000, total: 45000 }; },
+    pairmid: () => { game(); P('Nam').hand = ['defuse', 'nope', 'attack', 'skip', 'pho', 'pho', 'trasua', 'chagio'].map(C); },
+    pairmid10: () => { game(); P('Nam').hand = ['defuse', 'nope', 'attack', 'skip', 'favor', 'pho', 'pho', 'trasua', 'chagio', 'saurieng'].map(C); },
+    otherlive: () => { game(); S.turn = 1; P('Mít').hand = ['defuse', 'nope', 'skip', 'favor', 'pho', 'pho', 'attack', 'shuffle'].map(C); P('Erik').hand = ['nope', 'skip', 'banhmi', 'trasua', 'future', 'favor', 'chagio', 'defuse'].map(C); S.log.push('Mít plays Xào Bài'); },
+    tvdemo: () => { game(); P('Nam').hand = ['defuse', 'nope', 'attack', 'skip', 'favor', 'shuffle', 'trasua', 'trasua'].map(C); P('Mít').hand = ['nope', 'skip', 'favor', 'pho', 'banhmi', 'future', 'shuffle'].map(C);
+      P('Linh').hand = ['nope', 'skip', 'chagio', 'favor', 'defuse', 'future', 'pho'].map(C); P('Erik').hand = ['nope', 'skip', 'pho', 'banhmi', 'favor', 'future', 'shuffle', 'chagio'].map(C); S.deck = S.deck.filter(c => c.t !== 'bomb').slice(0, 9).concat([C('bomb')]); S.log = ['🧨 New game! 4 players', 'Nam goes first.']; },
+    boomme: () => { game(); P('Nam').hand = ['skip', 'pho', 'banhmi', 'favor', 'nope'].map(C); S.deck.unshift(C('bomb')); },
+    boomlive: () => { game(); S.turn = 3; P('Linh').hand = ['skip', 'pho', 'banhmi', 'favor'].map(C); S.deck.unshift(C('bomb')); },
+    charmhand: () => { game({ bua: true }); P('Nam').hand = ['charm', 'defuse', 'nope', 'skip', 'superskip', 'future5', 'trasua', 'favor'].map(C); },
+    zoomfood: () => { game(); P('Nam').hand = ['defuse', 'nope', 'skip', 'shuffle', 'future', 'trasua', 'favor', 'attack'].map(C); },
+    combo: () => { game(); P('Nam').hand = ['defuse', 'nope', 'skip', 'trasua', 'trasua', 'trasua', 'pho', 'favor'].map(C); },
+    combowild: () => { game({ }); S.expansion = true; P('Nam').hand = ['defuse', 'skip', 'trasua', 'nuocmam', 'pho', 'pho', 'favor', 'attack'].map(C); },
+    other: () => { game(); S.turn = 1; F.away = { Erik: true }; F.offline = ['Erik']; },
+    nope: () => { game(); S.turn = 1; S.pending = { by: 'Mít', kind: 'attack', card: 'attack', count: 1, target: null, named: null, nopes: 0, nopers: [], deadline: later(2600), instant: true, before: null, after: null }; },
+    pairpend: () => { game(); S.turn = 1; S.pending = { by: 'Mít', kind: 'pair', card: 'pho', count: 2, target: 'Nam', named: null, nopes: 1, nopers: ['Linh'], deadline: later(3000) }; },
+    arrange: () => { game(); S.turn = 1; P('Nam').hand = ['defuse', 'nope', 'skip', 'trasua', 'favor'].map(C); S.prompt = { kind: 'arrange', from: 'Nam', to: 'Mít', deadline: later(14000) }; },
+    pick: () => { game(); P('Mít').hand = ['skip', 'pho', 'defuse', 'nope', 'attack'].map(C); S.prompt = { kind: 'pick', from: 'Mít', to: 'Nam', lifted: 2, deadline: later(11000) }; },
+    pick1: () => { game(); P('Mít').hand = ['pho'].map(C); S.prompt = { kind: 'pick', from: 'Mít', to: 'Nam', lifted: null, deadline: later(12000) }; },
+    picked: () => { game(); S.turn = 1; P('Nam').hand = ['defuse', 'nope', 'skip', 'trasua', 'favor'].map(C); S.prompt = { kind: 'pick', from: 'Nam', to: 'Mít', lifted: 1, deadline: later(9000) }; },
+    favor: () => { game({ n: 6 }); S.turn = 1; S.prompt = { kind: 'favor', from: 'Nam', to: 'Mít', deadline: later(22000) }; },
+    defuse: () => { game({ n: 6 }); S.prompt = { kind: 'defuse', player: 'Nam', bomb: C('bomb'), deadline: later(25000) }; },
+    alter: () => { game({ n: 6 }); S.expansion = true; S.deck.unshift(C('bomb'), C('pho'), C('skip')); S.prompt = { kind: 'alter', player: 'Nam', deadline: later(20000) }; },
+    garbage: () => { game({ n: 6, bua: true }); S.turn = 1; S.prompt = { kind: 'garbage', player: 'Mít', waiting: ['Nam', 'Erik'], deadline: later(18000) }; },
+    ghost: () => { game({ bua: true }); S.turn = 1; const p = P('Nam'); p.alive = false; p.place = 4; p.hand = []; p.ghost = { peek: 1, bomb: 0, shuffle: 1, lixi: 1, used: 1 }; S.discard.push(C('pho')); },
+    away: () => { game(); F.away = { Nam: true }; },
+    blind: () => { game({ bua: true }); P('Nam').blind = true; },
+    over: () => { game(); S.players.forEach((p, i) => { if (i) { p.alive = false; p.place = 5 - i; } }); S.phase = 'over'; S.winner = 'Nam'; S.awards = { Nam: ['🏆 Lần đầu'] }; F.lobbyIn = 21000; const hands = { Nam: ['defuse', 'nope', 'skip', 'pho', 'trasua'], Mít: ['favor', 'shuffle'], Erik: ['bomb', 'banhmi', 'skip', 'attack'], Linh: ['bomb', 'future', 'nope'] }; S.players.forEach(p => { p.lastHand = hands[p.name]; });
+      S.highlight = { score: 82, kind: 'snipe', who: 'Mít', other: 'Nam', text: 'Mít names Xô Nước and Nam had it', play: ['pho', 'pho', 'pho'], got: ['defuse'], turnNo: 37, deck: 6,
+        shot: { pov: 'Nam', hand: ['nope', 'defuse', 'skip', 'pho', 'trasua', 'favor'], lift: ['defuse'], banner: null },
+        table: [{ name: 'Nam', alive: true, count: 5 }, { name: 'Mít', alive: true, count: 3 }, { name: 'Erik', alive: true, count: 7 }, { name: 'Linh', alive: false, count: 0 }] }; },
+    tvgame: () => { game(); F.turnIdle = { name: 'Nam', ms: 12000, total: 45000 }; F.away = { Erik: true }; F.offline = ['Erik']; },
+    tvpick: () => { game(); P('Mít').hand = ['skip', 'pho', 'defuse', 'nope', 'attack'].map(C); S.prompt = { kind: 'pick', from: 'Mít', to: 'Nam', lifted: 2, deadline: later(11000) }; },
+    lobbynew: () => { claimAll(); },
+    five: () => { game(); P('Nam').hand = ['defuse', 'nope', 'skip', 'shuffle', 'future', 'trasua', 'pho', 'favor', 'banhmi'].map(C); S.discard = ['defuse', 'attack', 'pho', 'skip'].map(C); },
+    dig: () => { game({ n: 6 }); S.discard = ['defuse', 'attack', 'pho', 'skip', 'skip', 'nope', 'future', 'banhmi', 'shuffle'].map(C); S.prompt = { kind: 'dig', player: 'Nam', exclude: [], deadline: later(24000) }; },
+    favor15: () => { game(); P('Nam').hand = ['defuse', 'nope', 'skip', 'skip', 'shuffle', 'shuffle', 'future', 'trasua', 'trasua', 'favor', 'attack', 'pho', 'banhmi', 'chagio', 'saurieng'].map(C); S.turn = 1; S.prompt = { kind: 'favor', from: 'Nam', to: 'Mít', deadline: later(22000) }; },
+    alter5: () => { game({ n: 6, bua: true }); S.deck.unshift(C('bomb'), C('pho'), C('skip'), C('defuse'), C('attack')); S.prompt = { kind: 'alter', player: 'Nam', n: 5, deadline: later(20000) }; },
+    ghost2: () => { game({ bua: true }); S.turn = 1; S.firstGhost = 'Linh'; const l = P('Linh'); l.alive = false; l.place = 4; l.hand = []; const p = P('Nam'); p.alive = false; p.place = 3; p.hand = []; p.ghost = { peek: 1, bomb: 0, noBomb: true, shuffle: 1, lixi: 1, used: 0 }; S.discard.push(C('pho')); },
+    tvplay: () => { game(); S.turn = 1; P('Mít').hand = P('Mít').hand.slice(0, 9); S.events.push({ seq: 990, type: 'turn', who: 'Mít', turns: 1 }, { seq: 991, type: 'play', by: 'Mít', card: 'pho', count: 2, kind: 'pair', target: 'Linh', cards: ['pho', 'pho'] }, { seq: 992, type: 'play', by: 'Mít', card: 'favor', count: 1, kind: 'favor', target: 'Erik', cards: ['favor'] }, { seq: 993, type: 'nope', by: 'Erik', nopes: 1 }); S.seq = 993; S.deck = S.deck.slice(0, 9); },
+    tvplay2: () => { game(); S.turn = 1; S.events.push({ seq: 990, type: 'turn', who: 'Mít', turns: 1 }, { seq: 991, type: 'play', by: 'Mít', card: 'pho', count: 2, kind: 'pair', target: 'Linh', cards: ['pho', 'pho'] }, { seq: 992, type: 'nope', by: 'Linh', nopes: 1 }, { seq: 993, type: 'nope', by: 'Mít', nopes: 2 }, { seq: 994, type: 'play', by: 'Mít', card: 'favor', count: 1, kind: 'favor', target: 'Erik', cards: ['favor'] }, { seq: 995, type: 'nope', by: 'Erik', nopes: 1 }); S.seq = 995; },
+    tvmega: () => { game(); S.expansion = true; const m = C('mega'); m.up = true; S.deck.unshift(m); S.turn = 1; },
+    tvmega3: () => { game(); S.expansion = true; const m = C('mega'); m.up = true; S.deck.splice(2, 0, m); S.turn = 1; },
+    tvmegafew: () => { game(); S.expansion = true; S.deck = S.deck.slice(0, 5); const m = C('mega'); m.up = true; S.deck.splice(3, 0, m); S.turn = 2; },
+    tvfew: () => { game(); S.deck = S.deck.slice(0, 4); S.turn = 2; S.dir = -1; },
+    tv2: () => { game({ names: ['Nam', 'Mít'] }); S.turn = 1; },
+    tvnope: () => { game(); S.turn = 1; S.pending = { by: 'Mít', kind: 'favor', card: 'favor', count: 1, target: 'Linh', named: null, nopes: 1, nopers: ['Linh'], deadline: later(3200) }; },
+
+    /* ---- Poker: a fixed deal (dealer, hole cards, board), then real moves through the engine ---- */
+    pklobby: () => { claimAll(); S.gameId = 'poker'; },
+    pkwait: () => pk(),
+    pkturn: () => { pk(); A('Erik', 'raise', 60); A('Linh', 'call'); },
+    pkfold: () => { pk(); A('Erik', 'raise', 60); A('Linh', 'call'); A('Nam', 'fold'); A('Mít', 'call'); },
+    pkflop: () => { pk(); A('Erik', 'raise', 60); A('Linh', 'call'); A('Nam', 'call'); A('Mít', 'call'); },
+    pkturnbet: () => { pk(); A('Erik', 'raise', 60); A('Linh', 'call'); A('Nam', 'call'); A('Mít', 'call'); A('Nam', 'raise', 120); A('Mít', 'fold'); A('Erik', 'raise', 360); A('Linh', 'fold'); },
+    pkshow: () => { pk(); A('Erik', 'raise', 60); A('Linh', 'call'); A('Nam', 'call'); A('Mít', 'call'); A('Nam', 'raise', 120); A('Mít', 'fold'); A('Erik', 'call'); A('Linh', 'fold');
+      A('Nam', 'check'); A('Erik', 'check'); A('Nam', 'raise', 200); A('Erik', 'call'); },
+    pkallin: () => { pk(); A('Erik', 'allin'); A('Linh', 'fold'); A('Nam', 'allin'); A('Mít', 'fold'); S.pk.runAt = later(60000); runOne(); },
+    pkbust: () => { pk({ chips: { Nam: 300 }, holes: { Nam: ['7h', '2c'] } }); A('Erik', 'allin'); A('Linh', 'fold'); A('Nam', 'allin'); A('Mít', 'fold'); runAll(); S.pk.nextAt = later(60000); },
+    pkover: () => { pk(); S.phase = 'over'; S.winner = 'Linh'; const pl = { Linh: 1, Erik: 2, Nam: 3, 'Mít': 4 }; S.players.forEach(p => { p.place = pl[p.name]; p.alive = p.name === 'Linh'; p.chips = p.name === 'Linh' ? 4000 : 0; p.hole = []; }); S.pk.result = null; S.pk.handNo = 23; S.pk.stats = { biggest: 2270, biggestBy: 'Linh', busts: [{ who: 'Mít', by: 'Linh', place: 4, hand: 9 }, { who: 'Nam', by: 'Erik', place: 3, hand: 17 }, { who: 'Erik', by: 'Linh', place: 2, hand: 23 }] }; },
+    pkfresh6: () => pk({ names: NAMES6 }),
+    pktv: () => { pk({ names: NAMES6 }); A('Erik', 'call'); A('Huy', 'raise', 60); },
+    pktvflop: () => { pk({ names: NAMES6 }); tvFlop(); },
+    pktvshow: () => { pk({ names: NAMES6 }); tvFlop(); A('Huy', 'fold'); A('Nam', 'call'); A('Nam', 'check'); A('Mít', 'check'); A('Erik', 'check');
+      A('Nam', 'check'); A('Mít', 'raise', 300); A('Erik', 'fold'); A('Nam', 'call'); },
+    pktvallin: () => { pk({ names: NAMES6, chips: { Linh: 400 } }); A('Erik', 'fold'); A('Huy', 'fold'); A('Thu', 'fold'); A('Linh', 'allin'); A('Nam', 'allin'); A('Mít', 'fold'); S.pk.runAt = later(60000); runOne(); }
+  };
+  /* ---- Tá Lả + Sâm: a seeded deal, then the bots play real moves until the moment we want ---- */
+  function seeded(n) { let a = n >>> 0; return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function cg(game, seed, names) {
+    Math.random = seeded(seed);
+    claimAll(names || NAMES); S.gameId = game;
+    const O = { hands: 0, turnSec: 30 }; if (game === 'tala') S.tlOpts = O; else if (game === 'sam') S.smOpts = O; else if (game === 'tienlen') S.tnOpts = O; else if (game === 'uno') S.unOpts = { hands: 0, turnSec: 20 };
+    Gm.start(S);
+    if (game === 'sam' && S.sm.step === 'sam') { S.sm.step = 'play'; S.sm.deadline = null; S.sm.turn = S.sm.lead; S.sm.deadline = later(30000); }
+  }
+  // bots play (Nam too, unless stopped) until pred() holds; 'now' moves forward so clocks never fire by surprise
+  function until(pred, max) { for (let i = 0; i < (max || 400) && !pred(); i++) { const n = Gm.needed(S)[0]; if (!n) break; const m = Gm.botMove(S, n); if (!m || Gm.act(S, n, m, Date.now())) break; } refresh(); }
+  function refresh() { const t = S.tl || S.sm || S.tn || S.un; if (t && t.deadline) t.deadline = later(25000); if (t && t.nextAt) t.nextAt = later(60000); }
+  function tlSeek(pred, names) { for (let seed = 1; seed < 80; seed++) { cg('tala', seed, names); until(pred, 400); if (pred()) return; } }
+  const turnOf = () => { const t = S.tl || S.sm || S.tn || S.un; return t && t.turn >= 0 ? S.players[t.turn].name : null; };
+  Object.assign(SCENES, {
+    tllobby: () => { claimAll(); S.gameId = 'tala'; },
+    tlwait: () => { tlSeek(() => turnOf() === 'Erik' && S.tl.step === 'draw' && P('Nam').discards.length >= 2 && S.players.some(p => p.eaten.length)); },
+    tleat: () => { tlSeek(() => turnOf() === 'Nam' && S.tl.step === 'draw' && P('Nam').discards.length >= 1 && S.tl.last && window.Tala.canEat(P('Nam'), S.tl.last.card)); },
+    tlthrow: () => { tlSeek(() => turnOf() === 'Nam' && S.tl.step === 'discard' && P('Nam').discards.length >= 2 && P('Nam').eaten.length > 0); },
+    tlha: () => { tlSeek(() => turnOf() === 'Nam' && S.tl.step === 'ha' && window.Tala.allLays(P('Nam').hand, P('Nam').eaten).length > 1 && S.players.some(p => p.laid && p.laid.length)); },
+    tlgui: () => { tlSeek(() => turnOf() === 'Nam' && S.tl.step === 'gui'); },
+    tlu: () => { cg('tala', 7); until(() => turnOf() === 'Nam' && S.tl.step === 'draw', 300); const p = P('Nam'); p.hand = window.Tala.sortHand(['As', '2s', '3s', '5h', '5d', '5c', '9c', '9d', '9s']); p.eaten = []; Gm.act(S, 'Nam', { type: 'draw' }, Date.now()); p.hand = window.Tala.sortHand(['As', '2s', '3s', '5h', '5d', '5c', '9c', '9d', '9s', 'Kd']); refresh(); },
+    tluden: () => { cg('tala', 7); until(() => turnOf() === 'Erik' && S.tl.step === 'draw' && P('Erik').discards.length >= 1, 300); const e = P('Erik');
+      e.hand = window.Tala.sortHand(['As', '2s', '3s', '5h', '5d', '9c', '9d', '9s', 'Kd']); e.eaten = []; const prev = S.players[(S.tl.turn + S.players.length - 1) % S.players.length]; prev.discards.push('5c'); S.tl.last = { card: '5c', by: prev.name };
+      Gm.act(S, 'Erik', { type: 'eat' }, Date.now()); Gm.act(S, 'Erik', { type: 'u' }, Date.now()); refresh(); },
+    tlresult: () => { tlSeek(() => !!S.tl.result && !S.tl.result.u && S.players.some(p => p.recv.length)); },
+    tlmom: () => { tlSeek(() => !!S.tl.result && !S.tl.result.u && S.tl.result.rows.some(r => r.mom && r.place !== 1)); },
+    tlswap: () => { tlSeek(() => !!S.tl.result && !S.tl.result.u); const e = P('Erik'); e.lastRun = 3; Gm.act(S, 'Erik', { type: 'swapask' }, Date.now()); refresh(); },
+    tlswapme: () => { tlSeek(() => !!S.tl.result && !S.tl.result.u); P('Nam').lastRun = 3; refresh(); },
+    tlfinal: () => { cg('tala', 7); until(() => S.tl.handNo >= 4 && !!S.tl.result, 3000); for (const p of S.players) { if (!Gm.act(S, p.name, { type: 'endgame' }, Date.now())) break; } refresh(); },
+    tlhand2: () => { cg('tala', 7); until(() => S.tl.handNo >= 3 && !!S.tl.result, 3000); refresh(); },
+    tlover: () => { cg('tala', 7); S.phase = 'over'; S.winner = 'Erik'; const ch = { Erik: 14, Nam: 3, Linh: -6, 'Mít': -11 }; S.players.forEach(p => { p.chips = ch[p.name]; }); S.players.slice().sort((a, b) => b.chips - a.chips).forEach((p, i) => { p.place = i + 1; }); S.tl.handNo = 6; },
+    tltv: () => { tlSeek(() => turnOf() === 'Linh' && S.tl.step === 'draw' && S.players.filter(p => p.laid).length >= 1 && S.players.some(p => p.eaten.length)); },
+    tlplay: () => { cg('tala', 7); },
+    tl3: () => { tlSeek(() => turnOf() === 'Nam' && S.tl.step === 'draw' && P('Nam').discards.length >= 2, ['Nam', 'Mít', 'Erik']); },
+    tl2: () => { tlSeek(() => turnOf() === 'Nam' && S.tl.step === 'draw' && P('Nam').discards.length >= 2, ['Nam', 'Mít']); },
+    smlobby: () => { claimAll(); S.gameId = 'sam'; },
+    smask: () => { Math.random = seeded(5); claimAll(); S.gameId = 'sam'; S.smOpts = { hands: 6, turnSec: 30 }; Gm.start(S); if (S.sm.deadline) S.sm.deadline = later(8000); },
+    smlead: () => { cg('sam', 5); until(() => turnOf() === 'Nam' && !S.sm.trick, 300); },
+    smbeat: () => { cg('sam', 5); until(() => turnOf() === 'Nam' && S.sm.trick && S.sm.trick.by !== 'Nam', 300); },
+    smone: () => { cg('sam', 5); until(() => S.players.some(p => p.hand.length === 1) && turnOf() === 'Nam', 400); },
+    smchop: () => { cg('sam', 5); const n = S.players.find(p => p.name === 'Nam'), e = S.players.find(p => p.name === 'Erik');
+      n.hand = window.Sam.sortHand(['7s', '7h', '7d', '7c', '4s', '5h', '9d', 'Jc', 'Qs', 'Ks']); e.hand = window.Sam.sortHand(['2h', '3c', '6h', '8s', '8d', 'Ts', 'Td', 'Jh', 'Qd', 'Ac']);
+      S.sm.trick = null; S.sm.passed = []; S.sm.turn = S.players.indexOf(e); Gm.act(S, 'Erik', { type: 'play', cards: ['2h'] }, Date.now());
+      S.sm.passed = S.players.filter(p => p.name !== 'Nam' && p.name !== 'Erik').map(p => p.name); S.sm.turn = S.players.indexOf(n); refresh(); },
+    smresult: () => { cg('sam', 9); until(() => !!S.sm.result, 500); refresh(); },
+    smtotal: () => { cg('sam', 9); until(() => S.sm.handNo >= 3 && !!S.sm.result, 4000); refresh(); },
+    smfinal: () => { cg('sam', 9); until(() => S.sm.handNo >= 4 && !!S.sm.result, 4000); for (const p of S.players) { if (!Gm.act(S, p.name, { type: 'endgame' }, Date.now())) break; } refresh(); },
+    smover: () => { cg('sam', 5); S.phase = 'over'; S.winner = 'Linh'; const ch = { Linh: 22, Nam: 6, Erik: -9, 'Mít': -19 }; S.players.forEach(p => { p.chips = ch[p.name]; }); S.players.slice().sort((a, b) => b.chips - a.chips).forEach((p, i) => { p.place = i + 1; }); S.sm.handNo = 6; },
+    smtv: () => { cg('sam', 5); until(() => S.sm.trick && S.sm.pile.length >= 3 && turnOf() !== null, 200); },
+    smplay: () => { Math.random = seeded(5); claimAll(); S.gameId = 'sam'; S.smOpts = { hands: 6, turnSec: 30 }; Gm.start(S); },
+    /* ---- Tiến Lên ---- */
+    tnlobby: () => { claimAll(); S.gameId = 'tienlen'; },
+    tnfirst: () => { for (let seed = 1; seed < 200; seed++) { S.players = []; S.phase = 'lobby'; cg('tienlen', seed); if (!S.tn.nextAt && turnOf() === 'Nam') break; } refresh(); },
+    tnlead: () => { cg('tienlen', 3); until(() => turnOf() === 'Nam' && !S.tn.trick && S.tn.pile.length === 0 && P('Nam').played >= 1, 400); },
+    tnbeat: () => { cg('tienlen', 3); until(() => turnOf() === 'Nam' && S.tn.trick && S.tn.trick.by !== 'Nam' && S.tn.pile.length >= 2, 400); },
+    tnpairs: () => { cg('tienlen', 3); until(() => turnOf() === 'Nam' && !S.tn.trick, 300); const n = P('Nam'), e = P('Erik');
+      n.hand = window.TienLen.sortHand(['5s', '5h', '6d', '6c', '7s', '7h', '9d', 'Jc', 'Qs', 'Ks', 'Ah']); S.tn.turn = S.players.indexOf(e); S.tn.trick = null; S.tn.passed = []; S.tn.mustCard = null;
+      e.hand = window.TienLen.sortHand(e.hand.filter(c => c[0] !== '2').concat(['2h'])); Gm.act(S, 'Erik', { type: 'play', cards: ['2h'] }, Date.now()); S.tn.passed = S.players.filter(p => p.name !== 'Nam' && p.name !== 'Erik').map(p => p.name); S.tn.turn = S.players.indexOf(n); refresh(); },
+    tnchop: () => { SCENES.tnpairs(); Gm.act(S, 'Nam', { type: 'play', cards: ['5s', '5h', '6d', '6c', '7s', '7h'] }, Date.now()); refresh(); },
+    tnout: () => { cg('tienlen', 3); until(() => S.tn.finished.length === 1 && !S.tn.result && turnOf() === 'Nam', 800); },
+    tnresult: () => { cg('tienlen', 3); until(() => !!S.tn.result && S.tn.result.how === 'out', 800); refresh(); },
+    tntotal: () => { cg('tienlen', 3); until(() => S.tn.handNo >= 3 && !!S.tn.result, 4000); refresh(); },
+    tnfinal: () => { cg('tienlen', 3); until(() => S.tn.handNo >= 4 && !!S.tn.result, 5000); for (const p of S.players) { if (!Gm.act(S, p.name, { type: 'endgame' }, Date.now())) break; } refresh(); },
+    tntoi: () => { for (let seed = 1; seed < 3000; seed++) { S.phase = 'lobby'; cg('tienlen', seed); if (S.tn.result && S.tn.result.how === 'toitrang') break; } refresh(); },
+    tntv: () => { cg('tienlen', 3); until(() => S.tn.trick && S.tn.pile.length >= 3 && turnOf() !== null && S.tn.passed.length >= 1, 400); },
+    tnplay: () => { Math.random = seeded(3); claimAll(); S.gameId = 'tienlen'; S.tnOpts = { hands: 0, turnSec: 30 }; Gm.start(S); },
+    /* ---- Unô ---- */
+    unlobby: () => { claimAll(); S.gameId = 'uno'; },
+    unturn: () => { cg('uno', 4); until(() => turnOf() === 'Nam' && S.un.pile.length >= 4 && window.Uno.view(S, 'Nam').options.playable.length >= 2, 400); },
+    unpick: () => { SCENES.unturn(); },
+    unwild: () => { cg('uno', 4); until(() => turnOf() === 'Nam' && S.un.pile.length >= 3, 400); P('Nam').hand = window.Uno.sortHand(P('Nam').hand.concat(['Fa'])); refresh(); },
+    undraw: () => { cg('uno', 4); until(() => turnOf() === 'Nam' && S.un.pile.length >= 3, 400); const n = P('Nam'); const top = S.un.pile[S.un.pile.length - 1];
+      n.hand = n.hand.filter(c => !window.Uno.canPlay(S, c)); if (n.hand.length < 3) n.hand.push('b1b', 'g8b'); n.hand = window.Uno.sortHand(n.hand.filter(c => !window.Uno.canPlay(S, c))); S.un.deck.push(S.un.color + '9b' === top ? 'Wd' : S.un.color + '9b'); refresh(); },
+    undrew: () => { SCENES.undraw(); Gm.act(S, 'Nam', { type: 'draw' }, Date.now()); refresh(); },
+    uncatch: () => { cg('uno', 4); until(() => turnOf() === 'Erik' && S.un.pile.length >= 3, 400); const e = P('Erik'); const ok = e.hand.filter(c => window.Uno.canPlay(S, c));
+      const keep = e.hand.find(c => c !== ok[0]) || 'b2b'; const play = ok[0] || 'Wb'; e.hand = [play, keep]; if (!ok.length) e.hand[0] = 'Wb'; Gm.act(S, 'Erik', { type: 'play', card: e.hand[0], color: 'g' }, Date.now()); refresh(); },
+    ununo: () => { cg('uno', 4); until(() => turnOf() === 'Nam' && S.un.pile.length >= 3, 400); const n = P('Nam'); const ok = n.hand.filter(c => window.Uno.canPlay(S, c)); n.hand = [ok[0] || 'Wb', n.hand.find(c => c !== ok[0]) || 'b2b']; refresh(); },
+    unowe: () => { cg('uno', 4); until(() => turnOf() === 'Mít' && S.un.pile.length >= 6, 400); S.un.owe = { Nam: 4 }; S.un.oweAt = Date.now() + 9000; S.un.deadline = null; refresh(); },
+    unowait: () => { cg('uno', 4); until(() => turnOf() === 'Nam' && S.un.pile.length >= 6, 400); S.un.owe = { Linh: 2 }; S.un.oweAt = Date.now() + 9000; S.un.deadline = null; refresh(); },
+    unwait: () => { cg('uno', 4); until(() => turnOf() === 'Linh' && S.un.pile.length >= 5, 400); },
+    unresult: () => { cg('uno', 4); until(() => !!S.un.result, 1500); refresh(); },
+    untotal: () => { cg('uno', 4); until(() => S.un.handNo >= 3 && !!S.un.result, 5000); refresh(); },
+    unfinal: () => { cg('uno', 4); until(() => S.un.handNo >= 4 && !!S.un.result, 6000); for (const p of S.players) { if (!Gm.act(S, p.name, { type: 'endgame' }, Date.now())) break; } refresh(); },
+    untv: () => { cg('uno', 4); until(() => S.un.pile.length >= 6 && turnOf() !== null, 400); },
+    unplay: () => { Math.random = seeded(4); claimAll(); S.gameId = 'uno'; S.unOpts = { hands: 0, turnSec: 20 }; Gm.start(S); }
+  });
+  /* ---- Ma Sói: fixed roles, the bots (and a bot narrator) play until the moment we want ---- */
+  const MS_NAMES = ['Nam', 'Mít', 'Erik', 'Linh', 'Huy', 'Thu', 'Út', 'Emma'];
+  const TK_NAMES = ['Nam', 'Mít', 'Erik', 'Linh', 'Huy'];
+  // ?n=10 seats more players in any Ma Sói / Tranh Kể scene (the extremes: Tranh Kể up to 8, Ma Sói up to 19)
+  const XN = +new URLSearchParams(location.search).get('n'), MORE = ['Huy', 'Thu', 'Út', 'Emma', 'Bảo', 'Hà', 'Khoa', 'Lan', 'Minh', 'Quân', 'Sơn', 'Trang', 'Vy', 'Phúc', 'Tâm', 'Hoa'];
+  if (XN) { [MS_NAMES, TK_NAMES].forEach(L => { MORE.forEach(n => { if (L.length < XN && L.indexOf(n) < 0) L.push(n); }); L.length = Math.min(L.length, XN); }); }
+  function tkStart(teller, names, target) {
+    Math.random = seeded(31); names = names || TK_NAMES; claimAll(names); S.gameId = 'tranhke'; S.tkOpts = target ? { target } : {}; Gm.start(S);
+    S.tk.teller = S.players.findIndex(p => p.name === teller); S.events = [];
+    if (!target) S.players.forEach((p, i) => { p.chips = [7, 11, 4, 9, 6][i % 5]; });
+  }
+  function tkTell(clue, who) { const tl = S.players[S.tk.teller]; Gm.act(S, tl.name, { type: 'tell', card: tl.hand[2], clue: clue || '' }, Date.now()); }
+  function tkPick(n) { const p = S.players.find(q => q.name === n); if (!p || S.players[S.tk.teller] === p || S.tk.stage !== 'pick') return; while ((S.tk.played[n] || []).length < (S.players.length === 3 ? 2 : 1) && S.tk.stage === 'pick') Gm.act(S, n, { type: 'pick', card: p.hand[1] }, Date.now()); }
+  function tkVote(n, right) { if (S.tk.stage !== 'vote' || S.players[S.tk.teller].name === n) return; tkSeen(); const own = S.tk.played[n] || [], ok = S.tk.table.filter(c => own.indexOf(c) < 0 && c !== S.tk.card); Gm.act(S, n, { type: 'vote', card: right ? S.tk.card : ok[n.length % ok.length] }, Date.now()); }
+  // votes count only once the cards have turned over: staged scenes skip past the reveal
+  function tkSeen() { if (S.tk && S.tk.stage === 'vote' && Date.now() - S.tk.revealAt < 8000) S.tk.revealAt -= 8000; }
+  function tkBots(pred, max) { for (let i = 0; i < (max || 400) && !pred(); i++) { tkSeen(); const need = Gm.needed(S); let moved = false; for (const n of need) { const m = Gm.botMove(S, n); if (m && !Gm.act(S, n, m, Date.now())) { moved = true; break; } } if (!moved) break; } }
+  function msStart(narr, seed) {
+    Math.random = seeded(seed || 5); S.gameId = 'masoi'; claimAll(MS_NAMES); S.msOpts = { narrator: narr, stripWait: 0 };
+    Gm.start(S);
+    const R = narr === 'Nam' ? { 'Mít': 'wolf', Erik: 'seer', Linh: 'guard', Huy: 'witch', Thu: 'hunter', 'Út': 'wolf', Emma: 'villager' }
+      : { Nam: 'seer', 'Mít': 'wolf', Erik: 'villager', Linh: 'guard', Thu: 'hunter', 'Út': 'wolf', Emma: 'witch', Huy: 'villager' };
+    Object.keys(S.ms.roles).forEach(n => { S.ms.roles[n] = R[n] || 'villager'; });
+  }
+  const msNar = () => S.ms.narrator;
+  const msA = m => Gm.act(S, msNar(), m, Date.now());
+  function msUntil(pred, max) { for (let i = 0; i < (max || 300) && !pred(); i++) { const need = Gm.needed(S); let moved = false; for (const n of need) { const m = Gm.botMove(S, n); if (m && !Gm.act(S, n, m, Date.now())) { moved = true; break; } } if (!moved) break; } }
+  // the game narrates (online): everyone plays; Nam gets the role the scene is about. ?live keeps the engine's clock running.
+  function msaStart(role, seed) {
+    Math.random = seeded(seed || 5); S.gameId = 'masoi'; claimAll(MS_NAMES); S.msOpts = { auto: 1 };
+    Gm.start(S);
+    const R = { Nam: role || 'villager', 'Mít': 'wolf', Erik: 'seer', Linh: 'guard', Huy: 'witch', Thu: 'hunter', 'Út': 'wolf', Emma: 'villager' };
+    const taken = Object.values(R).filter((r, i) => i > 0); if (role && role !== 'villager' && taken.indexOf(role) >= 0) { const k = Object.keys(R).find((n, i) => i > 0 && R[n] === role && (role !== 'wolf' || n === 'Út')); R[k] = 'villager'; }
+    Object.keys(S.ms.roles).forEach(n => { S.ms.roles[n] = R[n] || 'villager'; });
+  }
+  const msaMove = (n, m) => Gm.act(S, n, m, Date.now());
+  const msaNight = () => { MS_NAMES.forEach(n => msaMove(n, { type: 'ready' })); Gm.tick(S, Date.now()); };
+  const msaOld = ms => { S.ms.stageAt -= ms; }; // pretend the stage began earlier (so the minimum wait has passed)
+  // play on with bots (except `keep`), fast-forwarding every clock, until pred holds
+  function msaUntil(pred, keep, max) {
+    keep = keep || [];
+    for (let i = 0; i < (max || 120) && !pred() && S.phase === 'play'; i++) {
+      let moved = false;
+      Gm.needed(S).forEach(n => { if (keep.indexOf(n) >= 0) return; const m = Gm.botMove(S, n); if (m && !Gm.act(S, n, m, Date.now())) moved = true; });
+      if (moved) { Gm.tick(S, Date.now()); continue; } // the bots moved: let the engine react before any clock is skipped
+      const t = S.ms, past = Date.now() - 1;
+      t.stageAt = (t.stageAt || Date.now()) - 120000; if (t.wAt) t.wAt -= 120000; if (t.witchMin) t.witchMin -= 120000; if (t.lastVoteAt) t.lastVoteAt -= 120000; if (t.verdictAt) t.verdictAt -= 120000;
+      if (!Gm.tick(S, Date.now())) { if (t.stageEnd) t.stageEnd = past; if (t.stage === 'dawn' && t.stripEnd) { t.stripAt -= 120000; t.stripEnd = past; } if (t.talkEnd && t.stage === 'day') t.talkEnd = past; Gm.tick(S, Date.now()); }
+    }
+  }
+  window.MS_LIVE = q.has('live');
+  Object.assign(SCENES, {
+    msadeal: () => { msaStart('seer'); ['Mít', 'Erik', 'Linh', 'Thu'].forEach(n => msaMove(n, { type: 'ready' })); },
+    msaguard: () => { msaStart('guard'); msaNight(); },
+    /* round 9: the expansion */
+    msacupid: () => { msaStart('cupid'); msaNight(); msaMove('Nam', { type: 'night', key: 'love', val: 'Thu' }); msaMove('Nam', { type: 'night', key: 'love', val: 'Emma' }); },
+    msafox: () => { msaStart('fox'); msaNight(); msaMove('Nam', { type: 'night', key: 'fox', val: 'Linh' }); },
+    msapiper: () => { msaStart('piper'); msaNight(); msaMove('Nam', { type: 'night', key: 'charm', val: 'Erik' }); },
+    msagirl: () => { msaStart('girl'); msaNight(); msaMove('Mít', { type: 'night', key: 'wolf', val: 'Erik' }); msaMove('Nam', { type: 'night', key: 'peek', val: true }); S.ms.n.peek.on -= 2600; }, // holding: 3 s in, two wolves seen
+    msagirl0: () => { msaStart('girl'); msaNight(); },
+    msagoat: () => { msaStart('scapegoat', 7); msaUntil(() => S.ms.stage === 'vote', ['Nam']); const p = S.players.find(q => q.name === 'Nam'); p.alive = false; p.when = 'day'; p.cause = 'vote'; S.ms.goatBy = 'Nam'; S.ms.goatThen = 'night'; S.ms.stage = 'goat'; S.ms.n.goat = ['Linh', 'Thu']; S.ms.stageAt = Date.now(); S.ms.stageEnd = Date.now() + 30000; },
+    msagoatban: () => { msaStart('villager', 7); msaUntil(() => S.ms.stage === 'vote', ['Nam']); S.ms.goatBan = S.players.filter(p => p.alive && ['Linh', 'Thu', 'Mít'].indexOf(p.name) < 0).map(p => p.name); },
+    msarage: () => { msaStart('wolf'); msaNight(); S.ms.need = 2; S.ms.bites = ['Erik']; msaMove('Mít', { type: 'night', key: 'wolf', val: 'Thu' }); },
+    msaelect: () => { msaStart('villager'); S.msOpts.mayor = 1; msaNight(); msaUntil(() => S.ms.stage === 'elect', ['Nam']); ['Mít', 'Erik', 'Linh'].forEach(n => msaMove(n, { type: 'vote', target: 'Linh' })); msaMove('Huy', { type: 'vote', target: 'Nam' }); },
+    msamayor: () => { msaStart('villager'); S.msOpts.mayor = 1; msaNight(); msaUntil(() => S.ms.stage === 'elect', ['Nam']); msaMove('Nam', { type: 'vote', target: 'Linh' }); msaUntil(() => S.ms.stage === 'day', ['Nam']); },
+    msawhite: () => { msaStart('white'); S.players.forEach(p => { if (p.name !== 'Nam') { p.alive = false; p.when = 'night'; } }); S.ms.stage = 'end'; S.ms.winner = 'white'; S.phase = 'over'; S.players.forEach(p => { p.place = p.name === 'Nam' ? 1 : 2; }); },
+    /* round 10: the VN favourites */
+    msathief: () => { msaStart('thief'); S.ms.thiefOf = 'Nam'; S.ms.thiefDone = false; S.ms.spares = ['witch', 'wolf']; msaNight(); },
+    msathiefw: () => { msaStart('thief'); S.ms.thiefOf = 'Nam'; S.ms.thiefDone = false; S.ms.spares = ['wolf', 'cub']; msaNight(); },
+    msawseer: () => { msaStart('wseer'); S.ms.roles['Út'] = 'wolf'; msaNight(); msaMove('Nam', { type: 'night', key: 'wsee', val: 'Erik' }); },
+    msatwins: () => { msaStart('twins'); S.ms.roles.Emma = 'twins'; ['Nam'].forEach(n => msaMove(n, { type: 'ready' })); },
+    msntief: () => { msStart('Nam'); S.ms.roles.Thu = 'thief'; S.ms.thiefOf = 'Thu'; S.ms.thiefDone = false; S.ms.spares = ['witch', 'villager']; S.players.forEach(p => Gm.act(S, p.name, { type: 'ready' }, Date.now())); msA({ type: 'next' }); msA({ type: 'next' }); msA({ type: 'set', key: 'steal', val: 0 }); },
+    msatanner: () => { msaStart('tanner'); S.ms.stage = 'end'; S.ms.winner = 'tanner'; S.ms.tannerWin = 'Nam'; S.phase = 'over'; S.players.forEach(p => { p.place = p.name === 'Nam' ? 1 : 2; if (p.name === 'Nam') { p.alive = false; p.when = 'day'; p.cause = 'vote'; } }); },
+    mslobbyx10: () => { claimAll(MS_NAMES); S.gameId = 'masoi'; S.msOpts = { narrator: 'Nam', thief: 1, wseer: 1, lycan: 1, knight: 1, twins: 1, tanner: 1 }; },
+    mslobbyx: () => { claimAll(MS_NAMES); S.gameId = 'masoi'; S.msOpts = { narrator: 'Nam', cupid: 1, mayor: 1, elder: 1, fox: 1, cub: 1 }; },
+    msawolf: () => { msaStart('wolf'); msaNight(); msaMove('Mít', { type: 'night', key: 'wolf', val: 'Erik' }); msaMove('Nam', { type: 'night', key: 'wolf', val: 'Thu' }); },
+    msawolfok: () => { msaStart('wolf'); msaNight(); msaMove('Mít', { type: 'night', key: 'wolf', val: 'Erik' }); msaMove('Nam', { type: 'night', key: 'wolf', val: 'Erik' }); },
+    msawolfbit: () => { msaStart('wolf'); msaNight(); msaMove('Mít', { type: 'night', key: 'wolf', val: 'Erik' }); msaMove('Nam', { type: 'night', key: 'wolf', val: 'Erik' }); msaMove('Mít', { type: 'night', key: 'bite' }); },
+    msaseer: () => { msaStart('seer'); msaNight(); msaMove('Nam', { type: 'night', key: 'seer', val: 'Mít' }); },
+    msawitch: () => { msaStart('witch'); msaNight(); msaMove('Mít', { type: 'night', key: 'wolf', val: 'Erik' }); msaMove('Út', { type: 'night', key: 'wolf', val: 'Erik' }); msaUntil(() => S.ms.stage === 'witch', ['Nam']); },
+    msanight: () => { msaStart('villager'); msaNight(); },
+    msawake: () => { msaStart('villager', 7); msaUntil(() => S.ms.stage === 'dawn'); S.ms.stripAt = Date.now() - 3000; },
+    msaday: () => { msaStart('villager', 7); msaUntil(() => S.ms.stage === 'day', ['Nam']); ['Mít', 'Linh'].forEach(n => msaMove(n, { type: 'vready' })); },
+    msavote: () => { msaStart('villager', 7); msaUntil(() => S.ms.stage === 'vote', ['Nam']); const al = S.players.filter(p => p.alive && p.name !== 'Nam').map(p => p.name); msaMove(al[0], { type: 'vote', target: al[1] }); msaMove(al[2], { type: 'vote', target: al[1] }); msaMove(al[1], { type: 'vote', target: al[0] }); },
+    msaverdict: () => { msaStart('villager', 7); msaUntil(() => S.ms.stage === 'verdict'); S.ms.verdictAt = Date.now() - 9000; ['Mít', 'Út'].forEach(n => msaMove(n, { type: 'sleep' })); },
+    msaend: () => { msaStart('villager', 7); msaUntil(() => S.phase === 'over', [], 400); },
+    // the online recording: six players, Nam is a wolf; record.mjs drives the bots and taps for Nam
+    msonline: () => { Math.random = seeded(44); const N = ['Nam', 'Mít', 'Erik', 'Linh', 'Huy', 'Thu']; claimAll(N); S.gameId = 'masoi'; S.msOpts = { auto: 1, talk: 60 }; Gm.start(S);
+      const R = { Nam: 'wolf', 'Mít': 'wolf', Erik: 'seer', Linh: 'guard', Huy: 'witch', Thu: 'villager' }; Object.keys(S.ms.roles).forEach(n => { S.ms.roles[n] = R[n] || 'villager'; }); },
+    mslobby: () => { claimAll(MS_NAMES); S.gameId = 'masoi'; S.msOpts = { narrator: 'Nam' }; },
+    mscard: () => { msStart('Huy'); },
+    msnarrdeal: () => { msStart('Nam'); ['Mít', 'Erik', 'Linh'].forEach(n => Gm.act(S, n, { type: 'ready' }, Date.now())); },
+    msnarrguard: () => { msStart('Nam'); msUntil(() => S.ms.stage === 'guard'); msA({ type: 'set', key: 'guard', val: 'Erik' }); },
+    msnarrwitch: () => { msStart('Nam'); msUntil(() => S.ms.stage === 'wolves'); msA({ type: 'set', key: 'wolf', val: 'Erik' }); msA({ type: 'next' }); },
+    msnarrseer: () => { msStart('Nam'); msUntil(() => S.ms.stage === 'seer'); S.ms.n.seer = null; msA({ type: 'set', key: 'seer', val: 'Út' }); },
+    msnight: () => { msStart('Huy'); msUntil(() => S.ms.stage === 'wolves'); },
+    msdawn: () => { msStart('Huy', 7); msUntil(() => S.ms.stage === 'wolves'); msA({ type: 'set', key: 'wolf', val: ['Erik', 'Thu', 'Huy', 'Emma'].find(n => n !== S.ms.n.guard) }); msA({ type: 'next' }); msA({ type: 'set', key: 'heal', val: false }); msA({ type: 'set', key: 'poison', val: null }); msUntil(() => S.ms.stage === 'dawn'); },
+    // the strip, already played to the end (the real one animates over ~16 s); names: who died
+    msdawnN: (names, seed) => { msStart('Huy', 7); msUntil(() => S.ms.stage === 'wolves'); msA({ type: 'set', key: 'wolf', val: ['Erik', 'Thu', 'Huy', 'Emma'].find(n => n !== S.ms.n.guard) }); msA({ type: 'next' }); msA({ type: 'set', key: 'heal', val: false }); msA({ type: 'set', key: 'poison', val: null }); msUntil(() => S.ms.stage === 'dawn');
+      Math.random = seeded(seed || 3); S.ms.deaths = names; S.ms.strip = MaSoi.story(names); S.ms.stripAt = Date.now() - 60000; S.ms.stripEnd = S.ms.stripAt + S.ms.strip.ms; },
+    mslab: () => { const a = JSON.parse(q.get('lab') || '[[],6]'); SCENES.msdawnN(a[0], a[1]); }, // test/comic-lab.mjs
+    msdawn1: () => SCENES.msdawnN(['Linh'], 4), msdawn2: () => SCENES.msdawnN(['Linh', 'Erik'], 5), msdawn0: () => SCENES.msdawnN([], 6), msdawn1b: () => SCENES.msdawnN(['Thu'], 11),
+    msnarrdawn: () => { msStart('Nam', 7); msUntil(() => S.ms.stage === 'dawn'); S.ms.stripAt = Date.now() - 6000; S.ms.stripEnd = S.ms.stripAt + S.ms.strip.ms; },
+    msnarrwitch2: () => { msStart('Nam'); msUntil(() => S.ms.stage === 'wolves'); msA({ type: 'set', key: 'wolf', val: 'Erik' }); msA({ type: 'next' }); msA({ type: 'set', key: 'heal', val: false }); },
+    mspins: () => { msStart('Huy', 7); msUntil(() => S.ms.stage === 'day'); S.ms.talkAt = Date.now() - 60000; S.ms.talkEnd = Date.now() + 120000; const al = S.players.filter(p => p.name !== S.ms.narrator).filter(p => p.alive).map(p => p.name); [[0, 1], [2, 1], [3, 1], [1, 0], [4, 2]].forEach(([a, b]) => { if (al[a] && al[b]) Gm.act(S, al[a], { type: 'pin', target: al[b], x: 20 + 15 * a, y: 25 + 12 * a }, Date.now()); }); },
+    // a quick 6-person game for the recordings: Huy narrates, Nam (c0) holds the role asked for, one wolf
+    msfast: (role, seed) => { Math.random = seeded(seed || 21); const N = ['Nam', 'Mít', 'Erik', 'Linh', 'Huy', 'Thu']; claimAll(N); S.gameId = 'masoi'; S.msOpts = { narrator: role === 'narrator' ? 'Nam' : 'Huy', talk: 0, vote: 'half' }; Gm.start(S);
+      if (role === 'narrator') { const R = { 'Mít': 'wolf', Erik: 'seer', Linh: 'guard', Huy: 'witch', Thu: 'villager' }; Object.keys(S.ms.roles).forEach(n => { S.ms.roles[n] = R[n] || 'villager'; }); return; }
+      const rest = ['wolf', 'seer', 'guard', 'witch', 'villager'].filter(r => r !== role); const R = { Nam: role }; ['Mít', 'Erik', 'Linh', 'Thu'].forEach((n, i) => { R[n] = rest[i]; });
+      Object.keys(S.ms.roles).forEach(n => { S.ms.roles[n] = R[n] || 'villager'; }); },
+    msfastnarr: () => SCENES.msfast('narrator', 24), msfastwolf: () => SCENES.msfast('wolf', 21),
+    // round 4
+    msliveverdict: () => { for (let sd = 1; sd < 40; sd++) { msStart('Huy', sd); msUntil(() => S.ms.stage === 'verdict' && !!S.ms.verdict.out); const p = S.players.find(q => q.name === 'Nam'); if (p && p.alive && S.ms.verdict.out && S.phase !== 'over') return; } },
+    msdaywolf: () => { msStart('Huy', 7); S.ms.roles.Nam = 'wolf'; S.ms.roles['Mít'] = 'seer'; msUntil(() => S.ms.stage === 'day'); S.ms.talkAt = Date.now() - 60000; S.ms.talkEnd = Date.now() + 120000; },
+    // Tranh Kể
+    tklobby: () => { claimAll(TK_NAMES); S.gameId = 'tranhke'; S.events = []; },
+    tktell: () => tkStart('Nam'),
+    tkwait: () => tkStart('Mít'),
+    tkpick: () => { tkStart('Mít'); tkTell('Con cò bay lả bay la'); ['Erik', 'Linh'].forEach(tkPick); },
+    tkpicked: () => { tkStart('Mít'); tkTell('Con cò bay lả bay la'); ['Nam', 'Erik'].forEach(tkPick); },
+    tkpick3: () => { tkStart('Mít', ['Nam', 'Mít', 'Erik']); tkTell('Trăng tròn'); },
+    tktellerwait: () => { tkStart('Nam'); tkTell('Nước chảy đá mòn', 'Nam'); tkPick('Mít'); },
+    tkvote: () => { tkStart('Mít'); tkTell('Con cò bay lả bay la'); TK_NAMES.forEach(tkPick); S.tk.revealAt -= 8000; tkVote('Erik'); },
+    tkvoteflip: () => { tkStart('Mít'); tkTell('Con cò bay lả bay la'); TK_NAMES.forEach(tkPick); },
+    tkvoted: () => { SCENES.tkvote(); const ok = S.tk.table.filter(c => S.tk.played.Nam.indexOf(c) < 0); Gm.act(S, 'Nam', { type: 'vote', card: ok[1] }, Date.now()); },
+    tkvoteteller: () => { tkStart('Nam'); tkTell('Nước chảy đá mòn', 'Nam'); TK_NAMES.forEach(tkPick); S.tk.revealAt -= 8000; tkVote('Mít'); },
+    tkresult: () => { tkStart('Mít'); tkTell('Con cò bay lả bay la'); TK_NAMES.forEach(tkPick); TK_NAMES.forEach(n => tkVote(n, n === 'Nam' || n === 'Linh')); },
+    tkresultme: () => { tkStart('Nam'); tkTell('Nước chảy đá mòn', 'Nam'); TK_NAMES.forEach(tkPick); TK_NAMES.forEach(n => tkVote(n, n === 'Erik')); },
+    tkresultall: () => { tkStart('Nam'); tkTell('Mặt trời', 'Nam'); TK_NAMES.forEach(tkPick); TK_NAMES.forEach(n => tkVote(n, true)); },
+    tkmid: () => { tkStart('Nam'); for (let r = 0; r < 5; r++) { tkBots(() => S.tk.stage === 'result'); S.players.forEach(p => Gm.act(S, p.name, { type: 'ready' }, Date.now())); } },
+    tkready: () => { SCENES.tkresult(); ['Erik', 'Linh', 'Huy'].forEach(n => Gm.act(S, n, { type: 'ready' }, Date.now())); },
+    tkrec: () => { tkStart('Nam', null, 10); S.players.forEach(p => { p.chips = 0; }); S.tk.teller = 1; },
+    tkend: () => { tkStart('Nam', null, 10); tkBots(() => S.phase === 'over', 3000); },
+    tkend2: () => { tkStart('Nam', null, 10); tkBots(() => S.phase === 'over', 3000); const r = S.players.slice().sort((a, b) => b.chips - a.chips); if (r[1].chips < 10) r[1].chips = 10; }, // two cross in the same round
+    msdeadverdict: () => { SCENES.msverdict(); const p = S.players.find(q => q.name === 'Nam'); if (p) p.alive = false; },
+    msshort: () => { msStart('Huy', 9); msUntil(() => S.ms.stage === 'vote'); const al = S.players.filter(p => p.alive && p.name !== S.ms.narrator).map(p => p.name), x = al[2];
+      al.forEach((n, i) => Gm.act(S, n, { type: 'vote', target: i < 2 ? x : (n === x ? '-' : '-') }, Date.now())); msA({ type: 'next' }); },
+    msdawnlive: () => { SCENES.msdawnN(['Linh'], 4); S.ms.stripAt = Date.now() - 2200; S.ms.stripEnd = S.ms.stripAt + S.ms.strip.ms; },
+    msendwolves: () => { SCENES.msend(); S.ms.winner = 'wolves'; }, msfastvill: () => SCENES.msfast('villager', 22), msfastseer: () => SCENES.msfast('seer', 23),
+    msvote: () => { msStart('Huy'); msUntil(() => S.ms.stage === 'vote'); ['Mít', 'Erik', 'Linh'].forEach(n => { const m = Gm.botMove(S, n); if (m) Gm.act(S, n, m, Date.now()); }); const x = S.players.find(p => p.alive && p.name !== 'Huy' && p.name !== S.ms.narrator); if (x) Gm.act(S, 'Huy', { type: 'vote', target: x.name }, Date.now()); },
+    msnarrvote: () => { msStart('Nam'); msUntil(() => S.ms.stage === 'vote'); ['Mít', 'Erik', 'Linh', 'Thu'].forEach(n => { const m = Gm.botMove(S, n); if (m) Gm.act(S, n, m, Date.now()); }); },
+    msverdict: () => { msStart('Huy', 9); msUntil(() => S.ms.stage === 'verdict' && !!S.ms.verdict.out); },
+    msend: () => { msStart('Huy', 11); msUntil(() => S.phase === 'over', 600); },
+    msplay: () => { msStart('Nam', 13); },
+    msnarrend: () => { msStart('Nam', 11); msUntil(() => S.phase === 'over', 600); },
+    msday: () => { msStart('Huy', 7); msUntil(() => S.ms.stage === 'day'); S.ms.talkAt = Date.now() - 80000; S.ms.talkEnd = Date.now() + 100000; },
+    msdusk: () => { msStart('Huy', 7); msUntil(() => S.ms.stage === 'day'); S.ms.talkAt = Date.now() - 165000; S.ms.talkEnd = Date.now() + 15000; },
+    msnarrday: () => { msStart('Nam', 7); msUntil(() => S.ms.stage === 'day'); S.ms.talkAt = Date.now() - 60000; S.ms.talkEnd = Date.now() + 120000; }
+  });
+  // Bầu Cua rig: 6 at the table, Nam is c0
+  const BC_NAMES = ['Nam', 'Mít', 'Erik', 'Linh', 'Huy', 'Thu'];
+  if (XN) MORE.forEach(n => { if (BC_NAMES.length < XN && BC_NAMES.indexOf(n) < 0) BC_NAMES.push(n); });
+  function bcStart(o) { Math.random = seeded(17); S.gameId = 'baucua'; claimAll(BC_NAMES); S.bcOpts = Object.assign({ rounds: 10 }, o || {}); Gm.start(S); S.events = []; }
+  const bcB = (n, k, a) => Gm.act(S, n, { type: 'bet', sym: k, amt: a }, Date.now());
+  function bcBets() { bcB('Nam', 'cua', 10); bcB('Nam', 'cua', 5); bcB('Nam', 'tom', 5); bcB('Mít', 'cua', 25); bcB('Erik', 'nai', 10); bcB('Erik', 'ga', 5); bcB('Linh', 'bau', 10); bcB('Huy', 'cua', 5); bcB('Thu', 'ca', 25); }
+  function bcRoll(dice) { BC_NAMES.forEach(n => { if (S.bc.done.indexOf(n) < 0) Gm.act(S, n, { type: 'done' }, Date.now()); }); if (dice) S.bc.dice = dice; }
+  function bcShow(dice, ago) { bcRoll(dice); S.bc.rollAt = Date.now() - window.BauCua.ROLL_MS - 1; Gm.tick(S, Date.now()); S.bc.showAt = Date.now() - (ago || 0); }
+  function bcPast(n) { for (let r = 0; r < n; r++) { bcRoll(); S.bc.rollAt = 0; Gm.tick(S, Date.now()); S.bc.showAt = 0; Gm.tick(S, Date.now()); } S.events = []; }
+  Object.assign(SCENES, {
+    bclobby: () => { claimAll(BC_NAMES); S.gameId = 'baucua'; S.events = []; },
+    bcbet0: () => { bcStart(); },
+    bcbet: () => { bcStart(); bcPast(3); bcBets(); ['Erik', 'Linh'].forEach(n => Gm.act(S, n, { type: 'done' }, Date.now())); },
+    bcdone: () => { SCENES.bcbet(); Gm.act(S, 'Nam', { type: 'done' }, Date.now()); },
+    bcroll: () => { bcStart(); bcPast(3); bcBets(); bcRoll(['cua', 'cua', 'ga']); S.bc.rollAt = Date.now() - 400; },
+    bcwin: () => { bcStart(); bcPast(3); bcBets(); bcShow(['cua', 'cua', 'ga'], 4000); },
+    bcwinlive: () => { bcStart(); bcPast(3); bcBets(); bcShow(['cua', 'cua', 'ga'], 0); },
+    bcbig: () => { bcStart(); bcPast(2); bcB('Nam', 'cua', 25); bcB('Nam', 'cua', 10); bcBets(); bcShow(['cua', 'cua', 'cua'], 4000); },
+    bclose: () => { bcStart(); bcPast(3); bcBets(); bcShow(['nai', 'bau', 'ga'], 4000); },
+    bclixi: () => { bcStart(); bcPast(1); P('Nam').chips = 0; bcRoll(['ca', 'ca', 'ca']); S.bc.rollAt = 0; Gm.tick(S, Date.now()); S.bc.showAt = 0; Gm.tick(S, Date.now()); },
+    bcend: () => { bcStart({ rounds: 6 }); bcPast(5); bcBets(); bcRoll(['cua', 'tom', 'cua']); S.bc.rollAt = 0; Gm.tick(S, Date.now()); S.bc.showAt = 0; Gm.tick(S, Date.now()); F.lobbyIn = 21000; },
+    bcbig12: () => { bcStart(); bcPast(4); BC_NAMES.forEach((n, i) => bcB(n, ['nai', 'bau', 'ga', 'ca', 'cua', 'tom'][i % 6], 5 + i)); bcB('Nam', 'cua', 10); BC_NAMES.slice(0, 7).forEach(n => Gm.act(S, n, { type: 'done' }, Date.now())); }
+  });
+  // Gián Điệp rig: 7 at the table (2 spies + a Mũ Trắng); roles fixed so the shots are stable
+  const SP_NAMES = ['Nam', 'Mít', 'Erik', 'Linh', 'Huy', 'Thu', 'Út'];
+  if (XN) ['Khang', 'Lộc', 'Na', 'Emma', 'Bảo'].forEach(n => { if (SP_NAMES.length < XN) SP_NAMES.push(n); });
+  function spStart(roles) {
+    Math.random = seeded(23); S.gameId = 'oddone'; claimAll(SP_NAMES); S.spOpts = { blank: 1, pack: 'food' }; Gm.start(S);
+    const t = S.sp, R = Object.assign({ Erik: 'oddone', Thu: 'oddone', Huy: 'blank' }, roles || {});
+    SP_NAMES.forEach(n => { t.roles[n] = R[n] || 'civ'; t.words[n] = t.roles[n] === 'oddone' ? t.pair[1] : t.roles[n] === 'blank' ? null : t.pair[0]; });
+    t.order = SP_NAMES.slice(); S.events = [];
+  }
+  const spSee = () => SP_NAMES.forEach(n => Gm.act(S, n, { type: 'seen' }, Date.now()));
+  const spSpk = () => Gm.needed(S)[0];
+  function spSpeakTo(who) { let g = 0; while (S.sp.stage === 'desc' && spSpk() !== who && g++ < 20) Gm.act(S, spSpk(), { type: 'done' }, Date.now()); }
+  function spVoteOut(x) { const al = S.players.filter(p => p.alive); al.forEach(p => Gm.act(S, p.name, { type: 'vote', target: p.name === x ? al.find(q => q.name !== x).name : x }, Date.now())); }
+  function spMiss() { if (S.sp.stage === 'guess') Gm.act(S, S.sp.guess.who, { type: 'guess', text: 'Bánh xèo' }, Date.now()); } // a caught spy / Mũ Trắng guesses wrong
+  function spNext() { if (S.sp.stage === 'out') { S.sp.deadline = 1; Gm.tick(S, Date.now()); } }
+  Object.assign(SCENES, {
+    splobby: () => { claimAll(SP_NAMES); S.gameId = 'oddone'; S.events = []; },
+    spsee: () => { spStart(); ['Erik', 'Linh', 'Út'].forEach(n => Gm.act(S, n, { type: 'seen' }, Date.now())); },
+    spseeblank: () => { spStart({ Nam: 'blank', Huy: 'civ' }); },
+    spdesc: () => { spStart(); spSee(); spSpeakTo('Erik'); },
+    spdescme: () => { spStart(); spSee(); spSpeakTo('Nam'); },
+    spvote: () => { spStart(); spSee(); spSpeakTo('-'); ['Mít', 'Linh'].forEach(n => Gm.act(S, n, { type: 'vote', target: 'Erik' }, Date.now())); },
+    spvoted: () => { SCENES.spvote(); Gm.act(S, 'Nam', { type: 'vote', target: 'Erik' }, Date.now()); },
+    sprevote: () => { spStart(); spSee(); spSpeakTo('-'); const v = { Nam: 'Erik', 'Mít': 'Erik', Erik: 'Linh', Linh: 'Erik', Huy: 'Linh', Thu: 'Linh', 'Út': null }; Object.keys(v).forEach(n => Gm.act(S, n, { type: 'vote', target: v[n] }, Date.now())); },
+    spoutcivil: () => { spStart(); spSee(); spSpeakTo('-'); spVoteOut('Linh'); },
+    spoutspy: () => { spStart(); spSee(); spSpeakTo('-'); spVoteOut('Erik'); spMiss(); },
+    spoutspyguess: () => { spStart(); spSee(); spSpeakTo('-'); spVoteOut('Erik'); },
+    spguessme: () => { spStart({ Nam: 'oddone', Erik: 'civ' }); spSee(); spSpeakTo('-'); spVoteOut('Nam'); },
+    spendspyguess: () => { spStart(); spSee(); spSpeakTo('-'); spVoteOut('Erik'); Gm.act(S, 'Erik', { type: 'guess', text: S.sp.pair[0] }, Date.now()); F.lobbyIn = 21000; },
+    spguess: () => { spStart({ Nam: 'blank', Huy: 'civ' }); spSee(); spSpeakTo('-'); spVoteOut('Nam'); },
+    spguessother: () => { spStart(); spSee(); spSpeakTo('-'); spVoteOut('Huy'); },
+    spdead: () => { spStart(); spSee(); spSpeakTo('-'); spVoteOut('Nam'); spNext(); spSpeakTo('Mít'); },
+    spendciv: () => { spStart(); spSee(); spSpeakTo('-'); spVoteOut('Erik'); spMiss(); spNext(); spSpeakTo('-'); spVoteOut('Thu'); spMiss(); spNext(); spSpeakTo('-'); spVoteOut('Huy'); spMiss(); spNext(); F.lobbyIn = 21000; },
+    spendspy: () => { spStart(); spSee(); ['Linh', 'Út', 'Mít'].forEach(x => { spSpeakTo('-'); spVoteOut(x); spNext(); }); F.lobbyIn = 21000; }
+  });
+  // Mật Mã rig: 8 players; Đỏ = Nam Mít Linh Thu (Trùm Mít, or Nam), Xanh = Erik Huy Út Khang (Trùm Erik); Đỏ starts
+  const MM_NAMES = ['Nam', 'Mít', 'Erik', 'Linh', 'Huy', 'Thu', 'Út', 'Khang'];
+  if (XN) ['Lộc', 'Na', 'Emma', 'Bảo'].forEach(n => { if (MM_NAMES.length < XN) MM_NAMES.push(n); });
+  function mmStart(namBoss, stay) {
+    Math.random = seeded(41); S.gameId = 'matma'; claimAll(MM_NAMES); S.mmOpts = { clueSec: 0, guessSec: 120 }; Gm.start(S);
+    const m = S.mm; m.teams = { r: MM_NAMES.filter((_, i) => [0, 1, 3, 5, 8, 10].indexOf(i) >= 0), b: MM_NAMES.filter((_, i) => [2, 4, 6, 7, 9, 11].indexOf(i) >= 0) };
+    m.boss = { r: namBoss ? 'Nam' : 'Mít', b: 'Erik' };
+    if (stay) { S.events = []; return; }
+    Gm.act(S, 'Nam', { type: 'go' }, Date.now());
+    if (m.first === 'b') { m.key = m.key.map(k => k === 'r' ? 'b' : k === 'b' ? 'r' : k); m.first = 'r'; m.turn = 'r'; }
+    S.events = [];
+  }
+  const mmIdx = k => S.mm.key.map((x, i) => i).filter(i => S.mm.key[i] === k && !S.mm.open[i]);
+  function mmClue(n) { const b = S.mm.boss[S.mm.turn]; ['Đại dương', 'Mùa hè', 'Lịch sử', 'Âm nhạc', 'Phương Đông'].some(w => { Gm.act(S, b, { type: 'clue', word: w, n }, Date.now()); return S.mm.stage === 'guess'; }); }
+  const mmOpen = (who, k) => Gm.act(S, who, { type: 'open', i: mmIdx(k)[0] }, Date.now());
+  function mmMid() { mmClue(2); mmOpen('Linh', 'r'); mmOpen('Thu', 'r'); mmOpen('Nam', 'n'); mmClue(3); mmOpen('Huy', 'b'); mmOpen('Út', 'b'); mmOpen('Khang', 'r'); }
+  Object.assign(SCENES, {
+    mmlobby: () => { claimAll(MM_NAMES); S.gameId = 'matma'; S.events = []; },
+    mmteams: () => { mmStart(false, true); },
+    mmclueboss: () => { mmStart(true); },
+    mmcluewait: () => { mmStart(false); },
+    mmguess: () => { mmStart(false); mmClue(2); mmOpen('Linh', 'r'); Gm.act(S, 'Thu', { type: 'pick', i: mmIdx('r')[0] }, Date.now()); Gm.act(S, 'Nam', { type: 'pick', i: mmIdx('n')[1] }, Date.now()); },
+    mmguessboss: () => { mmStart(true); mmClue(2); mmOpen('Linh', 'r'); Gm.act(S, 'Thu', { type: 'pick', i: mmIdx('r')[0] }, Date.now()); },
+    mmmid: () => { mmStart(false); mmMid(); },
+    mmmidboss: () => { mmStart(true); mmMid(); mmClue(2); },
+    mmend: () => { mmStart(false); mmMid(); mmIdx('r').slice(1).forEach(i => { S.mm.open[i] = true; S.mm.openBy[i] = 'r'; }); mmClue(1); mmOpen('Mít' === S.mm.boss.r ? 'Nam' : 'Mít', 'r'); },
+    mmendkill: () => { mmStart(false); mmMid(); mmClue(2); mmOpen('Linh', 'k'); },
+    // the team discusses: pins from Linh, Thu and Nam (Nam taps his to make it his pick)
+    mmpins: () => { mmStart(false); mmMid(); mmClue(2); const r = mmIdx('r'), n = mmIdx('n'); [['Linh', r[0]], ['Thu', r[0]], ['Thu', n[2]], ['Nam', r[0]], ['Linh', r[2]]].forEach(x => Gm.act(S, x[0], { type: 'pick', i: x[1] }, Date.now())); }
+  });
+  // recordings: whole games from the start (test/record.mjs drives them)
+  Object.assign(SCENES, {
+    bcrec: () => { bcStart({ rounds: 4, betSec: 15 }); },
+    sprec: () => { spStart({ Nam: 'civ', Huy: 'civ', Thu: 'civ' }); S.sp.nSpy = 1; S.sp.blank = 0; S.sp.deadline = Date.now() + 30000; }, // short: one spy (Erik), caught in round 2
+    mmrec: () => { mmStart(false, true); S.mmOpts = { clueSec: 0, guessSec: 0 }; }
+  });
+  // Poker rig: 4 players (or 6) — Linh deals, Nam small blind, Mít big blind, Erik first to act (6: Huy first after Erik… see seats)
+  const NAMES6 = ['Nam', 'Mít', 'Erik', 'Huy', 'Thu', 'Linh'];
+  const HOLES = { Nam: ['As', 'Kd'], 'Mít': ['7c', '7d'], Erik: ['Qc', 'Qd'], Linh: ['Jh', 'Th'], Huy: ['8s', '6s'], Thu: ['Ac', '5c'] };
+  const BOARD = ['Kh', '9c', '4d', '9s', 'Ad'];
+  function pk(o) {
+    o = o || {};
+    const names = o.names || NAMES;
+    claimAll(names); S.gameId = 'poker'; S.pkOpts = { stack: 1000, speed: 'normal', turnSec: 40 };
+    Gm.start(S);
+    S.players.forEach(p => { p.chips = (o.chips && o.chips[p.name]) || 1000; });
+    S.pk.handNo = 0; S.pk.dealer = S.players.findIndex(p => p.name === 'Linh'); S.log = []; S.events = [];
+    window.Poker.deal(S, Date.now());
+    const used = new Set([].concat(...names.map(n => (o.holes && o.holes[n]) || HOLES[n]), BOARD));
+    const H = Object.assign({}, HOLES, o.holes || {});
+    S.players.forEach(p => { p.hole = H[p.name].slice(); });
+    S.pk.deck = window.Poker.newDeck().filter(c => !used.has(c)).concat(BOARD.slice().reverse());
+  }
+  function tvFlop() { A('Erik', 'call'); A('Huy', 'raise', 60); A('Thu', 'fold'); A('Linh', 'fold'); A('Nam', 'call'); A('Mít', 'call'); A('Erik', 'call'); A('Nam', 'check'); A('Mít', 'raise', 150); A('Erik', 'call'); }
+  function A(name, t, to) { const e = Gm.act(S, name, t === 'raise' ? { type: 'raise', to } : { type: t }, Date.now()); if (e) console.warn('pk scene:', name, t, e); }
+  function runOne() { S.pk.runAt = Date.now(); Gm.tick(S, Date.now()); S.pk.runAt = later(60000); }
+  function runAll() { for (let i = 0; i < 6 && S.pk.runAt; i++) { S.pk.runAt = Date.now(); Gm.tick(S, Date.now()); } }
+  // each newer game keeps its rigs in test/scenes/<game>.js: rig => ({ sceneName: () => {…} })
+  window.MORE_SCENES.forEach(f => Object.assign(SCENES, f({ S, E, Gm, F, claimAll, seeded, later, P })));
+  const scene = q.get('scene') || 'landing';
+  (SCENES[scene] || SCENES.landing)();
+  function hostName(on) {
+    if (S.host && S.claims[S.host] && on.includes(S.host)) return S.host;
+    return E.seatOrder(S).find(n => on.includes(n)) || S.host || null;
+  }
+  F.hold = (name, idx) => F.socks.forEach(ws => ws.onmessage && ws.onmessage({ data: JSON.stringify({ type: 'hold', name, idx }) }));
+  F.act = (name, msg) => { const e = Gm.act(S, name, msg, Date.now()); F.broadcast(); return e; };
+  // lift cards by name in the player's sorted hand (what their phone would send)
+  F.holdT = (name, t, n) => { const O = window.Cards.ORDER, h = P(name).hand.slice().sort((a, b) => O.indexOf(a.t) - O.indexOf(b.t) || a.id - b.id); F.hold(name, h.map((c, i) => c.t === t ? i : -1).filter(i => i >= 0).slice(0, n || 1)); };
+  F.ids = (name, t, n) => P(name).hand.filter(c => c.t === t).slice(0, n || 1).map(c => c.id);
+  F.react = (name, e) => F.socks.forEach(ws => ws.onmessage && ws.onmessage({ data: JSON.stringify({ type: 'react', name, e }) }));
+  F.broadcast = function () {
+    const t = Date.now(), on = Object.keys(S.claims).filter(n => F.offline.indexOf(n) < 0);
+    F.socks.forEach(ws => {
+      const name = ws.role === 'player' ? E.nameOf(S, ws.cid) : null;
+      const v = Gm.view(S, name, t);
+      v.online = on; v.room = 'DEMO'; v.serverTime = t; v.away = Object.keys(F.away);
+      if (!on.includes(v.host)) v.host = hostName(on);
+      v.lobbyIn = S.phase === 'over' ? F.lobbyIn : null;
+      v.startIn = S.phase === 'over' && F.startIn != null ? F.startIn : null; if (v.startIn != null) v.lobbyIn = null;
+      if (q.get('more') && !F.moreSet) { F.moreSet = 1; S.more = q.get('more').split(','); } // ?more=Mít,Huy: those already asked for one more
+      v.more = S.phase === 'over' ? (S.more || []) : [];
+      if (S.phase === 'over') v.lobbyView = Gm.view(Object.assign({}, S, { phase: 'lobby', players: [], winner: null, awards: null }), name, t); // like the server
+      v.tvs = q.has('tv') ? 1 : F.socks.filter(w => w.role === 'tv').length;
+      v.turnIdle = F.turnIdle;
+      if (q.has('demo')) v.demo = { speed: 'normal', paused: false }; // the DEMO cheat menu (demo.js sets this for real)
+      ws.onmessage && ws.onmessage({ data: JSON.stringify({ type: 'state', view: v }) });
+    });
+  };
+  class FakeWS {
+    constructor(url) {
+      const u = new URL(url.replace(/^ws/, 'http'));
+      this.role = u.searchParams.get('role'); this.cid = u.searchParams.get('cid'); this.readyState = 0;
+      F.socks.push(this);
+      setTimeout(() => { this.readyState = 1; this.onopen && this.onopen(); F.broadcast(); }, 20);
+    }
+    send(raw) {
+      const m = JSON.parse(raw); if (m.type === 'ping') return;
+      const name = E.nameOf(S, this.cid);
+      let err = null;
+      if (m.type === 'claim') err = E.claim(S, this.cid, m.name, true);
+      else if (m.type === 'admin') { if (m.kind === 'pack') E.setPack(S, m.arg.pack, m.arg.on); if (m.kind === 'game') Gm.setGame(S, m.arg); if (m.kind === 'pkopts') Gm.setPokerOpts(S, m.arg); if (m.kind === 'gopts') Gm.setOpts(S, m.arg); }
+      else if (m.type === 'back') delete F.away[name];
+      else if (m.type === 'react') { F.react(name, m.e); return; }
+      else if (m.type === 'hold') { F.hold(name, m.idx); return; }
+      else if (m.type === 'more' && name && S.phase === 'over') { S.more = S.more || []; const i = S.more.indexOf(name); if (i >= 0) S.more.splice(i, 1); else S.more.push(name); }
+      else if (m.type === 'start' || m.type === 'again' || m.type === 'release') { /* frozen */ }
+      else if (name) err = Gm.act(S, name, m, Date.now());
+      if (err) this.onmessage && this.onmessage({ data: JSON.stringify({ type: 'error', msg: err }) });
+      F.broadcast();
+    }
+    close() { this.readyState = 3; }
+  }
+  window.WebSocket = FakeWS; window.__S = () => S;
+  // ?live: the engine's clock keeps running (the online mode moves on by itself)
+  if (q.has('live')) setInterval(() => { if (['masoi', 'baucua', 'oddone', 'matma', 'giangho', 'noigian', 'khanhoang', 'xuyenviet', 'lathinh', 'bayla', 'thoikhoi', 'daovang', 'zingers', 'palette', 'nhanhmat', 'cangua', 'dongtam', 'oanquan', 'duatrau', 'chongoc', 'typhu', 'nhama', 'tamquoc'].indexOf(S.gameId) >= 0 && Gm.tick(S, Date.now())) F.broadcast(); }, 400);
+  window.PHAO_SERVER = 'ws://fake';
+  try { localStorage.clear(); localStorage.setItem('brew-sound', 'false'); if (q.get('ref') === '1') localStorage.setItem('brew-ref', 'true'); if (q.get('recent')) localStorage.setItem('ba-recent', JSON.stringify(q.get('recent').split(','))); if (q.get('fav')) localStorage.setItem('ba-fav', JSON.stringify(q.get('fav').split(','))); if (q.get('lay')) localStorage.setItem('ba-lay', JSON.stringify(q.get('lay'))); if (q.get('last')) localStorage.setItem('ba-last', JSON.stringify({ code: q.get('last').split(':')[0], game: q.get('last').split(':')[1], tv: false, t: Date.now() - 12 * 60000 })); } catch (e) { /* */ }
+})();
+</script>
+<script src="games/brew/cards.js"></script>
+<script src="games/brew/tutorial.js"></script>
+<script src="games/poker/ui.js"></script>
+<script src="games/cards/ui.js"></script>
+<script src="games/tienlen/ui.js"></script>
+<script src="games/uno/ui.js"></script>
+<script src="games/masoi/comic.js"></script>
+<script src="games/masoi/ui.js"></script>
+<script src="games/tranhke/ui.js"></script>
+<script src="games/baucua/ui.js"></script>
+<script src="games/oddone/ui.js"></script>
+<script src="games/matma/ui.js"></script>
+<script src="games/giangho/ui.js"></script>
+<script src="games/noigian/ui.js"></script>
+<script src="games/khanhoang/ui.js"></script>
+<script src="games/xuyenviet/ui.js"></script>
+<script src="games/lathinh/ui.js"></script>
+<script src="games/bayla/ui.js"></script>
+<script src="games/thoikhoi/ui.js"></script>
+<script src="games/daovang/ui.js"></script>
+<script src="games/zingers/ui.js"></script>
+<script src="games/palette/ui.js"></script>
+<script src="games/nhanhmat/ui.js"></script>
+<script src="games/cangua/ui.js"></script>
+<script src="games/dongtam/ui.js"></script>
+<script src="games/oanquan/ui.js"></script>
+<script src="games/duatrau/ui.js"></script>
+<script src="games/chongoc/ui.js"></script>
+<script src="games/typhu/ui.js"></script>
+<script src="games/nhama/ui.js"></script>
+<script src="games/tamquoc/ui.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

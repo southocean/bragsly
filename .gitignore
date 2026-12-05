@@ -4,3 +4,4 @@ node_modules/
 # local review pages, watcher output (snapshots, reports)
 admin/
 admin.html
+dist/

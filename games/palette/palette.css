@@ -389,3 +389,5 @@ body.pk-on .pk-act:has(.bm-cin) .tbar { right: calc(var(--tb-r) + 104px); }
   transform: skewY(-8deg); filter: blur(.3vh); }
 /* the SVG hat pawns draw inside the same box as the art */
 svg.bm-pimg { overflow: visible; }
+/* the cover on top of the rules sheet: a 16:9 band (set here, the shared rules-cover style is not guaranteed) */
+.bm-rules .rules-cover { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; margin: 0 0 8px; }

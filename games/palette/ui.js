@@ -10,10 +10,10 @@
   const K = () => window.Arena;
   const C = () => window.CardTable;
   const B = () => window.Palette;
-  const ART = 'art/palette/', AV = '?v=3';
+  const ART = 'art/palette/', AV = '?v=4';
   // which pictures exist (art/palette/WISHLIST.md lists the rest). A missing one draws a clean placeholder, never old art:
   // a pawn id listed in PAWN_ART uses art/palette/pawn-<id>.webp, any other id is drawn as an SVG hat pawn (pawnSvg).
-  const ART_READY = { cover: false, bg: false };
+  const ART_READY = { cover: true, bg: true };
   const PAWN_ART = { beret: 1, bowler: 1, crown: 1, feather: 1, viking: 1, wizard: 1, tophat: 1, cap: 1, bobble: 1, boater: 1, party: 1 };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
   const COLS = 30, ROWS = 16, LW = 9, LH = 6;

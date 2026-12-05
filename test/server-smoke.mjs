@@ -48,7 +48,7 @@ assert(ids.size === ps.reduce((a, p) => a + p.view.hand.length, 0), 'hands are p
 const turn = ps.find(p => p.name === tv.view.turn);
 const before = tv.view.deckCount;
 turn.send({ type: 'draw' });
-await wait(400);
+for (let t = 0; t < 30 && tv.view.deckCount === before; t++) await wait(100); // over a real network the update can take a moment
 assert(tv.view.deckCount === before - 1, turn.name + ' drew a card (deck ' + before + ' → ' + tv.view.deckCount + ')');
 
 // A one-card action opens the 4-second Not Today window; the server's alarm must resolve it on its own.

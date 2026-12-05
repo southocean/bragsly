@@ -5,7 +5,7 @@
 
   // Demo and test seats: European names with an international mix.
   const NAMES = ['Emma', 'Lukas', 'Sofia', 'Mateo', 'Amara', 'Finn', 'Chloé', 'Oskar', 'Lena', 'Yusuf', 'Ana', 'Niko'];
-  const CATS = ['toadstool', 'mandrake', 'batwing', 'garlic', 'cheese']; // the five ingredients (pair / three / five cards)
+  const CATS = ['toad', 'mandrake', 'batwing', 'garlic', 'cheese']; // the five ingredients (pair / three / five cards)
   const WILD = 'pepper';                        // Dragon Pepper: the wild ingredient (Big Cauldron Pack)
   const EXP = ['mega', 'reverse', 'bottom', 'pepper', 'alter', 'targeted'];        // Big Cauldron Pack
   const BUA = ['charm', 'superskip', 'future5', 'alter5', 'swap', 'garbage', 'catomic', 'mark', 'blind']; // Charms & Curses
@@ -19,7 +19,7 @@
   const LABEL = {
     bomb: 'Boom Potion', bombs: 'Boom Potions', defuse: 'Cork', nope: 'Not Today', attack: 'Double Trouble', skip: 'Sneak Out',
     favor: 'Borrow a Pinch', shuffle: 'Stir the Pot', future: 'Crystal Ball',
-    toadstool: 'Toadstool', mandrake: 'Mandrake', batwing: 'Bat Wing', garlic: 'Garlic', cheese: 'Stinky Cheese',
+    toad: 'Toad', mandrake: 'Mandrake', batwing: 'Bat Wing', garlic: 'Garlic', cheese: 'Stinky Cheese',
     mega: 'Big Cauldron', reverse: 'Backwards Spell', bottom: 'Scrape the Bottom', pepper: 'Dragon Pepper', alter: 'Meddle', targeted: 'Point the Wand',
     charm: 'Lucky Charm', superskip: 'Vanish', future5: 'Oracle', alter5: 'Rewrite Fate', swap: 'Topsy-Turvy',
     garbage: 'Spring Cleaning', catomic: 'Boil Over', mark: 'Snitch', blind: 'Blindfold',

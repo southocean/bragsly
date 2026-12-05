@@ -1,11 +1,11 @@
-/* Pháo Nổ — networking (room server on Cloudflare) + TV observer UI + phone player UI. */
+/* Bragsly — the platform shell: networking (room server on Cloudflare), landing, the big screen (TV) and the phone,
+   plus Boom Brew's own screens (the other games bring their UI in games/<id>/ui.js). */
 (function () {
   'use strict';
   const E = window.Engine, C = window.Cards, L = E.LABEL;
-  const ED = window.EDITION || { id: 'vn', brand: 'Bubble Arena', people: true, has: () => true }; // editions.js
-  const COLORS = { Huy: '#ef476f', Nam: '#118ab2', 'Mít': '#06d6a0', Emma: '#ffd166', 'Út': '#9b5de5', Thu: '#f77f00', Tony: '#8e6c3a', Dauto: '#7a5af0', Joakim: '#c0392b', 'Toàn': '#5d6d7e', 'Sơn': '#2e8b57', 'Xuân': '#e0457b' };
+  const BRAND = window.BRAND || 'Bragsly'; // the site's name, in one place (editions.js sets window.BRAND)
   const PALETTE = ['#ef476f', '#118ab2', '#06d6a0', '#ffd166', '#9b5de5', '#f77f00', '#2a9d8f', '#f15bb5', '#00bbf9', '#e76f51'];
-  const colorOf = n => COLORS[n] || COLORS[RENAMED[String(n || '').toLowerCase()]] || (n ? PALETTE[Array.from(String(n)).reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % PALETTE.length] : '#888');
+  const colorOf = n => (n ? PALETTE[Array.from(String(n)).reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % PALETTE.length] : '#888');
   const $app = document.getElementById('app'), $modal = document.getElementById('modal'),
     $toasts = document.getElementById('toasts'), $fx = document.getElementById('fx');
   const params = new URLSearchParams(location.search);
@@ -20,38 +20,34 @@
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const load = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
   const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } };
-  // People who were renamed in the club (old name → new): Dau is Emma now; Mít and Út got their accents.
-  const RENAMED = { dau: 'Emma', mit: 'Mít', ut: 'Út', toan: 'Toàn', son: 'Sơn', xuan: 'Xuân', spring: 'Xuân' };
   const baseUrl = () => location.origin + location.pathname;
-  // Room server. ?server=ws://localhost:8787 points at a local `wrangler dev` for testing.
-  const SERVER = (params.get('server') || window.PHAO_SERVER || 'wss://phao-party.hainam2511.workers.dev').replace(/\/$/, '');
-  const API = SERVER.replace(/^ws/, 'http');
-  // Your profile lives on this device: a secret key (your history on the server is filed under it) + your name.
+  /* Room server. Deployed, the Worker serves the site itself, so the rooms are on the same host (wss://<this host>).
+     Opened from anywhere else (localhost preview, a file), it falls back to the deployed Worker.
+     ?server=ws://localhost:8787 points at a local `wrangler dev` for testing. */
+  const DEFAULT_SERVER = 'wss://bragsly.hainam2511.workers.dev';
+  const sameOrigin = /(^|\.)workers\.dev$|(^|\.)bragsly\.com$/.test(location.hostname);
+  const SERVER = (params.get('server') || window.BRAGSLY_SERVER || (sameOrigin ? (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host : DEFAULT_SERVER)).replace(/\/$/, '');
+  // Your profile lives on this device: a random key and the name you play under (it fills in the name box next time).
   function profile() {
-    let p = load('brew-me');
+    let p = load('bragsly-me');
     if (!p || typeof p !== 'object') p = {};
-    if (p.name && RENAMED[String(p.name).toLowerCase()]) { p.name = RENAMED[String(p.name).toLowerCase()]; store('brew-me', p); } // the club renamed you
-    if (!/^[a-z0-9]{12,40}$/.test(p.key || '')) { p.key = Array.from({ length: 20 }, () => 'abcdefghijkmnpqrstuvwxyz23456789'[Math.floor(Math.random() * 32)]).join(''); store('brew-me', p); }
+    if (!/^[a-z0-9]{12,40}$/.test(p.key || '')) { p.key = Array.from({ length: 20 }, () => 'abcdefghijkmnpqrstuvwxyz23456789'[Math.floor(Math.random() * 32)]).join(''); store('bragsly-me', p); }
     return p;
   }
-  const saveProfile = p => store('brew-me', p);
-  // Plain-text POST bodies keep these "simple" requests (no CORS preflight).
-  const api = (path, body) => fetch(API + path, body ? { method: 'POST', body: JSON.stringify(body) } : {}).then(r => r.json());
+  const saveProfile = p => store('bragsly-me', p);
 
   // One WebSocket to the room, reconnecting by itself. onMsg gets parsed messages, onStatus 'online' or a message.
   function roomLink(code, role, cid, onMsg, onStatus) {
-    if (code === 'DEMO' && window.PhaoDemo) return window.PhaoDemo.link(role, cid, onMsg, onStatus); // the cheat room runs in this browser (demo.js)
+    if (code === 'DEMO' && window.BragslyDemo) return window.BragslyDemo.link(role, cid, onMsg, onStatus); // the cheat room runs in this browser (demo.js)
     let ws = null, tries = 0, lastMsg = 0, closed = false;
     function open() {
       if (closed) return;
       try { ws && ws.close(); } catch (e) { /* ignore */ }
       onStatus(tries ? 'Reconnecting…' : 'Connecting…');
-      const w = new WebSocket(SERVER + '/room/' + code + '?role=' + role + '&cid=' + encodeURIComponent(cid || '') + (ED.id !== 'vn' ? '&ed=' + ED.id : ''));
+      const w = new WebSocket(SERVER + '/room/' + code + '?role=' + role + '&cid=' + encodeURIComponent(cid || ''));
       ws = w;
       w.onopen = () => { if (w !== ws) return; tries = 0; lastMsg = Date.now(); onStatus('online'); };
       w.onmessage = e => { if (w !== ws) return; lastMsg = Date.now(); let m; try { m = JSON.parse(e.data); } catch (x) { return; }
-        // a room from the other site (VN / international): open it there, same address otherwise
-        if (m.type === 'state' && m.ed && m.ed !== ED.id && window.EDITIONS && window.EDITIONS[m.ed]) { closed = true; try { w.close(); } catch (x) { /* ignore */ } location.replace(new URL(window.EDITIONS[m.ed].url, location.href).href + location.search); return; }
         if (m.type !== 'pong') onMsg(m); };
       w.onclose = () => { if (w !== ws || closed) return; tries++; onStatus('Lost connection — reconnecting…'); setTimeout(open, Math.min(8000, 600 * tries)); };
       w.onerror = () => { /* onclose follows */ };
@@ -67,23 +63,20 @@
       close() { closed = true; try { ws && ws.close(); } catch (e) { /* ignore */ } }
     };
   }
-  const fold = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase();
-  // Known people of the club: their photo stands in for the letter avatar (art/people, from the KambuChia site).
-  const PEOPLE = ['Huy', 'Nam', 'Mít', 'Emma', 'Út', 'Thu', 'Tony', 'Dauto', 'Joakim', 'Toàn', 'Sơn', 'Xuân'];
-  const photoOf = n => { if (!ED.people) return null; const k = fold(RENAMED[fold(n)] || n); return PEOPLE.some(x => fold(x) === k) ? 'art/people/' + k + '.webp?v=2' : null; };
-  const av = (n, cls) => { const ph = photoOf(n); return ph ? '<span class="av photo ' + (cls || '') + '" style="background:' + colorOf(n) + ' url(' + ph + ') center/cover"></span>'
-    : '<span class="av ' + (cls || '') + '" style="background:' + colorOf(n) + '">' + esc(Array.from(String(n || '?'))[0].toUpperCase()) + '</span>'; };
+  const fold = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  // A letter avatar in the player's own colour.
+  const av = (n, cls) => '<span class="av ' + (cls || '') + '" style="background:' + colorOf(n) + '">' + esc(Array.from(String(n || '?'))[0].toUpperCase()) + '</span>';
 
   /* Painted emoji (art/emoji, cut from the sticker sheets by art/cut_stickers.py) replace system emoji in everything we show. */
-  const EMO = { '🧨': 'firecracker', '💥': 'boom', '🎆': 'fireworks', '💦': 'bucket', '🧧': 'lixi', '✋': 'stop', '🔀': 'shuffle', '🔮': 'crystal',
+  const EMO = { '💥': 'boom', '✋': 'stop', '🔀': 'shuffle', '🔮': 'crystal',
     '🙈': 'blind', '👁️': 'eye', '👁': 'eye', '🔄': 'uturn', '🎲': 'dice', '🫳': 'snatch', '🤫': 'shh', '🏠': 'roof', '♻️': 'recycle', '🗑️': 'trash',
     '🧿': 'charm', '⏳': 'hourglass', '🪑': 'chair', '📚': 'books', '✅': 'check', '📵': 'offline', '👻': 'ghost', '🔥': 'fire', '💀': 'skull', '😂': 'laugh' };
   const EMO_RE = new RegExp(Object.keys(EMO).sort((a, b) => b.length - a.length).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g');
   const sym = n => '<img class="sym" src="art/emoji/' + n + '.webp?v=5" alt="" draggable="false">';
   // Only text between tags is touched, never attributes.
   /* morph(el, html): put new HTML on screen by changing only what changed. Every state update re-renders the whole
-     screen; with innerHTML every element was rebuilt and every running CSS animation restarted (Unô's arrow on any
-     discard, Tranh Kể's fish on a new round, the vote lock when someone else voted). Here an element that is the same
+     screen; with innerHTML every element was rebuilt and every running CSS animation restarted (an arrow on any
+     discard, a picture on a new round, the vote lock when someone else voted). Here an element that is the same
      tag at the same place keeps living: its animation runs on, and only differing attributes and text are written.
      An animation therefore replays only on its own trigger: a class or attribute it depends on changes, or the element
      is new. To force a fresh element, give it a different data-key (or id). data-keep="x": left untouched entirely.
@@ -139,19 +132,19 @@
     setTimeout(() => el.remove(), big ? 3000 : 2200);
   }
 
-  /* Explosion: a burst hits the player's avatar and it turns into a ghost. Big (full screen) on the TV and on the phone of
+  /* Boom: a burst hits the player's avatar and it turns into a frog. Big (full screen) on the TV and on the phone of
      whoever blew up; small (a card under the header) on everyone else's phone — enough to see who is out. */
   function boomStage(name, mega) {
-    return '<div class="bf-stage"><span class="bf-av">' + av(name, 'xl') + '</span><img class="bf-ghost" src="art/emoji/ghost.webp?v=5" alt="">' +
-      '<img class="bf-burst" src="art/emoji/' + (mega ? 'fireworks' : 'boom') + '.webp?v=5" alt=""></div>';
+    return '<div class="bf-stage' + (mega ? ' mega' : '') + '"><span class="bf-av">' + av(name, 'xl') + '</span><span class="bf-ghost">' + C.frog() + '</span>' +
+      '<img class="bf-burst" src="art/emoji/boom.webp?v=5" alt=""></div>';
   }
   function boomFX(name, opts) {
     opts = opts || {};
     const el = document.createElement('div');
     el.className = 'boomfx ' + (opts.big ? 'big' : 'small');
     el.innerHTML = boomStage(name, opts.mega) + '<div class="bf-cap">' + (opts.big
-      ? '<b>' + (opts.mega ? 'MEGA BOOM!' : 'BOOM!') + '</b><span>' + (opts.me ? 'You’re out — now you haunt the table' : esc(name) + ' is out!') + '</span>'
-      : '<b>' + esc(name) + '</b> exploded 👻') + '</div>';
+      ? '<b>' + (opts.mega ? 'BIG BOOM!' : 'BOOM!') + '</b><span>' + (opts.me ? 'Ribbit! You’re a frog now' : esc(name) + ' is a frog now!') + '</span>'
+      : '<b>' + esc(name) + '</b> turned into a frog 🐸') + '</div>';
     document.body.appendChild(el);
     if (opts.big) { document.body.classList.add('quake'); setTimeout(() => document.body.classList.remove('quake'), 900); }
     setTimeout(() => el.remove(), opts.big ? 3200 : 2600);
@@ -174,8 +167,8 @@
     const want = sh.lift.slice(), up = hand.map(t => { const k = want.indexOf(t); if (k < 0) return false; want.splice(k, 1); return true; });
     const n = hand.length, mid = (n - 1) / 2, step = n > 1 ? Math.min(W * 0.62, (inner - W - 64) / (n - 1)) : 0, x0 = (inner - (W + step * (n - 1))) / 2, ang = Math.min(4, 22 / Math.max(n, 1));
     const fan = hand.map((t, i) => { const d = i - mid; return C.card(t, { cls: 'hp-card' + (up[i] ? ' up' : ''), noDesc: true, style: '--w:' + W + 'px;--x:' + (x0 + i * step).toFixed(1) + 'px;--r:' + (d * ang).toFixed(1) + 'deg;--y:' + (d * d * 1.6).toFixed(1) + 'px;z-index:' + (i + 1) }); }).join('');
-    const chips = (h.table || []).map(p => '<span class="hp-chip' + (p.name === sh.pov ? ' me' : '') + (p.alive ? '' : ' out') + '">' + av(p.name, 'sm') + esc(p.name) + ' <b>' + (p.alive ? (p.name === sh.pov ? n : p.count) : '👻') + '</b></span>').join('');
-    return '<div class="hp"><div class="hp-head"><span class="brand">🧨 ' + L.game + '</span><span class="hp-me">' + av(sh.pov, 'sm') + esc(sh.pov) + '</span></div>' +
+    const chips = (h.table || []).map(p => '<span class="hp-chip' + (p.name === sh.pov ? ' me' : '') + (p.alive ? '' : ' out') + '">' + av(p.name, 'sm') + esc(p.name) + ' <b>' + (p.alive ? (p.name === sh.pov ? n : p.count) : '🐸') + '</b></span>').join('');
+    return '<div class="hp"><div class="hp-head"><span class="brand">🧪 ' + L.game + '</span><span class="hp-me">' + av(sh.pov, 'sm') + esc(sh.pov) + '</span></div>' +
       '<div class="hp-chips">' + chips + '</div>' +
       (sh.banner ? '<div class="hp-banner">👉 ' + esc(sh.banner) + '</div>' : '') +
       '<div class="hp-deck">' + C.back('hp-back') + '<b>' + h.deck + '</b> in deck</div>' +
@@ -220,7 +213,7 @@
 
   /* ---------------- sound kit: everything synthesized with WebAudio (no files) ---------------- */
   const Sound = (function () {
-    let ctx = null, master = null, on = load('brew-sound') !== false, vol = 1;
+    let ctx = null, master = null, on = load('bragsly-sound') !== false, vol = 1;
     function ac() {
       if (!ctx) {
         const A = window.AudioContext || window.webkitAudioContext; if (!A) return null;
@@ -263,15 +256,9 @@
       crackle(t0 + 0.15, big ? 40 : 18, big ? 2 : 1.2);
     };
     // the library ----------------------------------------------------------
-    const LIB = {
-      ding: () => { bell(1568, 0, 0.18); tone(2093, 0.04, 0.35, { type: 'triangle', vol: 0.1 }); }, // a short bright match ding (Nhanh Mắt)
-      neigh: () => { tone(620, 0, 0.5, { type: 'sawtooth', to: 900, vol: 0.06 }); for (let i = 0; i < 6; i++) tone(900 - i * 60, 0.12 + i * 0.06, 0.08, { type: 'sawtooth', vol: 0.07 }); tone(500, 0.5, 0.3, { type: 'sawtooth', to: 300, vol: 0.05 }); }, // a cartoon whinny (Cờ Cá Ngựa)
-      splat: () => { noise(0, 0.18, { filter: 'lowpass', f: 900, fTo: 120, q: 0.7, vol: 0.8 }); tone(160, 0, 0.12, { type: 'sine', to: 60, vol: 0.18 }); for (let i = 0; i < 4; i++) noise(0.05 + i * 0.03, 0.04, { f: 1800 + i * 500, q: 2, vol: 0.12 }); }, // a wet tomato (Chém Gió)
-      laugh: () => { for (let k = 0; k < 3; k++) for (let i = 0; i < 5; i++) { const f = 300 + k * 90 + Math.random() * 40; tone(f, k * 0.04 + i * 0.13, 0.08, { type: 'sawtooth', to: f * 0.8, vol: 0.035 }); } noise(0, 0.8, { f: 1200, q: 0.6, vol: 0.12, attack: 0.1 }); }, // a small crowd laugh (Chém Gió)
-      plop: () => { tone(900, 0, 0.09, { type: 'sine', to: 300, vol: 0.16 }); noise(0, 0.05, { f: 1400, q: 4, vol: 0.12 }); }, // a water drop (Đồng Tâm card laid)
-      templeBell: () => { bell(523, 0, 0.12); tone(1046, 0.01, 1.4, { type: 'sine', vol: 0.05 }); tone(784, 0.02, 1.8, { type: 'sine', vol: 0.04 }); }, // a soft temple bell (Đồng Tâm chuông)
-      gavel: () => { for (let i = 0; i < 2; i++) { tone(210, i * 0.16, 0.09, { type: 'square', to: 120, vol: 0.12 }); noise(i * 0.16, 0.05, { filter: 'lowpass', f: 1600, q: 1, vol: 0.5 }); } }, // cộc cộc: an auction gavel (Chợ Ngọc)
-      moo: () => { tone(150, 0, 0.9, { type: 'sawtooth', to: 110, vol: 0.09, attack: 0.08 }); tone(300, 0.05, 0.8, { type: 'triangle', to: 220, vol: 0.05 }); noise(0, 0.6, { filter: 'lowpass', f: 500, q: 0.7, vol: 0.15, attack: 0.1 }); }, // a buffalo bellow (Đua Trâu)
+    const LIB = { // every sound is a key, so a game names it (games/<id>/ui.js call Arena.sfx('<key>'))
+      splat: () => { noise(0, 0.18, { filter: 'lowpass', f: 900, fTo: 120, q: 0.7, vol: 0.8 }); tone(160, 0, 0.12, { type: 'sine', to: 60, vol: 0.18 }); for (let i = 0; i < 4; i++) noise(0.05 + i * 0.03, 0.04, { f: 1800 + i * 500, q: 2, vol: 0.12 }); }, // a wet tomato
+      laugh: () => { for (let k = 0; k < 3; k++) for (let i = 0; i < 5; i++) { const f = 300 + k * 90 + Math.random() * 40; tone(f, k * 0.04 + i * 0.13, 0.08, { type: 'sawtooth', to: f * 0.8, vol: 0.035 }); } noise(0, 0.8, { f: 1200, q: 0.6, vol: 0.12, attack: 0.1 }); }, // a small crowd laugh
       flick: () => { noise(0, 0.07, { f: 3500, q: 1.5, vol: 0.35 }); tone(880, 0, 0.12, { type: 'triangle', vol: 0.08 }); },
       draw: () => noise(0, 0.22, { f: 1200, fTo: 3500, q: 1.2, vol: 0.25, attack: 0.05 }),
       turn: () => { tone(784, 0, 0.35, { type: 'triangle', vol: 0.12 }); tone(1047, 0.12, 0.5, { type: 'triangle', vol: 0.12 }); },
@@ -291,16 +278,18 @@
       give: () => { bell(2093, 0, 0.1); bell(2637, 0.08, 0.1); noise(0, 0.15, { f: 6000, vol: 0.06 }); },
       steal: () => { whoosh(0, true); tone(660, 0.25, 0.2, { type: 'triangle', vol: 0.1 }); },
       miss: () => { tone(220, 0, 0.5, { to: 110, type: 'triangle', vol: 0.18 }); },
-      fuse: () => { noise(0, 1.3, { filter: 'highpass', f: 4000, vol: 0.12, attack: 0.1 }); crackle(0.05, 14, 1.2); [880, 660, 880, 660].forEach((f, i) => tone(f, i * 0.25, 0.22, { type: 'square', vol: 0.06 })); },
-      saved: () => { noise(0, 0.6, { f: 2500, fTo: 300, q: 0.8, vol: 0.35 }); [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.35 + i * 0.08, 0.4, { type: 'triangle', vol: 0.13 })); },
+      // Boom Brew: a Boom Potion fizzes in your hand, a Cork pops in, the cauldron blows, a frog croaks
+      fizz: () => { for (let i = 0; i < 16; i++) { const t = i * 0.075 + Math.random() * 0.04; tone(300 + Math.random() * 500, t, 0.09, { to: 900 + Math.random() * 700, type: 'sine', vol: 0.07 }); } noise(0, 1.3, { f: 900, fTo: 2500, q: 2, vol: 0.08, attack: 0.2 }); [440, 415, 440, 415].forEach((f, i) => tone(f, i * 0.28, 0.22, { type: 'triangle', vol: 0.06 })); },
+      saved: () => { tone(700, 0, 0.07, { to: 180, vol: 0.35 }); noise(0, 0.06, { f: 1800, q: 1.2, vol: 0.5 }); [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.25 + i * 0.08, 0.4, { type: 'triangle', vol: 0.13 })); },
       explode: () => boom(0, false),
-      rocket: () => { tone(500, 0, 0.9, { to: 2200, vol: 0.12, slide: 0.9 }); noise(0, 0.9, { f: 1500, fTo: 5000, q: 6, vol: 0.06 }); crackle(0.95, 30, 1.0); bell(1760, 0.95, 0.1); },
+      croak: () => { [0, 0.22].forEach(t => { tone(140, t, 0.16, { to: 95, type: 'sawtooth', vol: 0.16 }); tone(280, t, 0.12, { to: 190, type: 'square', vol: 0.04 }); noise(t, 0.14, { f: 600, q: 5, vol: 0.12 }); }); },
+      erupt: () => { tone(80, 0, 1.0, { to: 160, type: 'sawtooth', vol: 0.14, attack: 0.2 }); for (let i = 0; i < 20; i++) tone(200 + Math.random() * 600, Math.random() * 0.9, 0.1, { to: 1200, type: 'sine', vol: 0.06 }); bell(1760, 0.95, 0.1); },
       megaPlaced: () => { tone(73, 0, 1.6, { type: 'sawtooth', vol: 0.12, attack: 0.3 }); tone(110, 0, 1.6, { vol: 0.15, attack: 0.3 }); bell(880, 0.2, 0.12); },
-      megaBoom: () => { tone(500, 0, 0.6, { to: 2400, vol: 0.12 }); boom(0.6, true); },
+      megaBoom: () => { tone(120, 0, 0.6, { to: 400, type: 'sawtooth', vol: 0.12 }); boom(0.6, true); },
       hide: () => { [784, 659, 523, 392].forEach((f, i) => tone(f, i * 0.14, 0.12, { type: 'triangle', vol: 0.1 })); },
       kick: () => { noise(0, 0.25, { filter: 'lowpass', f: 400, vol: 0.6 }); tone(80, 0, 0.3, { vol: 0.4 }); },
       win: () => { [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.13, 0.5, { type: 'triangle', vol: 0.16 })); [523, 659, 784, 1047].forEach(f => tone(f, 0.6, 1.8, { type: 'triangle', vol: 0.1 })); crackle(0.7, 50, 2.5); },
-      // table sounds for the card games (Poker, Unô, Tiến Lên…): cards on felt, clay chips, knocks
+      // table sounds: cards on felt, clay chips, knocks
       snap: () => { noise(0, 0.06, { f: 1800, q: 0.7, vol: 0.75 }); tone(170, 0, 0.09, { to: 80, vol: 0.35 }); },
       deal: () => { for (let i = 0; i < 4; i++) { noise(i * 0.1, 0.05, { f: 1600 + i * 120, q: 0.8, vol: 0.55 }); tone(150, i * 0.1, 0.07, { to: 80, vol: 0.2 }); } },
       flip: () => { noise(0, 0.08, { f: 2600, fTo: 1200, q: 1.2, vol: 0.5 }); tone(700, 0.02, 0.06, { type: 'triangle', vol: 0.08 }); },
@@ -308,35 +297,18 @@
       chips: () => { for (let i = 0; i < 5; i++) { const t = i * 0.045 + Math.random() * 0.02; noise(t, 0.03, { f: 3600 + Math.random() * 1400, q: 5, vol: 0.5 }); tone(2000 + Math.random() * 900, t, 0.06, { type: 'triangle', vol: 0.09 }); } },
       chipsWin: () => { for (let i = 0; i < 16; i++) { const t = i * 0.05 + Math.random() * 0.03; noise(t, 0.03, { f: 3400 + Math.random() * 1800, q: 5, vol: 0.45 }); tone(1900 + Math.random() * 1100, t, 0.06, { type: 'triangle', vol: 0.08 }); } [784, 988, 1175].forEach((f, i) => tone(f, 0.55 + i * 0.09, 0.5, { type: 'triangle', vol: 0.12 })); },
       knock: () => { [0, 0.14].forEach(t => { tone(130, t, 0.1, { to: 70, vol: 0.55 }); noise(t, 0.05, { filter: 'lowpass', f: 600, vol: 0.6 }); }); },
-      fold: () => noise(0, 0.28, { f: 1100, fTo: 300, q: 0.9, vol: 0.45, attack: 0.03 }),
       thump: () => { tone(110, 0, 0.25, { to: 55, vol: 0.7 }); noise(0, 0.12, { filter: 'lowpass', f: 500, vol: 0.7 }); },
-      wild: () => { [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.06, 0.35, { type: 'triangle', vol: 0.13 })); noise(0, 0.25, { f: 5000, q: 2, vol: 0.08 }); },
       shout: () => { [392, 494, 587].forEach(f => tone(f, 0, 0.45, { type: 'sawtooth', to: f * 1.12, slide: 0.2, vol: 0.09 })); tone(784, 0.05, 0.4, { type: 'square', vol: 0.05 }); },
-      // Ma Sói: a wolf's howl at nightfall, a rooster at dawn, a gong when the vote opens
-      howl: () => { tone(330, 0, 1.6, { to: 520, slide: 0.5, type: 'sawtooth', vol: 0.06, attack: 0.25, detune: 8 }); tone(520, 1.2, 1.2, { to: 300, slide: 1.1, type: 'sawtooth', vol: 0.05, attack: 0.05 }); tone(660, 0.1, 1.5, { to: 1040, slide: 0.5, vol: 0.04, attack: 0.3 }); noise(0, 1.8, { f: 900, q: 6, vol: 0.04, attack: 0.4 }); },
-      rooster: () => { [[700, 0, 0.12], [900, 0.14, 0.12], [1100, 0.3, 0.5], [800, 0.82, 0.3]].forEach(x => tone(x[0], x[1], x[2], { to: x[0] * 1.25, slide: x[2] * 0.6, type: 'sawtooth', vol: 0.07 })); },
+      // a gong (round starts)
       gong: () => { tone(110, 0, 2.4, { vol: 0.4 }); tone(220.5, 0, 1.8, { vol: 0.18 }); tone(331, 0, 1.2, { vol: 0.1 }); tone(497, 0, 0.8, { vol: 0.06 }); noise(0, 0.08, { filter: 'lowpass', f: 400, vol: 0.5 }); },
       tick: () => tone(1800, 0, 0.04, { type: 'square', vol: 0.03 }),
       blip: () => tone(1200, 0, 0.08, { type: 'triangle', vol: 0.08 }),
       ghost: () => { tone(440, 0, 1.6, { to: 330, vol: 0.08, attack: 0.4, detune: 12 }); tone(660, 0.2, 1.4, { to: 495, vol: 0.05, attack: 0.4 }); noise(0, 1.4, { f: 900, fTo: 300, q: 6, vol: 0.05, attack: 0.5 }); },
-      // the brawl panel (Ma Sói): cartoon fight sounds, one per action bubble
-      pow: () => { noise(0, 0.09, { f: 1800, q: 0.6, vol: 0.9 }); tone(160, 0, 0.18, { to: 60, vol: 0.8 }); noise(0.02, 0.2, { filter: 'lowpass', f: 700, fTo: 120, vol: 0.6 }); },
-      crash: () => { noise(0, 0.5, { filter: 'highpass', f: 2500, vol: 0.35 }); crackle(0.02, 10, 0.35); tone(90, 0, 0.3, { to: 45, vol: 0.6 }); },
-      growl: () => { tone(85, 0, 0.55, { to: 70, type: 'sawtooth', vol: 0.22, attack: 0.03, detune: 20 }); tone(88, 0, 0.55, { to: 66, type: 'square', vol: 0.08 }); noise(0, 0.55, { f: 400, q: 3, vol: 0.25, attack: 0.04 }); },
-      yelp: () => { tone(700, 0, 0.22, { to: 1500, slide: 0.12, type: 'triangle', vol: 0.18 }); tone(1400, 0.12, 0.2, { to: 900, type: 'triangle', vol: 0.1 }); },
-      honk: () => { [0, 0.2].forEach(t => { tone(420, t, 0.16, { to: 360, type: 'sawtooth', vol: 0.14 }); tone(840, t, 0.16, { to: 720, type: 'square', vol: 0.05 }); noise(t, 0.12, { f: 1100, q: 4, vol: 0.12 }); }); },
-      // Ma Sói votes: a villager scratches a name out (two strokes); a wolf claws it (three fast slashes)
-      scratch: () => { [0, 0.17].forEach((t, i) => noise(t, 0.13, { f: 2700 + i * 300, fTo: 900, q: 0.9, vol: 0.55, attack: 0.01 })); },
-      claw: () => { [0, 0.055, 0.11].forEach((t, i) => { noise(t, 0.12, { f: 3900 - i * 400, fTo: 650, q: 1.2, vol: 0.7, attack: 0.004 }); tone(250 - i * 30, t, 0.1, { to: 85, type: 'sawtooth', vol: 0.12 }); }); },
       boing: () => { tone(180, 0, 0.5, { to: 520, slide: 0.08, type: 'triangle', vol: 0.18 }); tone(520, 0.08, 0.4, { to: 260, type: 'triangle', vol: 0.1 }); },
-      // Tranh Kể: the carps jump in the river, the winner's dragon roars
-      splash: () => { noise(0, 0.35, { f: 1400, fTo: 500, q: 0.8, vol: 0.45, attack: 0.01 }); for (let i = 0; i < 6; i++) tone(900 + Math.random() * 900, 0.08 + i * 0.04, 0.05, { to: 400, type: 'sine', vol: 0.06 }); },
-      roar: () => { tone(70, 0, 1.4, { to: 50, type: 'sawtooth', vol: 0.25, attack: 0.08, detune: 25 }); tone(140, 0.05, 1.2, { to: 95, type: 'square', vol: 0.07 }); noise(0, 1.4, { f: 500, fTo: 220, q: 2, vol: 0.4, attack: 0.1 }); [523, 659, 784].forEach((f, i) => tone(f, 1.1 + i * 0.1, 0.6, { type: 'triangle', vol: 0.1 })); },
-      // Bầu Cua: three dice rattling under the porcelain bowl, the bowl lifting, coins, a string of firecrackers
+      // dice rattling in a cup, coins, a burst of party poppers
       rattle: () => { for (let i = 0; i < 14; i++) { const t = i * 0.075 + Math.random() * 0.03; noise(t, 0.035, { f: 2200 + Math.random() * 1600, q: 4, vol: 0.4 }); tone(1300 + Math.random() * 900, t, 0.05, { type: 'triangle', vol: 0.07 }); if (i % 3 === 0) tone(180, t, 0.08, { to: 90, vol: 0.25 }); } },
-      lift: () => { bell(1568, 0, 0.12); bell(2349, 0.04, 0.06); noise(0, 0.3, { f: 600, fTo: 2600, q: 1.4, vol: 0.25, attack: 0.05 }); },
       coin: () => { tone(2637, 0, 0.25, { type: 'triangle', vol: 0.1 }); tone(3951, 0.01, 0.18, { vol: 0.05 }); noise(0, 0.03, { f: 5000, q: 4, vol: 0.3 }); },
-      crackers: () => { for (let i = 0; i < 26; i++) { const t = i * 0.06 + Math.random() * 0.05; noise(t, 0.05, { f: 900 + Math.random() * 2500, q: 0.8, vol: 0.55 + Math.random() * 0.3 }); tone(120 + Math.random() * 60, t, 0.06, { to: 50, vol: 0.3 }); } crackle(0.1, 20, 1.6); },
+      poppers: () => { for (let i = 0; i < 9; i++) { const t = i * 0.11 + Math.random() * 0.05; noise(t, 0.05, { f: 1400 + Math.random() * 1800, q: 0.8, vol: 0.5 }); tone(500 + Math.random() * 300, t, 0.08, { to: 200, vol: 0.12 }); } crackle(0.15, 30, 1.4); [784, 988, 1175].forEach((f, i) => tone(f, 0.3 + i * 0.09, 0.5, { type: 'triangle', vol: 0.1 })); },
     };
     // a tense underscore for a cutscene: drone + heartbeat + a creeping minor ostinato, swelling, then fading out.
     // Goes straight to the speakers (not the shared sfx master, whose level each sfx call resets). Returns stop().
@@ -362,11 +334,12 @@
         return () => { if (stopped) return; stopped = true; const n = c.currentTime; out.gain.cancelScheduledValues(n); out.gain.setValueAtTime(Math.max(0.0001, out.gain.value), n); out.gain.exponentialRampToValueAtTime(0.0001, n + 0.6); setTimeout(() => out.disconnect(), 800); };
       } catch (e) { return () => {}; }
     }
+    LIB.crackers = LIB.poppers; // the older name some games still call
     function play(name, v) {
       if (!on || !LIB[name]) return;
       try { if (!ac()) return; const old = vol; vol = v || 1; master.gain.value = 0.9 * vol; LIB[name](); vol = old; } catch (e) { /* no audio */ }
     }
-    function toggle() { on = !on; store('brew-sound', on); if (on) { ac(); LIB.blip(); } return on; }
+    function toggle() { on = !on; store('bragsly-sound', on); if (on) { ac(); LIB.blip(); } return on; }
     // any tap unlocks audio (browsers require a gesture)
     ['pointerdown', 'keydown'].forEach(evn => document.addEventListener(evn, () => { if (on) ac(); }, { passive: true }));
     function unlock() { if (ac()) setTimeout(() => LIB.yourturn(), 150); }
@@ -393,20 +366,20 @@
     return '<ol class="rules">' +
       '<li>On your turn, play as many cards as you like — or none.</li>' +
       '<li>End your turn by <b>drawing</b> a card from the deck.</li>' +
-      '<li>Draw a <b>' + L.bomb + '</b> 🧨 without a <b>' + L.defuse + '</b> → you explode and you’re out.</li>' +
-      '<li>Anyone can shout <b>' + L.nope + '</b> to block an action within a few seconds.</li>' +
-      '<li>Combos: a <b>pair</b> steals a card, <b>three</b> names one, <b>5 different</b> take one from the discard pile.</li>' +
-      '<li>Last player standing wins! ' + icon('trophy') + '</li></ol>';
+      '<li>Draw a <b>' + L.bomb + '</b> 🧪 without a <b>' + L.defuse + '</b> → your cauldron blows and you turn into a frog 🐸.</li>' +
+      '<li>Anyone can slam <b>' + L.nope + '</b> to block a card within a few seconds.</li>' +
+      '<li>Ingredients: a <b>pair</b> steals a card, <b>three</b> names one, <b>5 different</b> take one from the discard pile.</li>' +
+      '<li>Frogs keep meddling with one-time frog powers. The last alchemist standing wins! ' + icon('trophy') + '</li></ol>';
   }
   // The rules in six tiles: a picture and a few words each (landing page and phone lobby).
   function rulesTilesHTML() {
     const t = (img, txt) => '<li>' + img + '<span>' + txt + '</span></li>';
     return '<ol class="rule-tiles">' +
       t(sym('snatch'), 'Play cards, then <b>draw</b> to end your turn') +
-      t(sym('firecracker'), 'Draw a <b>' + L.bomb + '</b> and you’re out') +
-      t(sym('bucket'), '<b>' + L.defuse + '</b> saves you') +
+      t('<span class="rt-emo">🧪</span>', 'Draw a <b>' + L.bomb + '</b> and you’re a frog') +
+      t('<span class="rt-emo">🍾</span>', 'A <b>' + L.defuse + '</b> saves you') +
       t(sym('stop'), '<b>' + L.nope + '</b> blocks anything') +
-      t(sym('handshake'), '<b>Pairs</b> steal a card') +
+      t(sym('handshake'), '<b>Pairs</b> of ingredients steal a card') +
       t(icon('trophy'), 'Last one standing <b>wins</b>') + '</ol>';
   }
   function guideHTML(list) {
@@ -415,9 +388,8 @@
   // Seating order: turns go round the table in this order (top → bottom → back to top).
   function seatsHTML(v, act) {
     const seats = v.seats || [];
-    // no turns round the table: Mật Mã plays in teams, Bầu Cua bets all at once, so where you sit does not matter
-    if (seats.length < 2 || v.gameId === 'matma' || v.gameId === 'baucua') return '';
-    return '<div class="seats-box"><h3>🪑 Seating order</h3><p class="hint">Match how you sit. ' + (v.gameId === 'giangho' ? 'The Minh Chủ starts.' : 'Who starts is random.') + '</p>' +
+    if (seats.length < 2) return '';
+    return '<div class="seats-box"><h3>🪑 Seating order</h3><p class="hint">Match how you sit. Who starts is random.</p>' +
       '<ol class="seat-list">' + seats.map((n, i) =>
         '<li>' + av(n, 'sm') + '<b>' + esc(n) + '</b>' +
         '<button class="mini-btn" ' + act + '="seat" data-arg="' + n + '|-1"' + (i ? '' : ' disabled') + ' title="Move up">▲</button>' +
@@ -428,15 +400,15 @@
   function packsHTML(v, act) {
     const p = v.packs || { mega: v.expansion };
     const b = (k, label) => '<button class="seg' + (p[k] ? ' on' : '') + '" ' + act + '="pack" data-arg="' + k + '|' + (p[k] ? 0 : 1) + '">' + (p[k] ? '✓ ' : '+ ') + label + '</button>';
-    return '<div class="exp-pick"><span>Cards: <b>Classic</b></span>' + b('mega', L.packMega + ' 🎆') + b('bua', L.packBua + ' 🧿') + '</div>';
+    return '<div class="exp-pick"><span>Cards: <b>Classic</b></span>' + b('mega', L.packMega + ' 🌋') + b('bua', L.packBua + ' 🍀') + '</div>';
   }
   function ghostRulesHTML() {
-    return '<div class="ghost-rules"><h4>👻 Out? You become a ghost</h4><p>Powers, <b>once each</b> — use them wisely:</p><ul>' +
-      '<li>🔮 <b>' + L.future + '</b> — peek at the top card (only you see it)</li>' +
-      '<li>🧨 <b>' + L.ghostBomb + '</b> — move a ' + L.bomb + ' to the top of the deck (first ghost only)</li>' +
-      '<li>🔀 <b>' + L.shuffle + '</b> — shuffle the deck</li>' +
-      '<li>🧧 <b>' + L.ghostGift + '</b> — give a living player a food card from the discard pile</li></ul>' +
-      '<p class="hint">The first three are secret. The ' + L.favor + ' is public.</p></div>';
+    return '<div class="ghost-rules"><h4>🐸 Out? You turn into a frog</h4><p>Frog powers, <b>once each</b>. Use them wisely:</p><ul>' +
+      '<li>🔮 <b>Peek</b>: see the top card (only you)</li>' +
+      '<li>🧪 <b>' + L.ghostBomb + '</b>: move a ' + L.bomb + ' to the top of the deck (first frog only)</li>' +
+      '<li>🥄 <b>Stir</b>: shuffle the deck</li>' +
+      '<li>🎁 <b>' + L.ghostGift + '</b>: give a living player an ingredient from the discard pile</li></ul>' +
+      '<p class="hint">The first three are secret. The gift is public.</p></div>';
   }
   // Every card, grouped by pack, so newcomers can learn while they wait.
   function libraryHTML(packs, open) {
@@ -445,9 +417,9 @@
       '<span class="lib-tag">' + (on ? '✅ in this game' : 'not in this game') + '</span><small>' + sub + '</small></summary>' + guideHTML(list) + '</details>';
     return '<div class="library"><h3>📚 Learn the cards</h3>' +
       sec('Classic', 'The base game — always in', C.BASE_ORDER, true) +
-      sec(L.packMega + ' 🎆', ED.id === 'vn' ? 'The great-grandpa firecracker, U-turns and wild fish sauce' : 'Grandpa Boom, U-turns and wild hot sauce', C.EXP_ORDER, !!packs.mega) +
-      sec(L.packBua + ' 🧿', 'Charms, blindfolds, snitches — and an extra ' + L.bomb, C.BUA_ORDER, !!packs.bua) +
-      '<details class="lib-sec on"><summary><b>👻 Ghost powers</b><span class="lib-tag">✅ always</span><small>What you can do once you’re out</small></summary>' + ghostRulesHTML() + '</details></div>';
+      sec(L.packMega + ' 🌋', 'The face-up boom of all booms, backwards spells and a wild Dragon Pepper', C.EXP_ORDER, !!packs.mega) +
+      sec(L.packBua + ' 🍀', 'Lucky charms, blindfolds, snitches, and an extra ' + L.bomb, C.BUA_ORDER, !!packs.bua) +
+      '<details class="lib-sec on"><summary><b>🐸 Frog powers</b><span class="lib-tag">✅ always</span><small>What you can do once you’re out</small></summary>' + ghostRulesHTML() + '</details></div>';
   }
   const packList = p => (p && p.mega ? C.EXP_ORDER : []).concat(p && p.bua ? C.BUA_ORDER : []);
 
@@ -456,8 +428,24 @@
     if (v.megaPos === 0) return 100;
     return Math.round(100 * (v.lethal != null ? v.lethal : v.bombs) / v.deckCount);
   }
+  /* The TV's boom meter is a cauldron: the higher the boom odds, the harder it bubbles (level 0–4, thresholds 12/25/50%,
+     100% when the Big Cauldron is face-up on top). Bubbles are placed deterministically so morph() keeps them steady. */
+  function cauldronHTML(d, megaTop) {
+    const lvl = megaTop || d >= 100 ? 4 : d >= 50 ? 3 : d >= 25 ? 2 : d >= 12 ? 1 : 0;
+    const n = 6 + lvl * 3;
+    let bubs = '';
+    for (let i = 0; i < n; i++) {
+      const x = 12 + ((i * 37) % 76), s = 6 + ((i * 13) % 9), dl = ((i * 0.37) % 2.2).toFixed(2);
+      bubs += '<i style="--x:' + x + '%;--s:' + s + 'px;--dl:' + dl + 's"></i>';
+    }
+    return '<div class="cauldron lvl-' + lvl + '" style="--heat:' + Math.min(100, d) + '" aria-hidden="true">' +
+      '<div class="cd-steam"><span></span><span></span><span></span></div>' +
+      '<div class="cd-bubs">' + bubs + '</div>' +
+      '<div class="cd-pot"><div class="cd-brew"></div></div>' +
+      '<div class="cd-fire"><span></span><span></span><span></span></div></div>';
+  }
   const ordinal = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th');
-  // The deck as a stack (top card last). A face-up Pháo Cụ shows at its real place, sticking out so everyone sees it;
+  // The deck as a stack (top card last). A face-up Big Cauldron shows at its real place, sticking out so everyone sees it;
   // one deeper than the drawn cards sits at the bottom of the stack.
   function deckCards(v) {
     const n = Math.min(v.deckCount, 10), at = v.megaPos >= 0 ? Math.max(0, n - 1 - v.megaPos) : -1;
@@ -470,7 +458,7 @@
     return ordinal(v.megaPos + 1) + ' from the top';
   }
   function deckLine(v) {
-    return '🂠 <b>' + v.deckCount + '</b> in deck · 🧨 <b>' + v.bombs + '</b> ' + (v.bombs === 1 ? L.bomb : L.bombs) + (v.megaIn ? ' + 🎆 Mega' : '') + ' · <b>' + danger(v) + '%</b> boom risk';
+    return '🂠 <b>' + v.deckCount + '</b> in deck · 🧪 <b>' + v.bombs + '</b> ' + (v.bombs === 1 ? L.bomb : L.bombs) + (v.megaIn ? ' + 🌋' : '') + ' · <b>' + danger(v) + '%</b> boom odds';
   }
   function describePending(pd) {
     if (pd.kind === 'five') return '<b>' + esc(pd.by) + '</b> plays 5 different cards → takes one from the discard pile';
@@ -482,7 +470,7 @@
     if (pd.kind === 'blind') return '<b>' + esc(pd.by) + '</b> plays ' + L.blind + ' → <b>' + esc(pd.target) + '</b> plays blindfolded next turn 🙈';
     return '<b>' + esc(pd.by) + '</b> plays ' + L[pd.card];
   }
-  // Instant cards are already working; Đéo! undoes them.
+  // Instant cards are already working; Not Today undoes them.
   function instantLine(pd) {
     if (!pd.instant) return '';
     return pd.nopes % 2 ? '<div class="instant undone">' + L.nope + ' to bring it back</div>' : '<div class="instant">' + L.nope + ' to undo</div>';
@@ -498,21 +486,14 @@
     return h + '</div>';
   }
   function describePrompt(pr) {
-    if (pr.kind === 'favor') return '🧧 <b>' + esc(pr.from) + '</b> is <b>choosing</b> a card to give <b>' + esc(pr.to) + '</b>…';
+    if (pr.kind === 'favor') return '🤏 <b>' + esc(pr.from) + '</b> is <b>choosing</b> a card to give <b>' + esc(pr.to) + '</b>…';
     if (pr.kind === 'arrange') return '🫳 <b>' + esc(pr.from) + '</b> is arranging their hand face-down… then <b>' + esc(pr.to) + '</b> picks one';
     if (pr.kind === 'pick') return '🫳 <b>' + esc(pr.to) + '</b> is picking a card from <b>' + esc(pr.from) + '</b>’s hand';
-    if (pr.kind === 'mega') return '🎆 <b>' + esc(pr.player) + '</b> is putting the ' + L.mega + ' back FACE-UP…';
+    if (pr.kind === 'mega') return '🌋 <b>' + esc(pr.player) + '</b> is putting the ' + L.mega + ' back FACE-UP…';
     if (pr.kind === 'alter') return '🔮 <b>' + esc(pr.player) + '</b> is changing the future' + (pr.n > 3 ? ' (top ' + pr.n + ')' : '') + '…';
     if (pr.kind === 'dig') return '♻️ <b>' + esc(pr.player) + '</b> is taking a card from the discard pile…';
     if (pr.kind === 'garbage') return '🗑️ ' + L.garbage + '! Everyone throws a card into the deck… waiting for <b>' + (pr.waiting || []).map(esc).join(', ') + '</b>';
     return '🤫 <b>' + esc(pr.player) + '</b> is hiding the ' + L.bomb + ' back in the deck…';
-  }
-  // New trophies from this game (worked out by the club server after the last explosion).
-  function awardsHTML(v, only) {
-    const a = v.awards || {};
-    const names = Object.keys(a).filter(n => !only || n === only);
-    if (!names.length) return '';
-    return '<div class="awards">' + names.map(n => '<div class="aw">' + icon('medal') + ' <b>' + esc(n) + '</b> unlocked ' + a[n].map(esc).join(' · ') + '</div>').join('') + '</div>';
   }
   /* Timers: a draining bar with a seconds count, or a draining outline around a button. One ticker keeps the numbers fresh. */
   const secs = end => '<b class="secs" data-end="' + end + '">' + Math.max(0, Math.ceil((end - Date.now()) / 1000)) + 's</b>';
@@ -535,119 +516,48 @@
     const t = el.closest('.timed'); if (t) t.classList.toggle('urgent', n <= 5);
   }), 250);
 
-  /* The games of Bubble Arena (Đấu Trường Bọt Game). Each room runs one; the lobby can switch. */
+  /* The games of Bragsly. Each room runs one; the lobby can switch. Names are working titles (docs/games/OPENING-FOUR.md). */
   const GAMES = {
-    brew: { name: 'Pháo Nổ', icon: '🧨', players: '2–8', desc: 'Don’t draw the firecracker. Vietnamese Exploding-style party cards: ' + L.nope + ' anything, steal, dodge, haunt as a ghost.', modes: 'phones · or big screen + phones',
-      intl: { name: 'Crackers!', short: 'Crackers!', desc: 'Don’t draw the firecracker. Party cards: shout ' + L.nope + ', steal, dodge, and haunt the table as a ghost.' } },
-    poker: { name: 'Poker', icon: '<img class="gico" src="art/poker/ace-s.webp?v=1" alt="">', players: '2–8', desc: 'No-limit Texas Hold’em with Vietnamese table talk — Theo, Tố, Tất tay. Last one with chips wins.', modes: 'phones · or big screen + phones' },
-    tala: { name: 'Tá Lả · Phỏm', icon: '<img class="gico" src="art/poker/ace-h.webp?v=1" alt="">', players: '2–4', desc: 'Ăn, bốc, đánh, hạ phỏm, gửi bài. Ít điểm nhất về nhất, ù là thắng ngay.', modes: 'điện thoại · hoặc màn hình lớn + điện thoại' },
-    sam: { name: 'Sâm Lốc', icon: '<img class="gico" src="art/poker/ace-c.webp?v=1" alt="">', players: '2–5', desc: 'Đánh hết 10 lá trước: rác, đôi, sám, sảnh; tứ quý chặt heo. Dám thì báo Sâm.', modes: 'điện thoại · hoặc màn hình lớn + điện thoại' },
-    tienlen: { name: 'Tiến Lên', icon: '<img class="gico" src="art/poker/ace-d.webp?v=1" alt="">', players: '2–4', desc: '13 lá, đánh hết trước là thắng: đôi, sám, sảnh, đôi thông; tứ quý chặt heo. Đừng để cóng.', modes: 'điện thoại · hoặc màn hình lớn + điện thoại' },
-    uno: { name: 'Unô', icon: '<span class="gico un-gico" aria-hidden="true"><i></i><i></i><i></i></span>', players: '2–5', desc: 'Match the colour or the number, hit them with +2 and +4, and shout Unô! on your last card before someone catches you.', modes: 'phones · or big screen + phones' },
-    tranhke: { name: 'Tranh Kể', icon: '<span class="gico" aria-hidden="true">🎨</span>', players: '3–8', desc: 'Bà kể chọn một bức tranh và nói một câu gợi ý. Mọi người góp tranh hợp câu đó, rồi đoán tranh nào của Bà kể. Rõ quá hay khó quá đều mất điểm.', modes: 'điện thoại · hoặc màn hình lớn + điện thoại' },
-    masoi: { name: 'Ma Sói', icon: '<span class="gico" aria-hidden="true">🐺</span>', players: '5–19', desc: 'One narrator, a village of secret roles. The phones deal the roles, read the narrator the script and keep the books; the big screen shows the village and a comic strip every morning.', modes: 'big screen + phones · one narrator' },
-    baucua: { name: 'Bầu Cua Tôm Cá', short: 'Bầu Cua', icon: '<img class="gico" src="art/baucua/cua.webp?v=1" alt="">', players: '2–12', desc: 'Trò lắc bát ngày Tết: đặt xu vào Nai, Bầu, Gà, Cá, Cua, Tôm, lắc bát, mở ra ba con xúc xắc. Trúng con nào ăn con đó.', modes: 'điện thoại · hoặc màn hình lớn + điện thoại' },
-    oddone: { name: 'Ai Là Gián Điệp', short: 'Gián Điệp', icon: '<span class="gico" aria-hidden="true">🕵️</span>', players: '4–12', desc: 'Ai cũng nhận một từ, riêng gián điệp nhận từ hơi khác. Lần lượt tả từ của mình, rồi bỏ phiếu tìm ra gián điệp trước khi nó trà trộn được.', modes: 'điện thoại · hoặc màn hình lớn + điện thoại' },
-    matma: { name: 'Mật Mã', icon: '<span class="gico" aria-hidden="true">🗝️</span>', players: '4–12', desc: 'Hai đội Đỏ và Xanh, mỗi đội một Trùm. Trùm nói một từ gợi ý và một con số; đồng đội đoán từ trên bàn 5×5, tránh gặp sát thủ.', modes: 'màn hình lớn + điện thoại' },
-    giangho: { name: 'Giang Hồ', icon: '<span class="gico" aria-hidden="true">⚔️</span>', players: '4–7', desc: 'Võ lâm loạn chiến, vai bí mật: Minh Chủ và Hộ Pháp giữ đại hội, Phản Đồ muốn hạ Minh Chủ, Ma Đầu muốn đứng cuối cùng. Chém, đỡ, ám khí; tầm đánh tính theo chỗ ngồi.', modes: 'điện thoại · hoặc màn hình lớn + điện thoại' },
-    noigian: { name: 'Nội Gián', icon: '<span class="gico" aria-hidden="true">🏮</span>', players: '5–10', desc: 'Nghĩa quân chọn người đi phi vụ, nhưng trong hàng ngũ có nội gián của quan phủ. Cả bàn duyệt đội, người đi bí mật bỏ Thành hay Phá. Ba phi vụ định thắng thua.', modes: 'điện thoại · hoặc màn hình lớn + điện thoại' },
-    khanhoang: { name: 'Khẩn Hoang', icon: '<span class="gico" aria-hidden="true">🌾</span>', players: '3–4', desc: 'Mở đất miền Tây: tung xúc xắc thu Lúa, Gỗ, Đất, Trâu, Đá; đào kênh, lập làng, lên thị trấn, đổi chác với nhau. Ai đủ 10 điểm trước thắng.', modes: 'điện thoại · hoặc màn hình lớn + điện thoại' },
-    xuyenviet: { name: 'Xuyên Việt', icon: '<span class="gico" aria-hidden="true">🚂</span>', players: '2–5', desc: 'Nối đường sắt khắp Việt Nam: gom toa cùng màu, chiếm chặng giữa các thành phố, hoàn thành vé Hà Nội – Sài Gòn, Đà Lạt – Huế… trước khi hết toa.', modes: 'điện thoại · hoặc màn hình lớn + điện thoại' },
-    lathinh: { name: 'Lật Hình', short: 'Lật Hình', icon: '<span class="gico" aria-hidden="true">🎴</span>', players: '1–10', desc: 'Lật hai lá, trùng hình thì giữ. Bàn lớn trên màn hình, nhớ chỗ từng lá; ai giữ nhiều cặp nhất thắng.', modes: 'điện thoại · hoặc màn hình lớn + điện thoại' },
-    bayla: { name: 'Bảy Lá', short: 'Bảy Lá', icon: '<span class="gico" aria-hidden="true">🃏</span>', players: '2–12', desc: 'Lật thêm hay dừng? Trùng số là cháy cả lượt; đủ bảy số khác nhau là thưởng lớn. Ai tới 200 điểm trước thắng.', modes: 'điện thoại · hoặc màn hình lớn + điện thoại' },
-    thoikhoi: { name: 'Thôi Khỏi', short: 'Thôi Khỏi', icon: '<span class="gico" aria-hidden="true">🪙</span>', players: '3–7', desc: 'Một lá số lật lên: Lấy cả đống xu trên đó, hay trả một xu để Thôi khỏi? Dây số liền nhau chỉ tính lá nhỏ nhất. Ít điểm nhất thắng.', modes: 'điện thoại · hoặc màn hình lớn + điện thoại' },
-    daovang: { name: 'Đào Vàng', short: 'Đào Vàng', icon: '<span class="gico" aria-hidden="true">💎</span>', players: '3–8', desc: 'Cả nhóm vào hang chia ngọc. Mỗi lượt, ai cũng chọn cùng lúc: ở lại đào tiếp hay ôm ngọc về? Gặp hiểm họa thứ hai là mất hết.', modes: 'điện thoại · hoặc màn hình lớn + điện thoại' },
-    zingers: { name: 'Chém Gió', short: 'Chém Gió', icon: '<span class="gico" aria-hidden="true">🎤</span>', players: '3–10', desc: 'Mỗi người nhận hai câu hỏi, gõ câu trả lời bá đạo nhất. Hai câu đối đầu, cả nhóm bỏ phiếu. Ai làm cả phòng cười nhiều nhất thắng.', modes: 'điện thoại · hoặc màn hình lớn + điện thoại' },
-    palette: { name: 'Bảng Màu', short: 'Bảng Màu', icon: '<span class="gico" aria-hidden="true">🎨</span>', players: '3–10', desc: 'Một người thấy một ô màu bí mật và gợi ý bằng một chữ. Cả nhóm đặt quân lên bảng màu; ai đoán gần nhất thì được điểm.', modes: 'điện thoại · hoặc màn hình lớn + điện thoại' },
-    nhanhmat: { name: 'Nhanh Mắt', short: 'Nhanh Mắt', icon: '<span class="gico" aria-hidden="true">👀</span>', players: '2–8', desc: 'Hai lá bài luôn có đúng một hình giống nhau. Ai thấy trước, chạm trước, thắng lá đó. Nhanh mắt nhanh tay!', modes: 'điện thoại · hoặc màn hình lớn + điện thoại' },
-    cangua: { name: 'Cờ Cá Ngựa', short: 'Cờ Cá Ngựa', icon: '<span class="gico" aria-hidden="true">🐴</span>', players: '2–4', desc: 'Gieo hai xúc xắc, ra quân bằng 1 hoặc 6, chạy hết vòng rồi leo chuồng 1–6. Đá ngựa đối thủ về chuồng! Ai đưa đủ ngựa lên chuồng trước thắng.', modes: 'điện thoại · hoặc màn hình lớn + điện thoại' },
-    dongtam: { name: 'Đồng Tâm', short: 'Đồng Tâm', icon: '<span class="gico" aria-hidden="true">🤫</span>', players: '2–4', desc: 'Không ai được nói. Cả nhóm cùng đặt bài theo thứ tự từ nhỏ đến lớn, chỉ bằng cảm giác. Đồng lòng vượt hết các màn!', modes: 'điện thoại · hoặc màn hình lớn + điện thoại' },
-    oanquan: { name: 'Ô Ăn Quan', short: 'Ô Ăn Quan', icon: '<span class="gico" aria-hidden="true">🪨</span>', players: '2', desc: 'Trò chơi dân gian: rải sỏi quanh bàn, ăn sỏi và ăn quan của đối thủ. Ai ăn được nhiều nhất thắng.', modes: 'điện thoại · hoặc màn hình lớn + điện thoại' },
-    duatrau: { name: 'Đua Trâu', short: 'Đua Trâu', icon: '<span class="gico" aria-hidden="true">🐃</span>', players: '2–8', desc: 'Năm chú trâu đua nhau, cõng nhau chạy. Đặt cược con nào về nhất, con nào bét. Đoán đúng thì giàu!', modes: 'điện thoại · hoặc màn hình lớn + điện thoại' },
-    chongoc: { name: 'Chợ Ngọc', short: 'Chợ Ngọc', icon: '<span class="gico" aria-hidden="true">💍</span>', players: '3–5', desc: 'Đấu giá ngọc quý, giấu kín ngọc và xu của mình. Mỗi viên bày lên chợ đẩy giá màu đó lên. Ai giàu nhất khi chợ tan thắng.', modes: 'điện thoại · hoặc màn hình lớn + điện thoại' },
-    typhu: { name: 'Tỷ Phú', short: 'Tỷ Phú', icon: '<span class="gico" aria-hidden="true">🎩</span>', players: '2–6', desc: 'Gieo xúc xắc, đi vòng quanh Việt Nam, mua đất xây nhà, thu tiền thuê. Hết số vòng, ai giàu nhất là Tỷ Phú!', modes: 'điện thoại · hoặc màn hình lớn + điện thoại' },
-    nhama: { name: 'Nhà Ma', short: 'Nhà Ma', icon: '<span class="gico" aria-hidden="true">🏚️</span>', players: '3–6', desc: 'Cả nhóm cùng khám phá căn nhà hoang, mở từng phòng một. Đến lúc ma ám, một người trong nhóm phản bội! Chạy thoát hay bị bắt?', modes: 'điện thoại · hoặc màn hình lớn + điện thoại' },
-    tamquoc: { name: 'Tam Quốc', short: 'Tam Quốc', icon: '<span class="gico" aria-hidden="true">⚔️</span>', players: '4–8', desc: 'Chúa công, trung thần, phản tặc và nội gián. Mỗi người một tướng, một vai bí mật. Đánh, né, cứu: ai còn đứng cuối cùng?', modes: 'điện thoại · hoặc màn hình lớn + điện thoại' }
+    brew: { name: 'Boom Brew', icon: '🧪', players: '2–8', desc: 'Apprentice alchemists brew from one shelf. Draw a Boom Potion without a Cork and you turn into a frog. Block, steal, dodge, and keep meddling as a frog.', modes: 'phones · or big screen + phones' },
+    zingers: { name: 'Zingers', icon: '🎤', players: '3–10', desc: 'Everyone answers silly prompts on their phone. Answers go head to head on stage; the room throws roses at the one it loves. Most roses wins.', modes: 'phones · or big screen + phones' },
+    oddone: { name: 'Odd One Out', icon: '🎭', players: '4–12', desc: 'Every guest at the masked ball gets the same secret word, except one. Describe yours, then vote out the guest behind the wrong mask.', modes: 'phones · or big screen + phones' },
+    palette: { name: 'Palette', icon: '🎨', players: '3–10', desc: 'One painter sees a secret colour and gives one-word clues. Everyone puts their beret on the colour grid. The closer you land, the more you score.', modes: 'phones · or big screen + phones' }
   };
-  Object.keys(GAMES).forEach(k => { if (!ED.has(k)) delete GAMES[k]; else if (GAMES[k][ED.id]) Object.assign(GAMES[k], GAMES[k][ED.id]); }); // this edition's games, names and copy (editions.js)
-  const SOON = [];
+  const ORDER = ['brew', 'zingers', 'oddone', 'palette']; // the order they are shown in
   const gameOf = v => (v && GAMES[v.gameId] ? v.gameId : 'brew');
-  // the game modules with their own UI (Pháo's lives in this file); data-act prefixes route clicks to them
-  const MODS = () => ({ poker: window.PokerUI, tala: window.TalaUI, sam: window.SamUI, tienlen: window.TienLenUI, uno: window.UnoUI, masoi: window.MaSoiUI, tranhke: window.TranhKeUI, baucua: window.BauCuaUI, oddone: window.SpyUI, matma: window.MatMaUI, giangho: window.GiangHoUI, noigian: window.NoiGianUI, khanhoang: window.KhanHoangUI, xuyenviet: window.XuyenVietUI , lathinh: window.LatHinhUI , bayla: window.BayLaUI , thoikhoi: window.ThoiKhoiUI , daovang: window.DaoVangUI , zingers: window.ChemGioUI , palette: window.BangMauUI , nhanhmat: window.NhanhMatUI , cangua: window.CaNguaUI , dongtam: window.DongTamUI , oanquan: window.OAnQuanUI , duatrau: window.DuaTrauUI , chongoc: window.ChoNgocUI , typhu: window.TyPhuUI , nhama: window.NhaMaUI , tamquoc: window.TamQuocUI });
+  /* Game modules with their own UI (Boom Brew's lives in this file). Each registers itself on window; data-act="<prefix>-…"
+     clicks are routed to it. A module may name its own prefix (ui.prefix); the older global names still work. */
+  const UI_NAMES = { zingers: ['ZingersUI', 'ChemGioUI'], oddone: ['OddOneUI', 'SpyUI'], palette: ['PaletteUI', 'BangMauUI'] };
+  const MODS = () => { const o = {}; Object.keys(UI_NAMES).forEach(k => { o[k] = UI_NAMES[k].map(n => window[n]).find(Boolean) || null; }); return o; };
   const modOf = v => MODS()[gameOf(v)] || null;
-  const PREFIX = { pk: 'poker', tl: 'tala', sm: 'sam', tn: 'tienlen', un: 'uno', ms: 'masoi', tk: 'tranhke', bc: 'baucua', sp: 'oddone', mm: 'matma', gh: 'giangho', ng: 'noigian', kh: 'khanhoang', xv: 'xuyenviet' , lh: 'lathinh' , bl: 'bayla' , tx: 'thoikhoi' , dv: 'daovang' , cg: 'zingers' , bm: 'palette' , nm: 'nhanhmat' , cn: 'cangua' , dt: 'dongtam' , oq: 'oanquan' , dl: 'duatrau' , cq: 'chongoc' , tp: 'typhu' , nh: 'nhama' , tq: 'tamquoc' };
-  /* Top left of every room screen: the Bubble Arena mark, a link back to the landing. In the waiting room it says
-     Bubble Arena; during a game, the game (phones: its short name, so the header stays one line). Mid-game the first tap
-     only warns, the second leaves (a stray tap never drops you out of a hand). */
+  const PREFIX_BASE = { cg: 'zingers', sp: 'oddone', bm: 'palette' };
+  const prefixOf = p => { const m = MODS(); const k = Object.keys(m).find(g => m[g] && m[g].prefix === p); return k || PREFIX_BASE[p] || null; };
+  /* Top left of every room screen: the Bragsly mark, a link back to the landing. In the waiting room it says the brand;
+     during a game, the game's name. Mid-game the first tap only warns, the second leaves (a stray tap never drops you out). */
   const BUBS = '<span class="ar-bubs mini" aria-hidden="true"><i></i><i></i><i></i></span>';
   const brandHTML = (v, tv) => {
     const inGame = v && v.phase !== 'lobby' && v.gameId && GAMES[v.gameId], g = inGame ? GAMES[v.gameId] : null;
-    return '<a class="brand-link" href="' + baseUrl() + '" data-home' + (v && v.phase === 'play' ? ' data-guard="1"' : '') + ' title="' + ED.brand + ': all games">' + BUBS +
-      '<span class="brand-txt">' + (g ? (!tv && g.short || g.name) : ED.brand) + '</span></a>'; // one logo (the bubbles), never the game's icon too
+    return '<a class="brand-link" href="' + baseUrl() + '" data-home' + (v && v.phase === 'play' ? ' data-guard="1"' : '') + ' title="' + BRAND + ': all games">' + BUBS +
+      '<span class="brand-txt">' + (g ? (!tv && g.short || g.name) : BRAND) + '</span></a>';
   };
   let homeArmed = 0;
   document.addEventListener('click', e => {
     const h = e.target.closest && e.target.closest('[data-home]'); if (!h) return;
     if (h.dataset.guard && Date.now() - homeArmed > 3000) { e.preventDefault(); homeArmed = Date.now(); toast('Tap the logo again to leave the game'); }
   }, true);
-  /* Picking a game (landing, the create dialog, the lobby): a short shelf (this device's recently played games, then the
-     popular ones) plus "More games", which opens a search over the whole library. The shelf order only changes when a game
-     is actually played, never while you tap around the lobby (nothing jumps); a game picked from More takes the last slot.
-     In a room every game says whether it fits the people seated ("needs 4+", "max 8"). */
-  const POPULAR = ['brew', 'tienlen', 'masoi', 'baucua', 'oddone', 'uno', 'tala', 'poker', 'matma', 'tranhke', 'sam', 'noigian', 'giangho', 'xuyenviet', 'khanhoang', 'lathinh', 'bayla', 'thoikhoi', 'daovang', 'zingers', 'palette', 'nhanhmat', 'cangua', 'dongtam', 'oanquan', 'duatrau', 'chongoc', 'typhu', 'nhama', 'tamquoc'];
-  const recentGames = () => (Array.isArray(load('ba-recent')) ? load('ba-recent') : []).filter(k => GAMES[k]);
-  function markPlayed(k) { if (!GAMES[k]) return; store('ba-recent', [k].concat(recentGames().filter(x => x !== k)).slice(0, 6)); }
+  const recentGames = () => (Array.isArray(load('bragsly-recent')) ? load('bragsly-recent') : []).filter(k => GAMES[k]);
+  function markPlayed(k) { if (!GAMES[k]) return; store('bragsly-recent', [k].concat(recentGames().filter(x => x !== k)).slice(0, 6)); }
   // the room this device was last in, with its game: the landing offers it back ("Continue") for a few hours
   let lastNote = 0;
-  function noteRoom(code, game, tv) { const o = load('ba-last') || {}; if (o.code === code && o.game === game && Date.now() - lastNote < 60000) return; lastNote = Date.now(); store('ba-last', { code, game: GAMES[game] ? game : (o.code === code ? o.game : null), tv: !!tv, t: Date.now() }); }
-  const favGames = () => (Array.isArray(load('ba-fav')) ? load('ba-fav') : []).filter(k => GAMES[k]);
+  function noteRoom(code, game, tv) { const o = load('bragsly-last') || {}; if (o.code === code && o.game === game && Date.now() - lastNote < 60000) return; lastNote = Date.now(); store('bragsly-last', { code, game: GAMES[game] ? game : (o.code === code ? o.game : null), tv: !!tv, t: Date.now() }); }
   const gRange = k => { const m = String(GAMES[k].players).match(/(\d+)\D+(\d+)/); return m ? [+m[1], +m[2]] : [1, 99]; };
-  const foldTxt = t => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd');
-  const gSearch = k => foldTxt(GAMES[k].name + ' ' + (GAMES[k].short || '') + ' ' + k);
-  function shelfOf(n, cur) {
-    const out = []; const add = k => { if (GAMES[k] && out.indexOf(k) < 0) out.push(k); };
-    recentGames().forEach(add); POPULAR.forEach(add); Object.keys(GAMES).forEach(add);
-    const top = out.slice(0, n);
-    if (cur && top.indexOf(cur) < 0) top[n - 1] = cur;
-    return top;
-  }
-  const byName = () => Object.keys(GAMES).sort((a, b) => foldTxt(GAMES[a].name).localeCompare(foldTxt(GAMES[b].name)));
   const fitOf = (k, n) => { if (!n) return ''; const r = gRange(k); return n < r[0] ? 'needs ' + r[0] + '+' : n > r[1] ? 'max ' + r[1] : ''; };
-  const gp = { open: false, q: '', n: 0 };
-  const N_CHIPS = [[0, 'Any'], [2, '2'], [4, '3–4'], [6, '5–8'], [9, '9+']];
-  const nOk = (k, c) => { if (!c) return true; const r = gRange(k), lo = { 2: 2, 4: 3, 6: 5, 9: 9 }[c], hi = { 2: 2, 4: 4, 6: 8, 9: 99 }[c]; return r[0] <= hi && r[1] >= lo; };
-  // the search box + count chips over a list of items; filtering happens in place (no re-render, the keyboard stays up)
-  function searchBar(total) {
-    return '<div class="gp-search"><input class="gp-q" data-gp-q type="search" autocomplete="off" placeholder="Search ' + total + ' games…" value="' + esc(gp.q) + '" aria-label="Search games">' +
-      '<div class="gp-chips" role="group" aria-label="Players">' + N_CHIPS.map(c => '<button class="gp-chip' + (gp.n === c[0] ? ' on' : '') + '" data-gp-n="' + c[0] + '">' + (c[0] ? '👥 ' + c[1] : c[1]) + '</button>').join('') + '</div></div>';
-  }
-  const gpMatch = k => { const q = foldTxt(gp.q.trim()); return (!q || gSearch(k).indexOf(q) >= 0) && nOk(k, gp.n); };
-  // a re-render (someone joins) must not drop the keyboard while you type a search
-  function keepGpFocus() { const ae = document.activeElement; if (!ae || !ae.matches || !ae.matches('[data-gp-q]')) return; const sel = [ae.selectionStart, ae.selectionEnd]; setTimeout(() => { const el = document.querySelector('[data-gp-q]'); if (el && el !== document.activeElement) { el.focus(); try { el.setSelectionRange(sel[0], sel[1]); } catch (e) { /* */ } } }, 0); }
-  function gpFilter(root) {
-    (root || document).querySelectorAll('[data-gp-list]').forEach(list => {
-      const q = foldTxt(gp.q.trim()); let shown = 0;
-      list.querySelectorAll('[data-gk]').forEach(el => { const k = el.dataset.gk, ok = (!q || gSearch(k).indexOf(q) >= 0) && nOk(k, gp.n); el.hidden = !ok; if (ok) shown++; });
-      const none = list.parentNode.querySelector('.gp-none'); if (none) none.hidden = shown > 0;
-    });
-  }
-  document.addEventListener('input', e => { if (e.target && e.target.matches && e.target.matches('[data-gp-q]')) { gp.q = e.target.value; gpFilter(); } });
-  document.addEventListener('click', e => {
-    const c = e.target.closest && e.target.closest('[data-gp-n]');
-    if (c) { gp.n = +c.dataset.gpN; document.querySelectorAll('[data-gp-n]').forEach(b => b.classList.toggle('on', +b.dataset.gpN === gp.n)); gpFilter(); return; }
-    const m = e.target.closest && e.target.closest('[data-gp-more]');
-    if (m) { gp.open = !gp.open; const box = m.closest('.gp-wrap'); if (box) box.classList.toggle('open', gp.open); m.textContent = gp.open ? '▴ Fewer games' : m.dataset.gpMore; if (gp.open) { gpFilter(); const q = box && box.querySelector('[data-gp-q]'); if (q && !isPhone) q.focus(); } }
-  });
-  // the game switcher in the lobby (any phone in the room, or the TV)
+  // the game switcher in the lobby (any phone in the room, or the TV): every game, each saying whether it fits the people seated
   function gamePickHTML(v, attr) {
-    keepGpFocus();
-    const cur = gameOf(v), n = (v.claims || []).length, tv = attr === 'data-admin', rec = recentGames();
-    const tile = (k, inList) => { const fit = fitOf(k, n); return '<button class="gp-tile' + (k === cur ? ' on' : '') + (fit ? ' unfit' : '') + '" ' + attr + '="game" data-arg="' + k + '" data-gk="' + k + '"' + (k === cur ? ' aria-pressed="true"' : '') + (inList && !gpMatch(k) ? ' hidden' : '') + '>' +
-      '<span class="gp-ico">' + GAMES[k].icon + '</span><b>' + GAMES[k].name + '</b><small>' + (fit ? '<em>' + fit + '</em>' : GAMES[k].players + ' players') + '</small>' + (rec.indexOf(k) >= 0 ? '<i class="gp-rec" title="Recently played">↺</i>' : '') + '</button>'; };
-    const all = Object.keys(GAMES).length, label = '＋ More games · ' + all;
-    return '<div class="gp-wrap' + (gp.open ? ' open' : '') + '"><div class="game-pick">' + shelfOf(tv ? 8 : 6, cur).map(k => tile(k, false)).join('') + '</div>' +
-      '<button class="gp-more-btn" data-gp-more="' + label + '">' + (gp.open ? '▴ Fewer games' : label) + '</button>' +
-      '<div class="gp-more">' + searchBar(all) + '<div class="game-pick all" data-gp-list>' + byName().map(k => tile(k, true)).join('') + '</div><p class="gp-none"' + (byName().some(gpMatch) ? ' hidden' : '') + '>No game matches. Try another word.</p></div></div>';
+    const cur = gameOf(v), n = (v.claims || []).length;
+    const tile = k => { const fit = fitOf(k, n); return '<button class="gp-tile' + (k === cur ? ' on' : '') + (fit ? ' unfit' : '') + '" ' + attr + '="game" data-arg="' + k + '"' + (k === cur ? ' aria-pressed="true"' : '') + '>' +
+      '<span class="gp-ico">' + GAMES[k].icon + '</span><b>' + GAMES[k].name + '</b><small>' + (fit ? '<em>' + fit + '</em>' : GAMES[k].players + ' players') + '</small></button>'; };
+    return '<div class="gp-wrap"><div class="game-pick">' + ORDER.map(tile).join('') + '</div></div>';
   }
   /* Desktop notifications: waiting in a room with the tab in the background, you hear about it when someone joins.
      The browser only asks for permission after a tap, so the waiting room has a button for it. */
@@ -661,7 +571,7 @@
   function toggleNotify(then) {
     if (!canNotify()) return;
     if (Notification.permission === 'granted') { store('notify-joins', !notifyOn()); then(); return; }
-    Notification.requestPermission().then(p => { if (p === 'granted') { store('notify-joins', true); try { new Notification(ED.brand, { body: 'You will hear when someone joins your room.', tag: 'ba-join' }); } catch (e) { /* ignore */ } } then(); });
+    Notification.requestPermission().then(p => { if (p === 'granted') { store('notify-joins', true); try { new Notification(BRAND, { body: 'You will hear when someone joins your room.', tag: 'ba-join' }); } catch (e) { /* ignore */ } } then(); });
   }
   function notifyJoins(prev, v, room) {
     if (!prev || !v || v.phase !== 'lobby' || prev.room !== v.room || !notifyOn() || !document.hidden) return;
@@ -673,18 +583,18 @@
     } catch (e) { /* some browsers only allow notifications from a service worker */ }
   }
   // After a game: tapping takes this phone back to the waiting room; everyone else follows when the clock runs out.
-  // The react button floats in a corner; on a result screen it must never sit on Về phòng / Ván nữa: if it would, it rises above them.
+  // The react button floats in a corner; on a result screen it must never sit on Lobby / One more: if it would, it rises above them.
   function placeFab() {
     const f = document.querySelector('.react-fab'), r = document.querySelector('.again-row'); if (!f) return;
-    // a game can offer an empty spot for the button (Nội Gián: the corner beside the round table), out of the button row
-    const spot = (!r && document.querySelector('.pk-on .fab-spot')) || document.querySelector('.pk-on .fab-spot.end-ok'), sb = spot && spot.getBoundingClientRect(); // .end-ok: an end screen's free corner, used even beside Về phòng / Ván nữa
+    // a game can offer an empty spot for the button (a free corner of its own layout), out of the button row
+    const spot = (!r && document.querySelector('.pk-on .fab-spot')) || document.querySelector('.pk-on .fab-spot.end-ok'), sb = spot && spot.getBoundingClientRect(); // .end-ok: an end screen's free corner, used even beside Lobby / One more
     if (sb && sb.width) {
       const fw = f.offsetWidth || 56, fh = f.offsetHeight || 56;
       f.style.left = Math.round(sb.left + sb.width / 2 - fw / 2) + 'px'; f.style.top = Math.round(sb.top + sb.height / 2 - fh / 2) + 'px';
       f.style.right = 'auto'; f.style.bottom = 'auto'; f.classList.add('spotted'); return;
     }
     if (f.classList.contains('spotted')) { f.classList.remove('spotted'); f.style.left = f.style.top = f.style.right = ''; }
-    // measure the default spot with any bottom transition off (poker.css slides it), then write only a changed value: no mid-slide jitter
+    // measure the default spot with any bottom transition off (a game stylesheet may slide it), then write only a changed value: no mid-slide jitter
     const was = f.style.bottom; f.style.transition = 'none'; f.style.bottom = '';
     let want = '';
     if (r) { const a = f.getBoundingClientRect(), b = r.getBoundingClientRect();
@@ -694,151 +604,64 @@
   }
   let fabRaf = 0; addEventListener('scroll', () => { if (!fabRaf) fabRaf = requestAnimationFrame(() => { fabRaf = 0; placeFab(); }); }, true);
   addEventListener('resize', () => placeFab());
-  new MutationObserver(() => { if (!fabRaf) fabRaf = requestAnimationFrame(() => { fabRaf = 0; placeFab(); }); }).observe(document.documentElement, { childList: true, subtree: true }); // games that redraw themselves (Ma Sói)
-  // …or taps Một ván nữa: the avatars of everyone who wants one more pile up on it; when all do, the next game starts by itself.
-  function backBtn(v, rcv, big, label) {
-    const vi = !!label && /Về|phòng/.test(label); // the Vietnamese games pass their own label
-    if (v.startIn != null) return '<button class="btn ' + (big ? 'big ' : '') + 'timed ghost starting" disabled>' + icon('play') + ' ' + (vi ? 'Ván mới bắt đầu' : 'New game starting') + ' ' + ring(rcv + v.startIn, 3000) + '</button>';
+  new MutationObserver(() => { if (!fabRaf) fabRaf = requestAnimationFrame(() => { fabRaf = 0; placeFab(); }); }).observe(document.documentElement, { childList: true, subtree: true }); // games that redraw themselves
+  // …or taps One more: the avatars of everyone who wants one more pile up on it; when all do, the next game starts by itself.
+  function backBtn(v, rcv, big) {
+    if (v.startIn != null) return '<button class="btn ' + (big ? 'big ' : '') + 'timed ghost starting" disabled>' + icon('play') + ' New game starting ' + ring(rcv + v.startIn, 3000) + '</button>';
     const more = v.more || [], mine = more.indexOf(v.me) >= 0;
     const pile = more.length ? '<span class="more-pile">' + more.slice(0, 6).map(p => av(p, 'sm')).join('') + (more.length > 6 ? '<em>+' + (more.length - 6) + '</em>' : '') + '</span>' : '';
     return '<div class="again-row">' +
-      '<button class="btn ' + (big ? 'big ' : '') + 'ghost' + (v.lobbyIn != null ? ' timed' : '') + '" data-act="again"><span class="more-l">' + icon('again') + ' ' + (vi ? 'Về phòng' : 'Lobby') + '</span>' + (v.lobbyIn != null ? ring(rcv + v.lobbyIn, 30000) : '') + '</button>' +
-      '<button class="btn ' + (big ? 'big ' : '') + 'more-btn' + (mine ? ' on' : '') + '" data-act="more">' + pile + '<span class="more-l">' + (mine ? '✓ ' : icon('play') + ' ') + (vi ? 'Ván nữa' : 'One more') + '</span></button></div>';
+      '<button class="btn ' + (big ? 'big ' : '') + 'ghost' + (v.lobbyIn != null ? ' timed' : '') + '" data-act="again"><span class="more-l">' + icon('again') + ' Lobby</span>' + (v.lobbyIn != null ? ring(rcv + v.lobbyIn, 30000) : '') + '</button>' +
+      '<button class="btn ' + (big ? 'big ' : '') + 'more-btn' + (mine ? ' on' : '') + '" data-act="more">' + pile + '<span class="more-l">' + (mine ? '✓ ' : icon('play') + ' ') + 'One more</span></button></div>';
   }
   // the 3 s countdown to a new game, over whatever screen this device shows
-  const startCountdown = (v, rcv) => v && v.startIn != null ? '<div class="start-cd"><span>' + (v.gameId === 'tala' || v.gameId === 'sam' || v.gameId === 'tienlen' || v.gameId === 'tranhke' || v.gameId === 'baucua' || v.gameId === 'oddone' || v.gameId === 'matma' || ['giangho', 'noigian', 'khanhoang', 'xuyenviet', 'lathinh', 'bayla', 'thoikhoi', 'daovang', 'zingers', 'palette', 'nhanhmat', 'cangua', 'dongtam', 'oanquan', 'duatrau', 'chongoc', 'typhu', 'nhama', 'tamquoc'].indexOf(v.gameId) >= 0 ? 'Ván mới' : 'New game') + '</span><b class="secs" data-end="' + (rcv + v.startIn) + '">' + Math.max(1, Math.ceil(v.startIn / 1000)) + 's</b></div>' : '';
-  window.Arena = { api, profile, backBtn, icon, av, esc, sfx, score, clip, preloadClip, toast, tbar, ring, paint, colorOf, XSVG };
+  const startCountdown = (v, rcv) => v && v.startIn != null ? '<div class="start-cd"><span>New game</span><b class="secs" data-end="' + (rcv + v.startIn) + '">' + Math.max(1, Math.ceil(v.startIn / 1000)) + 's</b></div>' : '';
+  window.Arena = { BRAND, profile, backBtn, icon, av, esc, sfx, score, clip, preloadClip, toast, tbar, ring, paint, colorOf, XSVG };
 
   /* =====================================================================
      LANDING
      ===================================================================== */
-  // Landing: Bubble Arena — a game library (like Board Game Arena / aike games), join with a code, or create a room
-  // and say which game and whether this device is a player's phone or the big screen.
+  // The four games as big cards, join with a code, or create a room and say which game and whether this device is a
+  // player's phone or the big screen. Above the games, Continue: the room you were just in.
   function landing() {
     document.body.className = 'landing arena-body';
-    const lastRoom = load('brew-room');
+    const lastRoom = load('bragsly-room');
     const last = lastRoom && typeof lastRoom === 'object' && Date.now() - lastRoom.t < 3 * 3600 * 1000 ? lastRoom.code : '';
-    const art = {
-      brew: '<div class="gc-art poker phaocv"><img src="art/brew/cover.webp?v=1" alt=""></div>',
-      poker: '<div class="gc-art poker"><img src="art/poker/cover.webp?v=1" alt=""></div>',
-      tala: '<div class="gc-art poker tala"><img src="art/tala/cover.webp?v=1" alt=""></div>',
-      sam: '<div class="gc-art poker sam"><img src="art/sam/cover.webp?v=1" alt=""></div>',
-      tienlen: '<div class="gc-art poker tienlen"><img src="art/tienlen/cover.webp?v=1" alt=""></div>',
-      uno: '<div class="gc-art poker uno"><img src="art/uno/cover.webp?v=1" alt=""></div>',
-      tranhke: '<div class="gc-art poker tranhke"><img src="art/tranhke/cover.webp?v=1" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'gc-emoji\',textContent:\'🎨🐉\'}))"></div>',
-      masoi: '<div class="gc-art poker masoi"><img src="art/masoi/cover.webp?v=1" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'gc-emoji\',textContent:\'🐺🌕\'}))"></div>',
-      baucua: '<div class="gc-art poker baucua"><img src="art/baucua/cover.webp?v=1" alt=""></div>',
-      oddone: '<div class="gc-art poker spy"><img src="art/oddone/cover.webp?v=1" alt=""></div>',
-      matma: '<div class="gc-art poker matma"><img src="art/matma/cover.webp?v=1" alt=""></div>',
-      giangho: '<div class="gc-art poker giangho"><img src="art/giangho/cover.webp?v=1" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'gc-emoji\',textContent:\'⚔️\'}))"></div>',
-      noigian: '<div class="gc-art poker noigian"><img src="art/noigian/cover.webp?v=1" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'gc-emoji\',textContent:\'🏮\'}))"></div>',
-      khanhoang: '<div class="gc-art poker khanhoang"><img src="art/khanhoang/cover.webp?v=1" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'gc-emoji\',textContent:\'🌾\'}))"></div>',
-      xuyenviet: '<div class="gc-art poker xuyenviet"><img src="art/xuyenviet/cover.webp?v=1" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'gc-emoji\',textContent:\'🚂\'}))"></div>',
-      lathinh: '<div class="gc-art poker lathinh"><img src="art/lathinh/cover.webp?v=1" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'gc-emoji\',textContent:\'🎴\'}))"></div>',
-      bayla: '<div class="gc-art poker bayla"><img src="art/bayla/cover.webp?v=1" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'gc-emoji\',textContent:\'🃏\'}))"></div>',
-      thoikhoi: '<div class="gc-art poker thoikhoi"><img src="art/thoikhoi/cover.webp?v=1" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'gc-emoji\',textContent:\'🪙\'}))"></div>',
-      daovang: '<div class="gc-art poker daovang"><img src="art/daovang/cover.webp?v=1" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'gc-emoji\',textContent:\'💎\'}))"></div>',
-      zingers: '<div class="gc-art poker zingers"><img src="art/zingers/cover.webp?v=1" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'gc-emoji\',textContent:\'🎤\'}))"></div>',
-      palette: '<div class="gc-art poker palette"><img src="art/palette/cover.webp?v=1" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'gc-emoji\',textContent:\'🎨\'}))"></div>',
-      nhanhmat: '<div class="gc-art poker nhanhmat"><img src="art/nhanhmat/cover.webp?v=1" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'gc-emoji\',textContent:\'👀\'}))"></div>',
-      cangua: '<div class="gc-art poker cangua"><img src="art/cangua/cover.webp?v=1" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'gc-emoji\',textContent:\'🐴\'}))"></div>',
-      dongtam: '<div class="gc-art poker dongtam"><img src="art/dongtam/cover.webp?v=1" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'gc-emoji\',textContent:\'🤫\'}))"></div>',
-      oanquan: '<div class="gc-art poker oanquan"><img src="art/oanquan/cover.webp?v=1" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'gc-emoji\',textContent:\'🪨\'}))"></div>',
-      duatrau: '<div class="gc-art poker duatrau"><img src="art/duatrau/cover.webp?v=1" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'gc-emoji\',textContent:\'🐃\'}))"></div>',
-      chongoc: '<div class="gc-art poker chongoc"><img src="art/chongoc/cover.webp?v=1" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'gc-emoji\',textContent:\'💍\'}))"></div>',
-      typhu: '<div class="gc-art poker typhu"><img src="art/typhu/cover.webp?v=1" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'gc-emoji\',textContent:\'🎩\'}))"></div>',
-      nhama: '<div class="gc-art poker nhama"><img src="art/nhama/cover.webp?v=1" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'gc-emoji\',textContent:\'🏚️\'}))"></div>',
-      tamquoc: '<div class="gc-art poker tamquoc"><img src="art/tamquoc/cover.webp?v=1" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'gc-emoji\',textContent:\'⚔️\'}))"></div>'
-    };
-    const gameCard = k => { const g = GAMES[k]; return '<article class="gcard">' + art[k] + '<div class="gc-body"><h3>' + g.icon + ' ' + g.name + '</h3>' +
+    // Covers: each game's art/<id>/cover.webp; Boom Brew's is a drawn placeholder until its painted cover lands.
+    const cover = k => k === 'brew'
+      ? '<div class="gc-art bb-cover" aria-hidden="true"><span class="bbc-pot"><i>🧪</i></span><span class="bbc-frog">🐸</span></div>'
+      : '<div class="gc-art cover-' + k + '"><img src="art/' + k + '/cover.webp?v=1" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'gc-emoji\',textContent:\'' + GAMES[k].icon + '\'}))"></div>';
+    const gameCard = k => { const g = GAMES[k]; return '<article class="gcard">' + cover(k) + '<div class="gc-body"><h3>' + g.icon + ' ' + g.name + '</h3>' +
       '<p class="gc-meta">' + g.players + ' players · ' + g.modes + '</p><p>' + g.desc + '</p>' +
       '<div class="gc-btns"><button class="btn" data-land="create" data-game="' + k + '">' + icon('play') + ' Play</button>' +
       '<button class="btn ghost" data-land="rules" data-game="' + k + '">How to play</button></div></div></article>'; };
-    /* The library (2026-12-04): every game, ranked by popularity, in the layout you like (big cards, small tiles, a list);
-       filter by player count or your favourites (♥, kept on this device). The search in the header drops down the matches
-       as you type. Above it, Continue: the room you were just in, and the games you played last. */
-    const rankOf = () => { const out = []; POPULAR.concat(Object.keys(GAMES)).forEach(k => { if (GAMES[k] && out.indexOf(k) < 0) out.push(k); }); return out; };
-    // the order the games came to Bubble Arena (git history), oldest first: Newest reads it backwards
-    const ADDED = ['brew', 'poker', 'tala', 'sam', 'tienlen', 'uno', 'tranhke', 'masoi', 'baucua', 'oddone', 'matma', 'giangho', 'noigian', 'khanhoang', 'xuyenviet', 'lathinh', 'bayla', 'thoikhoi', 'daovang', 'zingers', 'palette', 'nhanhmat', 'cangua', 'dongtam', 'oanquan', 'duatrau', 'chongoc', 'typhu', 'nhama', 'tamquoc'];
-    const SORTS = [['pop', 'Popular'], ['new', 'Newest'], ['last', 'Last played']]; // plain words: an <option> can't hold the painted emoji
-    const lib = { lay: ['big', 'grid', 'list'].indexOf(load('ba-lay')) >= 0 ? load('ba-lay') : 'grid', sort: 'pop', n: 0, fav: false }; // every visit starts on Popular
-    const newestOf = () => { const out = ADDED.slice().reverse().filter(k => GAMES[k]); Object.keys(GAMES).forEach(k => { if (out.indexOf(k) < 0) out.unshift(k); }); return out; };
-    // the library's order: popular (most played first), newest, or the games you played last (then the rest, most popular first)
-    const orderOf = () => lib.sort === 'new' ? newestOf() : lib.sort === 'last' ? recentGames().concat(rankOf().filter(k => recentGames().indexOf(k) < 0)) : rankOf();
-    const isFav = k => favGames().indexOf(k) >= 0;
-    const heart = k => '<button class="lib-fav' + (isFav(k) ? ' on' : '') + '" data-fav="' + k + '" aria-pressed="' + isFav(k) + '" aria-label="Favourite ' + esc(GAMES[k].short || GAMES[k].name) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.6 4.5 7.1 4.5c2 0 3.6 1.1 4.9 2.9 1.3-1.8 2.9-2.9 4.9-2.9 3.5 0 5.7 3.5 4.4 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg></button>';
-    // the corner badge says why a game sits where it does: its rank, that it is new, or when you played it
-    const rankTag = (k, i) => {
-      if (lib.sort === 'new') return i < 3 ? '<span class="lib-rank new">✨ New</span>' : '';
-      if (lib.sort === 'last') { const r = recentGames().indexOf(k); return r < 0 ? '' : '<span class="lib-rank last">↺ ' + (r === 0 ? 'Last played' : '#' + (r + 1)) + '</span>'; }
-      return '<span class="lib-rank' + (i < 3 ? ' top' : '') + '">' + (i < 3 ? '🔥 ' : '') + '#' + (i + 1) + '</span>';
-    };
-    const libOk = k => nOk(k, lib.n) && (!lib.fav || isFav(k));
-    const libCard = (k, i) => {
-      const g = GAMES[k], hide = libOk(k) ? '' : ' hidden';
-      if (lib.lay === 'big') return '<article class="gcard lib-item" data-gk="' + k + '"' + hide + '>' + art[k] + rankTag(k, i) + heart(k) + '<div class="gc-body"><h3>' + g.icon + ' ' + g.name + '</h3>' +
-        '<p class="gc-meta">' + g.players + ' players · ' + g.modes + '</p><p>' + g.desc + '</p>' +
-        '<div class="gc-btns"><button class="btn" data-land="create" data-game="' + k + '">' + icon('play') + ' Play</button>' +
-        '<button class="btn ghost" data-land="rules" data-game="' + k + '">How to play</button></div></div></article>';
-      if (lib.lay === 'list') return '<article class="grow lib-item" data-gk="' + k + '"' + hide + '><div class="gr-art">' + art[k] + rankTag(k, i) + '</div><div class="gr-body"><h3>' + g.icon + ' ' + g.name + '</h3>' +
-        '<p class="gc-meta">' + g.players + ' players · ' + g.modes + '</p><p class="gr-desc">' + g.desc + '</p></div>' +
-        '<div class="gr-btns">' + heart(k) + '<button class="btn sm" data-land="create" data-game="' + k + '">' + icon('play') + ' Play</button><button class="btn ghost sm" data-land="rules" data-game="' + k + '">Rules</button></div></article>';
-      return '<article class="ltile lib-item" data-gk="' + k + '"' + hide + '><button class="lt-hit" data-land="create" data-game="' + k + '" aria-label="Play ' + esc(g.name) + '">' + art[k] +
-        '<span class="lt-name"><b>' + g.icon + ' ' + (g.short || g.name) + '</b><small>👥 ' + g.players + '</small></span></button>' + rankTag(k, i) + heart(k) +
-        '<button class="lt-rules" data-land="rules" data-game="' + k + '" aria-label="How to play ' + esc(g.name) + '">?</button></article>';
-    };
-    const LAYS = [['big', 'Big cards', '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="8" rx="2"/><rect x="3" y="13" width="18" height="8" rx="2"/></svg>'],
-      ['grid', 'Small tiles', '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="1.6"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.6"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.6"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.6"/></svg>'],
-      ['list', 'List', '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="4" height="4" rx="1"/><rect x="9" y="4.8" width="12" height="2.4" rx="1.2"/><rect x="3" y="10" width="4" height="4" rx="1"/><rect x="9" y="10.8" width="12" height="2.4" rx="1.2"/><rect x="3" y="16" width="4" height="4" rx="1"/><rect x="9" y="16.8" width="12" height="2.4" rx="1.2"/></svg>']];
-    const layHTML = () => '<div class="lib-lay" role="group" aria-label="Layout">' + LAYS.map(l => '<button class="' + (lib.lay === l[0] ? 'on' : '') + '" data-lib-lay="' + l[0] + '" aria-label="' + l[1] + '" title="' + l[1] + '" aria-pressed="' + (lib.lay === l[0]) + '">' + l[2] + '</button>').join('') + '</div>';
-    const libList = () => orderOf().map(libCard).join('');
-    const libCount = () => { const all = rankOf(), shown = all.filter(libOk).length; return shown === all.length ? 'All games · ' + all.length : shown + ' of ' + all.length + ' games'; };
-    const libNone = () => lib.fav && !favGames().length ? 'No favourites yet. Tap ♥ on a game to keep it here.' : 'No game fits. Try another player count.';
-    const libHTML = () => '<section class="lib" id="ar-lib"><div class="lib-head"><div class="lib-ttl"><h2 class="sec ar-sec" id="lib-count">' + libCount() + '</h2></div>' + layHTML() + '</div>' +
-      '<div class="lib-bar"><div class="gp-chips" role="group" aria-label="Players"><button class="gp-chip fav' + (lib.fav ? ' on' : '') + '" data-lib-fav aria-pressed="' + lib.fav + '">♥ Favourites</button>' + N_CHIPS.map(c => '<button class="gp-chip' + (lib.n === c[0] ? ' on' : '') + '" data-lib-n="' + c[0] + '">' + (c[0] ? '👥 ' + c[1] : c[1]) + '</button>').join('') +
-      '</div><label class="lib-sortdd"><span class="vh">Sort</span><select data-lib-sortsel aria-label="Sort games">' + SORTS.map(o => '<option value="' + o[0] + '"' + (lib.sort === o[0] ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select></label></div>' +
-      '<div class="lib-list lay-' + lib.lay + '" data-lib-list>' + libList() + SOON.map(soonCard).join('') + '</div><p class="gp-none" id="lib-none"' + (rankOf().some(libOk) ? ' hidden' : '') + '>' + libNone() + '</p></section>';
-    // filters work in place (nothing re-renders, nothing jumps); a new layout redraws only the list
-    function libApply() {
-      const list = document.querySelector('[data-lib-list]'); if (!list) return; let shown = 0;
-      list.querySelectorAll('.lib-item').forEach(el => { const ok = libOk(el.dataset.gk); el.hidden = !ok; if (ok) shown++; });
-      document.getElementById('lib-count').textContent = libCount();
-      const none = document.getElementById('lib-none'); none.hidden = shown > 0; none.textContent = libNone();
-    }
-    // Continue: the room you were in (a few hours), then the games you played last
+    // Continue: the room you were in (a few hours)
     const contHTML = () => {
-      const lr = load('ba-last'), fresh = lr && lr.code && Date.now() - lr.t < 3 * 3600 * 1000;
-      const rec = recentGames().slice(0, 4);
-      if (!fresh && !rec.length) return '';
+      const lr = load('bragsly-last'), fresh = lr && lr.code && Date.now() - lr.t < 3 * 3600 * 1000;
+      if (!fresh) return '';
       const ago = t => { const m = Math.round((Date.now() - t) / 60000); return m < 2 ? 'just now' : m < 60 ? m + ' min ago' : Math.round(m / 60) + ' h ago'; };
-      const room = fresh ? '<a class="cont-card room" href="' + (lr.tv ? '?host&code=' : '?room=') + lr.code + '"><span class="cont-ico">' + (lr.game && GAMES[lr.game] ? GAMES[lr.game].icon : '🫧') + '</span><span class="cont-txt"><b>Back to room ' + lr.code + '</b><small>' + (lr.game && GAMES[lr.game] ? esc(GAMES[lr.game].short || GAMES[lr.game].name) + ' · ' : '') + (lr.tv ? 'big screen · ' : '') + ago(lr.t) + '</small></span><span class="cont-go">' + icon('join') + '</span></a>' : '';
-      return '<section class="cont"><h2 class="sec ar-sec">↺ Continue</h2><div class="cont-row">' + room +
-        rec.map(k => '<button class="cont-card" data-land="create" data-game="' + k + '"><span class="cont-thumb">' + art[k] + '</span><span class="cont-txt"><b>' + (GAMES[k].short || GAMES[k].name) + '</b><small>Play again · 👥 ' + GAMES[k].players + '</small></span></button>').join('') + '</div></section>';
+      const g = lr.game && GAMES[lr.game];
+      return '<section class="cont"><div class="cont-row"><a class="cont-card room" href="' + (lr.tv ? '?host&code=' : '?room=') + lr.code + '"><span class="cont-ico">' + (g ? g.icon : '🎲') + '</span><span class="cont-txt"><b>Back to room ' + lr.code + '</b><small>' +
+        (g ? esc(g.name) + ' · ' : '') + (lr.tv ? 'big screen · ' : '') + ago(lr.t) + '</small></span><span class="cont-go">' + icon('join') + '</span></a></div></section>';
     };
-    // the header search: a dropdown of matches (names first, then descriptions); empty, it suggests recent + popular
-    const libFind = '<div class="lib-find"><span class="lf-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></span>' +
-      '<input data-lib-q type="search" autocomplete="off" placeholder="Search games…" aria-label="Search games" aria-controls="lib-drop" aria-expanded="false" role="combobox">' +
-      '<div class="lib-drop" id="lib-drop" role="listbox" hidden></div></div>';
-    const soonCard = g => '<article class="gcard soon"><div class="gc-art soon"><span>' + g.icon + '</span></div><div class="gc-body"><h3>' + g.name + '</h3>' +
-      '<p class="gc-meta">' + g.players + ' players</p><p>' + g.desc + '</p><span class="soon-tag">Coming soon</span></div></article>';
     $app.innerHTML = paint(
       '<div class="arena">' +
-      '<header class="ar-top"><div class="ar-logo"><span class="ar-bubs" aria-hidden="true"><i></i><i></i><i></i></span><span><b>' + ED.brand + '</b>' + (ED.id === 'vn' ? '<small>Đấu Trường Bọt Game</small>' : '') + '</span></div>' + libFind +
-      '<nav><a class="btn ghost sm" href="?me">' + icon('trophy') + ' My stats</a><button class="btn sm" data-land="create">' + icon('play') + ' Create room</button></nav></header>' +
+      '<header class="ar-top"><div class="ar-logo"><span class="ar-bubs" aria-hidden="true"><i></i><i></i><i></i></span><span><b>' + BRAND + '</b></span></div>' +
+      '<nav><button class="btn sm" data-land="create">' + icon('play') + ' Create room</button></nav></header>' +
       '<section class="ar-hero"><h1>Game night, <span>one link.</span></h1><p>Pick a game, make a room, everyone joins with their phone. Got a TV or laptop? Make it the big screen.</p>' +
       '<form id="joinf" class="entry-join ar-join"><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="CODE" aria-label="Room code" value="' + esc(last || '') + '"><button class="btn">' + icon('join') + ' Join room</button></form></section>' +
-      contHTML() + libHTML() +
-      '<footer class="ar-foot"><a href="?me">Your profile</a></footer></div>' +
+      contHTML() +
+      '<section class="lib" id="ar-lib"><div class="lib-head"><div class="lib-ttl"><h2 class="sec ar-sec">The games</h2></div></div>' +
+      '<div class="lib-list lay-big">' + ORDER.map(gameCard).join('') + '</div></section>' +
+      '<footer class="ar-foot">' + BRAND + ' · party games for phones and a big screen</footer></div>' +
       '<div id="ar-dlg"></div>');
     const dlg = document.getElementById('ar-dlg');
     const pick = { game: null, dev: isPhone ? 'player' : 'screen' };
-    const opt = (k, inList) => '<button class="ar-opt' + (pick.game === k ? ' on' : '') + '" data-land="g" data-game="' + k + '" data-gk="' + k + '"' + (inList && !gpMatch(k) ? ' hidden' : '') + '><span>' + GAMES[k].icon + '</span><b>' + (GAMES[k].short || GAMES[k].name) + '</b><small>' + GAMES[k].players + '</small></button>';
+    const opt = k => '<button class="ar-opt' + (pick.game === k ? ' on' : '') + '" data-land="g" data-game="' + k + '"><span>' + GAMES[k].icon + '</span><b>' + GAMES[k].name + '</b><small>' + GAMES[k].players + '</small></button>';
     function drawDlg() {
       dlg.innerHTML = paint('<div class="modal-bg" data-land="bg"><div class="modal ar-create" role="dialog" aria-label="Create a room"><button class="icon-btn ar-x" data-land="close" aria-label="Close">' + icon('close') + '</button>' +
-        '<h3>Create a room</h3><p class="ar-q">Which game?</p><div class="gp-wrap' + (gp.open ? ' open' : '') + '"><div class="ar-choose g">' + shelfOf(5, pick.game).map(opt).join('') +
+        '<h3>Create a room</h3><p class="ar-q">Which game?</p><div class="ar-choose g">' + ORDER.map(opt).join('') +
         '<button class="ar-opt' + (!pick.game ? ' on' : '') + '" data-land="g" data-game=""><span>🎲</span><b>Decide in the room</b></button></div>' +
-        '<button class="gp-more-btn" data-gp-more="＋ More games · ' + byName().length + '">' + (gp.open ? '▴ Fewer games' : '＋ More games · ' + byName().length) + '</button>' +
-        '<div class="gp-more">' + searchBar(byName().length) + '<div class="ar-choose g" data-gp-list>' + byName().map(k => opt(k, true)).join('') + '<button class="ar-opt' + (!pick.game ? ' on' : '') + '" data-land="g" data-game=""><span>🎲</span><b>Decide in the room</b></button></div><p class="gp-none" hidden>No game matches. Try another word.</p></div></div>' +
         '<p class="ar-q">What is this device?</p><div class="ar-choose d">' +
         '<button class="ar-opt dev' + (pick.dev === 'player' ? ' on' : '') + '" data-land="d" data-dev="player"><span>📱</span><b>I’m a player</b><small>This phone plays. Others join with the code.</small></button>' +
         '<button class="ar-opt dev' + (pick.dev === 'screen' ? ' on' : '') + '" data-land="d" data-dev="screen"><span>📺</span><b>I’m the big screen</b><small>This TV or laptop shows the table; everyone plays on their phone.</small></button></div>' +
@@ -846,7 +669,8 @@
     }
     function rules(k) {
       if (k === 'brew') { Tutorial.open({ mega: true, bua: true }); return; }
-      dlg.innerHTML = paint('<div class="modal-bg" data-land="bg"><div class="modal"><button class="icon-btn ar-x" data-land="close" aria-label="Close">' + icon('close') + '</button><h3>' + GAMES[k].icon + ' ' + GAMES[k].name + ' — how to play</h3>' + MODS()[k].rulesHTML() + '<button class="btn" data-land="create" data-game="' + k + '">' + icon('play') + ' Play ' + GAMES[k].name + '</button></div></div>');
+      const m = MODS()[k];
+      dlg.innerHTML = paint('<div class="modal-bg" data-land="bg"><div class="modal"><button class="icon-btn ar-x" data-land="close" aria-label="Close">' + icon('close') + '</button><h3>' + GAMES[k].icon + ' ' + GAMES[k].name + ': how to play</h3>' + (m ? m.rulesHTML() : '') + '<button class="btn" data-land="create" data-game="' + k + '">' + icon('play') + ' Play ' + GAMES[k].name + '</button></div></div>');
     }
     document.addEventListener('click', e => {
       const el = e.target.closest('[data-land]'); if (!el) return;
@@ -859,53 +683,8 @@
       else if (a === 'd') { pick.dev = el.dataset.dev; drawDlg(); }
       else if (a === 'go') {
         const c = randomCode(), g = pick.game ? '&game=' + pick.game : '';
-        if (pick.dev === 'screen') { store('brew-host', { code: c }); location.href = '?host&code=' + c + g; } else location.href = '?room=' + c + g;
+        if (pick.dev === 'screen') { store('bragsly-host', { code: c }); location.href = '?host&code=' + c + g; } else location.href = '?room=' + c + g;
       }
-    });
-    const q = document.querySelector('[data-lib-q]'), drop = document.getElementById('lib-drop');
-    let hi = -1;
-    const mark = (txt, qq) => { const f = foldTxt(txt), i = qq ? f.indexOf(qq) : -1; return i < 0 ? esc(txt) : esc(txt.slice(0, i)) + '<mark>' + esc(txt.slice(i, i + qq.length)) + '</mark>' + esc(txt.slice(i + qq.length)); };
-    const hitRow = (k, qq) => '<button class="lf-row" role="option" data-land="create" data-game="' + k + '"><span class="lf-thumb">' + art[k] + '</span><span class="lf-txt"><b>' + mark(GAMES[k].name, qq) + '</b><small>👥 ' + GAMES[k].players + ' · ' + esc(GAMES[k].modes) + '</small></span>' + (isFav(k) ? '<i class="lf-fav">♥</i>' : '') + '</button>';
-    function drawDrop() {
-      const qq = foldTxt(q.value.trim()); let html;
-      if (!qq) {
-        const rec = recentGames().slice(0, 3), pop = rankOf().filter(k => rec.indexOf(k) < 0).slice(0, 5 - Math.min(rec.length, 3) + 1);
-        html = (rec.length ? '<p class="lf-h">Played lately</p>' + rec.map(k => hitRow(k, '')).join('') : '') + '<p class="lf-h">Popular</p>' + pop.map(k => hitRow(k, '')).join('');
-      } else {
-        const byN = rankOf().filter(k => foldTxt(GAMES[k].name + ' ' + (GAMES[k].short || '') + ' ' + k).indexOf(qq) >= 0);
-        const byD = qq.length < 3 ? [] : rankOf().filter(k => byN.indexOf(k) < 0 && (' ' + foldTxt(GAMES[k].desc).replace(/[^a-z0-9]+/g, ' ')).indexOf(' ' + qq) >= 0); // descriptions: 3+ letters, from the start of a word
-        html = byN.concat(byD).slice(0, 8).map(k => hitRow(k, qq)).join('') || '<p class="lf-none">No game called “' + esc(q.value.trim()) + '”.</p>';
-      }
-      drop.innerHTML = paint(html); drop.hidden = false; q.setAttribute('aria-expanded', 'true'); hi = -1;
-    }
-    const closeDrop = () => { drop.hidden = true; q.setAttribute('aria-expanded', 'false'); hi = -1; };
-    q.addEventListener('input', drawDrop);
-    q.addEventListener('focus', drawDrop);
-    q.addEventListener('keydown', e => {
-      const rows = [...drop.querySelectorAll('.lf-row')];
-      if (e.key === 'Escape') { closeDrop(); q.blur(); return; }
-      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (drop.hidden) drawDrop(); if (!rows.length) return; hi = (hi + (e.key === 'ArrowDown' ? 1 : -1) + rows.length) % rows.length; rows.forEach((r, i) => r.classList.toggle('on', i === hi)); rows[hi].scrollIntoView({ block: 'nearest' }); }
-      if (e.key === 'Enter') { e.preventDefault(); const r = rows[hi >= 0 ? hi : 0]; if (r) { closeDrop(); r.click(); } }
-    });
-    document.addEventListener('pointerdown', e => { if (!drop.hidden && !e.target.closest('.lib-find')) closeDrop(); });
-    document.addEventListener('change', e => {
-      if (!e.target.matches || !e.target.matches('[data-lib-sortsel]')) return;
-      lib.sort = e.target.value;
-      const list = document.querySelector('[data-lib-list]'); list.innerHTML = paint(libList() + SOON.map(soonCard).join(''));
-    });
-    document.addEventListener('click', e => {
-      if (e.target.closest('.lf-row')) { closeDrop(); q.value = ''; }
-      const n = e.target.closest('[data-lib-n]');
-      if (n) { lib.n = +n.dataset.libN; document.querySelectorAll('[data-lib-n]').forEach(b => b.classList.toggle('on', +b.dataset.libN === lib.n)); n.scrollIntoView({ block: 'nearest', inline: 'nearest' }); libApply(); return; }
-      if (e.target.closest('[data-lib-fav]')) { lib.fav = !lib.fav; const b = document.querySelector('[data-lib-fav]'); b.classList.toggle('on', lib.fav); b.setAttribute('aria-pressed', lib.fav); libApply(); return; }
-      const l = e.target.closest('[data-lib-lay]');
-      if (l) { lib.lay = l.dataset.libLay; store('ba-lay', lib.lay); document.querySelectorAll('[data-lib-lay]').forEach(b => { b.classList.toggle('on', b === l); b.setAttribute('aria-pressed', b === l); });
-        const list = document.querySelector('[data-lib-list]'); list.className = 'lib-list lay-' + lib.lay; list.innerHTML = paint(libList() + SOON.map(soonCard).join('')); return; }
-      const f = e.target.closest('[data-fav]');
-      if (f) { const k = f.dataset.fav, on = !isFav(k); store('ba-fav', on ? favGames().concat(k) : favGames().filter(x => x !== k));
-        document.querySelectorAll('[data-fav="' + k + '"]').forEach(b => { b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
-        if (on && f.animate) f.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.45)' }, { transform: 'scale(.9)' }, { transform: 'scale(1)' }], { duration: 420, easing: 'ease-out' });
-        libApply(); }
     });
     document.getElementById('joinf').onsubmit = e => {
       e.preventDefault();
@@ -921,10 +700,10 @@
 
   function startHost() {
     document.body.className = 'tv';
-    const saved = load('brew-host');
+    const saved = load('bragsly-host');
     const want = String(params.get('code') || '').toUpperCase();
     const code = /^[A-Z]{4}$/.test(want) ? want : (saved && saved.code) || randomCode(); // ?code= watches a room a phone started
-    store('brew-host', { code });
+    store('bragsly-host', { code });
     let netStatus = 'Connecting…', lastSeq = null, guideOpen = false, lastV = null, lastTickSec = -1, lastLift = null, lastDir = 1, dirAt = 0;
     const now = () => Date.now();
     let wantGame = params.get('game');
@@ -944,7 +723,7 @@
       renderTV(lastV);
     }, st => { netStatus = st; renderStatus(); });
 
-    // countdown ticks during the Đéo! window
+    // countdown ticks during the Not Today window
     setInterval(() => {
       const v = lastV;
       if (!v || !v.pending) { lastTickSec = -1; return; }
@@ -968,12 +747,12 @@
       }
       if (kind === 'newroom') {
         if (!confirm('Make a brand new room code? Everyone will need to re-join.')) return;
-        store('brew-host', { code: randomCode() });
+        store('bragsly-host', { code: randomCode() });
         link.close();
         location.href = baseUrl() + '?host';
         return;
       }
-      if (kind === 'leave') { store('brew-host', null); link.close(); location.href = baseUrl(); return; }
+      if (kind === 'leave') { store('bragsly-host', null); link.close(); location.href = baseUrl(); return; }
       if (kind === 'guide') guideOpen = !guideOpen;
       else if (kind === 'sound') {
         if (arg === 'unlock') { Sound.unlock(); toast('🔊 Sound enabled'); }
@@ -1004,7 +783,7 @@
         '<button class="icon-btn" data-admin="fs" title="Fullscreen">' + icon('fullscreen') + '</button>' +
         '<div id="net" class="net"></div></header>';
 
-      const mod = modOf(v), poker = !!mod;
+      const mod = modOf(v), own = !!mod;
       if (v.phase === 'lobby') h += tvLobby(v, joinUrl);
       else h += mod ? mod.tvHTML(v) : tvGame(v);
 
@@ -1013,7 +792,7 @@
           '' : '') +
         (v.phase === 'over' && v.startIn == null ? '<button class="btn timed" data-admin="again">' + icon('again') + ' Back to waiting room' + (v.lobbyIn != null ? ring(v.receivedAt + v.lobbyIn, 30000) : '') + '</button>' : '') +
         (v.phase === 'play' ? '<button class="btn ghost" data-admin="abort">End game</button>' : '') +
-        (poker ? '' : '<button class="btn ghost" data-admin="tutorial">' + icon('tutorial') + ' Tutorial</button>' +
+        (own ? '' : '<button class="btn ghost" data-admin="tutorial">' + icon('tutorial') + ' Tutorial</button>' +
         '<button class="btn ghost" data-admin="guide">' + icon('guide') + ' ' + (guideOpen ? 'Hide cards' : 'Card guide') + '</button>') +
         '<button class="btn ghost" data-admin="fs">' + icon('fullscreen') + ' Fullscreen</button>' +
         '<button class="btn ghost" data-admin="newroom">New code</button>' +
@@ -1032,7 +811,7 @@
       // or a screen joining mid-game would replay the last 30 events as if they just happened)
       if (!lastV) return;
       if (wantGame && v.phase === 'lobby' && GAMES[wantGame]) { if (gameOf(v) !== wantGame) link.send({ type: 'admin', kind: 'game', arg: wantGame }); wantGame = null; }
-      if (poker) { const evs = v.events || [], first = lastSeq === null; if (first) lastSeq = 0; mod.tvEvents(evs, v, first, rerender); if (evs.length) lastSeq = evs[evs.length - 1].seq; return; }
+      if (own) { const evs = v.events || [], first = lastSeq === null; if (first) lastSeq = 0; mod.tvEvents(evs, v, first, rerender); if (evs.length) lastSeq = evs[evs.length - 1].seq; return; }
       const evs = v.events || [];
       if (lastSeq === null) { lastSeq = evs.length ? evs[evs.length - 1].seq : 0; if (v.phase === 'play') { tableInit(evs, v); setTimeout(rerender, 0); } }
       curView = v;
@@ -1070,7 +849,7 @@
           av(p.name, 'lg') + '<div class="seat-name">' + esc(p.name) + (on.indexOf(p.name) >= 0 ? '' : ' <small title="offline">📵</small>') + '</div>' +
           (p.alive ? '<div class="fan">' + backs + '</div><div class="cnt">' + p.count + ' card' + (p.count === 1 ? '' : 's') + (p.blind ? ' · 🙈' : '') + '</div>' +
             (p.marked && p.marked.length ? '<div class="marked" title="Shown by ' + L.mark + '">👁️ ' + p.marked.map(t => C.card(t, { cls: 'mini-card', noDesc: true })).join('') + '</div>' : '')
-            : '<div class="boom-badge">👻 GHOST</div>') +
+            : '<div class="boom-badge">🐸 FROG</div>') +
           ((v.away || []).indexOf(p.name) >= 0 && p.alive ? '<div class="bot-badge">' + icon('bot') + ' bot is playing</div>' : '') +
           (isTurn && v.turnsLeft > 1 ? '<div class="turn-badge">×' + v.turnsLeft + ' turns</div>' : '') +
           (v.phase === 'play' && !isTurn && v.next === p.name ? '<div class="next-badge">next</div>' : '') +
@@ -1095,7 +874,7 @@
         center = '<div class="win-box over2"><div class="ow-left"><h2>' + icon('trophy') + ' ' + esc(v.winner) + ' wins!</h2>' + rankingHTML(v) + '</div>' + highlightHTML(v.highlight) + '</div>';
       } else {
         let status = '' +
-          (v.megaPos >= 0 ? '<div class="mega-warn' + (v.megaPos === 0 ? ' top' : '') + '">🎆 ' + L.mega + ' is face-up <b>' + megaWhere(v) + '</b></div>' : '');
+          (v.megaPos >= 0 ? '<div class="mega-warn' + (v.megaPos === 0 ? ' top' : '') + '">🌋 ' + L.mega + ' is face-up <b>' + megaWhere(v) + '</b></div>' : '');
         if (v.pending) {
           status += '<div class="pending"><div>' + describePending(v.pending) + '</div>' +
             (v.pending.nopes ? '<div class="nopes">' + v.pending.nopers.map(n => '<span class="stamp">✋ ' + esc(n) + '</span>').join('') +
@@ -1109,8 +888,8 @@
         center = (v.phase === 'play' && !picking ? turnHandHTML(v) : '') + playedHTML() + status;
       }
       const table = '<section class="table">' +
-        '<div class="pile deck-pile"><div class="stack few' + (v.megaPos >= 0 ? ' has-mega' : '') + '" style="--n:' + Math.min(v.deckCount, 10) + '">' + (v.deckCount ? deckCards(v) : '<div class="empty-pile">Empty</div>') + '</div>' + '<div class="pile-lbl"><b>' + v.deckCount + '</b> card' + (v.deckCount === 1 ? '' : 's') + ' left' + (v.deckCount && v.lethal >= v.deckCount ? '<br><b class="all-boom">' + (v.deckCount === 1 ? 'and it’s a ' + L.bomb + '!' : 'all ' + L.bomb + '!') + '</b>' : '') + '</div>' +
-        '<div class="danger"><div class="danger-bar"><i style="width:' + Math.min(100, d * 2) + '%"></i></div>🧨 ' + v.bombs + ' ' + (v.bombs === 1 ? L.bomb : L.bombs) + (v.megaIn ? ' + 🎆' : '') + ' · <b>' + d + '%</b> boom risk</div>' +
+        '<div class="pile deck-pile"><div class="stack few' + (v.megaPos >= 0 ? ' has-mega' : '') + '" style="--n:' + Math.min(v.deckCount, 10) + '">' + (v.deckCount ? deckCards(v) : '<div class="empty-pile">Empty</div>') + '</div>' + '<div class="pile-lbl"><b>' + v.deckCount + '</b> card' + (v.deckCount === 1 ? '' : 's') + ' left' + (v.deckCount && v.lethal >= v.deckCount ? '<br><b class="all-boom">' + (v.deckCount === 1 ? 'and it’s a ' + L.bomb + '!' : 'all ' + L.bombs + '!') + '</b>' : '') + '</div>' +
+        '<div class="danger">' + cauldronHTML(d, v.megaPos === 0) + '<div class="danger-txt">🧪 ' + v.bombs + ' ' + (v.bombs === 1 ? L.bomb : L.bombs) + (v.megaIn ? ' + 🌋' : '') + ' · <b>' + d + '%</b> boom odds</div></div>' +
         '</div>' +
         '<div class="center' + (v.prompt && (v.prompt.kind === 'pick' || v.prompt.kind === 'arrange') ? ' compact' : '') + (v.pending || v.prompt ? ' busy' : '') + '">' + center + '</div>' +
         '<div class="pile discard-pile">' + (top ? C.card(top, { cls: 'tv-top' }) : '<div class="empty-pile">Discard pile</div>') + '<div class="pile-lbl">Discard pile</div></div>' +
@@ -1121,8 +900,8 @@
 
     /* ---- the table ----
        The player on turn holds their hand up (backs; the cards they lift on their phone rise). Played cards fly out of the player's seat,
-       flip face-up and slap down (harder for bigger cards). A Đéo! lands beside the play it targets; when the Đéo! window closes the
-       Đéo! cards settle on top of it and the play reads CANCELLED (odd number of Đéo!) or GOES THROUGH. The newest pile is marked LAST.
+       flip face-up and slap down (harder for bigger cards). A Not Today lands beside the play it targets; when the Not Today window closes the
+       Not Today cards settle on top of it and the play reads CANCELLED (odd number of Not Today) or GOES THROUGH. The newest pile is marked LAST.
        When the turn passes, the piles fly to the discard pile in the order they were played; until then the discard pile shows what
        was on top before this turn, so nothing appears twice. */
     const tbl = { groups: [], sweep: null, holds: null, base: null, prevLen: 0 };
@@ -1142,7 +921,7 @@
       }
       if (live && impactOf(e) >= 1.35) setTimeout(() => { document.body.classList.add('quake-s'); setTimeout(() => document.body.classList.remove('quake-s'), 380); }, 420);
     }
-    function tableResolve(live) { // the Đéo! window is over: every open pile is settled
+    function tableResolve(live) { // the Not Today window is over: every open pile is settled
       let changed = false;
       tbl.groups.forEach(g => { if (!g.res) { g.res = { t: live ? now() : 0, cancel: g.nopes.length % 2 === 1 }; changed = true; } });
       return changed;
@@ -1157,7 +936,7 @@
       setTimeout(() => {
         const out = tbl.groups.filter(g => g.seq <= seq);
         if (!out.length) return;
-        if (out.some(g => !g.res)) { setTimeout(() => tableSweepAt(seq), 300); return; } // a Đéo! window is still open: let it settle (and show) first
+        if (out.some(g => !g.res)) { setTimeout(() => tableSweepAt(seq), 300); return; } // a Not Today window is still open: let it settle (and show) first
         // measure where each card lies now and where the discard pile is, then let them go one by one, oldest first
         const pile = document.querySelector('.discard-pile .card, .discard-pile .empty-pile'), pr = pile && pile.getBoundingClientRect();
         const cards = [];
@@ -1212,14 +991,14 @@
     function playedHTML() {
       const t = now();
       const from = it => it.from && it.from !== 'none' ? '--fx:' + it.from.x + 'px;--fy:' + it.from.y + 'px;' : '';
-      // Glows: gold breathing on the newest card(s) while their Đéo! window is open; once settled, a blue glow marks the
+      // Glows: gold breathing on the newest card(s) while their Not Today window is open; once settled, a blue glow marks the
       // newest pile that actually took effect (a cancelled play gets none, the next play that goes through takes it).
       const lastSeq = tbl.groups.reduce((m, g) => Math.max(m, g.seq, ...g.nopes.map(n => n.seq)), 0);
       const eff = tbl.groups.filter(g => g.res && !g.res.cancel).reduce((m, g) => Math.max(m, g.seq), -1);
       const groupHTML = (g, i, sweeping) => {
         const age = g.t ? t - g.t : 1e9, live = age < 1400 && !sweeping;
         const r = g.res, rAge = r && r.t ? t - r.t : 1e9;
-        const cancel = r && r.cancel, under = r && !cancel && g.nopes.length; // an even number of Đéo! cancel each other out: they tuck under the play
+        const cancel = r && r.cancel, under = r && !cancel && g.nopes.length; // an even number of Not Today cancel each other out: they tuck under the play
         const beside = g.nopes.length && !r;
         const nopes = g.nopes.map((n, j) => {
           const nAge = n.t ? t - n.t : 1e9;
@@ -1263,7 +1042,7 @@
       fxBusy = true;
       let html = '', cls = 'fx-' + e.type;
       switch (e.type) {
-        case 'start': html = '<div class="fx-big">🧨 Let’s go!</div>'; sfx('start'); break;
+        case 'start': html = '<div class="fx-big">🧪 Let’s brew!</div>'; sfx('start'); break;
         case 'play':
           // the cards slap onto the table (tableAdd); effects that follow wait for them to land
           sfx('flick'); if (e.count === 1 && PLAY_SFX[e.card] && PLAY_SFX[e.card] !== 'flick') setTimeout(() => sfx(PLAY_SFX[e.card]), 120);
@@ -1273,23 +1052,23 @@
             '<div class="fx-cap">' + av(e.by, 'md') + ' ' + esc(e.by) + (e.target ? ' → ' + esc(e.target) : '') + (e.kind === 'triple' ? ' (secret card 🤐)' : '') + '</div>';
           sfx('flick'); if (e.count === 1 && PLAY_SFX[e.card] && PLAY_SFX[e.card] !== 'flick') setTimeout(() => sfx(PLAY_SFX[e.card]), 120); break;
         case 'nope': sfx('nope'); setTimeout(() => { fxBusy = false; runFx(); }, 700); return;
-        case 'nopeOld': html = '<div class="fx-stamp">ĐÉO!</div><div class="fx-cap">' + esc(e.by) + (e.nopes > 1 ? ' blocks the block!' : ' blocks it!') + '</div>'; sfx('nope'); break;
+        case 'nopeOld': html = '<div class="fx-stamp">' + L.nopeStamp + '</div><div class="fx-cap">' + esc(e.by) + (e.nopes > 1 ? ' blocks the block!' : ' blocks it!') + '</div>'; sfx('nope'); break;
         case 'blocked': sfx('blocked'); fxBusy = false; runFx(); return; // the pile on the table says CANCELLED
         case 'bomb':
-          if (e.mega) { html = C.card('mega', { cls: 'fx-card shake' }) + '<div class="fx-cap">' + esc(e.by) + ' drew the face-up PHÁO CỤ!!</div>'; sfx('rocket'); break; }
-          html = C.card('bomb', { cls: 'fx-card shake' }) + '<div class="fx-cap">' + esc(e.by) + ' drew a PHÁO!!</div>'; sfx('fuse'); if (e.saved) fxQ.unshift({ type: 'saved', by: e.by }); break;
-        case 'saved': html = C.card('defuse', { cls: 'fx-card' }) + '<div class="fx-cap">💦 Saved by the ' + L.defuse + '!</div>'; sfx('saved'); break;
+          if (e.mega) { html = C.card('mega', { cls: 'fx-card shake' }) + '<div class="fx-cap">' + esc(e.by) + ' drew the face-up ' + L.mega.toUpperCase() + '!!</div>'; sfx('erupt'); break; }
+          html = C.card('bomb', { cls: 'fx-card shake' }) + '<div class="fx-cap">' + esc(e.by) + ' drew a ' + L.bomb.toUpperCase() + '!!</div>'; sfx('fizz'); if (e.saved) fxQ.unshift({ type: 'saved', by: e.by }); break;
+        case 'saved': html = C.card('defuse', { cls: 'fx-card' }) + '<div class="fx-cap">🍾 Saved by the ' + L.defuse + '!</div>'; sfx('saved'); break;
         case 'explode':
-          html = '<div class="boomfx tvboom">' + boomStage(e.by, e.mega) + '</div><div class="fx-cap huge">' + (e.mega ? 'MEGA BOOM! ' : 'BOOM! ') + esc(e.by) + ' is out!</div>';
-          sfx(e.mega ? 'megaBoom' : 'explode'); document.body.classList.add('quake'); setTimeout(() => document.body.classList.remove('quake'), 900); break;
-        case 'mega': cls += ' fx-explode-lite'; html = C.card('mega', { cls: 'fx-card shake' }) + '<div class="fx-cap">🎆 ' + esc(e.by) + ' drew the PHÁO CỤ!</div><div class="fx-cap">No ' + L.defuse + ' can stop it — it goes back FACE-UP</div>'; sfx('rocket'); break;
-        case 'megaPlaced': html = '<div class="fx-big">🎆</div><div class="fx-cap huge">' + L.mega + ' is face-up</div><div class="fx-cap">' + megaWhere(v) + ' — whoever draws it is OUT</div>'; sfx('megaPlaced'); break;
+          html = '<div class="boomfx tvboom">' + boomStage(e.by, e.mega) + '</div><div class="fx-cap huge">' + (e.mega ? 'BIG BOOM! ' : 'BOOM! ') + esc(e.by) + ' is a frog now!</div>';
+          sfx(e.mega ? 'megaBoom' : 'explode'); setTimeout(() => sfx('croak'), 1300); document.body.classList.add('quake'); setTimeout(() => document.body.classList.remove('quake'), 900); break;
+        case 'mega': cls += ' fx-explode-lite'; html = C.card('mega', { cls: 'fx-card shake' }) + '<div class="fx-cap">🌋 ' + esc(e.by) + ' drew the ' + L.mega + '!</div><div class="fx-cap">No ' + L.defuse + ' can stop it — it goes back FACE-UP</div>'; sfx('erupt'); break;
+        case 'megaPlaced': html = '<div class="fx-big">🌋</div><div class="fx-cap huge">' + L.mega + ' is face-up</div><div class="fx-cap">' + megaWhere(v) + ' — whoever draws it turns into a frog</div>'; sfx('megaPlaced'); break;
         case 'reverse': html = '<div class="fx-big spin-once">🔄</div><div class="fx-cap huge">' + L.reverse + '!</div><div class="fx-cap">Turn order reversed</div>'; sfx('reverse'); break;
         case 'altered': html = '<div class="fx-big">🔮</div><div class="fx-cap">' + esc(e.by) + ' changed the future…</div>'; sfx('alter'); break;
         case 'hide': html = '<div class="fx-big">🤫</div><div class="fx-cap">' + esc(e.by) + ' hid the ' + L.bomb + ' somewhere in the deck…</div>'; sfx('hide'); break;
         case 'shuffle': html = '<div class="fx-shuffle">' + C.back() + C.back() + C.back() + '</div><div class="fx-cap">Deck shuffled!</div>'; sfx('shuffle'); break;
         case 'peek': html = '<div class="fx-big">🔮</div><div class="fx-cap">' + esc(e.by) + (e.alter ? ' is changing the future…' : ' sees the future…') + '</div>'; sfx('peek'); break;
-        case 'give': html = '<div class="fx-big">🧧</div><div class="fx-cap">' + esc(e.from) + ' chose a card to give ' + esc(e.to) + '</div>'; sfx('give'); break;
+        case 'give': html = '<div class="fx-big">🤏</div><div class="fx-cap">' + esc(e.from) + ' chose a card to give ' + esc(e.to) + '</div>'; sfx('give'); break;
         case 'arrange': html = '<div class="fx-shuffle">' + C.back() + C.back() + C.back() + '</div><div class="fx-cap">' + esc(e.from) + ' hides their hand… ' + esc(e.to) + ' will pick one!</div>'; sfx('shuffle'); break;
         case 'present': fxBusy = false; runFx(); return;
         case 'steal': html = '<div class="fx-big">' + (e.hit ? '🫳' : '🙅') + '</div><div class="fx-cap">' + esc(e.by) + (e.hit ? ' steals from ' : ' comes up empty from ') + esc(e.from) + '</div>'; sfx(e.hit ? 'steal' : 'miss'); break;
@@ -1297,10 +1076,10 @@
         case 'turn': sfx('turn'); fxBusy = false; runFx(); return; // the turn wheel shows it
         case 'turnOld': cls += ' quick'; html = av(e.who, 'xxl') + '<div class="fx-cap huge">' + esc(e.who) + (e.again ? ' goes again!' : '’s turn') + (e.turns > 1 ? ' ×' + e.turns : '') + '</div>' + (e.again ? '<div class="fx-cap">still owes ' + e.turns + ' more turn' + (e.turns > 1 ? 's' : '') + '</div>' : ''); sfx('turn'); break;
         case 'kick': html = '<div class="fx-big">🚪</div><div class="fx-cap">' + esc(e.who) + ' left the game</div>'; sfx('kick'); break;
-        case 'ghost': cls += ' fx-ghost'; html = '<div class="fx-big ghost-float">👻</div><div class="fx-cap huge">Oooo…</div><div class="fx-cap">A ghost used a secret power. Which one? Nobody knows…</div>'; sfx('ghost'); break;
-        case 'ghostgift': cls += ' fx-ghost'; html = '<div class="fx-big ghost-float">👻🧧</div>' + C.card(e.card, { cls: 'fx-card' }) + '<div class="fx-cap">' + L.ghostGift + '! ' + esc(e.by) + '’s ghost gives ' + esc(e.to) + ' a ' + L[e.card] + '</div>'; sfx('ghost'); setTimeout(() => sfx('give'), 500); break;
+        case 'ghost': cls += ' fx-ghost'; html = '<div class="fx-big ghost-float">🐸</div><div class="fx-cap huge">Ribbit…</div><div class="fx-cap">A frog used a secret power. Which one? Nobody knows…</div>'; sfx('croak'); break;
+        case 'ghostgift': cls += ' fx-ghost'; html = '<div class="fx-big ghost-float">🐸🎁</div>' + C.card(e.card, { cls: 'fx-card' }) + '<div class="fx-cap">' + L.ghostGift + '! ' + esc(e.by) + ' the frog gives ' + esc(e.to) + ' a ' + L[e.card] + '</div>'; sfx('croak'); setTimeout(() => sfx('give'), 500); break;
         case 'swap': html = '<div class="fx-big spin-once">🔃</div><div class="fx-cap huge">' + L.swap + '!</div><div class="fx-cap">Top and bottom cards swapped</div>'; sfx('reverse'); break;
-        case 'catomic': html = '<div class="fx-big">🏠🧨</div><div class="fx-cap huge">' + L.catomic + '!</div><div class="fx-cap">All ' + e.n + ' ' + L.bombs + ' are on TOP of the deck now</div>'; sfx('fuse'); break;
+        case 'catomic': html = '<div class="fx-big">♨️🧪</div><div class="fx-cap huge">' + L.catomic + '!</div><div class="fx-cap">All ' + e.n + ' ' + L.bombs + ' bubbled up to the TOP of the deck</div>'; sfx('fizz'); break;
         case 'mark': html = C.card(e.card, { cls: 'fx-card' }) + '<div class="fx-cap">👁️ ' + L.mark + '! ' + esc(e.target) + ' is holding this — everyone can see it</div>'; sfx('peek'); break;
         case 'blind': html = '<div class="fx-big">🙈</div><div class="fx-cap huge">' + L.blind + '!</div><div class="fx-cap">' + esc(e.target) + ' plays the next turn blindfolded</div>'; sfx('miss'); break;
         case 'garbage': html = '<div class="fx-big">🗑️</div><div class="fx-cap huge">' + L.garbage + '!</div><div class="fx-cap">Everyone throws one card into the deck</div>'; sfx('shuffle'); break;
@@ -1321,16 +1100,15 @@
      ===================================================================== */
   function startPlayer(code) {
     document.body.className = 'phone-body';
-    store('brew-room', { code, t: Date.now() });
-    let clientId = params.get('cid') || load('brew-cid'); // ?cid= lets one browser test several players
-    if (!clientId) { clientId = 'c' + Math.random().toString(36).slice(2, 12); store('brew-cid', clientId); }
+    store('bragsly-room', { code, t: Date.now() });
+    let clientId = params.get('cid') || load('bragsly-cid'); // ?cid= lets one browser test several players
+    if (!clientId) { clientId = 'c' + Math.random().toString(36).slice(2, 12); store('bragsly-cid', clientId); }
 
     let link = null, view = null, status = 'Connecting…', wantGame = params.get('game');
     let autoClaimed = false;
     let sel = new Set(), ui = null, receivedAt = 0, lastNotice = null, lastEvent = null, lastTurnKey = '', guide = false, lastPromptKey = '', alterOrder = [], arrangeOrder = [], lastLiftSeen = null;
-    let reactOpen = false, reactTimer = null, blindMin = null, blindKey = '', clubNames = [];
+    let reactOpen = false, reactTimer = null, blindMin = null, blindKey = '';
     let lastDir = 1, dirAt = 0, lastHold = '', phHold = null, phSeenPlay = null, ghostKey = '', ghostIntroEnd = 0;
-    api('/api/club').then(b => { clubNames = (b.players || []).map(r => r.name); if (view && !view.me) render(); }).catch(() => {});
     function send(m) { if (!link || !link.send(m)) toast('Not connected — reconnecting…'); }
 
     function onMsg(m) {
@@ -1338,7 +1116,7 @@
       if (m.type === 'hold') { phHold = { name: m.name, idx: m.idx || [] }; if (view && !view.tvs) render(); return; }
       if (m.type === 'cheat-peek') { ui = { kind: 'peek', cards: m.cards, cheat: m.count }; render(); return; }
       if (m.type === 'error') {
-        if (Date.now() - nopeSentAt < 3000 && /block|Đéo/.test(m.msg)) { nudgeNope(); return; }
+        if (Date.now() - nopeSentAt < 3000 && /block|Not Today/i.test(m.msg)) { nudgeNope(); return; }
         toast('⚠️ ' + esc(m.msg)); return;
       }
       if (m.type !== 'state') return;
@@ -1355,7 +1133,7 @@
         const inGame = view.players.some(p => p.name.toLowerCase() === lower);
         if ((view.phase === 'lobby' || inGame) && on.indexOf(lower) < 0) send({ type: 'claim', name: prof.name, key: prof.key });
       }
-      // a link that picked the game (?room=CODE&game=poker): switch the fresh room to it once
+      // a link that picked the game (?room=CODE&game=palette): switch the fresh room to it once
       if (wantGame && view.phase === 'lobby' && GAMES[wantGame]) { if (gameOf(view) !== wantGame) send({ type: 'admin', kind: 'game', arg: wantGame }); wantGame = null; history.replaceState(null, '', baseUrl() + '?room=' + code); }
       if (modOf(view) && view.phase !== 'lobby') {
         const evs = view.events || [], first = lastEvent === null;
@@ -1394,17 +1172,17 @@
         else if (e.type === 'play' && e.by !== view.me && view.hand.some(c => c.t === 'nope') && view.inGame) { sfx('blip', 0.8); buzz(60); }
         else if (e.type === 'play' && e.target === view.me) { sfx(e.card === 'targeted' ? 'targeted' : 'favor', 0.6); buzz([80, 60, 80]); }
         else if (e.type === 'reverse') { toast('🔄 Turn order reversed!'); sfx('reverse', 0.5); }
-        else if (e.type === 'ghost') { toast('👻 A ghost used a secret power…'); sfx('ghost', 0.5); }
-        else if (e.type === 'ghostgift') toast('👻🧧 <b>' + esc(e.by) + '</b>’s ghost gave <b>' + esc(e.to) + '</b> a ' + L[e.card]);
-        else if (e.type === 'catomic') { toast('🏠 ' + L.catomic + '! All ' + L.bombs + ' are on top!'); sfx('fuse', 0.5); }
+        else if (e.type === 'ghost') { toast('🐸 A frog used a secret power…'); sfx('croak', 0.5); }
+        else if (e.type === 'ghostgift') toast('🐸🎁 <b>' + esc(e.by) + '</b> the frog gave <b>' + esc(e.to) + '</b> a ' + L[e.card]);
+        else if (e.type === 'catomic') { toast('♨️ ' + L.catomic + '! All ' + L.bombs + ' are on top!'); sfx('fizz', 0.5); }
         else if (e.type === 'blind' && e.target === view.me) { toast('🙈 You’re blindfolded for your next turn!'); buzz([200, 100, 200]); }
         else if (e.type === 'mark') toast('👁️ <b>' + esc(e.target) + '</b> holds a ' + L[e.card]);
-        else if (e.type === 'megaPlaced') { toast('🎆 ' + L.mega + ' is face-up — check the TV'); sfx('megaPlaced', 0.5); }
+        else if (e.type === 'megaPlaced') { toast('🌋 ' + L.mega + ' is face-up — check the TV'); sfx('megaPlaced', 0.5); }
         else if (e.type === 'win') { toast('' + icon('trophy') + ' <b>' + esc(e.who) + '</b> wins!', 4000); sfx('win', e.who === view.me ? 0.8 : 0.4); }
       });
       const tk = view.game + ':' + view.turn + ':' + view.turnsLeft;
       if (view.phase === 'play' && view.turn === view.me && tk !== lastTurnKey && (!prev || prev.turn !== view.me)) { buzz(200); toast('👉 <b>Your turn!</b>'); sfx('yourturn', 0.8); }
-      // a game prompt just landed on me (Lì Xì, Mega placement, Đổi Vận)
+      // a game prompt just landed on me (Borrow a Pinch, Big Cauldron placement, Meddle)
       const pr = view.prompt, prK = pr ? pr.kind + (pr.from || pr.player) : '';
       if (pr && prK !== lastPromptKey && (pr.from === view.me || pr.player === view.me || (pr.kind === 'pick' && pr.to === view.me))) {
         buzz([100, 50, 100]);
@@ -1418,7 +1196,7 @@
       lastTurnKey = tk;
       render();
     }
-    // A Đéo! that arrived after the window closed: the card shakes "no" and stays in your hand.
+    // A Not Today that arrived after the window closed: the card shakes "no" and stays in your hand.
     let nopeSentAt = 0;
     function nudgeNope() {
       sfx('miss', 0.5); buzz([40, 40, 40]);
@@ -1440,7 +1218,7 @@
         if (t === 'bomb') return { ok: false, label: 'A ' + L.bomb + ' can’t be played' };
         if (t === 'nope') return { ok: false, label: L.nope + ' is for blocking others' };
         if (t === 'defuse') return { ok: false, label: L.defuse + ' is used automatically' };
-        if (t === E.WILD) return { ok: false, label: 'Pair ' + L.nuocmam + ' with a food card' };
+        if (t === E.WILD) return { ok: false, label: 'Pair ' + L.pepper + ' with an ingredient' };
         return { ok: false, label: 'Tap a glowing card to pair' };
       }
       const ct = cards.length <= 3 ? E.comboType(cards) : 'x';
@@ -1456,7 +1234,7 @@
     // ---------- combos: once a card is selected, matching cards join with one tap ----------
     const isFood = t => E.CATS.indexOf(t) >= 0 || t === E.WILD;
     const selCards = () => Array.from(sel).map(id => view.hand.find(c => c.id === id)).filter(Boolean);
-    // 5 different: any five cards with different names (never a Pháo; Xô Nước and the charm are too precious to tap in).
+    // 5 different: any five cards with different names (never a Boom Potion; the Cork and the charm are too precious to tap in).
     const NO_FIVE = ['bomb', 'mega', 'hidden', 'defuse', 'charm'];
     function fiveOK() { return !!view && (view.discardCount || 0) > 0 && new Set(view.hand.filter(c => NO_FIVE.indexOf(c.t) < 0).map(c => c.t)).size >= 5; }
     function fits(c) {
@@ -1480,7 +1258,7 @@
       const el = e.target.closest('[data-act]');
       if (!el) return;
       const a = el.dataset.act;
-      const pre = PREFIX[a.split('-')[0]];
+      const pre = prefixOf(a.split('-')[0]);
       if (pre && a.indexOf('-') > 0) { MODS()[pre].onAct(a, el, pkCtx()); return; }
       if (a === 'gopts') { const o = {}; el.dataset.arg.split(';').forEach(kv => { const p = kv.split('|'); o[p[0]] = p[1]; }); send({ type: 'admin', kind: 'gopts', arg: o }); return; }
       if (a === 'game') { send({ type: 'admin', kind: 'game', arg: el.dataset.arg }); return; }
@@ -1497,10 +1275,10 @@
       else if (a === 'tutorial') Tutorial.open(view && view.packs);
       else if (a === 'ghost') {
         const pw = el.dataset.arg;
-        if (pw === 'lixi') { ui = { kind: 'glixi' }; render(); return; }
-        const what = { peek: 'peek at the top card', bomb: 'put a ' + L.bomb + ' on top of the deck', shuffle: 'shuffle the deck' }[pw];
-        if (confirm('Use your one-time ghost power: ' + what + '?')) send({ type: 'ghost', power: pw });
-      } else if (a === 'glixi') { send({ type: 'ghost', power: 'lixi', target: el.dataset.name }); ui = null; render(); }
+        if (pw === 'gift') { ui = { kind: 'ggift' }; render(); return; }
+        const what = { peek: 'peek at the top card', bomb: 'put a ' + L.bomb + ' on top of the deck', shuffle: 'stir (shuffle) the deck' }[pw];
+        if (confirm('Use your one-time frog power: ' + what + '?')) send({ type: 'ghost', power: pw });
+      } else if (a === 'ggift') { send({ type: 'ghost', power: 'gift', target: el.dataset.name }); ui = null; render(); }
       else if (a === 'junk') send({ type: 'junk', id: +el.dataset.id });
       else if (a === 'react-open') { reactOpen = !reactOpen; render(); }
       else if (a === 'react') {
@@ -1510,7 +1288,7 @@
       else if (a === 'dig') send({ type: 'dig', t: el.dataset.t });
       else if (a === 'blind-min') { blindMin = true; render(); }
       else if (a === 'blind-open') { blindMin = false; render(); }
-      else if (a === 'ghost-claimed') toast('🧨 ' + L.ghostBomb + ' was claimed by <b>' + esc(el.dataset.by) + '</b>, the first ghost');
+      else if (a === 'ghost-claimed') toast('🧪 ' + L.ghostBomb + ' was claimed by <b>' + esc(el.dataset.by) + '</b>, the first frog');
       else if (a === 'start') send({ type: 'start' });
       else if (a === 'back') send({ type: 'back' });
       else if (a === 'again') { if (view && view.phase === 'over' && view.lobbyView) { leftGame = (view.gameId || '') + view.game; sfx('blip', 0.4); send({ type: 'again' }); render(); } else send({ type: 'again' }); }
@@ -1563,8 +1341,7 @@
       else if (a === 'cheat') {
         const k = el.dataset.k, arg = el.dataset.arg;
         send({ type: 'cheat', kind: k, arg });
-        if (k === 'pkhand' || k === 'pkchips') toast('🛠 Done');
-        else if (k === 'give' || k === 'top') toast((k === 'give' ? '🛠 Added ' : '🛠 On top of the deck: ') + '<b>' + C.DEFS[arg].name + '</b>', 1400);
+        if (k === 'give' || k === 'top') toast((k === 'give' ? '🛠 Added ' : '🛠 On top of the deck: ') + '<b>' + C.DEFS[arg].name + '</b>', 1400);
         else if (k !== 'speed' && k !== 'pause' && k !== 'peek' && k !== 'addbot' && k !== 'rmbot') { ui = null; render(); }
       }
       else if (a === 'amove') {
@@ -1598,7 +1375,7 @@
       }
       else if (a === 'share') {
         const url = baseUrl() + '?room=' + code;
-        if (navigator.share) navigator.share({ title: ED.brand, text: 'Join my ' + ED.brand + ' room ' + code, url }).catch(() => {});
+        if (navigator.share) navigator.share({ title: BRAND, text: 'Join my ' + BRAND + ' room ' + code, url }).catch(() => {});
         else if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => toast('🔗 Link copied'), () => toast(esc(url)));
         else toast(esc(url));
       }
@@ -1612,7 +1389,7 @@
       if (n) send({ type: 'claim', name: n, key: profile().key });
     });
 
-    // ---------- Đổi Vận: drag a card to a slot; the cards in between slide over to make way ----------
+    // ---------- Meddle: drag a card to a slot; the cards in between slide over to make way ----------
     /* Zoomed card = a strip of the real cards, lifted out of the hand. zoomP is how far the strip has slid
        (-1 = the next card is in the middle, +1 = the previous one). Every card's pose comes from its distance to the
        middle (o), so dragging slides them all continuously: the middle card sinks back into the hand while its neighbour
@@ -1782,8 +1559,8 @@
       if (alterDrag) { alterDrag.stale = true; return; }
       if ((zoomDrag && zoomDrag.axis) || zoomAnim) { if (zoomDrag) zoomDrag.stale = true; return; } // never rebuild the cards under a moving finger
       if (!view) {
-        $app.innerHTML = '<div class="phone"><header class="ph-head"><span class="brand">🫧 ' + ED.brand + '</span><span class="pill">' + code + '</span></header>' +
-          '<div class="connecting"><div class="spin">🧨</div><p>' + esc(status) + '</p><button class="btn ghost" data-act="home">Change code</button></div></div>';
+        $app.innerHTML = '<div class="phone"><header class="ph-head"><span class="brand">' + BRAND + '</span><span class="pill">' + code + '</span></header>' +
+          '<div class="connecting"><div class="spin">🎲</div><p>' + esc(status) + '</p><button class="btn ghost" data-act="home">Change code</button></div></div>';
         $modal.innerHTML = '';
         return;
       }
@@ -1814,7 +1591,7 @@
       document.body.classList.toggle('myturn', view.phase === 'play' && view.turn === me && !!me);
       document.body.classList.toggle('pk-on', !!modOf(view) && view.phase !== 'lobby');
       document.body.classList.toggle('modal-open', !!$modal.firstElementChild); // the emoji button never floats over a dialog
-      // poker: the emoji button floats just above the action panel (thumb reach), and rises with it when the raise sheet opens
+      // games with an action panel (.pk-act): the emoji button floats just above it (thumb reach), and rises with it
       const pkAct = document.querySelector('.pk-act');
       if (pkAct) document.body.style.setProperty('--pk-act-h', Math.max(0, Math.round(innerHeight - pkAct.getBoundingClientRect().top - 8)) + 'px');
       const ctHand = document.querySelector('.ct-hand'); document.body.style.setProperty('--hand-h', (ctHand ? ctHand.offsetHeight : 0) + 'px');
@@ -1825,12 +1602,12 @@
       } else lastHold = '';
     }
 
-    // Profiles we know (club regulars with photos, everyone with a club history, this phone's own name), filtered as you type.
+    // The name this phone played under last time, offered as a bubble (filtered as you type).
     const pkCtx = () => ({ view, send, render, receivedAt, buzz });
     function suggHTML(q) {
       const prof = profile(), here = view.claims.map(x => x.toLowerCase()), bots = (view.bots || []).map(x => x.toLowerCase()), on = (view.online || []).map(x => x.toLowerCase()).filter(x => bots.indexOf(x) < 0);
       const seen = {}, list = [];
-      [prof.name].concat(ED.people ? PEOPLE.concat(clubNames) : []).forEach(n => { if (!n) return; const k = n.toLowerCase(); if (seen[k] || (here.indexOf(k) >= 0 && on.indexOf(k) >= 0)) return; seen[k] = 1; list.push(n); });
+      [prof.name].forEach(n => { if (!n) return; const k = n.toLowerCase(); if (seen[k] || (here.indexOf(k) >= 0 && on.indexOf(k) >= 0)) return; seen[k] = 1; list.push(n); });
       const f = fold(q).trim();
       const hits = f ? list.filter(n => fold(n).indexOf(f) === 0).concat(list.filter(n => fold(n).indexOf(f) > 0)) : list;
       if (!hits.length) return f ? '<p class="hint">New name — tap Join to start a profile.</p>' : '';
@@ -1847,7 +1624,7 @@
           '<div class="sugg" id="sugg">' + suggHTML('') + '</div>';
       } else h += '<h2>You are <span style="color:' + colorOf(me) + '">' + esc(me) + '</span> 🎉</h2>';
       h += '<h3 class="sec">Game</h3>' + gamePickHTML(view, 'data-act');
-      h += '<h3 class="sec">In this room <small>' + view.claims.length + ' / 8</small></h3>' +
+      h += '<h3 class="sec">In this room <small>' + view.claims.length + ' / ' + (view.seatCap || 8) + '</small></h3>' +
         (view.claims.length ? '<div class="ph-names">' + view.claims.map(n => {
           const mine = n === me, bot = bots.indexOf(n) >= 0, live = !bot && on.indexOf(n) >= 0, takeover = !mine && !live && !bot;
           return '<button class="ph-name ' + (mine ? 'mine ' : '') + (!mine ? 'taken' : '') + (bot ? ' bot' : '') + '" data-act="claim" data-name="' + esc(n) + '"' + (takeover ? ' data-takeover="1"' : '') + (!mine && live ? ' disabled' : '') + '>' +
@@ -1884,7 +1661,7 @@
       const playing = v.phase === 'play';
       let h = '<section class="ph-status"><div class="chips order' + (d < 0 ? ' rev' : '') + '">' + v.players.map(p =>
         '<span class="chip ' + (v.turn === p.name && playing ? 'turn ' : '') + (playing && v.next === p.name && v.turn !== p.name ? 'next ' : '') + (p.alive ? '' : 'dead ') + (p.name === me ? 'me' : '') + '">' +
-        av(p.name, 'sm') + esc(p.name) + ' <b>' + (p.alive ? p.count : '👻') + '</b>' + (p.blind ? ' 🙈' : '') + ((v.away || []).indexOf(p.name) >= 0 && p.alive ? ' ' + icon('bot') + '' : '') +
+        av(p.name, 'sm') + esc(p.name) + ' <b>' + (p.alive ? p.count : '🐸') + '</b>' + (p.blind ? ' 🙈' : '') + ((v.away || []).indexOf(p.name) >= 0 && p.alive ? ' ' + icon('bot') + '' : '') +
         (p.marked && p.marked.length ? ' <i class="mk">👁️ ' + p.marked.map(t => L[t]).join(', ') + '</i>' : '') +
         (p.name === me && until > 1 ? '<i class="until">in ' + until + '</i>' : '') + '</span>').join(playing ? '<i class="dir-ar sm' + (d < 0 ? ' rev' : '') + '"></i>' : '') + '</div>';
 
@@ -1900,7 +1677,7 @@
         : '';
       h +=
         '<div class="ph-deck">' + deckLine(v) + '</div>' +
-        (v.megaPos >= 0 ? '<div class="ph-mega' + (v.megaPos === 0 ? ' top' : '') + '">🎆 ' + L.mega + ' face-up: <b>' + megaWhere(v) + '</b></div>' : '');
+        (v.megaPos >= 0 ? '<div class="ph-mega' + (v.megaPos === 0 ? ' top' : '') + '">🌋 ' + L.mega + ' face-up: <b>' + megaWhere(v) + '</b></div>' : '');
       if (v.pending) {
         const r = ms(v.pending.ms);
         const haveNope = v.hand.some(c => c.t === 'nope') && mine && mine.alive;
@@ -1921,21 +1698,21 @@
           const calm = !v.pending && !v.prompt;
           const btn = (k, icon, name, sub, secret) => (k === 'bomb' && g.bombBy)
             ? '<button class="gp claimed" data-act="ghost-claimed" data-by="' + esc(g.bombBy) + '"><span class="gp-i">' + icon + '</span><b>' + name + '</b><small>claimed by ' + esc(g.bombBy) + '</small>' + (secret ? '<i class="secret">secret</i>' : '') + '</button>'
-            : '<button class="gp" data-act="ghost" data-arg="' + k + '"' + (g[k] && calm && !g.waitTurn && (k !== 'lixi' || g.foods) ? '' : ' disabled') + '>' +
+            : '<button class="gp" data-act="ghost" data-arg="' + k + '"' + (g[k] && calm && !g.waitTurn && (k !== 'gift' || g.foods) ? '' : ' disabled') + '>' +
             '<span class="gp-i">' + icon + '</span><b>' + name + '</b><small>' + (g[k] ? sub : 'used') + '</small>' + (secret ? '<i class="secret">secret</i>' : '') + '</button>';
           const wait = g.waitTurn ? 'Next one next turn' : !calm ? 'Wait for the table' : '';
-          gh = '<div class="ghost-box"><h3>👻 Your ghost powers</h3>' + (intro && !g.used ? '<p class="hint">Once each — use them wisely.</p>' : '') +
+          gh = '<div class="ghost-box"><h3>🐸 Your frog powers</h3>' + (intro && !g.used ? '<p class="hint">Once each — use them wisely.</p>' : '') +
             (wait ? '<p class="hint gp-wait">' + icon('timer') + ' ' + wait + '</p>' : '') +
-            '<div class="gp-grid">' + btn('peek', '🔮', L.future, 'peek at the top card', 1) + btn('bomb', '🧨', L.ghostBomb, 'a ' + L.bomb + ' to the top', 1) +
-            btn('shuffle', '🔀', L.shuffle, 'shuffle the deck', 1) + btn('lixi', '🧧', L.ghostGift, g.foods ? 'gift a food card' : 'no food in the discard yet') + '</div></div>';
+            '<div class="gp-grid">' + btn('peek', '🔮', 'Peek', 'see the top card', 1) + btn('bomb', '🧪', L.ghostBomb, 'a ' + L.bomb + ' to the top', 1) +
+            btn('shuffle', '🥄', 'Stir', 'shuffle the deck', 1) + btn('gift', '🎁', L.ghostGift, g.foods ? 'gift an ingredient' : 'no ingredients in the discard yet') + '</div></div>';
         }
-        // the big intro (ghost, title, where you finished) shows once, for a few seconds; then the powers move up
+        // the big intro (frog, title, where you finished) shows once, for a few seconds; then the powers move up
         const gk = v.game + ':' + me;
         if (ghostKey !== gk) { ghostKey = gk; ghostIntroEnd = Date.now() + 8000; setTimeout(render, 8100); }
         return h + (intro
-          ? '<div class="ph-out"><div class="out-boom">' + C.img('ghost') + '</div><h2>' + (ED.id === 'vn' ? 'Bạn đã thành ma!' : 'You’re a ghost! 👻') + '</h2><p class="out-en">You’re out — now you haunt the table</p>' +
+          ? '<div class="ph-out"><div class="out-boom">' + C.frog() + '</div><h2>You’re a frog! 🐸</h2><p class="out-en">Your cauldron blew. Now croak from the sidelines</p>' +
             '<div class="out-place">Finished <b>' + ordinal(mine.place || left + 1) + '</b> of ' + v.players.length + '</div>' + gh + '</div>'
-          : '<div class="ph-out compact"><div class="out-row">' + C.img('ghost') + '<div><b>' + (ED.id === 'vn' ? 'Bạn đã thành ma!' : 'You’re a ghost! 👻') + '</b><span>You’re out — now you haunt the table</span></div></div>' + gh + '</div>');
+          : '<div class="ph-out compact"><div class="out-row">' + C.frog() + '<div><b>You’re a frog! 🐸</b><span>Your cauldron blew. Now croak from the sidelines</span></div></div>' + gh + '</div>');
       }
       if (v.blind) {
         const bk = v.game + ':' + (v.turn === me ? 'mine' : 'wait') + ':' + v.players.map(p => p.blind ? 1 : 0).join('');
@@ -1983,12 +1760,12 @@
         if (e.type === 'nope') { if (piles.length) piles[piles.length - 1].nopes.push(e); }
         else piles.push({ e, cards: e.cards || Array.from({ length: e.count || 1 }, () => e.card), nopes: [] });
       });
-      const newest = v.pending && plays.length ? plays[plays.length - 1].seq : -1; // gold: newest card(s) while the Đéo! window is open
+      const newest = v.pending && plays.length ? plays[plays.length - 1].seq : -1; // gold: newest card(s) while the Not Today window is open
       const shownPiles = piles.slice(-3);
       let effIdx = -1; shownPiles.forEach((pl, i) => { if (!(v.pending && i === shownPiles.length - 1) && pl.nopes.length % 2 === 0) effIdx = i; });
       const groups = shownPiles.map((pl, i, arr) => {
         const open = !!v.pending && i === arr.length - 1, e = pl.e;
-        const cancel = !open && pl.nopes.length % 2 === 1; // odd: the Đéo! pile goes on top; even: it tucks under the play (they cancelled each other)
+        const cancel = !open && pl.nopes.length % 2 === 1; // odd: the Not Today pile goes on top; even: it tucks under the play (they cancelled each other)
         const under = !open && pl.nopes.length && !cancel, effect = !open && !cancel && i === effIdx;
         return '<div class="pt-g' + (fresh.indexOf(e.seq) >= 0 ? ' slap' : '') + (cancel ? ' cancel' : '') + (open && pl.nopes.length ? ' aimed' : '') + (under ? ' under' : '') + (effect ? ' effect' : '') + (e.seq === newest ? ' breathe' : '') + '">' +
           '<div class="pt-gc">' + pl.cards.map((t, k) => C.card(t, { noDesc: true, cls: 'pt-card', style: '--i:' + k + ';--k:' + pl.cards.length })).join('') +
@@ -2099,8 +1876,6 @@
       if (modOf(v)) {
         const seatP = (play ? v.players.map(p => p.name) : v.claims).filter(n => n !== v.me);
         return '<h4>🛠 Cheats <small>demo room only</small></h4><div class="cheats">' +
-          (play && gameOf(v) === 'poker' ? '<div class="ch-row"><span>Deal me</span>' + [['AA', 'A♠ A♥'], ['KK', 'K♠ K♦'], ['AKs', 'A♥ K♥'], ['72', '7♣ 2♦']].map(x => '<button class="btn sm ghost" data-act="cheat" data-k="pkhand" data-arg="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>' +
-            '<div class="ch-row"><button class="btn sm ghost" data-act="cheat" data-k="pkchips">+1.000 chips</button><button class="btn sm ghost" data-act="cheat" data-k="pkpeek">See everyone’s cards</button></div>' : '') +
           (play ? '' : '<div class="ch-row"><span>Seats</span><button class="btn sm ghost" data-act="cheat" data-k="addbot"' + (v.claims.length >= (v.seatCap || 8) ? ' disabled' : '') + '>+ bot</button><button class="btn sm ghost" data-act="cheat" data-k="rmbot">− bot</button><small>' + v.claims.length + ' / ' + (v.seatCap || 8) + '</small></div>') +
           '<div class="ch-row"><span>Bots</span>' + ['fast', 'normal', 'slow'].map(k => '<button class="btn sm' + (d.speed === k ? '' : ' ghost') + '" data-act="cheat" data-k="speed" data-arg="' + k + '">' + k + '</button>').join('') +
           '<button class="btn sm' + (d.paused ? '' : ' ghost') + '" data-act="cheat" data-k="pause">' + (d.paused ? '▶ resume' : '⏸ pause') + '</button></div>' +
@@ -2147,7 +1922,7 @@
           fitGrid(grouped(v.hand, 'junk')), false, tm);
       }
       if (v.phase === 'play' && pr && pr.kind === 'favor' && pr.from === me) {
-        return wrapModal('🧧 ' + esc(pr.to) + ' played ' + L.favor + ' on you', '<p>Choose a card to give.</p>' +
+        return wrapModal('🤏 ' + esc(pr.to) + ' played ' + L.favor + ' on you', '<p>Choose a card to give.</p>' +
           fitGrid(grouped(v.hand, 'give')), false, tm);
       }
       if (v.phase === 'play' && pr && pr.kind === 'dig' && pr.player === me && v.digCards) {
@@ -2158,7 +1933,7 @@
         const n = v.deckCount;
         const opts = [['0', 'Top — next draw!'], ['1', '2nd from top'], ['2', '3rd from top'], ['-1', 'Bottom'], ['random', '🎲 Random']]
           .filter(o => o[0] === '-1' || o[0] === 'random' || +o[0] <= n);
-        return wrapModal('💦 Phew! You doused the ' + L.bomb, C.card('defuse', { cls: 'modal-card' }) +
+        return wrapModal('🍾 Phew! You corked the ' + L.bomb, C.card('defuse', { cls: 'modal-card' }) +
           '<p>Hide it back in the deck (' + n + ' cards).</p><div class="opt-list">' +
           opts.map(o => '<button class="btn" data-act="defuse" data-pos="' + o[0] + '">' + o[1] + '</button>').join('') + '</div>', false, tm);
       }
@@ -2166,8 +1941,8 @@
         const n = v.deckCount;
         const opts = [['0', 'Top — next player draws it!'], ['1', '2nd from top'], ['2', '3rd from top'], ['3', '4th from top'], ['4', '5th from top'], ['-1', 'Bottom'], ['random', '🎲 Random']]
           .filter(o => o[0] === '-1' || o[0] === 'random' || +o[0] <= n);
-        return wrapModal('🎆 You drew the PHÁO CỤ!', C.card('mega', { cls: 'modal-card' }) +
-          '<p>It goes back <b>face-up</b>. Whoever draws it is out.</p><div class="opt-list">' +
+        return wrapModal('🌋 You drew the ' + L.mega + '!', C.card('mega', { cls: 'modal-card' }) +
+          '<p>It goes back <b>face-up</b>. Whoever draws it turns into a frog.</p><div class="opt-list">' +
           opts.map(o => '<button class="btn" data-act="defuse" data-pos="' + o[0] + '">' + o[1] + '</button>').join('') + '</div>', false, tm);
       }
       if (v.phase === 'play' && pr && pr.kind === 'alter' && pr.player === me && v.alterCards) {
@@ -2182,9 +1957,9 @@
       }
       if (!ui) return '';
       if (ui.kind === 'zoom') return zoomHTML();
-      if (ui.kind === 'glixi') {
-        return wrapModal('🧧 ' + L.ghostGift, '<p>Send a random food card from the discard pile.</p><div class="opt-list">' +
-          v.players.filter(p => p.alive).map(p => '<button class="btn target" data-act="glixi" data-name="' + esc(p.name) + '">' + av(p.name, 'md') + '<span class="tg-name">' + esc(p.name) + '</span>' + miniStack(p.count) + '</button>').join('') + '</div>', true);
+      if (ui.kind === 'ggift') {
+        return wrapModal('🎁 ' + L.ghostGift, '<p>Send a random ingredient from the discard pile.</p><div class="opt-list">' +
+          v.players.filter(p => p.alive).map(p => '<button class="btn target" data-act="ggift" data-name="' + esc(p.name) + '">' + av(p.name, 'md') + '<span class="tg-name">' + esc(p.name) + '</span>' + miniStack(p.count) + '</button>').join('') + '</div>', true);
       }
       if (ui.kind === 'room') return roomMenuHTML();
       if (ui.kind === 'peek') {
@@ -2237,75 +2012,6 @@
     });
   }
 
-  /* =====================================================================
-     PROFILE (remembered on this device)
-     ===================================================================== */
-  function profilePage() {
-    document.body.className = 'landing';
-    const imp = params.get('import');
-    if (imp && /^[a-z0-9]{12,40}$/.test(imp)) { // moving a profile to this device
-      const p = profile();
-      if (p.key !== imp && confirm('Use this profile on this device? (This device’s current profile will be replaced.)')) { saveProfile({ key: imp }); }
-      history.replaceState(null, '', baseUrl() + '?me');
-    }
-    const p = profile();
-    let data = null, board = null, err = '';
-    function draw() {
-      const t = data && data.totals, prof = data && data.profile;
-      const name = (prof && prof.name) || p.name || '';
-      let h = '<div class="land prof"><p><a href="' + baseUrl() + '" class="btn ghost sm">← ' + ED.brand + '</a></p>' +
-        '<div class="prof-head">' + av(name || '?', 'xxl') + '<div><h1>' + (name ? esc(name) : 'No profile yet') + '</h1>' +
-        '<form id="renf"><input id="ren" maxlength="14" value="' + esc(name) + '" placeholder="Your name"><button class="btn sm">Save name</button></form></div></div>';
-      if (err) h += '<p class="hint">⚠️ ' + esc(err) + '</p>';
-      if (!data && !err) h += '<p>Loading…</p>';
-      if (t) {
-        const stat = (n, l) => '<div class="st"><b>' + n + '</b><span>' + l + '</span></div>', A = t.all || {};
-        h += '<div class="stats">' + stat(t.games, 'games') + stat(t.wins, 'wins') + stat(t.games ? Math.round(100 * t.wins / t.games) + '%' : '–', 'win rate') +
-          stat(t.bestStreak, 'best streak') + stat(A.nights || 0, 'nights') + stat(A.kinds || 0, 'games tried') + '</div>';
-        // trophies: three levels each (đồng, bạc, vàng), grouped club first, then one section per game
-        const tr = data.trophies || [], LV = ED.id === 'vn' ? ['Đồng', 'Bạc', 'Vàng'] : ['Bronze', 'Silver', 'Gold'], gotN = tr.reduce((n, x) => n + x.level, 0);
-        const SCOPES = [['club', ED.id === 'vn' ? '🫧 Câu lạc bộ' : '🫧 Overall'], ['brew', '🧨 ' + L.game], ['tala', '🀄 Tá Lả'], ['sam', '🎴 Sâm Lốc'], ['tienlen', '🂡 Tiến Lên'], ['uno', '🌈 Unô'], ['masoi', '🐺 Ma Sói'], ['poker', '🃏 Poker']];
-        h += '<h2 class="sec">' + icon('medal') + ' Trophies <small>' + gotN + ' / ' + tr.length * 3 + '</small></h2>';
-        SCOPES.forEach(([sc, title]) => {
-          const list = tr.filter(x => x.scope === sc); if (!list.length) return;
-          h += '<h3 class="tr-scope">' + title + '</h3><div class="tr-grid">' + list.map(x => {
-            const pct = x.next ? Math.round(100 * (x.value - x.prev) / Math.max(1, x.next - x.prev)) : 100;
-            return '<div class="tr lv' + x.level + '"><span class="tr-ic">' + x.icon + '<i class="tr-medal">' + (x.level ? LV[x.level - 1] : '') + '</i></span>' +
-              '<b>' + esc(x.name) + '</b><small>' + (x.next ? x.value + ' / ' + x.next + ' ' + esc(x.what) : x.value + ' ' + esc(x.what) + ' · max') + '</small>' +
-              '<span class="tr-bar"><i style="width:' + Math.max(0, Math.min(100, pct)) + '%"></i></span>' +
-              '<span class="tr-pips">' + x.lv.map((n, i) => '<i class="' + (i < x.level ? 'on' : '') + '">' + n + '</i>').join('') + '</span></div>';
-          }).join('') + '</div>';
-        });
-        h += '<h2 class="sec">🕘 Recent games</h2>' + (data.history.length ? '<ol class="hist">' + data.history.map(g =>
-          '<li>' + ({ brew: '🧨', poker: '🃏', tala: '🀄', sam: '🎴', tienlen: '🂡', uno: '🌈', masoi: '🐺' }[g.game] || '🧨') + ' ' + (g.place === 1 ? '' + icon('trophy') + ' Won' : ordinalOf(g.place) + ' of ' + g.n) + ' <small>' + new Date(g.at).toLocaleDateString() + ' · room ' + esc(g.room) + (g.place !== 1 && g.winner ? ' · ' + esc(g.winner) + ' won' : '') + '</small></li>').join('') + '</ol>'
-          : '<p class="hint">No games yet. Play one with this phone and it shows up here.</p>');
-      }
-      if (board && board.players.length) {
-        h += '<h2 class="sec">' + icon('crown') + ' Club leaderboard</h2><ol class="board">' + board.players.map(r => '<li>' + av(r.name, 'sm') + ' <b>' + esc(r.name) + '</b> <span>' + r.wins + ' wins · ' + r.games + ' games · ' + icon('medal') + r.badges + '</span></li>').join('') + '</ol>';
-      }
-      const move = baseUrl() + '?me&import=' + p.key;
-      h += '<h2 class="sec">' + icon('join') + ' Use this profile on another device</h2><p class="hint">Your profile is remembered on this device. Open this link on your other phone or laptop to carry it over — keep it to yourself, it’s like a key.</p>' +
-        '<div class="share-box"><div id="pqr" class="pqr"></div><div class="share-txt"><button class="btn sm" id="copyk">🔗 Copy my link</button></div></div>' +
-        '</div>';
-      $app.innerHTML = h;
-      const q = document.getElementById('pqr');
-      if (q && window.QRCode) new QRCode(q, { text: move, width: 120, height: 120, colorDark: '#2b0a0f', colorLight: '#fff8e7' });
-      document.getElementById('copyk').onclick = () => { if (navigator.clipboard) navigator.clipboard.writeText(move).then(() => toast('🔗 Link copied — open it on your other device')); else toast(esc(move)); };
-      document.getElementById('renf').onsubmit = e => {
-        e.preventDefault();
-        const n = E.cleanName(document.getElementById('ren').value);
-        if (!n) return;
-        p.name = n; saveProfile(p);
-        api('/api/rename', { key: p.key, name: n }).catch(() => {});
-        if (data && data.profile) data.profile.name = n;
-        toast('✅ Saved — you’ll join rooms as ' + esc(n)); draw();
-      };
-    }
-    const ordinalOf = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th');
-    draw();
-    api('/api/me', { key: p.key, name: p.name || '' }).then(d => { data = d; if (d.profile && !p.name) { p.name = d.profile.name; saveProfile(p); } draw(); }).catch(() => { err = 'Could not reach the club server'; draw(); });
-    api('/api/club').then(b => { board = b; draw(); }).catch(() => {});
-  }
 
   /* ---------------- boot ---------------- */
   // A phone that opens the TV page (e.g. a link copied from the laptop's address bar) would host its own empty room.
@@ -2323,7 +2029,6 @@
     };
   } else if (params.has('host')) startHost();
   else if (params.get('room')) startPlayer(params.get('room').toUpperCase().slice(0, 4));
-  else if (params.has('me')) profilePage();
   else if (params.has('tutorial')) { landing(); Tutorial.open({ mega: true, bua: true }, () => { history.replaceState(null, '', baseUrl()); }); }
   else landing();
 })();

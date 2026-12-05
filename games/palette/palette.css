@@ -442,3 +442,11 @@ svg.bm-pimg { overflow: visible; }
 /* ---------- Nam Int pass 3 ---------- */
 /* a pawn on the row under the answer reaches up into it: its hat draws above the answer plate */
 .bm-pawn.bm-below { z-index: 8; }
+
+/* TV end: the panels end above the shared "Back to room" bar; at 10 rounds the board shrinks and the round list gives way */
+.bm-tv.over { padding-bottom: 11vh; }
+.bm-end.tv .bm-er { max-height: 100%; min-height: 0; }
+.bm-end.tv .bm-er > * { flex: none; }
+.bm-end.tv .bm-emini { width: 78%; align-self: center; }
+.bm-end.tv .bm-ehist { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.bm-end.tv .bm-ehist ol { min-height: 0; overflow: hidden; }

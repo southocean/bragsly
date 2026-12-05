@@ -7,9 +7,9 @@ Word-impostor social deduction at a **Venetian masquerade ball**. Ported from th
 - Most players are **Guests** and get the same word (*Croissant*). The **Odd One Out** (1 for 4–6 players, 2 for 7+, or set by the host) gets a close but different word (*Pain au chocolat*). Either word of a pair can be the Guests'. Nobody is told which role they have.
 - Optional **Blank Mask** (6+ players): gets no word at all and bluffs.
 - **Describe:** in turn order (the starting speaker moves one along each round), each player says one short sentence about their word. The speaker taps Done. No clock by default; the host can set 30 s or 60 s.
-- **Vote:** after everyone has spoken, everyone votes on their phone (one tap on a face votes; tap another to change). Whoever gets the most votes is **unmasked**: their role is shown, never their word. Tie: a revote between the tied; a second tie: nobody is unmasked. No clock by default (45 s / 90 s optional). The reveal shows who voted for whom on every phone (each pick with its voters' faces); a revote keeps the first-round tally on show.
+- **Vote:** after everyone has spoken, everyone votes on their phone (one tap on a face votes; tap another to change). Whoever gets the most votes is **unmasked**: their role is shown, never their word. Tie: a revote between the tied; a second tie: nobody is unmasked. No clock by default (45 s / 90 s optional). The reveal shows who voted for whom on every phone (one row per pick, voters by name: initials repeat, Marco/Mateo); a revote keeps the first-round tally on show.
 - **Last guess:** an unmasked Odd One Out may guess the Guests' word (option "If caught": Last guess / Out at once); right = their side wins at once. An unmasked Blank Mask may always guess; right = wins alone. The guess is always on a 30 s clock (`GUESS_MS`), so the room never waits on one typist. Matching ignores case, accents, punctuation and a leading "the/a/an".
-- **Winning:** the Guests win when every Odd One Out and the Blank Mask are unmasked. The Odd One(s) Out (with the Blank Mask) win once only one Guest is left. At the end every word and role is shown, with a round-by-round timeline (who was unmasked, as what, by how many votes, their last guess), the decisive moment by name, and a crown on the winners.
+- **Winning:** the Guests win when every Odd One Out and the Blank Mask are unmasked. The Odd One(s) Out (with the Blank Mask) win once only one Guest is left. At the end every word and role is shown, with a round-by-round timeline (who was unmasked, as what, by how many votes, their last guess), the decisive moment by name, and a crown on the winners. In a long game a run of rounds where Guests were unmasked folds into one line ("R1–8 · 8 Guests unmasked: …"); at 9+ players the phone's list goes to 3 columns.
 - **The beat (`BEAT_MS` = 900 ms):** a phase's last move (the last Seen it, the last Done, the last vote) shows on screen before the next phase starts. The engine sets `t.hold` ('round' / 'vote' / 'tally') and a deadline; `tick` runs the held step. No moves are taken while it holds; phones say "Everyone has spoken" / "The votes are in…".
 - **Topic:** the host picks a pack; everyone sees it, so the Odd One Out bluffs inside it. "Mixed (secret)" hides the topic until the end. Pairs never repeat in a session.
 
@@ -37,9 +37,10 @@ Food 16 · Drinks 14 · Places 16 · Animals 16 · Jobs 15 · Sport 15 · Films 
 
 ## Tests
 - `node test/oddone-sim.js`: deal, turns, votes and revotes, last guesses, win rules, 40 bot games, English guess matching, pack sanity.
-- Shots: `ONLY='^oo' node test/shots.mjs <outdir> http://localhost:5195` (rows in `test/rows/oddone.mjs`, scenes in `test/scenes/oddone.js`; the table is Sofia (you), Marco, Erik, Amara, Lukas, Chloé, Mateo; `&n=12` adds Ingrid, Tomás, Yara, Oskar, Priya). The scenes skip the beat (`flush`); `spvotedall` keeps it (the 7/7 moment).
+- Shots: `ONLY='^oo' node test/shots.mjs <outdir> http://localhost:5195` (rows in `test/rows/oddone.mjs`, scenes in `test/scenes/oddone.js`; the table is Sofia (you), Marco, Erik, Amara, Lukas, Chloé, Mateo; `&n=12` adds Ingrid, Tomás, Yara, Oskar, Priya). The scenes skip the beat (`flush`); `spvotedall` keeps it (the 7/7 moment). `spend12` (with `&n=12`) is a long 12-player game ending in the masks' win.
 
 ## Open
 - Sounds still use the shell's generic set.
 - The engine still writes English log lines directly, not string keys (CLAUDE.md wants string tables); worth doing when the string-table layer exists.
-- Word pairs (pass 1): no kind-of pairs (one word a kind of the other), UK spelling (Draughts, Postal worker).
+- Word pairs (passes 1–2): no kind-of pairs and no near-identical ones (Kebab/Falafel, Fog/Frost), UK spelling (Draughts, Postal worker).
+- TV vote arrows: each control point is pushed out until the curve's middle clears the centre plate (`bow()` in ui.js).

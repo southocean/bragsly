@@ -358,3 +358,42 @@ body.pk-on.myturn .pk-ph.sp .pk-act { padding-left: 22px; padding-right: 22px; p
 .pk-ph.sp .sp-pair small { font-size: .68em; } .pk-ph.sp .sp-endsub { font-size: .92em; line-height: 1.25; }
 .pk-ph.sp .sp-final li { padding: 4px 8px; } .pk-ph.sp .sp-final li .av { width: 28px; height: 28px; }
 .pk-ph.sp.over > .sp-end { padding: 6px 4px 2px; } .pk-ph.sp .sp-end, .pk-ph.sp .sp-endl { gap: 7px; }
+
+/* ---------- pass 2 (2026-12-05) ---------- */
+/* the vote story: one row per pick, voters by name */
+.sp-story { flex-direction: column; align-items: stretch; gap: 4px; max-width: 420px; }
+.sp-sv { display: flex; align-items: center; border-radius: 12px; padding: 4px 10px 4px 4px; text-align: left; }
+.sp-sv > b { flex: none; } .sp-sv > i { flex: none; }
+.sp-voters { display: block; flex: 1 1 auto; min-width: 0; color: rgba(233, 226, 207, .85); font-weight: 600; line-height: 1.25; }
+/* the pin sits inside the tile */
+.sp-pin { top: 4px; left: auto; right: 6px; transform: none; font-size: 1em; }
+/* the faces grow into the room there is (they already shrink for 650) */
+.pk-ph.sp.st-desc .sp-body, .pk-ph.sp.st-vote .sp-body { flex: 1 1 auto; }
+.sp-seatp { padding: clamp(7px, 8dvh - 45px, 16px) 8px; }
+.sp-seatp .sp-avw .av { width: clamp(34px, 20dvh - 96px, 56px); height: clamp(34px, 20dvh - 96px, 56px); font-size: clamp(15px, 6dvh - 24px, 22px); }
+.sp-table.n10 .sp-seatp, .sp-table.n11 .sp-seatp, .sp-table.n12 .sp-seatp { padding-top: clamp(7px, 6dvh - 32px, 14px); padding-bottom: clamp(7px, 6dvh - 32px, 14px); }
+.sp-table.n10 .sp-avw .av, .sp-table.n11 .sp-avw .av, .sp-table.n12 .sp-avw .av { width: clamp(34px, 12dvh - 44px, 48px); height: clamp(34px, 12dvh - 44px, 48px); }
+.sp-vote { padding: clamp(8px, 8dvh - 44px, 16px) 4px clamp(6px, 6dvh - 33px, 12px); }
+.sp-vote .av { width: clamp(40px, 24dvh - 116px, 64px); height: clamp(40px, 24dvh - 116px, 64px); font-size: clamp(17px, 7dvh - 28px, 26px); }
+.sp-vgrid.n9 .sp-vote .av, .sp-vgrid.n10 .sp-vote .av, .sp-vgrid.n11 .sp-vote .av, .sp-vgrid.n12 .sp-vote .av { width: clamp(40px, 12dvh - 38px, 52px); height: clamp(40px, 12dvh - 38px, 52px); }
+.sp-vgrid.n9 .sp-vote, .sp-vgrid.n10 .sp-vote, .sp-vgrid.n11 .sp-vote, .sp-vgrid.n12 .sp-vote { padding-top: 8px; padding-bottom: 6px; }
+/* the end with one round: the art and verdict take the room */
+.sp-tl li.run b { font-weight: 800; }
+/* a big game (9+): three columns on the phone, a smaller list on the TV */
+.pk-ph.sp .sp-final.big { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+.pk-ph.sp .sp-final.big li { padding: 3px 5px; column-gap: 5px; } .pk-ph.sp .sp-final.big li .av { width: 24px; height: 24px; font-size: 11px; }
+.pk-ph.sp .sp-final.big li b { font-size: .8em; } .pk-ph.sp .sp-final.big .sp-fr .sp-tag { font-size: .72em; padding: 0 4px; }
+.sp-tv.over .sp-final.big { display: grid; grid-template-columns: 1fr 1fr; gap: .8vh 1vw; }
+.sp-tv.over .sp-final.big li { font-size: 2.2vh; padding: .6vh 1vh; gap: 1vh; } .sp-tv.over .sp-final.big li .av { width: 3.8vh; height: 3.8vh; font-size: 1.7vh; }
+.sp-tv.over .sp-final.big .sp-fr { display: flex; flex-direction: column; align-items: flex-end; gap: .3vh; grid-column: 3 / -1; } .sp-tv.over .sp-final.big li { grid-template-columns: auto minmax(0, 1fr) auto; }
+.sp-tv.over .sp-final.big li em { font-size: 1.8vh; }
+.pk-ph.sp .sp-endart :is(img, .oo-ph) { width: clamp(64px, 50dvh - 280px, 120px); } .pk-ph.sp.over:has(.sp-final.big) .sp-endart :is(img, .oo-ph) { width: 56px; }
+.pk-ph.sp.over > .sp-end { justify-content: space-evenly; }
+/* the table on a taller phone: tiles stand up (face on top), so names never get cut; the grid grows into the room */
+.sp-seatp { padding: 7px 8px; } .sp-seatp .sp-avw .av { width: 34px; height: 34px; font-size: 15px; }
+@media (min-height: 720px) {
+  .sp-seatp { flex-direction: column; justify-content: center; gap: 4px; padding: 12px 6px 10px; }
+  .sp-seatp .sp-nm { align-items: center; width: 100%; } .sp-seatp .sp-nm > b { text-align: center; }
+  .sp-seatp .sp-avw .av { width: 50px; height: 50px; font-size: 21px; }
+  .sp-table.n10 .sp-seatp, .sp-table.n11 .sp-seatp, .sp-table.n12 .sp-seatp { padding: 8px 6px; } .sp-table.n10 .sp-avw .av, .sp-table.n11 .sp-avw .av, .sp-table.n12 .sp-avw .av { width: 42px; height: 42px; font-size: 18px; }
+}

@@ -115,7 +115,8 @@
   function story(board, v) {
     const keys = Object.keys(board || {}).filter(t => board[t].length).sort((a, b) => board[b].length - board[a].length);
     if (!keys.length) return '';
-    return '<div class="sp-story">' + keys.map(t => '<span class="sp-sv">' + K().av(t, 'xs') + '<b>' + you(v, t) + '</b><em>' + board[t].length + '</em><i>←</i><span class="sp-voters">' + board[t].map(a => K().av(a, 'xs')).join('') + '</span></span>').join('') + '</div>';
+    // names, not initials: Marco and Mateo would both be an orange M
+    return '<div class="sp-story">' + keys.map(t => '<div class="sp-sv">' + K().av(t, 'xs') + '<b>' + you(v, t) + '</b><em>' + board[t].length + '</em><i>←</i><span class="sp-voters">' + board[t].map(a => you(v, a)).join(', ') + '</span></div>').join('') + '</div>';
   }
   function voteGrid(v) {
     const can = v.meAlive && !v.hold, list = v.players.filter(p => p.alive && p.name !== v.me);
@@ -158,7 +159,7 @@
       if (v.hold) return turn('', say('🗳️ The votes are in…'));
       const lab = 'Time’s up: votes counted', cnt = ' <small>' + v.nVoted + '/' + v.nVoters + '</small>';
       if (!v.meAlive) return turn(lab, say('Everyone is voting' + cnt));
-      if (v.myVote !== undefined) return turn(lab, say('✓ You voted ' + (v.myVote ? 'for <b>' + esc(v.myVote) + '</b>' : 'for nobody') + ' · tap another face to change'));
+      if (v.myVote !== undefined) return turn(lab, say(v.myVote ? '✓ Voted · tap another face to change' : '✓ You voted for nobody'));
       return turn(lab, say('Tap a face to vote' + cnt));
     }
     if (v.stage === 'guess') {
@@ -209,10 +210,10 @@
     const st = v.stage, A = K();
     const clock = label => v.ms != null ? A.tbar((v.receivedAt || Date.now()) + v.ms, v.total, label) : '';
     let mid = '';
-    if (st === 'see') mid = '<div class="sp-tmid"><div class="sp-tenv">' + art('back') + '</div><h2>Everyone reads their secret word</h2><p>' + oddName(v.nSpy) + (v.blank ? ' and 1 Blank Mask' : '') + ' hiding among the guests…</p>' + clock('Time’s up: describing starts') + '</div>';
+    if (st === 'see') mid = '<div class="sp-tmid"><div class="sp-tenv">' + art('back') + '</div><h2>' + (v.hold ? 'Everyone has read their word' : 'Everyone reads their secret word') + '</h2><p>' + oddName(v.nSpy) + (v.blank ? ' and 1 Blank Mask' : '') + ' hiding among the guests…</p>' + clock('Time’s up: describing starts') + '</div>';
     else if (st === 'desc' && !v.speaker) mid = '<div class="sp-tmid"><h2>Everyone has spoken</h2><p>The vote opens…</p></div>';
     else if (st === 'desc') mid = '<div class="sp-tmid"><div class="sp-tnow"><span class="sp-avw">' + K().av(v.speaker, 'xl') + '<i class="sp-mic big">' + MIC + '</i></span></div><h2>' + esc(v.speaker) + ' is describing</h2><p>One short sentence about their word</p>' + clock('Turn ' + (v.turn + 1) + '/' + v.order.length) + '</div>';
-    else if (st === 'vote') mid = '<div class="sp-tmid"><h2>' + (v.hold ? 'The votes are in!' : v.revote ? 'Tie! Revote' : 'Vote!') + '</h2><p>' + (v.revote ? 'Only between ' + v.revote.map(esc).join(' and ') : 'Who is the Odd One Out?') + '</p><p class="sp-tvc">' + v.nVoted + ' / ' + v.nVoters + ' voted</p>' + clock('Time’s up: votes counted') + '</div>';
+    else if (st === 'vote') mid = '<div class="sp-tmid"><h2>' + (v.hold ? 'The votes are in!' : v.revote ? 'Tie! Revote' : 'Vote!') + '</h2>' + (v.hold ? '' : '<p>' + (v.revote ? 'Only between ' + v.revote.map(esc).join(' and ') : 'Who is the Odd One Out?') + '</p>') + '<p class="sp-tvc">' + v.nVoted + ' / ' + v.nVoters + ' voted</p>' + clock('Time’s up: votes counted') + '</div>';
     else mid = '<div class="sp-tmid">' + outHTML(v, true) + clock(st === 'guess' ? 'Guessing the word' : 'Next round') + '</div>';
     return '<main class="sp-tv st-' + st + '">' + bg() + '<div class="sp-thead"><span>' + (st === 'see' ? 'Reading the words' : 'Round <b>' + v.round + '</b>') + '</span>' + (v.theme ? '<span class="sp-ttheme">' + packIcon(v.pack) + ' ' + esc(v.theme) + '</span>' : '') + '</div>' + ring(v) + mid + '</main>';
   }
@@ -235,6 +236,18 @@
         (!p.alive ? '<small class="sp-tag ' + p.role + '">' + v.roleNames[p.role] + '</small>' : '') + '</div>';
     }).join('') + '</div>';
   }
+  // the control point of a vote arrow: bowed out (away from the centre plate) far enough that the curve's middle clears the plate
+  // (the plate is ~84x56 units of the 184x100 box, centred on 92,50); a quadratic's middle sits halfway to its control point
+  function bow(x1, y1, x2, y2, nx, ny) {
+    const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, HW = 45, HH = 31;
+    const exit = (dx, dy) => { const tx = dx > 0 ? (92 + HW - mx) / dx : dx < 0 ? (92 - HW - mx) / dx : 1e9, ty = dy > 0 ? (50 + HH - my) / dy : dy < 0 ? (50 - HH - my) / dy : 1e9; return Math.max(0, Math.min(tx, ty)); };
+    const inside = Math.abs(mx - 92) < HW && Math.abs(my - 50) < HH, dl = Math.hypot(mx - 92, my - 50);
+    const cands = [[nx, ny], [-nx, -ny]].concat(dl > 1 ? [[(mx - 92) / dl, (my - 50) / dl]] : []);
+    let best = null; cands.forEach(d => { const s = inside ? exit(d[0], d[1]) : 0; if (!best || s < best.s) best = { s, d }; });
+    const out = dl > 1 ? [(mx - 92) / dl, (my - 50) / dl] : best.d, k = inside ? Math.min(90, best.s * 2 + 6) : 6;
+    const d = inside ? best.d : out;
+    return { cx: mx + d[0] * k, cy: my + d[1] * k };
+  }
   // one tapered gold arrow per vote, drawn in a 184x100 box = the ring's shape on a 16:9 screen
   function arrows(v, o, ago) {
     const idx = nm => v.players.findIndex(p => p.name === nm), n = v.players.length, X = x => x * 1.84, list = [];
@@ -242,7 +255,7 @@
     return '<svg class="sp-vlines" viewBox="0 0 184 100" preserveAspectRatio="none">' + list.map(([a, t], k) => {
       const p = seatXY(idx(a), n), q = seatXY(idx(t), n), x1 = X(p.x), y1 = p.y, x2 = X(q.x), y2 = q.y;
       const L0 = Math.hypot(x2 - x1, y2 - y1) || 1, nx = -(y2 - y1) / L0, ny = (x2 - x1) / L0;
-      const cx = (x1 + x2) / 2 - (92 - (x1 + x2) / 2) * 0.35 + nx * 4, cy = (y1 + y2) / 2 - (50 - (y1 + y2) / 2) * 0.35 + ny * 4; // bowed outward, round the centre plate
+      const { cx, cy } = bow(x1, y1, x2, y2, nx, ny);
       const ux = (x2 - x1) / L0, uy = (y2 - y1) / L0, sx = x1 + ux * 6, sy = y1 + uy * 6;
       const tl = Math.hypot(x2 - cx, y2 - cy) || 1, ex = x2 - (x2 - cx) / tl * 10, ey = y2 - (y2 - cy) / tl * 10;
       const pt = u => ({ x: (1 - u) * (1 - u) * sx + 2 * (1 - u) * u * cx + u * u * ex, y: (1 - u) * (1 - u) * sy + 2 * (1 - u) * u * cy + u * u * ey });
@@ -266,10 +279,14 @@
     const line = e => {
       if (!e.name) return '<li class="none"><i>R' + e.round + '</i><span>' + (e.why === 'tie' ? 'Two ties: nobody unmasked' : 'No votes: nobody unmasked') + '</span></li>';
       const g = e.guess, guess = !g ? '' : g.text == null ? ' · no guess' : ' · ' + (g.ok ? '<b class="ok">✓</b>' : '<b class="no">✗</b>') + ' <q>' + esc(g.text) + '</q>';
-      return '<li class="' + e.role + '"><i>R' + e.round + '</i>' + K().av(e.name, 'xs') + '<span><b>' + you(v, e.name) + '</b> <span class="sp-tag ' + e.role + '">' + v.roleNames[e.role] + '</span> ' + e.votes + '/' + e.total + (tv ? ' votes' : '') + guess + '</span></li>';
+      return '<li class="' + e.role + '"><i>R' + e.round + '</i>' + K().av(e.name, 'xs') + '<span><b>' + you(v, e.name) + '</b> <span class="sp-tag ' + e.role + '">' + v.roleNames[e.role] + '</span> ' + (tv ? e.votes + '/' + e.total : e.votes) + ' vote' + (e.votes === 1 && !tv ? '' : 's') + guess + '</span></li>';
     };
+    // a long game: a run of 2+ rounds where Guests were unmasked folds into one line ("R2–R6 · 5 Guests unmasked: …")
+    const rows = []; h.forEach(e => { const r = rows[rows.length - 1], civ = e.name && e.role === 'civ';
+      if (civ && r && r.run) r.run.push(e); else rows.push(civ ? { run: [e] } : { e }); });
+    const runLine = run => run.length === 1 ? line(run[0]) : '<li class="civ run"><i>R' + run[0].round + '–' + run[run.length - 1].round + '</i><span>' + run.length + ' Guests unmasked: ' + run.map(e => '<b>' + you(v, e.name) + '</b>').join(', ') + '</span></li>';
     const last = tv && v.winner === 'oddone' && v.why !== 'guess' && v.why !== 'host' ? '<li class="fin"><i>🎭</i><span>Only one Guest left: the masks win</span></li>' : '';
-    return '<ol class="sp-tl' + (tv ? ' tv' : '') + '">' + h.map(line).join('') + last + '</ol>';
+    return '<ol class="sp-tl' + (tv ? ' tv' : '') + '">' + rows.map(r => r.run ? runLine(r.run) : line(r.e)).join('') + last + '</ol>';
   }
   function endHTML(v, tv) {
     const w = v.winner, art0 = w === 'civ' ? 'caught' : w === 'oddone' ? 'escape' : 'blank', many = v.nSpy > 1;
@@ -279,10 +296,11 @@
     const sub = v.why === 'host' ? 'The host ended the game early'
       : v.why === 'guess' && last && last.guess ? you(v, last.name) + ' guessed <q>' + esc(last.guess.text) + '</q>!'
       : w === 'civ' ? (last && last.name ? you(v, last.name) + ', the last mask, fell in round ' + last.round : many ? 'Every Odd One Out was unmasked' : 'The Odd One Out was unmasked')
-      : w === 'oddone' ? 'Fooled everyone: only one Guest was left' : '';
+      : w === 'oddone' ? 'Fooled everyone: only one Guest was left'
+      : w === 'blank' ? (v.players.filter(p => p.role === 'blank').map(p => you(v, p.name))[0] || 'The Blank Mask') + ' bluffed to the end: only one Guest was left' : '';
     const mine = v.winners.indexOf(v.me) >= 0;
     const order = v.players.slice().sort((a, b) => (b.place === 1) - (a.place === 1) || ({ oddone: 0, blank: 1, civ: 2 }[a.role] - { oddone: 0, blank: 1, civ: 2 }[b.role]));
-    const list = '<ul class="sp-final">' + order.map((p, i) => { const win = v.winners.indexOf(p.name) >= 0;
+    const list = '<ul class="sp-final' + (v.players.length >= 9 ? ' big' : '') + '">' + order.map((p, i) => { const win = v.winners.indexOf(p.name) >= 0;
       return '<li class="' + p.role + (p.name === v.me ? ' me' : '') + (win ? ' win' : '') + (!p.alive ? ' out' : '') + '" style="--i:' + i + '">' + '<span class="sp-avw">' + K().av(p.name, 'sm') + (win ? '<i class="sp-crown">👑</i>' : '') + '</span><b>' + you(v, p.name) + '</b><span class="sp-fr"><span class="sp-tag ' + p.role + '">' + v.roleNames[p.role] + '</span><em>' + (p.word ? esc(p.word) : 'no word') + '</em></span></li>'; }).join('') + '</ul>';
     return '<div class="sp-end' + (tv ? ' tv' : '') + ' w-' + w + '" style="--ago:-' + born('end' + v.game + (tv ? 't' : '')) + 'ms">' +
       '<div class="sp-endl"><div class="sp-endhead"><div class="sp-endart">' + art(art0) + '</div><div class="sp-endr"><h2 class="sp-stamp">' + title + '</h2><p class="sp-endsub">' + sub + '</p>' +

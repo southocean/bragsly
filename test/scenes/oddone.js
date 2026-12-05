@@ -42,6 +42,8 @@ window.MORE_SCENES.push(rig => {
     spdead: () => { spStart(); spSee(); spSpeakTo('-'); spVoteOut('Sofia'); spNext(); spSpeakTo('Marco'); },
     spendciv: () => { spStart(); spSee(); spSpeakTo('-'); spVoteOut('Erik'); spMiss(); spNext(); spSpeakTo('-'); spVoteOut('Chloé'); spMiss(); spNext(); spSpeakTo('-'); spVoteOut('Lukas'); spMiss(); spNext(); F.lobbyIn = 21000; },
     spendspy: () => { spStart(); spSee(); ['Amara', 'Mateo', 'Marco'].forEach(x => { spSpeakTo('-'); spVoteOut(x); spNext(); }); F.lobbyIn = 21000; },
+    // a long game at 12: Guests unmasked round after round until only one is left (use with &n=12)
+    spend12: () => { spStart(); spSee(); let g = 0; while (S.phase === 'play' && g++ < 12) { const civ = S.players.filter(p => p.alive && S.sp.roles[p.name] === 'civ' && p.name !== 'Sofia'); if (!civ.length) break; spSpeakTo('-'); spVoteOut(civ[0].name); spNext(); } F.lobbyIn = 21000; },
     // recording: a short whole game, one Odd One Out (Erik)
     sprec: () => { spStart({ Sofia: 'civ', Lukas: 'civ', 'Chloé': 'civ' }); S.sp.nSpy = 1; S.sp.blank = 0; S.sp.deadline = Date.now() + 30000; }
   };

@@ -22,6 +22,7 @@ export default [
   ['oo14-end-civ', 'Odd One Out — phone', 'The end: the Guests win', '', 'spendciv', P, '&room=DEMO&cid=c0', ['WAIT:1500']],
   ['oo15-end-odd', 'Odd One Out — phone', 'The end: the Odd Ones Out win (Sofia lost)', '', 'spendspy', P, '&room=DEMO&cid=c0', ['WAIT:1500']],
   ['oo15b-end-oddguess', 'Odd One Out — phone', 'The end: the caught Odd One Out guessed the word', '', 'spendspyguess', P, '&room=DEMO&cid=c0', ['WAIT:1500']],
+  ['oo15c-end-12', 'Odd One Out — phone', 'The end of a long 12-player game', 'Runs of Guests unmasked fold into one line; the list goes to 3 columns.', 'spend12', P, '&room=DEMO&cid=c0&n=12', ['WAIT:1500']],
   ['oo16-rules', 'Odd One Out — phone', 'Rules', '', 'spdesc', P, '&room=DEMO&cid=c0', [`document.querySelector('[data-act=sp-guide]') && document.querySelector('[data-act=sp-guide]').click()`]],
   ['oo16b-rules-end', 'Odd One Out — phone', 'Rules, scrolled to the end', '', 'spdesc', P, '&room=DEMO&cid=c0', [`document.querySelector('[data-act=sp-guide]') && document.querySelector('[data-act=sp-guide]').click()`, `(() => { const m = document.querySelector('.sp-mscroll'); if (m) m.scrollTop = 1e5; })()`]],
   ['oo17-12', 'Odd One Out — phone', '12 players: the vote', '', 'spvote', P, '&room=DEMO&cid=c0&n=12', []],
@@ -35,5 +36,6 @@ export default [
   ['oo24-tv-guess', 'Odd One Out — big screen', 'Big screen: the Blank Mask guesses', '', 'spguessother', T, '&host&code=DEMO', ['WAIT:3000']],
   ['oo25-tv-end', 'Odd One Out — big screen', 'Big screen: the end', '', 'spendciv', T, '&host&code=DEMO', ['WAIT:1500']],
   ['oo25b-tv-end-odd', 'Odd One Out — big screen', 'Big screen: the end, the Odd Ones Out win', '', 'spendspy', T, '&host&code=DEMO', ['WAIT:1500']],
+  ['oo25c-tv-end-12', 'Odd One Out — big screen', 'Big screen: the end of a long 12-player game', '', 'spend12', T, '&host&code=DEMO&n=12', ['WAIT:1500']],
   ['oo26-tv-12', 'Odd One Out — big screen', 'Big screen: 12 players', '', 'spdesc', T, '&host&code=DEMO&n=12', []],
 ];

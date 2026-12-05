@@ -15,7 +15,7 @@
   "durable_objects": {
     "bindings": [{ "name": "ROOMS", "class_name": "Room" }]
   },
-  // Append-only. v2 added the friends' Club; v3 removes it (Bragsly has no club; accounts come with M3).
+  // Append-only: add new tags below, never edit or remove a deployed one.
   "migrations": [
     { "tag": "v1", "new_sqlite_classes": ["Room"] }
   ]

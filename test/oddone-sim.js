@@ -10,7 +10,9 @@ function room(n, o) {
   assert.ifError(Y.start(s));
   return s;
 }
-const act = (s, n, m) => assert.ifError(Y.act(s, n, m, Date.now()));
+// the last Seen it / Done / vote holds for a beat (the phase finishes on screen); act() lets the beat pass at once
+const flush = s => { if (s.sp && s.sp.hold) Y.tick(s, s.sp.deadline); };
+const act = (s, n, m) => { assert.ifError(Y.act(s, n, m, Date.now())); flush(s); };
 const role = (s, r) => Object.keys(s.sp.roles).filter(n => s.sp.roles[n] === r && s.players.find(p => p.name === n && p.alive));
 const seeAll = s => s.players.forEach(p => act(s, p.name, { type: 'seen' }));
 const speakAll = s => { let g = 0; while (s.sp.stage === 'desc' && g++ < 20) act(s, Y.view(s, null).speaker, { type: 'done' }); };
@@ -104,4 +106,18 @@ ok('Next round: all ready (the unmasked too) → next round early');
   const W = require('../games/oddone/words.js'); assert(W.ALL.length >= 150); W.ALL.forEach(p => { assert(p.a && p.b && p.a !== p.b && Y.norm(p.a) && Y.norm(p.a) !== Y.norm(p.b)); });
   assert.deepStrictEqual(Y.OPTS_OK.pack, W.IDS); }
 ok('guesses forgive accents, case and articles; ' + require('../games/oddone/words.js').ALL.length + ' pairs, all distinct');
+// the beat: the last move holds the phase on screen ~0.9 s; no moves or bot moves meanwhile; then it moves on
+{ const s = room(5); s.players.forEach(p => assert.ifError(Y.act(s, p.name, { type: 'seen' }, 1000))); assert.strictEqual(s.sp.stage, 'see'); assert.strictEqual(s.sp.hold, 'round'); assert.deepStrictEqual(Y.needed(s), []);
+  assert.strictEqual(Y.tick(s, 1000 + Y.BEAT_MS - 1), false); Y.tick(s, 1000 + Y.BEAT_MS); assert.strictEqual(s.sp.stage, 'desc');
+  let g = 0; while (s.sp.stage === 'desc' && !s.sp.hold && g++ < 9) assert.ifError(Y.act(s, Y.view(s, null).speaker, { type: 'done' }, 2000)); assert.strictEqual(s.sp.hold, 'vote'); assert(Y.act(s, 'A', { type: 'done' }, 2000)); flush(s); assert.strictEqual(s.sp.stage, 'vote');
+  const al = s.players.map(p => p.name); al.forEach(n => assert.ifError(Y.act(s, n, { type: 'vote', target: n === 'B' ? 'C' : 'B' }, 3000))); assert.strictEqual(s.sp.hold, 'tally'); assert.strictEqual(Y.view(s, 'A').ms, null);
+  Y.act(s, 'A', { type: 'vote', target: 'C' }, 3100); assert.strictEqual(s.sp.votes.A, 'B'); flush(s); assert.strictEqual(s.sp.out.name, 'B'); }
+ok('each phase finishes on screen: a beat after the last Seen it, Done and vote');
+// the end keeps the story: every unmasking in order, with votes and the last guess
+{ const s = room(5); seeAll(s); speakAll(s); voteOut(s, role(s, 'civ')[0]); next(s); speakAll(s); const sp = role(s, 'oddone')[0]; voteOut(s, sp); act(s, sp, { type: 'guess', text: 'nope' }); next(s);
+  const h = Y.view(s, 'A').history; assert.strictEqual(h.length, 2); assert.strictEqual(h[0].role, 'civ'); assert.strictEqual(h[0].votes, 4); assert.strictEqual(h[1].name, sp); assert.deepStrictEqual(h[1].guess, { text: 'nope', ok: false }); }
+ok('the history records each round: who, role, votes, the last guess');
+// the last guess always has a clock (30 s), even with no describe clock
+{ const s = room(6, { blank: 1 }); seeAll(s); speakAll(s); voteOut(s, role(s, 'blank')[0]); assert.strictEqual(s.sp.stage, 'guess'); assert(s.sp.deadline); Y.tick(s, s.sp.deadline); assert.strictEqual(s.sp.stage, 'out'); }
+ok('the last guess runs on a 30 s clock by default');
 console.log('all Odd One Out checks passed');

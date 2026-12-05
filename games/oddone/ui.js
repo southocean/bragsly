@@ -9,7 +9,7 @@
   const K = () => window.Arena;
   const C = () => window.CardTable;
   const W = () => window.OddOneWords;
-  const ART = 'art/oddone/', AV = '?v=4';
+  const ART = 'art/oddone/', AV = '?v=5';
   // The art switch. Until the masquerade art is drawn (art/oddone/WISHLIST.md) every picture is a CSS/SVG placeholder.
   // Drop the .webp into art/oddone/ and flip its name to true here.
   const REAL = { back: true, civ: true, oddone: true, blank: true, caught: true, escape: true, bg: true, cover: true };
@@ -27,7 +27,7 @@
     escape: () => '<i class="oo-moon"></i>' + mask('oddone')
   };
   const art = (n, cls) => REAL[n] ? img(n, cls) : '<span class="oo-ph oo-' + n + (cls ? ' ' + cls : '') + '" aria-hidden="true">' + (PH[n] ? PH[n]() : '') + '</span>';
-  const sp = { peek: false, guide: false, endAsk: 0, sel: null, born: {}, seen: 0, guess: '' };
+  const sp = { peek: false, guide: false, endAsk: 0, born: {}, seen: 0, guess: '' };
   const born = key => { const t = sp.born[key] || (sp.born[key] = Date.now()); return Date.now() - t; };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
   const you = (v, n) => (n === v.me ? 'You' : esc(n));
@@ -46,15 +46,23 @@
   /* ---------- pieces ---------- */
   function strip(v) {
     const st = v.stage === 'guess' ? 'out' : v.stage;
+    // the topic: in full while reading the words; for someone out (no invitation on screen) just its icon, never a cut label
+    const theme = !v.theme ? '' : v.stage === 'see' ? '<span class="sp-theme">' + packIcon(v.pack) + ' ' + esc(v.theme) + '</span>' : !v.meAlive ? '<span class="sp-theme ic" title="' + esc(v.theme) + '">' + packIcon(v.pack) + '</span>' : '';
     return '<div class="sp-strip"><span class="sp-round">' + (v.stage === 'see' ? 'Your word' : 'Round <b>' + v.round + '</b>') + '</span>' +
       (v.stage !== 'see' ? '<span class="sp-steps">' + STEPS.map(x => '<i class="' + (x[0] === st ? 'on' : '') + '">' + x[1] + '</i>').join('') + '</span>' : '') +
-      (v.theme && (v.stage === 'see' || !v.meAlive) ? '<span class="sp-theme">' + packIcon(v.pack) + ' ' + esc(v.theme) + '</span>' : '') + '<button class="pk-guide-btn" data-act="sp-guide">Rules</button></div>'; // mid-game the topic sits on your invitation (the strip is full)
+      theme + '<button class="pk-guide-btn" data-act="sp-guide">Rules</button></div>'; // mid-game the topic sits on your invitation (the strip is full)
   }
-  // your word: the sealed invitation; hold it (or tap on desktop) to read
+  // your word: the sealed invitation; hold it (or tap on desktop) to read. Big while reading the words, a slim one-line row after.
   function secret(v, big) {
+    const topic = v.theme ? packIcon(v.pack) + ' ' + esc(v.theme) : '';
+    if (!big) {
+      const word = v.iAmBlank ? '<b class="sp-w blank">Blank Mask</b> · no word, bluff along' : 'Your word: <b class="sp-w">' + esc(v.myWord || '') + '</b>';
+      return '<div class="sp-secret slim' + (sp.peek ? ' open' : '') + '" data-act="sp-peek"><div class="sp-env">' + art('back') + '</div>' +
+        '<span class="sp-hold">🔒 Hold to read' + (topic ? ' · ' + topic : '') + '</span><span class="sp-word">' + word + '</span></div>';
+    }
     const word = v.iAmBlank ? '<b class="sp-w blank">Blank Mask</b><small>You have no word. Listen, then bluff along!</small>' : '<small>Your word</small><b class="sp-w">' + esc(v.myWord || '') + '</b>';
-    return '<div class="sp-secret' + (big ? ' big' : '') + (sp.peek ? ' open' : '') + '" data-act="sp-peek">' +
-      '<div class="sp-env">' + art('back') + '<span class="sp-hold">' + (big ? 'Hold to read your word' : '🔒 Hold to read' + (v.theme ? '<small class="sp-topic">Topic: ' + packIcon(v.pack) + ' ' + esc(v.theme) + '</small>' : '')) + '</span></div>' +
+    return '<div class="sp-secret big' + (sp.peek ? ' open' : '') + '" data-act="sp-peek">' +
+      '<div class="sp-env">' + art('back') + '<span class="sp-hold">Hold to read your word</span></div>' +
       '<div class="sp-word">' + (v.iAmBlank ? art('blank', 'sp-wart') : '') + word + '</div></div>';
   }
   function roleCard(v, role, name, cls) {
@@ -64,11 +72,13 @@
   /* ---------- phone ---------- */
   function phone(v, ctx) {
     sp.render = ctx.render;
-    if (v.phase === 'over') return '<section class="pk-ph sp over">' + endHTML(v, false) + '</section>';
+    if (v.phase === 'over') return '<section class="pk-ph sp over">' + endHTML(v, false) + '<div class="pk-act"><div class="pk-turn sp-endbar">' + K().backBtn(v, v.receivedAt || Date.now(), true, 'Back to room') + '</div></div></section>';
     const me = v.players.find(p => p.name === v.me);
+    // just unmasked (the reveal says who you were) or guessing: no "you are out" banner on top of it
+    const justMe = (v.stage === 'out' || v.stage === 'guess') && v.out && v.out.name === v.me;
     let h = '<section class="pk-ph sp st-' + v.stage + '">' + strip(v);
     if (!me) h += '<p class="pk-watch">👀 You are watching this game</p>';
-    else if (!v.meAlive) h += '<p class="sp-dead">You are out: you were <b>' + A_ROLE[v.myRole] + '</b>. Keep watching!</p>';
+    else if (!v.meAlive && !justMe) h += '<p class="sp-dead">You are out (' + A_ROLE[v.myRole] + ') · watching the rest</p>';
     h += '<div class="sp-body">' + body(v) + '</div>';
     h += '<div class="pk-act">' + actions(v) + '</div>';
     return h + '</section>';
@@ -78,42 +88,52 @@
     if (st === 'see') return (me ? secret(v, true) : '') + '<p class="sp-hint">Keep it secret! ' + (v.nSpy > 1 ? 'Two guests have' : 'One guest has') + ' a slightly different word: the <b>Odd One' + (v.nSpy > 1 ? 's' : '') + ' Out</b>' + (v.blank ? ', and one has no word at all: the <b>Blank Mask</b>' : '') + '. It could be you.</p>' + seenRow(v);
     let h = me && v.meAlive ? secret(v, false) : '';
     if (st === 'desc') {
-      const mine = v.speaker === v.me;
-      h += '<p class="sp-head' + (mine ? ' me' : '') + '">' + (mine ? '🎙️ <b>Your turn!</b> Describe your word in one short sentence' : '🎙️ <b>' + esc(v.speaker) + '</b> is describing · ' + v.players.filter(p => p.spoken).length + '/' + v.order.length + ' done') + '</p>' + table(v);
+      // one line, only when it is you (someone else speaking: their tile is lit and the bottom line says it)
+      if (v.speaker && v.speaker === v.me) h += '<p class="sp-head me">🎙️ <b>Your turn!</b> One short sentence</p>';
+      h += table(v);
     } else if (st === 'vote') h += voteGrid(v);
     else if (st === 'out' || st === 'guess') h += outHTML(v, false);
     return h;
   }
-  function seenRow(v) { return '<div class="sp-seen">' + v.players.map(p => '<span class="' + (p.seen ? 'ok' : '') + '">' + K().av(p.name, 'xs') + '</span>').join('') + '</div>'; }
+  // who has read their word: a tick on everyone ready, the rest dimmed
+  function seenRow(v) {
+    const n = v.players.filter(p => p.seen).length;
+    return '<div class="sp-seen"><small>Ready <b>' + n + '/' + v.players.length + '</b></small><div>' + v.players.map(p => '<span data-key="sn-' + esc(p.name) + '" class="sp-avw' + (p.seen ? ' ok' : '') + '">' + K().av(p.name, 'sm') + (p.seen ? '<i class="sp-ok">✓</i>' : '') + '</span>').join('') + '</div></div>';
+  }
   // the table: everyone alive in this round's speaking order, then who is out (with the X and their role)
   function table(v) {
     const outs = v.players.filter(p => !p.alive), list = v.order.map(n => v.players.find(p => p.name === n)).filter(Boolean).concat(outs);
     return '<ol class="sp-table n' + Math.min(list.length, 12) + '">' + list.map(p => {
       const i = v.order.indexOf(p.name), now = p.name === v.speaker, done = p.alive && p.spoken;
-      const st = !p.alive ? '<span class="sp-tag ' + p.role + '">' + v.roleNames[p.role] + '</span>' : now ? '<span class="sp-st now">Speaking</span>' : done ? '<span class="sp-st done">✓ Done</span>' : '<span class="sp-st">#' + (i + 1) + '</span>';
+      const st = !p.alive ? '<span class="sp-tag ' + p.role + '">' + v.roleNames[p.role] + '</span>' : now ? '<span class="sp-st now">Speaking</span>' : done ? '<span class="sp-st done">Done</span>' : '<span class="sp-st">#' + (i + 1) + '</span>';
       return '<li data-key="t-' + esc(p.name) + '" class="sp-seatp' + (now ? ' now' : '') + (done ? ' done' : '') + (!p.alive ? ' out' : '') + (p.name === v.me ? ' me' : '') + '">' +
-        '<span class="sp-avw">' + K().av(p.name, 'md') + (now ? '<i class="sp-mic">' + MIC + '</i>' : done ? '<i class="sp-ok">✓</i>' : '') + (!p.alive ? xMark() : '') + '</span><b>' + you(v, p.name) + '</b>' + st + '</li>';
+        '<span class="sp-avw">' + K().av(p.name, 'sm') + (!p.alive ? xMark() : '') + '</span><span class="sp-nm"><b>' + you(v, p.name) + '</b>' + st + '</span>' +
+        (now ? '<i class="sp-mic">' + MIC + '</i>' : done ? '<i class="sp-ok">✓</i>' : '') + '</li>'; // the badge sits in the tile's corner, clear of the face
     }).join('') + '</ol>';
   }
+  // who voted for whom: each pick with its voters' faces, most votes first ("Erik ← Sofia Marco Amara")
+  function story(board, v) {
+    const keys = Object.keys(board || {}).filter(t => board[t].length).sort((a, b) => board[b].length - board[a].length);
+    if (!keys.length) return '';
+    return '<div class="sp-story">' + keys.map(t => '<span class="sp-sv">' + K().av(t, 'xs') + '<b>' + you(v, t) + '</b><em>' + board[t].length + '</em><i>←</i><span class="sp-voters">' + board[t].map(a => K().av(a, 'xs')).join('') + '</span></span>').join('') + '</div>';
+  }
   function voteGrid(v) {
-    const can = v.meAlive, list = v.players.filter(p => p.alive && p.name !== v.me);
-    const sel = sp.sel !== null ? sp.sel : v.myVote;
-    return '<p class="sp-vq">' + (v.revote ? 'Tie! Revote between <b>' + v.revote.map(esc).join('</b> and <b>') + '</b>' : 'Who is the Odd One Out? Tap a guest') + '</p>' +
-      '<div class="sp-vgrid n' + Math.min(list.length, 12) + '">' + list.map(p => { const off = v.revote && v.revote.indexOf(p.name) < 0;
-        return '<button data-key="v-' + esc(p.name) + '" class="sp-vote' + (sel === p.name ? ' on' : '') + (off ? ' off' : '') + '"' + (can && !off ? ' data-act="sp-vote" data-n="' + esc(p.name) + '"' : ' disabled') + '>' + K().av(p.name, 'lg') + '<b>' + esc(p.name) + '</b>' + (p.voted ? votedStamp(v, p.name) : '') + (sel === p.name ? '<em class="sp-pin">🎯</em>' : '') + '</button>'; }).join('') +
-        v.players.filter(p => !p.alive).map(p => '<div data-key="vo-' + esc(p.name) + '" class="sp-vote gone"><span class="sp-avw">' + K().av(p.name, 'lg') + xMark() + '</span><b>' + esc(p.name) + '</b><span class="sp-tag ' + p.role + '">' + v.roleNames[p.role] + '</span></div>').join('') + '</div>' +
-      '<p class="sp-vc">' + v.nVoted + '/' + v.nVoters + ' voted</p>';
+    const can = v.meAlive && !v.hold, list = v.players.filter(p => p.alive && p.name !== v.me);
+    return '<p class="sp-vq">' + (v.revote ? 'Tie! Revote between <b>' + v.revote.map(esc).join('</b> and <b>') + '</b>' : 'Who is the Odd One Out? Tap a face') + '</p>' +
+      (v.revote && v.tieBoard ? story(v.tieBoard, v) : '') +
+      '<div class="sp-vgrid n' + Math.min(list.length, 12) + '">' + list.map(p => { const off = v.revote && v.revote.indexOf(p.name) < 0, on = v.myVote === p.name;
+        return '<button data-key="v-' + esc(p.name) + '" class="sp-vote' + (on ? ' on' : '') + (off ? ' off' : '') + '"' + (can && !off ? ' data-act="sp-vote" data-n="' + esc(p.name) + '"' : ' disabled') + '>' + K().av(p.name, 'md') + '<b>' + esc(p.name) + '</b>' + (p.voted ? votedStamp(v, p.name) : '<i class="sp-stampv ph"></i>') + (on ? '<em class="sp-pin">🎯</em>' : '') + '</button>'; }).join('') +
+        v.players.filter(p => !p.alive).map(p => '<div data-key="vo-' + esc(p.name) + '" class="sp-vote gone"><span class="sp-avw">' + K().av(p.name, 'md') + xMark() + '</span><b>' + esc(p.name) + '</b><span class="sp-tag ' + p.role + '">' + v.roleNames[p.role] + '</span></div>').join('') + '</div>';
   }
   function outHTML(v, tv) {
     const o = v.out; if (!o) return '';
-    if (!o.name) return '<div class="sp-out none"><p class="sp-big">' + (o.why === 'tie' ? 'Another tie' : 'No votes') + '</p><p>Nobody is unmasked. Next round!</p></div>';
+    if (!o.name) return '<div class="sp-out none' + (tv ? ' tv' : '') + '"><p class="sp-big">' + (o.why === 'tie' ? 'Another tie' : 'No votes') + '</p><p>Nobody is unmasked. Next round!</p>' + (tv ? '' : story(o.board, v)) + '</div>';
     const g = v.guess, gIcon = o.role === 'oddone' ? '🎭' : '⚪', who = you(v, o.name);
-    const board = Object.keys(o.board || {}).sort((a, b) => o.board[b].length - o.board[a].length).map(t => '<span class="sp-bv">' + K().av(t, 'xs') + '<b>' + o.board[t].length + '</b></span>').join('');
     return '<div class="sp-out ' + o.role + (tv ? ' tv' : '') + '" style="--ago:-' + born('out' + v.round + o.name + (tv ? 't' : '')) + 'ms">' +
       '<div class="sp-flip"><div class="sp-fb">' + art('back') + '</div><div class="sp-ff">' + roleCard(v, o.role, null) + '</div><i class="sp-stamp-out">' + (o.role === 'civ' ? 'Wrong mask!' : 'Unmasked!') + '</i></div>' +
       '<p class="sp-big">' + isRole(v, o.name, o.role) + '</p>' +
-      (board ? '<div class="sp-board">' + board + '</div>' : '') +
-      (g && g.who === o.name ? (g.text == null ? (v.stage === 'guess' ? '<p class="sp-gq">' + gIcon + ' ' + (o.name === v.me ? 'Last chance: guess the Guests’ word!' : who + ' gets one guess at the Guests’ word…') + '</p>' : '<p class="sp-gq">' + gIcon + ' Time’s up, no guess</p>') : '<p class="sp-gq">' + gIcon + ' ' + who + ' guessed <q>' + esc(g.text) + '</q>: ' + (g.ok ? '<b>Right!</b>' : '<b class="no">Wrong!</b>') + '</p>') : '') + '</div>';
+      (g && g.who === o.name ? (g.text == null ? (v.stage === 'guess' ? '<p class="sp-gq">' + gIcon + ' ' + (o.name === v.me ? 'One guess left: the Guests’ word?' : who + ' gets one guess at the Guests’ word…') + '</p>' : '<p class="sp-gq">' + gIcon + ' Time’s up, no guess</p>') : '<p class="sp-gq">' + gIcon + ' ' + who + ' guessed <q>' + esc(g.text) + '</q>: ' + (g.ok ? '<b>Right!</b>' : '<b class="no">Wrong!</b>') + '</p>') : '') +
+      (tv ? '' : story(o.board, v)) + '</div>'; // the big screen draws the votes as arrows
   }
   function actions(v) {
     const A = K(), me = v.players.find(p => p.name === v.me);
@@ -121,30 +141,33 @@
     const end = (v.receivedAt || Date.now()) + (v.ms || 0);
     const bar = label => v.ms != null ? A.tbar(end, v.total, label) : ''; // no clock (the default): no bar at all
     const row = one => '<div class="pk-btns">' + one + '</div>'; // the table is on screen already: one wide button
-    const say = t => '<p class="pk-status"><i></i>' + t + '</p>'; // status: plain text, never a button
+    // every status line sits in the same 64 px dashed slot as the buttons, so the bottom never jumps
+    const say = t => '<div class="pk-btns"><div class="pk-wait-row"><span>' + t + '</span></div></div>';
+    const turn = (label, inner) => '<div class="pk-turn">' + bar(label) + inner + '</div>';
     if (v.stage === 'see') {
+      if (v.hold) return turn('', say('✓ Everyone has read their word'));
       const done = me.seen, late = v.players.filter(p => !p.seen).length;
-      return '<div class="pk-turn">' + bar('Time’s up: describing starts') + (done ? say('Waiting for ' + late + ' guest' + (late === 1 ? '' : 's') + ' to read their word') : row('<button class="btn timed" data-act="sp-seen">👀 Seen it</button>')) + '</div>';
+      return turn('Time’s up: describing starts', done ? say('Waiting for ' + late + ' guest' + (late === 1 ? '' : 's') + ' to read their word') : row('<button class="btn timed" data-act="sp-seen">👀 Seen it</button>'));
     }
     if (v.stage === 'desc') {
-      if (v.speaker === v.me) return '<div class="pk-turn">' + bar('Time’s up: next speaker') + row('<button class="btn timed" data-act="sp-done">✓ Done</button>') + '</div>';
-      return '<div class="pk-turn">' + bar(esc(v.speaker) + '’s turn') + say(A.av(v.speaker, 'sm') + '<b>' + esc(v.speaker) + '</b> is describing') + '</div>';
+      if (!v.speaker) return turn('', say('✓ Everyone has spoken · the vote opens'));
+      if (v.speaker === v.me) return turn('Time’s up: next speaker', row('<button class="btn timed" data-act="sp-done">✓ Done</button>'));
+      return turn(esc(v.speaker) + '’s turn', say(A.av(v.speaker, 'sm') + '<b>' + esc(v.speaker) + '</b> is describing'));
     }
     if (v.stage === 'vote') {
-      if (!v.meAlive) return '<div class="pk-turn">' + bar('Time’s up: votes counted') + say('Everyone is voting') + '</div>';
-      const sel = sp.sel !== null ? sp.sel : v.myVote;
-      // voted: a status line, not a button (tap another face to change); nothing picked yet: say so, no dead button
-      if (v.myVote !== undefined && sel === v.myVote) return '<div class="pk-turn">' + bar('Time’s up: votes counted') + '<p class="pk-status"><i></i>✓ You voted ' + esc(v.myVote || 'for nobody') + ' · tap another face to change</p></div>';
-      if (!sel) return '<div class="pk-turn">' + bar('Time’s up: votes counted') + '<p class="pk-status"><i></i>Tap a guest to vote</p></div>';
-      return '<div class="pk-turn">' + bar('Time’s up: votes counted') + row('<button class="btn" data-act="sp-cast">🎯 Vote ' + esc(sel) + '</button>') + '</div>';
+      if (v.hold) return turn('', say('🗳️ The votes are in…'));
+      const lab = 'Time’s up: votes counted', cnt = ' <small>' + v.nVoted + '/' + v.nVoters + '</small>';
+      if (!v.meAlive) return turn(lab, say('Everyone is voting' + cnt));
+      if (v.myVote !== undefined) return turn(lab, say('✓ You voted ' + (v.myVote ? 'for <b>' + esc(v.myVote) + '</b>' : 'for nobody') + ' · tap another face to change'));
+      return turn(lab, say('Tap a face to vote' + cnt));
     }
     if (v.stage === 'guess') {
-      if (v.guess && v.guess.who === v.me) return '<div class="pk-turn">' + bar('Time’s up: guess lost') + '<div class="sp-guess"><input id="sp-guess" maxlength="40" placeholder="The Guests’ word is…" autocomplete="off" value="' + esc(sp.guess) + '"><button class="btn" data-act="sp-guessgo">Guess</button></div></div>';
-      return '<div class="pk-turn">' + bar('Guessing') + say(A.av(v.guess ? v.guess.who : '', 'sm') + '<b>' + esc(v.guess ? v.guess.who : '') + '</b> is guessing the word') + '</div>';
+      if (v.guess && v.guess.who === v.me) return turn('Time’s up: guess lost', '<div class="sp-guess"><input id="sp-guess" maxlength="40" placeholder="The Guests’ word is…" autocomplete="off" value="' + esc(sp.guess) + '"><button class="btn" data-act="sp-guessgo">Guess</button></div>');
+      return turn('Guessing', say(A.av(v.guess ? v.guess.who : '', 'sm') + '<b>' + esc(v.guess ? v.guess.who : '') + '</b> is guessing the word'));
     }
     if (v.stage === 'out') {
       const done = v.ready.indexOf(v.me) >= 0, late = v.players.filter(p => v.ready.indexOf(p.name) < 0).map(p => esc(p.name));
-      return '<div class="pk-turn">' + bar('Time’s up: next round starts') + (done ? say('Waiting for ' + (late.length <= 2 ? late.join(' and ') : late.length + ' guests')) : row('<button class="btn timed" data-act="sp-next">▶ Next round</button>')) + '</div>';
+      return turn('Time’s up: next round starts', done ? say('Waiting for ' + (late.length <= 2 ? late.join(' and ') : late.length + ' guests')) : row('<button class="btn timed" data-act="sp-next">▶ Next round</button>'));
     }
     return '';
   }
@@ -153,7 +176,7 @@
   function packs(cur, attr) {
     if (!W()) return '';
     const tile = (id, icon, name) => '<button class="sp-pack' + (cur === id ? ' on' : '') + '" ' + attr + '="gopts" data-arg="pack|' + id + '"><i>' + icon + '</i><b>' + name + '</b></button>';
-    return '<div class="sp-packs"><span>Topic <small>· the Odd One Out only has to bluff inside it</small></span><div class="sp-pgrid">' + tile('all', '🎲', 'Mixed (secret)') + W().PACKS.map(k => tile(k.id, k.icon, k.name)).join('') + '</div></div>';
+    return '<div class="sp-packs"><span>Topic</span><div class="sp-pgrid">' + tile('all', '🎲', 'Mixed (secret)') + W().PACKS.map(k => tile(k.id, k.icon, k.name)).join('') + '</div></div>';
   }
 
   // one option row of the waiting room (the shell's CardTable helper is gone, so it lives here)
@@ -171,11 +194,11 @@
   const cover = () => REAL.cover ? '<img class="rules-cover" src="' + ART + 'scene.webp' + AV + '" alt="" onerror="this.remove()">' : '<div class="rules-cover oo-cover" aria-hidden="true">' + mask('civ') + mask('oddone') + mask('civ') + '</div>';
   function rules() {
     return '<div class="pk-rules sp-rules">' + cover() +
-      '<p><b>Odd One Out</b>. 4–12 players. Welcome to the masked ball: every guest gets a secret word on their phone. Most are <b>Guests</b> and share the same word (say, <q>Croissant</q>). The <b>Odd One Out</b> (1 player; 2 from 7 players) gets a close but different word (<q>Pain au chocolat</q>). Nobody is told which they are!</p>' +
+      '<p><b>Odd One Out</b>. 4–12 players. Welcome to the masked ball: every guest gets a secret word on their phone. Most are <b>Guests</b> and share the same word (say, <q>Croissant</q>). The <b>Odd One Out</b> (one player, or two with 7+) gets a close but different word (<q>Pain au chocolat</q>). Nobody is told which they are!</p>' +
       '<p><b>Blank Mask</b> (optional, 6+ players): gets no word at all. Listen, then bluff.</p>' +
       '<p><b>Describe:</b> in turn, everyone says one short sentence about their word, out loud. Too clear and the Odd One Out catches on; too vague and you look suspicious.</p>' +
       '<p><b>Topic:</b> the host picks a topic (Animals, Food…). Everyone knows it, so the Odd One Out only has to bluff inside it. <q>Mixed</q> keeps the topic secret too.</p>' +
-      '<p><b>Vote:</b> once everyone has spoken, vote for the guest you suspect. Most votes is unmasked: their <b>role</b> is shown, never their word (the same pair stays all game). A tie: revote between the tied; another tie: nobody is unmasked.</p>' +
+      '<p><b>Vote:</b> once everyone has spoken, vote for the guest you suspect. Whoever gets the most votes is unmasked: their <b>role</b> is shown, never their word (the same pair stays all game). A tie: revote between the tied; another tie: nobody is unmasked.</p>' +
       '<p><b>Last chance:</b> an unmasked Odd One Out may guess the Guests’ word: right, and their side wins at once. An unmasked Blank Mask may guess too: right, and they win alone.</p>' +
       '<p><b>Winning:</b> the Guests win once every Odd One Out and the Blank Mask are unmasked. The Odd One Out (with the Blank Mask) wins when only one Guest is left.</p></div>';
   }
@@ -187,8 +210,9 @@
     const clock = label => v.ms != null ? A.tbar((v.receivedAt || Date.now()) + v.ms, v.total, label) : '';
     let mid = '';
     if (st === 'see') mid = '<div class="sp-tmid"><div class="sp-tenv">' + art('back') + '</div><h2>Everyone reads their secret word</h2><p>' + oddName(v.nSpy) + (v.blank ? ' and 1 Blank Mask' : '') + ' hiding among the guests…</p>' + clock('Time’s up: describing starts') + '</div>';
+    else if (st === 'desc' && !v.speaker) mid = '<div class="sp-tmid"><h2>Everyone has spoken</h2><p>The vote opens…</p></div>';
     else if (st === 'desc') mid = '<div class="sp-tmid"><div class="sp-tnow"><span class="sp-avw">' + K().av(v.speaker, 'xl') + '<i class="sp-mic big">' + MIC + '</i></span></div><h2>' + esc(v.speaker) + ' is describing</h2><p>One short sentence about their word</p>' + clock('Turn ' + (v.turn + 1) + '/' + v.order.length) + '</div>';
-    else if (st === 'vote') mid = '<div class="sp-tmid"><h2>' + (v.revote ? 'Tie! Revote' : 'Vote!') + '</h2><p>' + (v.revote ? 'Only between ' + v.revote.map(esc).join(' and ') : 'Who is the Odd One Out?') + '</p><p class="sp-tvc">' + v.nVoted + ' / ' + v.nVoters + ' voted</p>' + clock('Time’s up: votes counted') + '</div>';
+    else if (st === 'vote') mid = '<div class="sp-tmid"><h2>' + (v.hold ? 'The votes are in!' : v.revote ? 'Tie! Revote' : 'Vote!') + '</h2><p>' + (v.revote ? 'Only between ' + v.revote.map(esc).join(' and ') : 'Who is the Odd One Out?') + '</p><p class="sp-tvc">' + v.nVoted + ' / ' + v.nVoters + ' voted</p>' + clock('Time’s up: votes counted') + '</div>';
     else mid = '<div class="sp-tmid">' + outHTML(v, true) + clock(st === 'guess' ? 'Guessing the word' : 'Next round') + '</div>';
     return '<main class="sp-tv st-' + st + '">' + bg() + '<div class="sp-thead"><span>' + (st === 'see' ? 'Reading the words' : 'Round <b>' + v.round + '</b>') + '</span>' + (v.theme ? '<span class="sp-ttheme">' + packIcon(v.pack) + ' ' + esc(v.theme) + '</span>' : '') + '</div>' + ring(v) + mid + '</main>';
   }
@@ -218,7 +242,7 @@
     return '<svg class="sp-vlines" viewBox="0 0 184 100" preserveAspectRatio="none">' + list.map(([a, t], k) => {
       const p = seatXY(idx(a), n), q = seatXY(idx(t), n), x1 = X(p.x), y1 = p.y, x2 = X(q.x), y2 = q.y;
       const L0 = Math.hypot(x2 - x1, y2 - y1) || 1, nx = -(y2 - y1) / L0, ny = (x2 - x1) / L0;
-      const cx = (x1 + x2) / 2 + (92 - (x1 + x2) / 2) * 0.3 + nx * 7, cy = (y1 + y2) / 2 + (50 - (y1 + y2) / 2) * 0.3 + ny * 7;
+      const cx = (x1 + x2) / 2 - (92 - (x1 + x2) / 2) * 0.35 + nx * 4, cy = (y1 + y2) / 2 - (50 - (y1 + y2) / 2) * 0.35 + ny * 4; // bowed outward, round the centre plate
       const ux = (x2 - x1) / L0, uy = (y2 - y1) / L0, sx = x1 + ux * 6, sy = y1 + uy * 6;
       const tl = Math.hypot(x2 - cx, y2 - cy) || 1, ex = x2 - (x2 - cx) / tl * 10, ey = y2 - (y2 - cy) / tl * 10;
       const pt = u => ({ x: (1 - u) * (1 - u) * sx + 2 * (1 - u) * u * cx + u * u * ex, y: (1 - u) * (1 - u) * sy + 2 * (1 - u) * u * cy + u * u * ey });
@@ -235,18 +259,37 @@
   const bg = () => '<div class="sp-bg">' + (REAL.bg ? img('bg') : '<div class="oo-ballroom"><i></i></div>') + '</div>';
 
   /* ---------- the end ---------- */
+  // the game as a story: one line per round (who was unmasked, as what, by how many votes, and their last guess)
+  function timeline(v, tv) {
+    const h = v.history || [];
+    if (!h.length) return '';
+    const line = e => {
+      if (!e.name) return '<li class="none"><i>R' + e.round + '</i><span>' + (e.why === 'tie' ? 'Two ties: nobody unmasked' : 'No votes: nobody unmasked') + '</span></li>';
+      const g = e.guess, guess = !g ? '' : g.text == null ? ' · no guess' : ' · ' + (g.ok ? '<b class="ok">✓</b>' : '<b class="no">✗</b>') + ' <q>' + esc(g.text) + '</q>';
+      return '<li class="' + e.role + '"><i>R' + e.round + '</i>' + K().av(e.name, 'xs') + '<span><b>' + you(v, e.name) + '</b> <span class="sp-tag ' + e.role + '">' + v.roleNames[e.role] + '</span> ' + e.votes + '/' + e.total + (tv ? ' votes' : '') + guess + '</span></li>';
+    };
+    const last = tv && v.winner === 'oddone' && v.why !== 'guess' && v.why !== 'host' ? '<li class="fin"><i>🎭</i><span>Only one Guest left: the masks win</span></li>' : '';
+    return '<ol class="sp-tl' + (tv ? ' tv' : '') + '">' + h.map(line).join('') + last + '</ol>';
+  }
   function endHTML(v, tv) {
     const w = v.winner, art0 = w === 'civ' ? 'caught' : w === 'oddone' ? 'escape' : 'blank', many = v.nSpy > 1;
     const title = w === 'civ' ? 'The Guests win!' : w === 'oddone' ? (many ? 'The Odd Ones Out win!' : 'The Odd One Out wins!') : w === 'blank' ? 'The Blank Mask wins!' : 'Game over';
-    const sub = v.why === 'host' ? 'The host ended the game early' : w === 'civ' ? (many ? 'Every Odd One Out was unmasked' : 'The Odd One Out was unmasked') : w === 'oddone' ? (v.why === 'guess' ? 'Caught, but guessed the word!' : 'Fooled everyone to the very end') : w === 'blank' ? 'The Blank Mask guessed the word' : '';
+    // the decisive moment, by name
+    const h = v.history || [], last = h.length ? h[h.length - 1] : null;
+    const sub = v.why === 'host' ? 'The host ended the game early'
+      : v.why === 'guess' && last && last.guess ? you(v, last.name) + ' guessed <q>' + esc(last.guess.text) + '</q>!'
+      : w === 'civ' ? (last && last.name ? you(v, last.name) + ', the last mask, fell in round ' + last.round : many ? 'Every Odd One Out was unmasked' : 'The Odd One Out was unmasked')
+      : w === 'oddone' ? 'Fooled everyone: only one Guest was left' : '';
     const mine = v.winners.indexOf(v.me) >= 0;
-    const order = v.players.slice().sort((a, b) => ({ oddone: 0, blank: 1, civ: 2 }[a.role] - { oddone: 0, blank: 1, civ: 2 }[b.role]));
+    const order = v.players.slice().sort((a, b) => (b.place === 1) - (a.place === 1) || ({ oddone: 0, blank: 1, civ: 2 }[a.role] - { oddone: 0, blank: 1, civ: 2 }[b.role]));
+    const list = '<ul class="sp-final">' + order.map((p, i) => { const win = v.winners.indexOf(p.name) >= 0;
+      return '<li class="' + p.role + (p.name === v.me ? ' me' : '') + (win ? ' win' : '') + (!p.alive ? ' out' : '') + '" style="--i:' + i + '">' + '<span class="sp-avw">' + K().av(p.name, 'sm') + (win ? '<i class="sp-crown">👑</i>' : '') + '</span><b>' + you(v, p.name) + '</b><span class="sp-fr"><span class="sp-tag ' + p.role + '">' + v.roleNames[p.role] + '</span><em>' + (p.word ? esc(p.word) : 'no word') + '</em></span></li>'; }).join('') + '</ul>';
     return '<div class="sp-end' + (tv ? ' tv' : '') + ' w-' + w + '" style="--ago:-' + born('end' + v.game + (tv ? 't' : '')) + 'ms">' +
-      '<div class="sp-endart">' + art(art0) + '</div><div class="sp-endr"><h2 class="sp-stamp">' + title + '</h2><p class="sp-endsub">' + sub + '</p>' +
-      (!tv && v.me && v.inGame ? '<p class="sp-mine ' + (mine ? 'won' : '') + '">' + (mine ? '🎉 You win!' : 'You lost this time') + '</p>' : '') +
+      '<div class="sp-endl"><div class="sp-endhead"><div class="sp-endart">' + art(art0) + '</div><div class="sp-endr"><h2 class="sp-stamp">' + title + '</h2><p class="sp-endsub">' + sub + '</p>' +
+      (!tv && v.me && v.inGame ? '<p class="sp-mine ' + (mine ? 'won' : '') + '">' + (mine ? '🎉 You win!' : 'You lost this time') + '</p>' : '') + '</div></div>' +
       (v.pair ? '<div class="sp-pair"><span class="civ"><small>Guests</small><b>' + esc(v.pair[0]) + '</b></span><span class="oddone"><small>Odd One Out</small><b>' + esc(v.pair[1]) + '</b></span></div>' : '') +
-      '<ul class="sp-final">' + order.map((p, i) => '<li class="' + p.role + (p.name === v.me ? ' me' : '') + (p.place === 1 ? ' win' : '') + '" style="--i:' + i + '">' + K().av(p.name, 'sm') + '<b>' + esc(p.name) + '</b><span class="sp-tag ' + p.role + '">' + v.roleNames[p.role] + '</span><em>' + (p.word ? esc(p.word) : 'no word') + '</em></li>').join('') + '</ul>' +
-      (tv ? '' : '<div class="sp-endback">' + K().backBtn(v, v.receivedAt || Date.now(), true, 'Back to the lobby') + '</div>') + '</div></div>';
+      (tv ? timeline(v, tv) : '') + '</div>' +
+      '<div class="sp-endr2">' + (tv || !(v.history || []).length ? '' : '<h4>The story</h4>' + timeline(v, tv) + '<h4>Who was who</h4>') + list + '</div></div>';
   }
 
   /* ---------- moments ---------- */
@@ -299,8 +342,7 @@
     if (a === 'sp-seen') { sp.peek = false; K().sfx('flip', 0.4); ctx.send({ type: 'seen' }); return; }
     if (a === 'sp-next') { K().sfx('knock', 0.4); ctx.send({ type: 'next' }); return; }
     if (a === 'sp-done') { K().sfx('knock', 0.5); ctx.send({ type: 'done' }); return; }
-    if (a === 'sp-vote') { sp.sel = el.dataset.n; K().sfx('flip', 0.4); if (v.myVote !== undefined) { K().sfx('chip', 0.6); ctx.send({ type: 'vote', target: sp.sel }); sp.sel = null; } else ctx.render(); return; }
-    if (a === 'sp-cast' && sp.sel) { K().sfx('chip', 0.6); ctx.send({ type: 'vote', target: sp.sel }); sp.sel = null; return; }
+    if (a === 'sp-vote') { if (el.dataset.n === v.myVote) return; K().sfx('chip', 0.6); ctx.send({ type: 'vote', target: el.dataset.n }); return; } // one tap votes; another face changes it
     if (a === 'sp-unvote') { return; }
     if (a === 'sp-guessgo') { const inp = document.getElementById('sp-guess'), t = inp ? inp.value : sp.guess; if (!t.trim()) { K().toast('Type your guess'); return; } ctx.send({ type: 'guess', text: t }); }
   }
@@ -313,9 +355,9 @@
 
   const UI = {
     phone, tvHTML, onAct, phoneModal,
-    onEvents: (evs, v, ctx, first) => { if (v.stage !== 'vote') sp.sel = null; events(evs, v, ctx, first, false); },
+    onEvents: (evs, v, ctx, first) => events(evs, v, ctx, first, false),
     tvEvents: (evs, v, first) => { const L0 = sp.seen || 0; events(evs.filter(e => e.seq > L0), v, null, first, true); sp.seen = evs.length ? evs[evs.length - 1].seq : L0; },
-    lobbyOptsHTML: (v, attr) => { const o = Object.assign({ pack: 'all', spyGuess: 1 }, v.spOpts || {}), R = (k, l, list) => optsRow(v, attr, k, l, list, o); return '<div class="pk-opts">' + packs(o.pack, attr) + R('spyGuess', 'If caught', [[1, 'Last guess'], [0, 'Out at once']]) + R('spies', 'Odd Ones Out', [[0, 'Auto'], [1, '1'], [2, '2']]) + R('blank', 'Blank Mask', [[0, 'No'], [1, 'Yes (6+)']]) + R('descSec', 'Describe time', [[0, 'Relaxed'], [30, '30s'], [60, '60s']]) + R('voteSec', 'Vote time', [[0, 'Relaxed'], [45, '45s'], [90, '90s']]) + '</div>'; },
+    lobbyOptsHTML: (v, attr) => { const o = Object.assign({ pack: 'all', spyGuess: 1 }, v.spOpts || {}), R = (k, l, list) => optsRow(v, attr, k, l, list, o); return '<div class="pk-opts">' + packs(o.pack, attr) + R('spyGuess', 'If caught', [[1, 'Last guess'], [0, 'Out at once']]) + R('spies', 'Odd Ones Out', [[0, 'Auto'], [1, '1'], [2, '2']]) + R('blank', 'Blank Mask', [[0, 'No'], [1, 'Yes (6+)']]) + R('descSec', 'Describe time', [[0, 'Off'], [30, '30s'], [60, '60s']]) + R('voteSec', 'Vote time', [[0, 'Off'], [45, '45s'], [90, '90s']]) + '</div>'; },
     rulesHTML: rules,
     mask // the placeholder mask, for the shell's game card until art/oddone/cover.webp is real
   };

@@ -18,7 +18,8 @@
     const SEE_MS = 30000;            // everyone looks at their word (or taps Seen it)
     const OUT_MS = 7000;             // the reveal of who was put out
     const MIN_OUT_MS = 2500;         // everyone tapped Next round: still let the card turn over
-    const GUESS_MS = 30000;          // whoever is caught guesses the Guests' word
+    const GUESS_MS = 30000;          // whoever is caught guesses the Guests' word (always on a clock: the room waits on one typist)
+    const BEAT_MS = 900;             // a phase finishes on screen (the last Seen it, Done or Voted shows) before the next one starts
     const ROLE = { civ: 'Guest', oddone: 'Odd One Out', blank: 'Blank Mask' };
     const rnd = n => Math.floor(Math.random() * n);
     const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -54,7 +55,7 @@
       const pair = pickPair(s), nSpy = Math.min(spiesFor(names.length, o), Math.floor((names.length - 1) / 2)), blank = o.blank && names.length >= 6 ? 1 : 0;
       const deal = shuffle(names.slice()), roles = {}, words = {};
       deal.forEach((n, i) => { roles[n] = i < nSpy ? 'oddone' : i < nSpy + blank ? 'blank' : 'civ'; words[n] = roles[n] === 'oddone' ? pair[1] : roles[n] === 'blank' ? null : pair[0]; });
-      s.sp = { round: 0, stage: 'see', pair: pair.slice(), theme: pair.theme, roles, words, nSpy, blank, seen: [], order: shuffle(names.slice()), first: 0, turn: 0, spoken: [], deadline: null,
+      s.sp = { hold: null, tieBoard: null, round: 0, stage: 'see', pair: pair.slice(), theme: pair.theme, roles, words, nSpy, blank, seen: [], order: shuffle(names.slice()), first: 0, turn: 0, spoken: [], deadline: null,
         votes: {}, revote: null, out: null, outs: [], guess: null, why: null };
       log(s, '🎭 Odd One Out · ' + names.length + ' guests · ' + nSpy + ' odd one' + (nSpy > 1 ? 's' : '') + ' out' + (blank ? ' · 1 Blank Mask' : ''));
       ev(s, { type: 'deal' });
@@ -66,9 +67,11 @@
     const speakers = s => { const t = s.sp, al = t.order.filter(n => byName(s, n) && byName(s, n).alive), k = t.first % Math.max(1, al.length); return al.slice(k).concat(al.slice(0, k)); };
     const speaker = s => speakers(s)[s.sp.turn] || null;
 
+    // the last move of a phase: hold for a beat, then run the next phase (tick); no moves while it holds
+    function hold(s, now, what) { const t = s.sp; t.hold = what; t.deadline = now + BEAT_MS; }
     function newRound(s, now) {
       const t = s.sp;
-      t.round++; t.stage = 'desc'; t.turn = 0; t.spoken = []; t.votes = {}; t.revote = null; t.out = null; t.guess = null;
+      t.hold = null; t.round++; t.stage = 'desc'; t.turn = 0; t.spoken = []; t.votes = {}; t.revote = null; t.out = null; t.guess = null;
       if (t.round > 1) t.first++;
       t.deadline = clk(now, opts(s).descSec);
       ev(s, { type: 'round', round: t.round, speaker: speaker(s) });
@@ -77,39 +80,42 @@
       const t = s.sp, who = speaker(s);
       if (who) { t.spoken.push(who); ev(s, { type: 'spoke', who, skipped: !!skipped }); }
       t.turn++;
-      if (t.turn >= speakers(s).length) { openVote(s, now, null); return; }
+      if (t.turn >= speakers(s).length) { hold(s, now, 'vote'); return; }
       t.deadline = clk(now, opts(s).descSec);
       ev(s, { type: 'speaker', who: speaker(s) });
     }
     function openVote(s, now, tied) {
-      const t = s.sp; t.stage = 'vote'; t.votes = {}; t.revote = tied; t.deadline = clk(now, tied && opts(s).voteSec ? Math.min(30, opts(s).voteSec) : opts(s).voteSec);
+      const t = s.sp; t.hold = null; t.stage = 'vote'; t.votes = {}; t.revote = tied; t.deadline = clk(now, tied && opts(s).voteSec ? Math.min(30, opts(s).voteSec) : opts(s).voteSec);
       ev(s, { type: 'vote', revote: tied ? tied.slice() : null });
     }
     const voters = s => alive(s).map(p => p.name);
     const canVote = (s, n, target) => { const t = s.sp, tp = byName(s, target); return !!(tp && tp.alive && target !== n && (!t.revote || t.revote.indexOf(target) >= 0)); };
 
     function tally(s, now) {
-      const t = s.sp, count = {};
+      const t = s.sp, count = {}; t.hold = null;
       Object.keys(t.votes).forEach(v => { const x = t.votes[v]; if (x) count[x] = (count[x] || 0) + 1; });
       const max = Math.max(0, ...Object.values(count)), top = Object.keys(count).filter(n => count[n] === max);
       const board = {}; Object.keys(t.votes).forEach(v => { const x = t.votes[v]; if (x) (board[x] = board[x] || []).push(v); });
       if (!max) { reveal(s, now, null, board, 'none'); return; }
       if (top.length > 1) {
-        if (!t.revote) { ev(s, { type: 'tie', tied: top.slice(), board }); log(s, '⚖️ Tie: ' + top.join(', ') + ' (revote)'); openVote(s, now, top); return; }
+        if (!t.revote) { t.tieBoard = board; ev(s, { type: 'tie', tied: top.slice(), board }); log(s, '⚖️ Tie: ' + top.join(', ') + ' (revote)'); openVote(s, now, top); return; }
         reveal(s, now, null, board, 'tie'); return;
       }
       reveal(s, now, top[0], board, null);
     }
     function reveal(s, now, name, board, none) {
       const t = s.sp; t.stage = 'out'; t.deadline = now + OUT_MS; t.ready = []; t.outAt = now;
-      if (!name) { t.out = { name: null, why: none, board }; log(s, '🤷 Nobody unmasked'); ev(s, { type: 'out', name: null, why: none }); return; }
+      const nv = n => (board[n] || []).length, total = Object.keys(board).reduce((a, k) => a + board[k].length, 0);
+      if (!name) { t.out = { name: null, why: none, board }; t.outs.push({ round: t.round, name: null, why: none, total }); log(s, '🤷 Nobody unmasked'); ev(s, { type: 'out', name: null, why: none }); return; }
       const p = byName(s, name); p.alive = false;
       const role = t.roles[name];
-      t.out = { name, role, board, round: t.round }; // the role only: the word stays secret (the same words go on, and whoever is caught guesses it) t.outs.push({ name, role, round: t.round });
+      t.out = { name, role, board, round: t.round }; // the role only: the word stays secret (the same words go on, and whoever is caught guesses it)
+      t.outs.push({ round: t.round, name, role, votes: nv(name), total, guess: null });
       log(s, '🎭 ' + name + ' unmasked: ' + ROLE[role]);
       ev(s, { type: 'out', name, role });
-      if (role === 'blank' || (role === 'oddone' && opts(s).spyGuess)) { t.stage = 'guess'; t.deadline = opts(s).descSec ? now + GUESS_MS : null; t.guess = { who: name, text: null, ok: null }; }
+      if (role === 'blank' || (role === 'oddone' && opts(s).spyGuess)) { t.stage = 'guess'; t.deadline = now + GUESS_MS; t.guess = { who: name, text: null, ok: null }; }
     }
+    const lastOut = t => t.outs[t.outs.length - 1] || {};
     function winnerOf(s) {
       const t = s.sp, al = alive(s), n = r => al.filter(p => t.roles[p.name] === r).length;
       const civ = n('civ'), spy = n('oddone'), blank = n('blank');
@@ -122,7 +128,7 @@
       if (w) finish(s, w); else newRound(s, now);
     }
     function finish(s, w, why) {
-      const t = s.sp; t.stage = 'end'; t.deadline = null; t.why = why || null;
+      const t = s.sp; t.stage = 'end'; t.deadline = null; t.hold = null; t.why = why || null;
       s.phase = 'over'; s.winner = w; // a side: civ | oddone | blank
       const side = n => t.roles[n] === 'blank' ? (w === 'oddone' && why !== 'guess' ? 'oddone' : 'blank') : t.roles[n];
       s.players.forEach(p => { p.place = side(p.name) === w ? 1 : 2; });
@@ -144,7 +150,7 @@
         if (t.stage !== 'see') return null;
         if (t.seen.indexOf(name) < 0) t.seen.push(name);
         ev(s, { type: 'seen', who: name });
-        if (t.seen.length >= s.players.length) newRound(s, now);
+        if (t.seen.length >= s.players.length && !t.hold) hold(s, now, 'round');
         return null;
       }
       if (msg.type === 'next') { // the reveal: Next round (everyone ready → on at once, after the card has turned)
@@ -155,27 +161,28 @@
       }
       if (!p.alive) return 'You have been unmasked';
       if (msg.type === 'done') {
-        if (t.stage !== 'desc') return 'Not time to describe yet';
+        if (t.stage !== 'desc' || t.hold) return 'Not time to describe yet';
         if (speaker(s) !== name) return 'Not your turn yet';
         nextSpeaker(s, now); return null;
       }
       if (msg.type === 'vote') {
         if (t.stage !== 'vote') return 'Not time to vote yet';
+        if (t.hold) return null; // the votes are in
         if (msg.target === name) return 'You cannot vote for yourself';
         if (msg.target && !canVote(s, name, msg.target)) return t.revote ? 'Revote only between ' + t.revote.join(', ') : 'You cannot vote for them';
         t.votes[name] = msg.target || null;
         ev(s, { type: 'voted', who: name });
-        if (voters(s).every(n => n in t.votes)) tally(s, now);
+        if (voters(s).every(n => n in t.votes)) hold(s, now, 'tally');
         return null;
       }
-      if (msg.type === 'unvote') { if (t.stage === 'vote') delete t.votes[name]; return null; }
+      if (msg.type === 'unvote') { if (t.stage === 'vote' && !t.hold) delete t.votes[name]; return null; }
       return 'Not a move';
     }
     function guessAct(s, name, msg, now) { // whoever was caught guesses (they are not alive any more, so this sits apart)
       const t = s.sp;
       if (!t || t.stage !== 'guess' || !t.guess || t.guess.who !== name) return 'Not your guess';
       const txt = String(msg.text || '').slice(0, 40).trim(); if (!txt) return 'Type your guess';
-      t.guess.text = txt; t.guess.ok = norm(txt) === norm(t.pair[0]);
+      t.guess.text = txt; t.guess.ok = norm(txt) === norm(t.pair[0]); lastOut(t).guess = { text: txt, ok: t.guess.ok };
       log(s, '🔍 ' + name + ' guesses "' + txt + '": ' + (t.guess.ok ? 'right!' : 'wrong'));
       ev(s, { type: 'guess', who: name, text: txt, ok: t.guess.ok });
       if (t.guess.ok) { finish(s, t.roles[name] === 'oddone' ? 'oddone' : 'blank', 'guess'); return null; }
@@ -187,16 +194,17 @@
     function tick(s, now) {
       if (s.phase !== 'play' || !s.sp || !s.sp.deadline || now < s.sp.deadline) return false;
       const t = s.sp;
+      if (t.hold) { const h = t.hold; if (h === 'round') newRound(s, now); else if (h === 'vote') openVote(s, now, null); else tally(s, now); return true; }
       if (t.stage === 'see') { newRound(s, now); return true; }
       if (t.stage === 'desc') { nextSpeaker(s, now, true); return true; }
       if (t.stage === 'vote') { tally(s, now); return true; }
-      if (t.stage === 'guess') { t.guess.ok = false; ev(s, { type: 'guess', who: t.guess.who, text: null, ok: false }); t.stage = 'out'; t.deadline = now + 2500; t.ready = []; t.outAt = now - OUT_MS + 2500; return true; }
+      if (t.stage === 'guess') { t.guess.ok = false; lastOut(t).guess = { text: null, ok: false }; ev(s, { type: 'guess', who: t.guess.who, text: null, ok: false }); t.stage = 'out'; t.deadline = now + 2500; t.ready = []; t.outAt = now - OUT_MS + 2500; return true; }
       if (t.stage === 'out') { afterOut(s, now); return true; }
       return false;
     }
     const due = s => (s.phase === 'play' && s.sp && s.sp.deadline ? [s.sp.deadline] : []);
     function needed(s) {
-      const t = s.sp; if (!t || s.phase !== 'play') return [];
+      const t = s.sp; if (!t || s.phase !== 'play' || t.hold) return [];
       if (t.stage === 'see') return s.players.filter(p => t.seen.indexOf(p.name) < 0).map(p => p.name);
       if (t.stage === 'desc') return [speaker(s)].filter(Boolean);
       if (t.stage === 'vote') return voters(s).filter(n => !(n in t.votes));
@@ -205,7 +213,7 @@
       return [];
     }
     function botMove(s, name) {
-      const t = s.sp; if (!t || s.phase !== 'play') return null;
+      const t = s.sp; if (!t || s.phase !== 'play' || t.hold) return null;
       if (t.stage === 'see') return t.seen.indexOf(name) < 0 ? { type: 'seen' } : null;
       if (t.stage === 'out') return (t.ready || []).indexOf(name) < 0 ? { type: 'next' } : null;
       if (t.stage === 'desc') return speaker(s) === name ? { type: 'done' } : null;
@@ -249,9 +257,10 @@
         meAlive: !!(me && me.alive), order, speaker: t.stage === 'desc' ? speaker(s) : null, turn: t.turn || 0,
         myVote: me && t.votes ? (t.votes[me.name] !== undefined ? t.votes[me.name] : undefined) : undefined, revote: t.revote || null,
         nVoted: t.votes ? Object.keys(t.votes).length : 0, nVoters: t.stage === 'vote' ? voters(s).length : 0,
+        hold: t.hold || null, tieBoard: t.revote ? t.tieBoard || null : null, history: (t.outs || []).slice(),
         out: t.out || null, ready: t.stage === 'out' ? (t.ready || []).slice() : [], outs: (t.outs || []).slice(), guess: t.guess || null,
         pair: over ? t.pair : null, theme: o.pack !== 'all' || over ? t.theme || null : null, pack: o.pack, roleNames: ROLE,
-        ms: t.deadline ? Math.max(0, t.deadline - now) : null,
+        ms: t.deadline && !t.hold ? Math.max(0, t.deadline - now) : null,
         total: t.stage === 'see' ? SEE_MS : t.stage === 'desc' ? o.descSec * 1000 : t.stage === 'vote' ? (t.revote ? Math.min(30, o.voteSec) : o.voteSec) * 1000 : t.stage === 'guess' ? GUESS_MS : OUT_MS,
         inGame: !!me, canEnd: !!(me && (me.name === hostOf(s) || !s.players.some(q => q.name === hostOf(s)))),
         why: t.why || null, winners: t.winners || [],
@@ -260,7 +269,7 @@
     }
 
     const OPTS_OK = { pack: (W && W.IDS) || ['all'], spies: [0, 1, 2], blank: [0, 1], spyGuess: [0, 1], descSec: [0, 30, 60], voteSec: [0, 45, 90] };
-    return { DEFAULTS, OPTS_OK, ROLE, SEE_MS, OUT_MS, GUESS_MS, norm, start, again, act: (s, n, m, t) => (m && m.type === 'guess' ? guessAct(s, n, m, t || Date.now()) : act(s, n, m, t)), tick, due, needed, botMove, kick, view };
+    return { DEFAULTS, OPTS_OK, ROLE, SEE_MS, OUT_MS, GUESS_MS, BEAT_MS, norm, start, again, act: (s, n, m, t) => (m && m.type === 'guess' ? guessAct(s, n, m, t || Date.now()) : act(s, n, m, t)), tick, due, needed, botMove, kick, view };
   }
 
   if (typeof module !== 'undefined' && module.exports) module.exports = make; else root.OddOne = make(root.Engine, root.OddOneWords);

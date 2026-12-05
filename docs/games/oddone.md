@@ -7,9 +7,10 @@ Word-impostor social deduction at a **Venetian masquerade ball**. Ported from th
 - Most players are **Guests** and get the same word (*Croissant*). The **Odd One Out** (1 for 4–6 players, 2 for 7+, or set by the host) gets a close but different word (*Pain au chocolat*). Either word of a pair can be the Guests'. Nobody is told which role they have.
 - Optional **Blank Mask** (6+ players): gets no word at all and bluffs.
 - **Describe:** in turn order (the starting speaker moves one along each round), each player says one short sentence about their word. The speaker taps Done. No clock by default; the host can set 30 s or 60 s.
-- **Vote:** after everyone has spoken, everyone votes on their phone (tap a face; tap another to change). Most votes is **unmasked**: their role is shown, never their word. Tie: a revote between the tied; a second tie: nobody is unmasked. No clock by default (45 s / 90 s optional).
-- **Last guess:** an unmasked Odd One Out may guess the Guests' word (option "If caught": Last guess / Out at once); right = their side wins at once. An unmasked Blank Mask may always guess; right = wins alone. Matching ignores case, accents, punctuation and a leading "the/a/an".
-- **Winning:** the Guests win when every Odd One Out and the Blank Mask are unmasked. The Odd One(s) Out (with the Blank Mask) win once only one Guest is left. At the end every word and role is shown.
+- **Vote:** after everyone has spoken, everyone votes on their phone (one tap on a face votes; tap another to change). Whoever gets the most votes is **unmasked**: their role is shown, never their word. Tie: a revote between the tied; a second tie: nobody is unmasked. No clock by default (45 s / 90 s optional). The reveal shows who voted for whom on every phone (each pick with its voters' faces); a revote keeps the first-round tally on show.
+- **Last guess:** an unmasked Odd One Out may guess the Guests' word (option "If caught": Last guess / Out at once); right = their side wins at once. An unmasked Blank Mask may always guess; right = wins alone. The guess is always on a 30 s clock (`GUESS_MS`), so the room never waits on one typist. Matching ignores case, accents, punctuation and a leading "the/a/an".
+- **Winning:** the Guests win when every Odd One Out and the Blank Mask are unmasked. The Odd One(s) Out (with the Blank Mask) win once only one Guest is left. At the end every word and role is shown, with a round-by-round timeline (who was unmasked, as what, by how many votes, their last guess), the decisive moment by name, and a crown on the winners.
+- **The beat (`BEAT_MS` = 900 ms):** a phase's last move (the last Seen it, the last Done, the last vote) shows on screen before the next phase starts. The engine sets `t.hold` ('round' / 'vote' / 'tally') and a deadline; `tick` runs the held step. No moves are taken while it holds; phones say "Everyone has spoken" / "The votes are in…".
 - **Topic:** the host picks a pack; everyone sees it, so the Odd One Out bluffs inside it. "Mixed (secret)" hides the topic until the end. Pairs never repeat in a session.
 
 ## Names
@@ -19,7 +20,7 @@ Word-impostor social deduction at a **Venetian masquerade ball**. Ported from th
 | `oddone` | Odd One Out (plural: Odd Ones Out) |
 | `blank` | Blank Mask |
 | unmask / out | "unmasked"; reveal stamps **Unmasked!** (Odd One Out, Blank Mask) and **Wrong mask!** (a Guest) |
-Stages on the phone strip: Describe · Vote · Unmask. Buttons: Seen it, Done, Vote *name*, Guess, Next round. Lobby options: If caught, Odd Ones Out (Auto/1/2), Blank Mask (No/Yes 6+), Describe time, Vote time (Relaxed/…).
+Stages on the phone strip: Describe · Vote · Unmask. Buttons: Seen it, Done, Guess, Next round (voting is a tap on a face). End: Back to room (30 s ring) and Play again, pinned at the bottom (the shell's `backBtn`). Lobby options: If caught, Odd Ones Out (Auto/1/2), Blank Mask (No/Yes 6+), Describe time, Vote time (Off/…; "Off" is the house word for no clock).
 
 Internal ids kept as they were so saved settings and the shell keep working: option keys `spies`, `spyGuess`; state `s.sp`/`spOpts`; CSS/act prefix `sp-`.
 
@@ -31,13 +32,14 @@ Food 16 · Drinks 14 · Places 16 · Animals 16 · Jobs 15 · Sport 15 · Films 
 - **Every old picture was Vietnamese-coded** (Saigon café, conical hats, scooters) and was deleted.
 - **Real card art (5 Dec):** `back`, `civ`, `oddone`, `blank`, `caught`, `escape` (.webp, about 476x600, cropped to 2:3 with object-fit). Switched on in `REAL` at the top of `games/oddone/ui.js`. Sources in `art/oddone/src/`.
 - **Painted bg and cover (5 Dec):** `bg.webp` (TV ballroom) and `cover.webp` (rules sheet and the shell game card) are on too; every picture is now real art. The SVG mask placeholders stay in ui.js as the fallback for any picture switched off.
-- Mid-game the topic is shown on your invitation ("Topic: Food"), not in the strip (the English step names fill it); it stays in the strip while reading the word and for those who are out.
+- Mid-game your invitation is one slim line ("🔒 Hold to read · 🥐 Food"; held: "Your word: X") so the table fits at 650 px. The topic is in the strip in full while reading the word, and as its icon only for those who are out.
+- The rules sheet shows `scene.webp` (the busy masquerade painting); the shell's front-page card uses the new mask-row `cover.webp`. Art stamp `AV = '?v=5'`.
 
 ## Tests
 - `node test/oddone-sim.js`: deal, turns, votes and revotes, last guesses, win rules, 40 bot games, English guess matching, pack sanity.
-- Shots: `ONLY='^oo' node test/shots.mjs <outdir> http://localhost:5195` (rows in `test/rows/oddone.mjs`, scenes in `test/scenes/oddone.js`; the table is Sofia (you), Marco, Erik, Amara, Lukas, Chloé, Mateo; `&n=12` adds Ingrid, Tomás, Yara, Oskar, Priya).
+- Shots: `ONLY='^oo' node test/shots.mjs <outdir> http://localhost:5195` (rows in `test/rows/oddone.mjs`, scenes in `test/scenes/oddone.js`; the table is Sofia (you), Marco, Erik, Amara, Lukas, Chloé, Mateo; `&n=12` adds Ingrid, Tomás, Yara, Oskar, Priya). The scenes skip the beat (`flush`); `spvotedall` keeps it (the 7/7 moment).
 
 ## Open
 - Sounds still use the shell's generic set.
 - The engine still writes English log lines directly, not string keys (CLAUDE.md wants string tables); worth doing when the string-table layer exists.
-- The old engine has a dead `t.outs.push` hidden in a comment (unused by the UI); left as built.
+- Word pairs (pass 1): no kind-of pairs (one word a kind of the other), UK spelling (Draughts, Postal worker).

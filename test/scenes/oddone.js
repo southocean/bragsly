@@ -6,14 +6,16 @@ window.MORE_SCENES.push(rig => {
   const XN = +new URLSearchParams(location.search).get('n');
   const SP_NAMES = ['Sofia', 'Marco', 'Erik', 'Amara', 'Lukas', 'Chloé', 'Mateo'];
   if (XN) ['Ingrid', 'Tomás', 'Yara', 'Oskar', 'Priya'].forEach(n => { if (SP_NAMES.length < XN) SP_NAMES.push(n); });
-  const A = (n, m) => { const e = Gm.act(S, n, m, Date.now()); if (e) console.warn('oo scene:', n, JSON.stringify(m), e); };
+  // a phase's last move holds for a beat (BEAT_MS) before the next one starts: the rigs skip the beat unless asked to keep it
+  const flush = () => { if (S.sp && S.sp.hold) Gm.tick(S, S.sp.deadline); };
+  const A = (n, m, keep) => { const e = Gm.act(S, n, m, Date.now()); if (e) console.warn('oo scene:', n, JSON.stringify(m), e); if (!keep) flush(); };
   function spStart(roles) {
     Math.random = seeded(23); S.gameId = 'oddone'; claimAll(SP_NAMES); S.spOpts = { blank: 1, pack: 'food' }; Gm.start(S);
     const t = S.sp, R = Object.assign({ Erik: 'oddone', 'Chloé': 'oddone', Lukas: 'blank' }, roles || {});
     SP_NAMES.forEach(n => { t.roles[n] = R[n] || 'civ'; t.words[n] = t.roles[n] === 'oddone' ? t.pair[1] : t.roles[n] === 'blank' ? null : t.pair[0]; });
     t.order = SP_NAMES.slice(); S.events = [];
   }
-  const spSee = () => SP_NAMES.forEach(n => Gm.act(S, n, { type: 'seen' }, Date.now()));
+  const spSee = () => { SP_NAMES.forEach(n => Gm.act(S, n, { type: 'seen' }, Date.now())); flush(); };
   const spSpk = () => Gm.needed(S)[0];
   function spSpeakTo(who) { let g = 0; while (S.sp.stage === 'desc' && spSpk() !== who && g++ < 20) A(spSpk(), { type: 'done' }); }
   function spVoteOut(x) { const al = S.players.filter(p => p.alive); al.forEach(p => A(p.name, { type: 'vote', target: p.name === x ? al.find(q => q.name !== x).name : x })); }
@@ -26,6 +28,8 @@ window.MORE_SCENES.push(rig => {
     spdesc: () => { spStart(); spSee(); spSpeakTo('Erik'); },
     spdescme: () => { spStart(); spSee(); spSpeakTo('Sofia'); },
     spvote: () => { spStart(); spSee(); spSpeakTo('-'); ['Marco', 'Amara'].forEach(n => A(n, { type: 'vote', target: 'Erik' })); },
+    // the beat: everyone has voted, the last Voted stamp shows, the tally comes in 900 ms
+    spvotedall: () => { spStart(); spSee(); spSpeakTo('-'); const al = S.players.filter(p => p.alive); al.forEach(p => A(p.name, { type: 'vote', target: p.name === 'Erik' ? 'Amara' : 'Erik' }, true)); },
     spvoted: () => { spStart(); spSee(); spSpeakTo('-'); ['Marco', 'Amara', 'Sofia'].forEach(n => A(n, { type: 'vote', target: 'Erik' })); },
     sprevote: () => { spStart(); spSee(); spSpeakTo('-'); const v = { Sofia: 'Erik', Marco: 'Erik', Erik: 'Amara', Amara: 'Erik', Lukas: 'Amara', 'Chloé': 'Amara', Mateo: null }; Object.keys(v).forEach(n => A(n, { type: 'vote', target: v[n] })); },
     spoutcivil: () => { spStart(); spSee(); spSpeakTo('-'); spVoteOut('Amara'); },

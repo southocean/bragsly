@@ -13,5 +13,5 @@ Theme: a Venetian masquerade ball by candlelight (gold, crimson, midnight plum, 
 | `bg.webp` | 1600×900 (16:9) | The big-screen background: an empty candlelit ballroom, arched windows, a chandelier, polished floor, warm glow at the edges and a calm darker centre (the UI sits in the middle). |
 | `cover.webp` | 960×540 (16:9) | The game cover: three masked guests in a row at the ball, two in matching gold masks, the middle one in the black-and-gold plumed mask, all leaning in as if sharing a secret. |
 
-Done 5 Dec: back, civ, oddone, blank, caught, escape. Cover done too. Still to come: bg.
+Done 5 Dec: back, civ, oddone, blank, caught, escape. Cover and bg done too: the set is complete.
 

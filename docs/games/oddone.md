@@ -30,7 +30,7 @@ Food 16 · Drinks 14 · Places 16 · Animals 16 · Jobs 15 · Sport 15 · Films 
 - Look: candlelit ballroom, midnight plum, gold, crimson, ivory. Guests' tag violet, Odd One Out crimson, Blank Mask ivory.
 - **Every old picture was Vietnamese-coded** (Saigon café, conical hats, scooters) and was deleted.
 - **Real card art (5 Dec):** `back`, `civ`, `oddone`, `blank`, `caught`, `escape` (.webp, about 476x600, cropped to 2:3 with object-fit). Switched on in `REAL` at the top of `games/oddone/ui.js`. Sources in `art/oddone/src/`.
-- **Still placeholders:** `bg` (CSS candlelit ballroom). The painted `cover.webp` is on (rules sheet and the shell game card). The SVG mask placeholders stay in ui.js as the fallback for any picture switched off.
+- **Painted bg and cover (5 Dec):** `bg.webp` (TV ballroom) and `cover.webp` (rules sheet and the shell game card) are on too; every picture is now real art. The SVG mask placeholders stay in ui.js as the fallback for any picture switched off.
 - Mid-game the topic is shown on your invitation ("Topic: Food"), not in the strip (the English step names fill it); it stays in the strip while reading the word and for those who are out.
 
 ## Tests
@@ -38,6 +38,6 @@ Food 16 · Drinks 14 · Places 16 · Animals 16 · Jobs 15 · Sport 15 · Films 
 - Shots: `ONLY='^oo' node test/shots.mjs <outdir> http://localhost:5195` (rows in `test/rows/oddone.mjs`, scenes in `test/scenes/oddone.js`; the table is Sofia (you), Marco, Erik, Amara, Lukas, Chloé, Mateo; `&n=12` adds Ingrid, Tomás, Yara, Oskar, Priya).
 
 ## Open
-- Ballroom background (WISHLIST). Sounds still use the shell's generic set.
+- Sounds still use the shell's generic set.
 - The engine still writes English log lines directly, not string keys (CLAUDE.md wants string tables); worth doing when the string-table layer exists.
 - The old engine has a dead `t.outs.push` hidden in a comment (unused by the UI); left as built.

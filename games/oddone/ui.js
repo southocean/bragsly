@@ -9,10 +9,10 @@
   const K = () => window.Arena;
   const C = () => window.CardTable;
   const W = () => window.OddOneWords;
-  const ART = 'art/oddone/', AV = '?v=3';
+  const ART = 'art/oddone/', AV = '?v=4';
   // The art switch. Until the masquerade art is drawn (art/oddone/WISHLIST.md) every picture is a CSS/SVG placeholder.
   // Drop the .webp into art/oddone/ and flip its name to true here.
-  const REAL = { back: true, civ: true, oddone: true, blank: true, caught: true, escape: true, bg: false, cover: true };
+  const REAL = { back: true, civ: true, oddone: true, blank: true, caught: true, escape: true, bg: true, cover: true };
   const img = (n, cls, extra) => '<img class="' + (cls || '') + '" src="' + ART + n + '.webp' + AV + '" alt=""' + (extra || '') + ' draggable="false">';
   // a Venetian eye mask (evenodd: the eye holes are cut out); the Odd One Out's has a plume, the Blank Mask is bare
   const mask = kind => '<svg class="oo-mask ' + kind + '" viewBox="0 0 120 72" aria-hidden="true">' +

@@ -25,6 +25,7 @@ Nam's rule: **if there is any doubt that something is Vietnamese, think again.**
 
 ## Covers and thumbnails: judge the front page as a set (Nam, 5 Dec 2026)
 Nam's rule: **beautiful with style, with grace, with simplicity.** A cover that is lovely alone but busy on the front page is a fail. When every tile is busy, nothing stands out, and the page reads as a hotpot of AI slop however pretty each piece is. Think of the Wingspan box: one subject, calm ground, room to breathe.
+- **What a thumbnail is for:** to help a player pick the game that fits the vibe they want tonight (tense, silly, sneaky, calm). If the tiles all look alike, nobody can choose. The counter-example is the old friends' site front page, where 24 busy, warm chibi crowds blur into one.
 - **Always look at the covers together.** Put all the game tiles side by side, at the size the front page shows them, before you judge any single one.
 - **One idea per cover.** One hero subject (an object or a figure), a calm or flat background, and at least 40% empty space. No crowds, no props piled up the edges, no scene-filling detail.
 - **Each game owns a colour.** The dominant colours across the set are clearly different (not four warm ambers). Ask: could you find this game on the page with your eyes half shut?

@@ -16,11 +16,11 @@
   const K = () => window.Arena;
   const C = () => window.CardTable;
   const T = () => window.Zingers;
-  const ART = 'art/zingers/', AV = '?v=1';
+  const ART = 'art/zingers/', AV = '?v=2';
   // The art switch. The stage pictures are CSS/emoji placeholders until the cabaret art is drawn (art/zingers/WISHLIST.md):
   // drop the file in, flip its switch to true. bg = bg.webp (TV) + bg-ph.webp (phone), host = host-talk/laugh/shock/crown.webp,
   // cover = cover.webp in the rules sheet.
-  const ARTON = { bg: false, host: false, cover: false };
+  const ARTON = { bg: false, host: true, cover: false };
   const FACE = { talk: '🥸', laugh: '😂', shock: '😱', crown: '🥸' };
   // the host: the painted figure, or a top hat over a moustached face (a crown on top at the end)
   const hostArt = (pose, cls) => ARTON.host ? img('host-' + pose, cls) :

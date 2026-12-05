@@ -245,7 +245,7 @@ body.cg-typing .cg-wfaces { display: none; }
 /* the placeholder host: a top hat over a moustached face (a crown at the end) */
 .cg-hph { display: inline-grid; place-items: center; position: relative; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 50% 60%, rgba(255, 211, 107, .35), transparent 68%); line-height: 1; }
 .cg-hph b { font-size: 3.4em; font-weight: 400; translate: 0 .18em; }
-.cg-hph .cg-hhat { position: absolute; left: 50%; top: 2%; translate: -50% 0; font-style: normal; font-size: 2.3em; rotate: -8deg; }
+.cg-hph .cg-hhat { position: absolute; z-index: 1; left: 50%; top: -1%; translate: -50% 0; font-style: normal; font-size: 2.3em; rotate: -8deg; filter: drop-shadow(0 .06em .04em rgba(0, 0, 0, .45)); }
 .cg-hph.p-crown .cg-hhat { rotate: 6deg; }
 .cg-host .cg-hph { font-size: 5vh; }
 .cg-ihost.cg-hph { font-size: 44px; } .cg-intro.tv .cg-ihost.cg-hph { font-size: 8vh; }

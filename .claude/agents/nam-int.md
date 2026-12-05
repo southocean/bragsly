@@ -23,6 +23,16 @@ Nam's rule: **if there is any doubt that something is Vietnamese, think again.**
 - **Brand:** the brand name appears from one constant; no "Bubble Arena", "Đấu Trường", "phao", old friends' names (Huy, Mít, Út…), or friends' photos.
 - Also grep the game's files: `grep -nP "[\x{0102}\x{0103}\x{0110}\x{0111}\x{00C2}\x{00E2}\x{00CA}\x{00EA}\x{00D4}\x{00F4}\x{01A0}\x{01A1}\x{01AF}\x{01B0}\x{1EA0}-\x{1EF9}]"` in `games/<id>/`, `app.js`, `server/`, `test/scenes/<id>.js`. Every hit a player could see is a P0.
 
+## Covers and thumbnails: judge the front page as a set (Nam, 5 Dec 2026)
+Nam's rule: **beautiful with style, with grace, with simplicity.** A cover that is lovely alone but busy on the front page is a fail. When every tile is busy, nothing stands out, and the page reads as a hotpot of AI slop however pretty each piece is. Think of the Wingspan box: one subject, calm ground, room to breathe.
+- **Always look at the covers together.** Put all the game tiles side by side, at the size the front page shows them, before you judge any single one.
+- **One idea per cover.** One hero subject (an object or a figure), a calm or flat background, and at least 40% empty space. No crowds, no props piled up the edges, no scene-filling detail.
+- **Each game owns a colour.** The dominant colours across the set are clearly different (not four warm ambers). Ask: could you find this game on the page with your eyes half shut?
+- **Few faces.** Not every cover gets grinning characters. A strong object or symbol often works better than a laughing cast.
+- **It reads small.** At 300 px wide you can still tell what the game is about. Squint test: the silhouette alone should say it.
+- **Restraint carries through:** the same applies to the TV backgrounds, rules covers and card backs. Busy art is reserved for moments, not for the wallpaper.
+Flag any tile that breaks this as a P1, with the side-by-side sheet as evidence.
+
 ## How to play from the seat
 - Preview: `python test/serve.py <port> C:/projects/work/bragsly` (the lead gives you a port; start it in the background if `curl -s localhost:<port>` fails).
 - Screenshots: `SHOTS_PORT=<devtools port> ONLY='<regex>' node test/shots.mjs <outdir>` (scenes in `test/shots.html` + `test/scenes/<id>.js`, rows in `test/shots.mjs` + `test/rows/<id>.mjs`). Outdir in your scratchpad, never in the repo. Re-run flaky rows (blank shot, "X undefined").

@@ -1998,3 +1998,5 @@ body.pk-on .phone { padding-bottom: calc(var(--pk-act-h, 140px) + 24px); }
 .tv .rf-sway .rf-e { font-size: 64px; }
 .cd-pot { display: block; }
 .cd-pot .cd-img { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* a game's cover at the top of its rules sheet */
+.rules-cover { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; margin: 0 0 8px; }

@@ -669,7 +669,7 @@
     const lastRoom = load('bragsly-room');
     const last = lastRoom && typeof lastRoom === 'object' && Date.now() - lastRoom.t < 3 * 3600 * 1000 ? lastRoom.code : '';
     // Covers: each game's art/<id>/cover.webp (16:9); a missing one falls back to the game's emoji.
-    const COVER_V = { brew: 2 };
+    const COVER_V = { brew: 5, zingers: 5, oddone: 5, palette: 5 }; // bump with a new cover
     const cover = k =>
       '<div class="gc-art cover-' + k + '"><img src="art/' + k + '/cover.webp?v=' + (COVER_V[k] || 1) + '" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'gc-emoji\',textContent:\'' + GAMES[k].icon + '\'}))"></div>';
     const gameCard = k => { const g = GAMES[k]; return '<article class="gcard">' + cover(k) + '<div class="gc-body"><h3>' + g.icon + ' ' + g.name + '</h3>' +

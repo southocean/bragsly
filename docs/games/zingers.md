@@ -29,10 +29,12 @@ sim `test/zingers-sim.js`, scenes `test/scenes/zingers.js` (recording scene `cgr
 - Timings (intro 3.4 s, beats 0.9 s, show, board 7.2 s, finale reveal) are exactly as in Chém Gió; see the engine header.
 
 ## Decisions in the port
-- **Names:** Chém Gió → Zingers; Bão Gió (sweep) → **Bravo!** (the house shouts it when every vote lands on one side, 💐);
-  Trùng ý → **Jinx!**; Hoà → **Tie!**; Đối đầu → **Duel k/n**; Chung kết → **Grand Finale** (tab: Finale); Tặng hoa →
-  **Throw roses**; Vua Chém Gió → "X steals the show!" (you: "You steal the show!"; several: "X and Y share the spotlight!");
-  Câu đỉnh nhất → **Zinger of the night** (the brag card). Clock labels say what happens at zero ("At zero: votes lock").
+- **Names:** the game is **Zingers**; a clean sweep is **Bravo!** (the house shouts it when every vote lands on one side, 💐);
+  the same answer twice is **Jinx!**; an even split **Tie!**; each head-to-head **Duel k/n**; the last round **Grand Finale**
+  (tab: Finale); its button **Throw roses**; the winner line "X steals the show!" (you: "You steal the show!"; several:
+  "X and Y share the spotlight!"); the brag card **Zinger of the night**. Clock labels say what happens at zero
+  ("At zero: votes lock"). House words shared by all four games: the end buttons **Back to room** (30 s ring) and
+  **Play again** (the shell draws both); Zingers has no "Off" clock option.
 - **Jinx compare:** letters of any script now count (Greek, Cyrillic), and an answer with no letters (emoji only) is
   compared as typed. The old fold kept only a–z, which would have jinxed any two different Greek or emoji answers.
   Covered in the sim.
@@ -43,22 +45,39 @@ sim `test/zingers-sim.js`, scenes `test/scenes/zingers.js` (recording scene `cgr
   food, phones, public transport, kids and school, sport, fairy tales and the weird. Nothing about nationalities, nothing
   sexual or cruel; `{ai}` teasing stays affectionate. Not translated from the old set, and written to avoid known
   Quiplash prompts. Typographic quotes and apostrophes (’ “ ”).
+- **Prompt mix (Nam Int pass 1):** no more than 8% "The worst…" / "What the…" frames (26 of 326); the rest are fake
+  headlines, fake products and slogans, finish-the-sentence, translate-into-honest-English, scene setups and lists.
+  Running gags (snacks, socks, cheese, tax, group chat, geese, naps) are capped at a few mentions across bot and stock
+  lines, since 🎲 hands those lines to players. UK-only references kept to a couple (Westlife).
 - **Demo seats:** Sofia (the phone), Lukas, Erik, Amara, Mateo, Chloé; at 10 also Jonas, Priya, Luca, Ingrid.
 
 ## Art
-- New (5 Dec 2026): `cover.webp`, `bg.webp` (TV stage), `bg-ph.webp` (phone stage), `host-talk/laugh/shock/crown.webp`
+- New (5 Dec 2026): `cover.webp` (the host alone in a spotlight: the front page), `scene.webp` (the busy crowd cabaret:
+  the rules sheet picture), `bg.webp` (TV stage), `bg-ph.webp` (phone stage), `host-talk/laugh/shock/crown.webp`
   (the moustachioed host in top hat, red waistcoat, tails and cane; sources in `art/zingers/src/`).
 - Kept from the old set (neutral): `vote-rose.webp`, `vote-tomato.webp`, `trophy.webp` (gold microphone), `fx-vs.webp`.
 - The old East-Asian-coded pictures (áo dài and nón lá on the cover, cloud motifs on the curtains, the old host) were removed.
 - `ARTON = { bg, host, cover }` at the top of `ui.js` (all on) switches each back to its fallback: a CSS velvet stage, the
-  host as 🎩 over 🥸, no cover in the rules sheet. Art cache stamp `?v=3` (ui.js `AV`, and the phone background in the CSS).
+  host as 🎩 over 🥸, no cover in the rules sheet. Art cache stamp `?v=5` (ui.js `AV`, and the phone background in the CSS).
 
 ## QA
 - `node test/zingers-sim.js` (all pass: deal, `{ai}`, answers, beats, points, Bravo, Jinx incl. other scripts and emoji,
   clocks, finale roses, leaving, host end, 400 bot games, bot lines, 🎲, finale tie-breaks).
-- Shots: `SHOTS_PORT=9302 ONLY='^cg' node test/shots.mjs <dir> http://localhost:5195` (pass the base URL: the default is
-  :5190), and `PHW=390 PHH=650` for the short phone.
+- Shots: `SHOTS_PORT=9377 ONLY='^cg' node test/shots.mjs <dir> http://localhost:5195` (pass the base URL), and
+  `PHW=390 PHH=650` for the short phone. `cg56b` catches the Bravo splash on the big screen before it settles.
 
 ## Known gaps / next
 - No audience mode; no custom prompt packs; prompts are fixed in the engine.
 - Sounds still come from the shared kit (gong, chip, splat, crackers, laugh); a cabaret drum roll / rimshot would fit.
+
+## Layout rules from Nam Int pass 1
+- The losing bubble greys through a backdrop filter on its veil: its paper and text go grey, the tomatoes and roses on
+  top keep their colour.
+- The phone end lists the highlights open. `fitEnd` measures after the fonts load: if they would push past the bar it
+  first tightens the rows (`.cg-end.tight`), and only if that is not enough folds them into the one-row button.
+- The finale cards are one neutral cream; gold lights only the crowned card when the crown lands; your own card is grey.
+- No rank arrows on the first board (everyone started level); later arrows use tied ranks.
+- At 390×650 the 10-answer finale vote and reveal fit one screen; the reveal's author pills sit on each card's bottom
+  edge, each row stacked above the next so the crowned card's glow never covers a pill or a rose count.
+- On the big screen a Bravo lands as a splash over the duel, holds through the loser's unmasking, then settles on the meter.
+- ✓ ticks sit on their own avatar, 8 px clear of the next face; the end title keeps 8 px from the host's crown hand.

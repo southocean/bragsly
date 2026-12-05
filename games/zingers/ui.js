@@ -16,7 +16,7 @@
   const K = () => window.Arena;
   const C = () => window.CardTable;
   const T = () => window.Zingers;
-  const ART = 'art/zingers/', AV = '?v=3';
+  const ART = 'art/zingers/', AV = '?v=5';
   // The art switch. The stage pictures are CSS/emoji placeholders until the cabaret art is drawn (art/zingers/WISHLIST.md):
   // drop the file in, flip its switch to true. bg = bg.webp (TV) + bg-ph.webp (phone), host = host-talk/laugh/shock/crown.webp,
   // cover = cover.webp in the rules sheet.
@@ -71,7 +71,7 @@
     const me = meOf(v), mine = (v.mine || []).map(x => ({ text: x.text, ans: x.ans || cg.sent[sk(v, x.p)] })).filter(x => x.ans);
     const left = v.players.filter(p => !p.gone && !p.done).length;
     return '<div class="cg-wwait">' + (me && mine.length ? '<div class="cg-mine"><h4>Your answers</h4>' + mine.map(x => '<p><small>' + esc(x.text) + '</small><b>' + esc(x.ans) + '</b></p>').join('') + '</div>' : '') +
-      '<h4 class="cg-fh">' + (v.beat || !left ? 'All done! To the stage…' : 'Everyone is writing') + '</h4>' + foot(faces(v)) + '</div>';
+      (v.beat || !left ? '' : '<h4 class="cg-fh">Who’s done?</h4>') + foot(faces(v)) + '</div>';
   }
 
   /* ---------- the head-to-head ---------- */
@@ -104,7 +104,7 @@
     const k = 'cgmid' + v.game + '-' + v.round + '-' + m.k + (tv ? 't' : ''), t = r.t, n = r.seq.length || 1;
     const seg = d => r.seq.map((x, i) => x.d === d ? '<i class="cg-seg s' + d + '" style="--s:' + (100 / n).toFixed(3) + '%;' + dl(ST().VOTE_LEAD + i * ST().VOTE_STEP + 120 - el) + '"></i>' : '');
     const word = r.jinx ? 'Jinx!' : r.sweep ? 'Bravo!' : r.win < 0 && r.seq.length ? 'Tie!' : '';
-    const wat = r.jinx ? 500 : t.splatAt + 150, sat = (r.jinx ? ST().JINX_AT : t.loserAt) - 350;
+    const wat = r.jinx ? 500 : t.splatAt + 150, sat = (r.jinx ? ST().JINX_AT : tv && r.sweep ? t.winnerAt : t.loserAt) - 350; // the big screen holds the Bravo splash through the loser's unmasking
     return '<div class="cg-mid show" data-key="' + k + '" data-keep="' + k + '">' + vs +
       (r.jinx ? '' : '<span class="cg-meter">' + seg(0).join('') + '<b class="cg-mgap"></b>' + seg(1).reverse().join('') + '</span>') +
       (word ? '<b class="cg-banner' + (r.jinx ? ' jinx' : r.sweep ? ' sweep' : ' tie') + '" style="animation-delay:' + Math.round(wat - el) + 'ms,' + Math.round(sat - el) + 'ms">' + word + (r.sweep ? '<small>+' + fmt(v.pts.sweep[v.round]) + '</small>' : r.jinx ? '<small>no points</small>' : '') + '</b>' : '') + '</div>';
@@ -125,9 +125,10 @@
     const ps = v.players.slice(), el = since(v, v.stageAgo);
     const now = ps.slice().sort((a, b) => b.score - a.score || a.seat - b.seat), old = ps.slice().sort((a, b) => b.before - a.before || a.seat - b.seat);
     const k = 'cgbd' + v.game + '-' + v.round + (tv ? 't' : ''), SLIDE = 2300;
+    const fresh = ps.every(p => p.before === ps[0].before); // everyone level before (round 1): a rank change would mean nothing, so no arrows
     return '<div class="cg-board' + (tv ? ' tv' : '') + '" data-key="' + k + '" data-keep="' + k + '" style="--n:' + ps.length + '">' +
       '<h3>' + (v.round === 2 ? 'Before the finale' : 'After round ' + v.round) + '</h3><ol>' + now.map((p, i) => {
-        const o = old.indexOf(p), up = o - i, pos = now.findIndex(q => q.score === p.score) + 1;
+        const o = old.indexOf(p), pos = now.findIndex(q => q.score === p.score) + 1, up = fresh ? 0 : old.findIndex(q => q.before === p.before) + 1 - pos;
         return '<li class="' + (p.name === v.me ? 'me' : '') + (pos === 1 && p.score > 0 ? ' lead' : '') + '" style="--i:' + i + ';--dy:' + (o - i) + ';' + dl(SLIDE - el) + '">' +
           '<span class="cg-bpos">' + pos + '</span>' + K().av(p.name, tv ? 'md' : 'sm') + '<b class="cg-bname">' + esc(p.name) + (tv && pos === 1 && p.score > 0 ? ' 👑' : '') + '</b>' +
           (up ? '<i class="cg-bmove ' + (up > 0 ? 'up' : 'dn') + '" style="' + dl(SLIDE + 800 - el) + '">' + (up > 0 ? '▲' : '▼') + Math.abs(up) + '</i>' : '') +
@@ -142,15 +143,16 @@
     const can = !tv && v.stage === 'fvote' && !f.sent && !v.beat && v.inGame;
     return '<div class="cg-fgrid n' + n + (n > 5 ? ' two' : '') + (tv ? ' tv' : '') + '">' + f.ans.map(a => {
       const on = pick.indexOf(a.i) >= 0, tap = can && !a.mine, tag = tap ? 'button' : 'div';
-      let fx = '';
+      let fx = '', gold = '';
       if (res) {
         const j = res.seq.findIndex(x => x.i === a.i), x = res.seq[j], at = res.t.at[j], k = 'cgff' + v.game + '-' + a.i + (tv ? 't' : '');
+        if (x.top) gold = '<i class="cg-fgold" style="' + dl(at + 900 - el) + '"></i>'; // gold only for the crowned card
         fx = '<span class="cg-fx" data-key="' + k + '" data-keep="' + k + '">' + '<i class="cg-fveil" style="' + dl(at - el) + '"></i>' +
           (x.top ? '<i class="cg-glow" style="' + dl(at + 900 - el) + '"></i><i class="cg-crown" style="' + dl(at + 1000 - el) + '">👑</i>' : '') +
           '<b class="cg-fcnt' + (x.roses ? '' : ' zero') + '" style="' + dl(at + 250 - el) + '">' + img('vote-rose') + '×' + x.roses + '</b>' +
           '<span class="cg-by' + (x.top ? ' win' : '') + '" style="' + dl(at + 650 - el) + '">' + K().av(x.who, tv ? 'md' : 'xs') + '<b>' + who(v, x.who) + '</b><em>' + (x.pts ? '+' + fmt(x.pts) : '0') + '</em></span></span>';
       }
-      return '<' + tag + ' class="cg-fans' + (on ? ' on' : '') + (a.mine && !tv ? ' mine' : '') + (tap ? ' can' : '') + '" data-key="fa' + a.i + '"' + (tap ? ' data-act="cg-rose" data-i="' + a.i + '"' : '') + '>' +
+      return '<' + tag + ' class="cg-fans' + (on ? ' on' : '') + (a.mine && !tv ? ' mine' : '') + (tap ? ' can' : '') + '" data-key="fa' + a.i + '"' + (tap ? ' data-act="cg-rose" data-i="' + a.i + '"' : '') + '>' + gold +
         '<span class="cg-ftxt">' + esc(a.text) + '</span>' + (a.mine && !tv ? '<em class="cg-minetag">Yours</em>' : a.auto ? '<em class="cg-auto">⏰</em>' : a.dice ? '<em class="cg-auto">🎲</em>' : '') +
         (on ? '<i class="cg-pick">' + img('vote-rose') + '</i>' : '') + fx + '</' + tag + '>';
     }).join('') + '</div>';
@@ -174,7 +176,7 @@
   /* ---------- phone ---------- */
   function phone(v, ctx) {
     cg.render = ctx.render;
-    if (v.phase === 'over') return '<section class="pk-ph cg over' + (ARTON.bg ? ' artbg' : '') + '">' + endHTML(v, false) + '<div class="pk-act"><div class="pk-turn cg-endbar">' + K().backBtn(v, v.receivedAt || Date.now(), true, 'Back to lobby') + '</div></div></section>';
+    if (v.phase === 'over') { setTimeout(() => (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => fitEnd(v)), 0); return '<section class="pk-ph cg over' + (ARTON.bg ? ' artbg' : '') + '">' + endHTML(v, false) + '<div class="pk-act"><div class="pk-turn cg-endbar">' + K().backBtn(v, v.receivedAt || Date.now(), true, 'Back to room') + '</div></div></section>'; }
     armAuto(v);
     if (v.stage === 'write') setTimeout(() => { const ta = document.getElementById('cg-ans'); if (ta && document.activeElement !== ta && ta.value !== cg.draft) ta.value = cg.draft; }, 0);
     const st = v.stage;
@@ -209,9 +211,9 @@
     if (st === 'vote') {
       const m = v.match;
       if (v.beat) return wait('All votes are in!');
-      if (m.ans.some(a => a.mine)) return wait('Your answer is on stage. Sit tight 🤫', 'At zero: votes lock');
+      if (m.ans.some(a => a.mine)) return wait('Yours is on stage 🤫', 'At zero: votes lock');
       if (!m.canVote) return wait('The room is voting', 'At zero: votes lock');
-      return wait(m.myVote === null ? 'Tap your favourite!' : 'Voted · tap the other to switch', 'At zero: votes lock');
+      return wait(m.myVote === null ? 'Tap your favourite!' : 'Voted · tap to switch', 'At zero: votes lock');
     }
     if (st === 'show') { const m = v.match; return wait(m.k + 1 < m.n ? 'Next: duel ' + (m.k + 2) + '/' + m.n : 'Next: the scores'); }
     if (st === 'board') return wait(v.round === 1 ? 'Next: round 2, double points' : 'Next: the Grand Finale');
@@ -222,8 +224,21 @@
       const left = v.players.filter(p => !p.gone && !p.done).length;
       return wait('Thrown · waiting for <b>' + left + (left === 1 ? ' player' : ' players') + '</b>', 'At zero: roses lock');
     }
-    if (st === 'fshow') return wait('Who gets the most roses?');
+    if (st === 'fshow') return wait('Next: the results');
     return '';
+  }
+
+  // the end is one screen: the highlights show open; if they push past the bar, first tighten the rows, then fold them into the one-row button
+  // (the level is remembered for this game: 0 open, 1 tight, 2 folded)
+  const fitLvl = k => cg.endFit && cg.endFit.k === k ? cg.endFit.lvl : 0;
+  function fitEnd(v) {
+    const k = 'cgend' + v.game, end = document.querySelector('.pk-ph.cg .cg-end'), box = end && end.querySelector('.cg-hlbox'), act = document.querySelector('.pk-ph.cg .pk-act'), sc = end && end.parentElement;
+    if (!box || getComputedStyle(end).display !== 'flex' || (cg.endFit && cg.endFit.k === k && cg.endFit.done)) return; // measure only once the game's CSS is in
+    const over = () => box.offsetTop + box.offsetHeight > (act ? act.getBoundingClientRect().top : innerHeight) - end.getBoundingClientRect().top - 6 || end.scrollHeight > end.clientHeight + 1 || (sc && sc.scrollHeight > sc.clientHeight + 1);
+    let lvl = fitLvl(k);
+    if (lvl < 1 && over()) { lvl = 1; end.classList.add('tight'); }
+    if (lvl < 2 && over()) { lvl = 2; box.classList.add('fold'); }
+    cg.endFit = { k, lvl, done: true };
   }
 
   /* ---------- rules ---------- */
@@ -232,7 +247,7 @@
     return '';
   }
   function rules() {
-    return '<div class="pk-rules cg-rules">' + (ARTON.cover ? '<img class="rules-cover" src="' + ART + 'cover.webp' + AV + '" alt="" onerror="this.remove()">' : '') +
+    return '<div class="pk-rules cg-rules">' + (ARTON.cover ? '<img class="rules-cover" src="' + ART + 'scene.webp' + AV + '" alt="" onerror="this.remove()">' : '') +
       '<p><b>Zingers</b>. 3–10 players. Make the room laugh the most and you win. There are no right answers, only funny ones.</p>' +
       '<p><b>Write:</b> each round you get <b>2 prompts</b> on your phone. Type your funniest answer (60 characters max). One other player gets the same prompt. Stuck? Tap 🎲.</p>' +
       '<p><b>Duel:</b> each prompt goes on stage with its two answers, no names. Everyone except the two authors taps the one they like. Then the authors are revealed.</p>' +
@@ -302,14 +317,14 @@
     const best = sto.best ? '<div class="cg-best" style="' + dl(after - el) + '"><h4>Zinger of the night</h4><small>' + esc(sto.best.q) + '</small><p>“' + esc(sto.best.text) + '”</p><span>' + K().av(sto.best.name, 'xs') + '<b>' + esc(sto.best.name) + '</b> · ' + sto.best.votes + (sto.best.final ? (sto.best.votes === 1 ? ' rose' : ' roses') : (sto.best.votes === 1 ? ' vote' : ' votes')) + (sto.best.sweep ? ' · 💐 Bravo' : '') + '</span></div>' : '';
     const hl = [];
     if (sto.sweeps) hl.push('<li><span>💐 Most bravos</span><b>' + sto.sweeps.l.map(esc).join(', ') + '</b><small>' + sto.sweeps.n + '×</small></li>');
-    if (sto.tomato) hl.push('<li class="tom"><span>' + img('vote-tomato') + ' Most tomatoes</span><b>' + sto.tomato.l.map(esc).join(', ') + '</b><small>' + sto.tomato.n + ' against</small></li>');
+    if (sto.tomato) hl.push('<li class="tom"><span>' + img('vote-tomato') + ' Most tomatoes</span><b>' + sto.tomato.l.map(esc).join(', ') + '</b><small>' + sto.tomato.n + (sto.tomato.n === 1 ? ' tomato' : ' tomatoes') + '</small></li>');
     if (sto.roses) hl.push('<li><span>' + img('vote-rose') + ' Finale roses</span><b>' + sto.roses.l.map(esc).join(', ') + '</b><small>' + sto.roses.n + (sto.roses.n === 1 ? ' rose' : ' roses') + '</small></li>');
-    // the phone folds the highlights into one row (the end must be one screen); the big screen lists them
+    // the phone lists the highlights open and folds them into one row only when the end would not fit one screen (fitEnd); the big screen lists them
     const hlH = !hl.length ? '' : tv ? '<ul class="cg-hl" style="' + dl(after + 500 - el) + '">' + hl.join('') + '</ul>'
-      : '<div class="cg-hlbox" style="' + dl(after + 500 - el) + '"><button class="cg-hlbtn" data-act="cg-hl">✨ Tonight’s highlights <i>▾</i></button><ul class="cg-hl">' + hl.join('') + '</ul></div>';
+      : '<div class="cg-hlbox' + (fitLvl('cgend' + v.game) > 1 ? ' fold' : '') + '" style="' + dl(after + 500 - el) + '"><button class="cg-hlbtn" data-act="cg-hl">✨ Tonight’s highlights <i>▾</i></button><ul class="cg-hl">' + hl.join('') + '</ul></div>';
     const sub = v.why === 'host' ? 'The host closed the show early' : v.why === 'empty' ? 'Everyone else went home' : '';
     const head = '<div class="cg-endhead"><span class="cg-endart"><i class="cg-rays"></i>' + img('trophy', 'cg-trophy') + hostArt('crown', 'cg-ecrown') + '</span><div><h2>' + title + '</h2>' + (sub ? '<p class="cg-endsub">' + sub + '</p>' : '') + '</div>' + (tv ? '' : '<i class="fab-spot end-ok"></i>') + '</div>';
-    const wrap = '<div class="cg-end' + (tv ? ' tv' : '') + '" data-key="' + k + '" data-keep="' + k + '" style="--el:' + Math.round(el) + 'ms">';
+    const wrap = '<div class="cg-end' + (tv ? ' tv' : fitLvl(k) ? ' tight' : '') + '" data-key="' + k + '" data-keep="' + k + '" style="--el:' + Math.round(el) + 'ms">';
     if (tv) return wrap + '<div class="cg-endl">' + head + rows + '</div><div class="cg-endr">' + best + hlH + '</div></div>';
     return wrap + head + rows + best + hlH + '</div>';
   }

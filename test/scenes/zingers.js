@@ -73,6 +73,7 @@ window.MORE_SCENES.push(rig => {
     cgshowmid: () => { toVote(); votes((n, i) => (i === 1 ? 1 : 0)); tk(); ago(2300); done(); },
     cgshowend: () => { toVote(); votes((n, i) => (i === 1 ? 1 : 0)); tk(); ago(g().res.t.end - 600); done(); },
     cgsweep: () => { toVote(); votes(() => 1); tk(); ago(g().res.t.end - 600); done(); },
+    cgsweepbig: () => { toVote(); votes(() => 1); tk(); ago(g().res.t.splatAt - 1700); done(); }, // the Bravo stamp at full size, before it settles (the harness runs ~2.5 s of real time before the shot)
     cgjinx: () => { toVote({ jinx: 1 }); ago(g().res.t.end - 600); done(); },
     cgtie: () => { toVote(); votes((n, i) => i % 2); tk(); ago(g().res.t.end - 600); done(); },
     cgboard: () => { start(); playRound(); done(); },

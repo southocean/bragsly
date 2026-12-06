@@ -2,8 +2,8 @@
    food poster: harbour blue, cream paper, four flat inks (games/picnic/art.js draws every food and the gull).
    Phone (D11, one screen at 390 × 650 with 8 players):
      status   the round dots, what to do now, Rules
-     table    every basket as one row of the same seven columns (strawberries, baguettes, cheese, olives, fish points (the lemons' bonus
-              included), lemons, chocolate), the score and the pick slot (a face-down card once they've picked, face up at the reveal);
+     table    every basket as one row of the same seven columns (strawberries, baguettes, cheese, olives, fish (how many: what a lemon
+              pays for), lemons, chocolate), the score and the pick slot (a face-down card once they've picked, face up at the reveal);
               my row last, in lemon yellow. Olive and chocolate leaders wear a crown.
      pass     who gets my hand ("Your hand goes to Erik"); while I hold a gull, what Erik picks from (the hand I passed)
      hand     my cards in two rows: art, name, scoring line, the +N hint (what it adds now). Tap to lift, Pick (or tap it
@@ -57,7 +57,7 @@
   function hintHTML(h) {
     if (h.add != null) return '<i class="pc-hint' + (h.add ? '' : ' zero') + '">+' + h.add + '</i>';
     if (h.need) return '<i class="pc-hint set" title="' + esc(t('hint.set', { have: h.have, need: h.need, pays: h.pays })) + '">' + h.have + '/' + h.need + '</i>';
-    if (h.per) return '<i class="pc-hint cnt" title="' + esc(t('hint.per')) + '">' + ico('sardine') + '0</i>';
+    if (h.per) return '<i class="pc-hint cnt per" title="' + esc(t('hint.per')) + '">+1/' + ico('mackerel') + '</i>';
     if (h.olives != null) return '<i class="pc-hint cnt' + (h.lead ? ' lead' : '') + '">' + ico('olive1') + h.olives + (h.lead ? '<s>♛</s>' : '') + '</i>';
     if (h.choc != null) return '<i class="pc-hint cnt">' + ico('choc') + h.choc + '</i>';
     return '';
@@ -71,7 +71,7 @@
       if (held[x.id]) return;                                    // a stolen card still in the gull's beak: it lands with the gull
       const kd = K2[x.k] || {}, f = kd.fam;
       if (f === 'olive') c.olive += kd.olives || 0;
-      else if (f === 'fish') c.fish += kd.pts || 0;
+      else if (f === 'fish') c.fish++;                            // how many fish (what a lemon pays for); the tally shows their points
       else if (f in c) c[f]++;
     });
     return c;
@@ -281,8 +281,8 @@
     const st = v.stats || {}, nm = Object.keys(st);
     const best = key => { let b = 0, who = []; nm.forEach(n => { const x = (st[n] || {})[key] || 0; if (x > b) { b = x; who = [n]; } else if (x === b && x > 0) who.push(n); }); return b ? { who, n: b } : null; };
     const hl = [], s1 = best('steals'), s2 = best('robbed'), s3 = best('bestLemon'), s4 = best('bestRound');
-    // a "best" names one player; a tie shows as "Erik +1"
-    const one = l => l.length > 1 ? t('end.plus', { name: l[0], n: l.length - 1 }) : l[0];
+    // a "best" names its player; a tie: "Jonas & Erik", three or more "Jonas and 2 others" (escaped here, raw in hl.*)
+    const one = l => l.length > 2 ? t('end.others', { name: l[0], n: l.length - 1 }) : l.length === 2 ? t('end.two', { a: l[0], b: l[1] }) : esc(l[0]);
     if (s1) hl.push('<li>' + ico('gull') + '<span>' + t('hl.steals', { name: one(s1.who), n: s1.n }) + '</span></li>');
     if (s2) hl.push('<li>' + ico('mackerel') + '<span>' + t('hl.robbed', { name: one(s2.who), n: s2.n }) + '</span></li>');
     if (s3) hl.push('<li>' + ico('lemon') + '<span>' + t('hl.lemon', { name: one(s3.who), n: s3.n }) + '</span></li>');
@@ -322,7 +322,7 @@
     const c = counts(v, p, true), st = v.stage, r = rv[p.name], T = v.tally, tr = T ? T.rows.find(x => x.name === p.name) : null;
     const stacks = COLS.map((f, i) => {
       const x = c[f]; if (!x) return '';
-      const n = Math.min(4, f === 'fish' || f === 'olive' ? Math.ceil(x / 2) : x), crown = (f === 'olive' || f === 'choc') && lead[f].indexOf(p.name) >= 0;
+      const n = Math.min(4, f === 'olive' ? Math.ceil(x / 2) : x), crown = (f === 'olive' || f === 'choc') && lead[f].indexOf(p.name) >= 0;
       const pts = tr && !T.final && TFAMS.indexOf(f) >= 0 && tr[f] ? '<em class="pc-bpop" style="' + dl(300 + i * 380 - el) + '">+' + tr[f] + '</em>' : '';
       return '<span class="pc-stk f-' + f + (crown ? ' crown' : '') + '" data-key="' + p.name + 'k' + f + x + '">' + Array.from({ length: n }, (_, j) => '<i style="--j:' + j + '">' + ico(COLICO[f]) + '</i>').join('') + '<b>' + x + '</b>' + pts + '</span>';
     }).join('');

@@ -112,7 +112,7 @@ body.pk-on .pk-ph.pc .pk-act, body.pk-on.myturn .pk-ph.pc .pk-act { padding: 12p
 .pc-art .pc-ico { width: 100%; height: 100%; }
 .pc-band { flex: none; display: block; padding: 2px 3px 3px; background: var(--fb, var(--pc-ink)); color: var(--ft, var(--pc-cream)); border-top: 2px solid var(--pc-ink); }
 .pc-band b { display: block; font-size: 12.5px; font-weight: 800; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -.01em; }
-.pc-band small { display: flex; align-items: center; justify-content: center; height: 2.2em; font-size: 10.5px; font-weight: 700; line-height: 1.1; opacity: .92; overflow: hidden; }
+.pc-band small { white-space: pre-line; display: flex; align-items: center; justify-content: center; height: 2.2em; font-size: 10.5px; font-weight: 700; line-height: 1.1; opacity: .92; overflow: hidden; }
 .f-straw { --fb: var(--pc-red); } .f-bag { --fb: var(--pc-crust); --ft: var(--pc-ink); } .f-cheese { --fb: var(--pc-yel); --ft: var(--pc-ink); }
 .f-olive { --fb: var(--pc-olv); } .f-fish { --fb: var(--pc-blue); } .f-lemon { --fb: var(--pc-lime); --ft: var(--pc-ink); }
 .f-choc { --fb: var(--pc-choc); } .f-gull { --fb: var(--pc-sea); }
@@ -285,7 +285,7 @@ body:has(.pc-tv) { background: #2F5D8C; }
 .pc-stk > i { position: absolute; left: 0; bottom: calc(var(--j) * .7vh); width: var(--sk); height: calc(var(--sk) * .8); padding: .3vh; box-sizing: border-box; border-radius: .6vh; background: var(--pc-cream); border: .22vh solid var(--pc-ink); box-shadow: .3vh .3vh 0 rgba(0, 0, 0, .25); }
 .pc-stk > b { position: absolute; right: -.4vh; bottom: -.6vh; z-index: 2; min-width: 2.6vh; height: 2.6vh; padding: 0 .5vh; box-sizing: border-box; border-radius: 1.3vh; background: var(--pc-ink); color: var(--pc-cream); font-size: 1.8vh; font-weight: 800; line-height: 2.6vh; text-align: center; }
 .pc-stk.crown::after { content: '♛'; position: absolute; left: -.6vh; top: -1.4vh; z-index: 3; font-size: 2.4vh; line-height: 1; color: var(--pc-yel); text-shadow: 0 0 0 var(--pc-ink), .15vh .15vh 0 var(--pc-ink); }
-.pc-bpop { position: absolute; left: 50%; top: -2.2vh; z-index: 4; transform: translateX(-50%); padding: .1vh .8vh; border-radius: 99px; background: var(--pc-yel); color: var(--pc-ink); border: .2vh solid var(--pc-ink);
+.pc-bpop { position: absolute; left: 50%; top: .2vh; z-index: 4; transform: translateX(-50%); padding: .1vh .8vh; border-radius: 99px; background: var(--pc-yel); color: var(--pc-ink); border: .2vh solid var(--pc-ink);
   font-style: normal; font-size: 2vh; font-weight: 800; white-space: nowrap; animation: pcPopIn .4s cubic-bezier(.2, 1.4, .5, 1) both; }
 .pc-tile { position: absolute; bottom: 1.4vh; right: 1.4vh; width: 6vh; height: 8vh; display: grid; place-items: center; }
 .pc-back.big, .pc-empty.big { width: 5.6vh; height: 7.6vh; border-radius: .7vh; border-width: .25vh; }
@@ -300,7 +300,7 @@ body:has(.pc-tv) { background: #2F5D8C; }
 .pc-card.tile.robbed { opacity: .35; }
 .pc-btot { font-style: normal; font-size: 3.6vh; font-weight: 800; color: var(--pc-yel); text-shadow: .2vh .2vh 0 var(--pc-ink); animation: pcPopIn .45s cubic-bezier(.2, 1.4, .5, 1) both; }
 .pc-btot.neg { color: #ffb4a6; }
-.pc-tile .pc-ribbon.big, .pc-tile .pc-cloud.big { position: absolute; right: 8vh; top: 3vh; transform: scale(2.2); }
+.pc-tile .pc-ribbon.big, .pc-tile .pc-cloud.big { position: absolute; right: 8.5vh; top: 2.4vh; scale: 3; }   /* scale, not transform: the pop animation owns transform */
 .pc-mid { display: flex; align-items: center; justify-content: center; gap: 2.4vw; }
 .pc-ring { position: relative; width: 13vh; height: 13vh; border-radius: 50%; background: var(--pc-cream); border: .3vh solid var(--pc-ink); box-shadow: .4vh .4vh 0 rgba(0, 0, 0, .25); display: grid; place-items: center; }
 .pc-crate { width: 9vh !important; height: 7.2vh !important; }
@@ -396,6 +396,7 @@ body:has(.pc-tv) { background: #2F5D8C; }
 .pc-hint.per { font-size: 10.5px; }
 .pc-hint.cnt { display: inline-flex; align-items: center; gap: 1px; padding: 0 5px 0 2px; background: var(--pc-cream); color: var(--pc-ink); box-shadow: inset 0 0 0 2px var(--pc-ink); }
 .pc-hint.cnt .pc-ico { width: 17px; height: 14px; }
+.pc-hint.cnt.per { gap: 0; } .pc-hint.cnt.per .pc-ico { width: 22px; height: 17px; }
 .pc-hint.cnt.lead { background: var(--pc-yel); }
 .pc-hint.cnt s { text-decoration: none; color: var(--pc-red); font-size: 10px; margin-left: 1px; }
 

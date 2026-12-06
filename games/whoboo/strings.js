@@ -106,7 +106,7 @@ I18N.add('whoboo', {
   'cap.found': '{name} opens the {room}',
   'cap.pickup': '{name} picks up {=things}',
   'cap.place': { one: '{name} puts down {=things} · {total} of {need}', other: '{name} puts down {=things} · {total} of {need}' },
-  'cap.call': '{=things} flies out of {name}’s pocket and up to the circle · {total} of {need}',
+  'cap.call': 'The circle calls {=things} out of {name}’s pocket · {total} of {need}',
   'cap.fizzle': 'The candles sputter out. Somebody in the circle isn’t who they seem.',
   'cap.photo': '{name} photographs {target}',
   'cap.photoClear': '{target} is just {target}. Cleared!',

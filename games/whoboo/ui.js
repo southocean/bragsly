@@ -161,7 +161,7 @@
         return { i: p.thing, a: t('cap.found', { name: nm(p.name), room: room(p.room) }), s: t('cap.foundSub', { thing: '<b>' + t('thing.' + p.thing) + '</b>', say: t('say.' + (late ? 'flickerLate' : p.thing), { name: p.name, room: p.to ? room(p.to) : '', other: p.with || '' }) }), cls: 'event' };
       }
       case 'pickup': return { i: p.things[0], a: t('cap.pickup', { name: nm(p.name), things: things(p.things) }) };
-      case 'place': if (p.called) return { i: p.things[0], a: t('cap.call', { name: nm(p.name), things: '<b>' + t('thing.' + p.things[0]) + '</b>', total: p.total, need: p.need }), cls: 'place' };
+      case 'place': if (p.called) return { i: p.things[0], a: t('cap.call', { name: nm(p.name), things: '<b>' + t('thingIn.' + p.things[0]) + '</b>', total: p.total, need: p.need }), cls: 'place' };
         return { i: 'candle', a: t('cap.place', { name: nm(p.name), things: things(p.things), total: p.total, need: p.need, n: p.things.length }), cls: 'place' };
       case 'fizzle': return { i: 'flicker', a: t('cap.fizzle'), cls: 'fizzle' };
       case 'scare': return { i: 'boo', a: t('cap.scare', { name: nm(p.name) }), cls: 'boo' };

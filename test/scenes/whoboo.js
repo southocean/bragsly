@@ -54,7 +54,7 @@ window.MORE_SCENES.push(rig => {
       if (b.k === k && seen++ === (n || 0)) {
         // stretch the beat so the shot lands inside it whatever the page's load time
         const extra = Math.max(0, 8000 - b.ms); b.ms += extra; g().show.end += extra;
-        g().stageAt = now() - acc - (into != null ? into : 400) + LEAD; hold(); done(); return;
+        g().stageAt = now() - acc - (into != null ? into : 1500) + LEAD; hold(); done(); return;
       }
       acc += b.ms;
     }

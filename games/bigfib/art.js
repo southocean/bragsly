@@ -6,7 +6,7 @@
    BigFibArt.sprite() is a hidden <svg> of <symbol>s the screens <use>:
      bf-d1 … bf-d6   die faces (viewBox 0 0 40 40); face 1 is the moon (a Sunflower crescent), wild
      bf-back         a hidden die (Riso Blue, halftone)
-     bf-cap          the shiny: a bottle cap (viewBox 0 0 40 40)
+     bf-cap          the shiny: a bottle cap (viewBox 0 0 40 40); bf-capn the same without the inner ring (a count prints on it)
      bf-lid / bf-lidup   the bin lid closed and lifted (viewBox 0 0 100 50)
      bf-bin          the bin body (viewBox 0 0 100 90)
      bf-rac-sly / bf-rac-smug / bf-rac-caught   the raccoon peeking (viewBox 0 0 100 80): the three moods the reveal needs
@@ -41,12 +41,12 @@
   }
 
   /* ---------- the shiny: a bottle cap ---------- */
-  function cap() {
+  function cap(plain) {
     const pts = [];
     for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2, r = i % 2 ? 15.2 : 17.6; pts.push((20 + Math.cos(a) * r).toFixed(2) + ',' + (20 + Math.sin(a) * r).toFixed(2)); }
     return '<polygon points="' + pts.join(' ') + '" transform="translate(1.2 1.2)" fill="' + C.org + '" opacity=".45"/>' +
       '<polygon points="' + pts.join(' ') + '" fill="' + C.yel + '"' + S({ w: 2.2 }) + '/>' +
-      '<circle cx="20" cy="20" r="9.5" fill="none"' + S({ w: 2 }) + '/>';
+      (plain ? '' : '<circle cx="20" cy="20" r="9.5" fill="none"' + S({ w: 2 }) + '/>');
   }
 
   /* ---------- the bin and its lid ---------- */
@@ -97,7 +97,7 @@
   }
 
   const SYMS = {
-    'bf-back': ['0 0 40 40', back()], 'bf-cap': ['0 0 40 40', cap()],
+    'bf-back': ['0 0 40 40', back()], 'bf-cap': ['0 0 40 40', cap()], 'bf-capn': ['0 0 40 40', cap(true)],
     'bf-lid': ['0 0 100 50', lid(false)], 'bf-lidup': ['0 0 100 50', lid(true)], 'bf-bin': ['0 0 100 90', bin()],
     'bf-rac-sly': ['0 0 100 80', raccoon('sly')], 'bf-rac-smug': ['0 0 100 80', raccoon('smug')], 'bf-rac-caught': ['0 0 100 80', raccoon('caught')]
   };

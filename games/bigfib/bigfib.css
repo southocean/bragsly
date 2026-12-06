@@ -28,8 +28,16 @@ body.pk-on .pk-ph.bfg .pk-act, body.pk-on.myturn .pk-ph.bfg .pk-act { padding: 1
 .pk-ph.bfg .pk-btns .btn { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 64px; font-size: 21px; border-radius: 16px; white-space: nowrap; }
 .pk-ph.bfg .btn.bf-liar { background: var(--bf-org); color: var(--bf-ink); border-color: var(--bf-ink); }
 .pk-ph.bfg .btn.bf-liar:disabled, .pk-ph.bfg .btn.bf-raise:disabled { opacity: .38; filter: saturate(.4); }
-.pk-ph.bfg .btn.bf-side { background: var(--bf-paper); color: var(--bf-ink); border: 2px solid var(--bf-ink); }
-.pk-ph.bfg .btn.bf-side.on { background: var(--bf-yel); box-shadow: 0 0 0 3px var(--bf-yel), 0 0 0 5px var(--bf-ink); }
+.pk-ph.bfg .btn.bf-side { border: 2px solid var(--bf-ink); gap: 8px; flex-direction: row; }
+.pk-ph.bfg .btn.bf-side.back { background: var(--bf-blue); color: var(--bf-paper); }
+.pk-ph.bfg .btn.bf-side.doubt { background: var(--bf-org); color: var(--bf-ink); }
+.pk-ph.bfg .btn.bf-side .av.xs { width: 24px; height: 24px; font-size: 12px; margin: 0; flex: none; box-shadow: 0 0 0 2px var(--bf-paper); }
+.pk-ph.bfg .btn.bf-side.on { box-shadow: 0 0 0 3px var(--bf-yel), 0 0 0 5px var(--bf-ink); }
+.bf-ok { font-style: normal; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--bf-yel); color: var(--bf-ink); font-size: 16px; flex: none; }
+/* no pick sits you out, so the chip sits on the pair, not on one of them */
+.pk-ph.bfg .bf-sides.timed > .cchip { left: 0; right: 0; margin: 0 auto; width: max-content; max-width: 70%; }
+/* the last 5 seconds: the chip widens to say what zero does and may grow left across its button ("Auto-raise · 3s" in full) */
+.pk-ph.bfg .btn .cchip.urgent.pend { max-width: calc(100% + 48px); }
 .pk-ph.bfg .pk-wait-row { min-height: 64px; display: flex; align-items: center; justify-content: center; padding: 8px 14px; box-sizing: border-box; border-radius: 16px;
   border: 2px dashed rgba(242, 235, 220, .28); color: rgba(242, 235, 220, .88); font-weight: 700; font-size: 16px; text-align: center; line-height: 1.25; }
 .bf-body { flex: 1 1 auto !important; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
@@ -51,15 +59,16 @@ body.pk-on .pk-ph.bfg .pk-act, body.pk-on.myturn .pk-ph.bfg .pk-act { padding: 1
 .bf-sh .av.sm { width: 19px; height: 19px; font-size: 10px; margin: 0; flex: none; box-shadow: 0 0 0 1.5px var(--bf-ink); }
 .bf-sh b { flex: 1; min-width: 0; font-size: 14px; font-weight: 800; line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bf-sh b.long { font-size: 11.5px; }
-.bf-shn { flex: none; position: relative; display: inline-flex; align-items: center; gap: 2px; font-weight: 800; font-size: 14px; line-height: 1; }
-.bf-shn em { font-style: normal; min-width: .6em; text-align: center; }
-.bf-shn em.up { position: absolute; right: 0; top: 0; background: inherit; color: var(--bf-moss); animation: bfPopIn .4s cubic-bezier(.2, 1.4, .5, 1) both; }
-.bf-seat .bf-shn em.up { background: var(--bf-paper); }
-.bf-sd { display: flex; gap: 3px; min-height: 16px; align-items: center; container-type: inline-size; --sw: 32px; }
+/* a shiny count is a Sunflower bottle cap with the number printed on it, about the size of a die (shinies decide big tables) */
+.bf-shn { --cs: 21px; flex: none; position: relative; width: var(--cs); height: var(--cs); display: inline-grid; place-items: center; font-weight: 800; line-height: 1; color: var(--bf-ink); }
+.bf-shn .bf-cap { position: absolute; inset: 0; width: 100%; height: 100%; }
+.bf-shn em { position: relative; font-style: normal; font-size: calc(var(--cs) * .66); letter-spacing: -.04em; margin-top: 1px; }
+.bf-shn em.up { position: absolute; inset: 14%; display: grid; place-items: center; border-radius: 50%; background: var(--bf-yel); color: var(--bf-ink); outline: 2px solid var(--bf-moss); animation: bfPopIn .4s cubic-bezier(.2, 1.4, .5, 1) both; }
+.bf-sd { display: flex; gap: 3px; min-height: 21px; align-items: center; container-type: inline-size; --sw: 27px; }
 /* the dice shrink to fit the tile: never wider than their share of the row after the shinies (--nd = most dice on any lid) */
 .bf-sd > .bf-die, .bf-sd > .bf-dslot { width: min(var(--ds), calc((100cqw - var(--sw) - (var(--nd, 5) - 1) * 3px) / var(--nd, 5))); height: auto; aspect-ratio: 1; }
 .bf-sd .bf-shn { margin-left: auto; }
-.bf-table.c4 .bf-sd { gap: 2px; --sw: 27px; } .bf-table.c4 .bf-shn { font-size: 13px; gap: 1px; } .bf-table.c4 .bf-cap { width: 13px; height: 13px; }
+.bf-table.c4 .bf-sd { gap: 2px; --sw: 22px; } .bf-table.c4 .bf-shn { --cs: 19px; }
 .bf-dslot { position: relative; width: var(--ds, 18px); height: var(--ds, 18px); flex: none; }
 .bf-dslot .bf-die { position: absolute; inset: 0; }
 .bf-die.shake { animation: bfShake .3s ease-in-out calc(var(--i) * -70ms) 6; }
@@ -108,6 +117,9 @@ body.pk-on .pk-ph.bfg .pk-act, body.pk-on.myturn .pk-ph.bfg .pk-act { padding: 1
 .bf-verdict.true { color: var(--bf-moss); } .bf-verdict.fib { color: var(--bf-org); }
 .bf-out { margin: 2px 0 0; font-size: 15px; font-weight: 800; text-align: center; animation: bfRise .35s cubic-bezier(.25, .9, .35, 1) both; }
 .bf-claim.rv.fib .bf-out { color: #B5401A; }
+.bf-pay { margin: 0; display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px 2px 4px; border-radius: 99px; background: var(--bf-moss); color: var(--bf-paper);
+  font-size: 14px; font-weight: 800; line-height: 1.2; text-align: left; animation: bfPopIn .4s cubic-bezier(.2, 1.4, .5, 1) both; }
+.bf-pay .bf-cap { width: 20px; height: 20px; }
 
 /* ---------- the earlier claims of the round ---------- */
 .bf-hist { height: 26px; display: flex; align-items: center; gap: 6px; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); }
@@ -202,6 +214,8 @@ button.bf-sfold, li.bf-sfold { font: inherit; font-size: 13px; font-weight: 800;
 .bf-sticker { position: fixed; z-index: 61; pointer-events: none; transform: translate(-50%, -50%); padding: 3px 13px; border-radius: 99px; background: var(--bf-paper); color: var(--bf-ink);
   border: 2px solid var(--bf-ink); font: 800 17px/1.2 "Baloo 2", sans-serif; white-space: nowrap; box-shadow: 3px 3px 0 var(--bf-deep); animation: bfSticker 1.7s cubic-bezier(.2, 1.4, .5, 1) both; }
 .bf-sticker.liar { background: var(--bf-org); font-size: 22px; }
+.bf-sticker.shiny { background: var(--bf-yel); }
+.bf-sticker.none { background: #C9C2B3; color: rgba(43, 43, 43, .8); font-size: 14px; }
 body:has(.bf-tv) .bf-sticker { font-size: 3.4vh; padding: .4vh 1.8vh; }
 body:has(.bf-tv) .bf-sticker.liar { font-size: 4.4vh; }
 
@@ -234,6 +248,29 @@ body:has(.bf-tv) { background: #0A5A92; }
 .bf-hist.tv .bf-hc { height: 4.4vh; font-size: 2.5vh; padding: 0 1.4vh 0 .5vh; gap: .7vh; border-width: .2vh; }
 .bf-hist.tv .bf-hc .av { width: 3.2vh; height: 3.2vh; font-size: 1.6vh; margin: 0; }
 .bf-hist.tv .bf-hc .bf-die.sm { --ds: 2.8vh; }
+/* Pick a Side on the big screen: claimer left, caller right, the crowd between; at the verdict it splits behind the two */
+.bf-split { width: min(110vh, 96%); display: flex; flex-direction: column; align-items: center; gap: 1vh; }
+.bf-split h4 { margin: 0; font-size: 2.6vh; color: var(--bf-yel); letter-spacing: .02em; }
+.bf-split.rv h4 { display: none; }
+.bf-srow { width: 100%; display: grid; grid-template-columns: 1fr minmax(0, 1.3fr) 1fr; align-items: start; gap: 2vh; }
+.bf-pole { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; column-gap: 1.2vh; row-gap: .8vh; padding: 1vh 1.4vh; border-radius: 1.8vh; border: .3vh solid var(--bf-ink); box-shadow: .5vh .5vh 0 var(--bf-deep); }
+.bf-pole.back { background: var(--bf-blue); color: var(--bf-paper); }
+.bf-pole.doubt { background: var(--bf-org); color: var(--bf-ink); }
+.bf-pole > b { font-size: 3vh; line-height: 1; }
+.bf-pav { position: relative; display: flex; align-items: center; gap: 1vh; }
+.bf-pav .av.md { width: 5vh; height: 5vh; font-size: 2.4vh; margin: 0; box-shadow: 0 0 0 .3vh var(--bf-paper); }
+.bf-ptag { font-style: normal; font-size: 2.2vh; font-weight: 800; padding: .1vh 1vh; border-radius: 99px; border: .25vh solid var(--bf-ink); background: var(--bf-paper); color: var(--bf-ink); }
+.bf-crowd { display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 1vh; min-height: 7.4vh; box-sizing: border-box; padding: 1vh; border-radius: 1.8vh; border: .3vh dashed rgba(242, 235, 220, .4); }
+.bf-crowd.gone { animation: bfOut .3s ease-out both; }
+.bf-tok { font-style: normal; width: 5.4vh; height: 5.4vh; display: grid; place-items: center; border-radius: 50%; }
+.bf-tok .av.sm { width: 5vh; height: 5vh; font-size: 2.4vh; margin: 0; box-shadow: 0 0 0 .3vh var(--bf-ink); }
+.bf-tok.in { animation: bfHop .45s cubic-bezier(.2, 1.4, .5, 1) both; }
+.bf-tok.wait { border: .3vh dashed rgba(242, 235, 220, .45); box-sizing: border-box; }
+.bf-grp { flex-basis: 100%; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .8vh; min-height: 5.4vh; animation: bfPopIn .45s cubic-bezier(.2, 1.4, .5, 1) both; }
+.bf-grp.wrong .bf-tok { opacity: .55; filter: saturate(.3); }
+.bf-gcap { font-style: normal; display: inline-flex; align-items: center; gap: .4vh; font-size: 3vh; font-weight: 800; padding: 0 1.2vh 0 .4vh; border-radius: 99px; background: var(--bf-yel); color: var(--bf-ink); border: .25vh solid var(--bf-ink); animation: bfPopIn .45s cubic-bezier(.2, 1.4, .5, 1) both; }
+.bf-gcap .bf-cap { width: 3.6vh; height: 3.6vh; }
+@keyframes bfHop { 0% { transform: translateY(6vh) scale(.5); opacity: 0; } 60% { transform: translateY(-1.2vh) scale(1.08); opacity: 1; } 100% { transform: none; opacity: 1; } }
 .bf-bins { position: relative; display: flex; justify-content: center; align-items: flex-end; gap: 2vh; padding: 0 2vh 2.2vh; --bw: 20vh; }
 .bf-bins.n2 { --bw: 27vh; gap: 12vh; } .bf-bins.n3, .bf-bins.n4 { --bw: 22.5vh; gap: 4vh; }
 .bf-bins.n5, .bf-bins.n6 { --bw: 19vh; } .bf-bins.n7, .bf-bins.n8 { --bw: 15.6vh; gap: 1vh; }
@@ -258,11 +295,8 @@ body:has(.bf-tv) { background: #0A5A92; }
   background: var(--bf-paper); color: var(--bf-ink); border: .25vh solid var(--bf-ink); font-size: 2.5vh; font-weight: 800; line-height: 1.1; }
 .bf-bname b { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bf-bname .av.sm { width: 3vh; height: 3vh; font-size: 1.5vh; margin: 0; }
-.bf-bname .bf-shn { font-size: 2.5vh; margin-left: .3vh; }
-.bf-bname .bf-shn em.up { background: var(--bf-paper); }
-.bf-bname .bf-cap { width: 2.4vh; height: 2.4vh; }
+.bf-bname .bf-shn { --cs: 3.6vh; margin-left: .3vh; }
 .bf-bin.turn .bf-bname { background: var(--bf-yel); outline: .4vh solid var(--bf-yel); outline-offset: .2vh; }
-.bf-bin.turn .bf-bname .bf-shn em.up { background: var(--bf-yel); }
 .bf-bin .bf-tag { top: auto; bottom: 4.6vh; right: auto; left: 50%; transform: translateX(-50%); z-index: 6; height: 3vh; font-size: 2vh; padding: 0 1.2vh; border-width: .25vh; }
 .bf-bin .bf-tag.tick { min-width: 3.4vh; }
 .bf-bins:is(.n7, .n8) .bf-bname { font-size: 2.3vh; padding: .3vh .8vh; }
@@ -273,6 +307,8 @@ body:has(.bf-tv) { background: #0A5A92; }
 .bf-tlog li { font-size: 2.1vh; line-height: 1.3; opacity: .75; }
 .bf-tlog li.new { opacity: 1; font-weight: 700; }
 .bf-tlog .bf-die.sm { --ds: 2.4vh; background: transparent; }
+.bf-tlog li.late { overflow: hidden; animation: bfLogIn .45s cubic-bezier(.25, .9, .35, 1) both; }
+@keyframes bfLogIn { 0% { max-height: 0; opacity: 0; margin-top: -.9vh; } 100% { max-height: 14vh; opacity: 1; margin-top: 0; } }
 .bf-tv.over { display: block; padding: 0 0 2vh; }
 .bf-end.tv { max-width: 124vh; margin: 0 auto; height: 100%; gap: 1.6vh; padding: 1.6vh 0 10vh; box-sizing: border-box; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto auto 1fr; align-content: start; align-items: start; }
 .bf-end.tv .bf-ehead { grid-column: 1 / -1; }
@@ -334,3 +370,27 @@ body:has(.bf-tv) { background: #0A5A92; }
   .bf-ehl li:nth-child(n+3) { display: none; }
   .bf-story li { min-height: 20px; }
 }
+
+/* while the alley picks a side (and through the reveal) the claim plate steps down so the split fits above the bins */
+.bf-tv.split .bf-tmid { gap: 1.2vh; padding-top: 1.6vh; }
+.bf-tv.split .bf-claim.tv { padding: 1vh 3vh 1.2vh; gap: .4vh; }
+.bf-tv.split .bf-claim.tv .bf-cby { font-size: 2.8vh; min-height: 3.4vh; }
+.bf-tv.split .bf-claim.tv .bf-num { font-size: 8vh; }
+.bf-tv.split .bf-claim.tv .bf-die.big { --ds: 8vh; }
+.bf-tv.split .bf-claim.tv .bf-tick { font-size: 5.4vh; }
+.bf-tv.split .bf-claim.tv .bf-count { font-size: 2.6vh; }
+.bf-tv.split .bf-claim.tv .bf-out { font-size: 2.6vh; }
+.bf-claim.tv .bf-pay { font-size: 2.4vh; padding: .2vh 1.4vh .2vh .4vh; gap: .8vh; }
+.bf-claim.tv .bf-pay .bf-cap { width: 3vh; height: 3vh; }
+/* the split sits around the plate: Back it to its left, Doubt it to its right, the crowd under it */
+.bf-tv.split .bf-tmid { display: grid; grid-template-columns: minmax(0, 1fr) min(62vh, 50%) minmax(0, 1fr); grid-template-rows: auto auto auto; align-content: start; justify-items: center; column-gap: 2.4vh; row-gap: 1vh; }
+.bf-tv.split .bf-split, .bf-tv.split .bf-srow { display: contents; }
+.bf-tv.split .bf-claim.tv { grid-column: 2; grid-row: 1; width: 100%; }
+.bf-tv.split .bf-pole { grid-row: 1; align-self: end; max-width: 100%; box-sizing: border-box; }
+.bf-tv.split .bf-pole.back { grid-column: 1; justify-self: end; }
+.bf-tv.split .bf-pole.doubt { grid-column: 3; justify-self: start; }
+.bf-tv.split .bf-split h4 { grid-column: 2; grid-row: 2; }
+.bf-tv.split .bf-crowd { grid-column: 2; grid-row: 3; width: 100%; }
+.bf-tv.split .bf-moon { top: 1.6vh; right: 2vh; width: 10vh; height: 10vh; }
+.bf-tv.split .bf-claim.tv .bf-verdict, .bf-tv.split .bf-claim.tv .bf-stamp { font-size: 3.6vh; top: -1.6vh; right: -1.6vh; }
+.bf-alley { white-space: nowrap; }

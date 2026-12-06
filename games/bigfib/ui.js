@@ -23,9 +23,9 @@
      preset:  'most' = the picker starts on the smallest raise on the face I hold most (exactly what the clock plays at zero;
               opening: as many as I hold of it); 'min' = the smallest raise of all
      pickOdds: also show the odds word for the claim I'm about to make (off: the word sits on the standing claim only)
-     tvOdds:  the big screen shows the public odds (no lid known) on the claim
+     tvOdds:  the big screen also shows the odds for the room (no lid known); off: the word is personal, so only phones show it
      lidTap:  tap my lid to cover it (for a crowded table); off = my dice are always face up */
-  const OPT = { preset: 'most', pickOdds: false, tvOdds: true, lidTap: false };
+  const OPT = { preset: 'most', pickOdds: false, tvOdds: false, lidTap: false };
   const bf = { guide: false, sel: null, seen: 0, covered: false, story: false, marked: '' };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
   const since = v => Date.now() - ((v.receivedAt || Date.now()) - (v.stageAgo || 0));
@@ -33,7 +33,7 @@
   const meOf = v => (v.players || []).find(p => p.name === v.me);
   const av = (n, cls) => K().av(n, cls);
   const sprite = () => ART() ? ART().sprite() : '';
-  const use = (id, cls) => '<svg class="' + cls + '" viewBox="' + (/^bf-(d\d|back|cap)$/.test(id) ? '0 0 40 40' : /lid/.test(id) ? '0 0 100 50' : id === 'bf-bin' ? '0 0 100 90' : '0 0 100 80') + '" aria-hidden="true"><use href="#' + id + '"></use></svg>';
+  const use = (id, cls) => '<svg class="' + cls + '" viewBox="' + (/^bf-(d\d|back|capn?)$/.test(id) ? '0 0 40 40' : /lid/.test(id) ? '0 0 100 50' : id === 'bf-bin' ? '0 0 100 90' : '0 0 100 80') + '" aria-hidden="true"><use href="#' + id + '"></use></svg>';
   const die = (f, cls, attr) => '<i class="bf-die f' + f + (cls ? ' ' + cls : '') + '"' + (attr || '') + '>' + use('bf-d' + f, 'bf-dsvg') + '</i>';
   const back = (cls, attr) => '<i class="bf-die bk' + (cls ? ' ' + cls : '') + '"' + (attr || '') + '>' + use('bf-back', 'bf-dsvg') + '</i>';
   const capIco = cls => use('bf-cap', 'bf-cap' + (cls ? ' ' + cls : ''));
@@ -148,6 +148,11 @@
     }
     return '';
   }
+  // the shinies: a bottle cap with the count printed on it (they break the dice ties, so they read like a die)
+  function shiny(p, gain, plan, el) {
+    return '<span class="bf-shn" aria-label="' + t('end.shinies', { n: p.score }) + '">' + use('bf-capn', 'bf-cap') + '<em>' + (gain ? p.score - 1 : p.score) + '</em>' +
+      (gain ? '<em class="up" style="' + dl(plan.lose + 300 - el) + '">' + p.score + '</em>' : '') + '</span>';
+  }
   function table(v) {
     const ring = seatRing(v), n = ring.length, plan = v.stage === 'reveal' ? revealPlan(v) : null, el = since(v);
     const cols = n <= 4 ? 2 : n <= 6 ? 3 : 4;
@@ -158,8 +163,7 @@
       const nm = me ? t('you') : p.name;
       return '<div class="bf-seat' + cls + '" data-bf-seat="' + esc(p.name) + '">' +
         '<div class="bf-sh">' + av(p.name, 'sm') + '<b class="' + (nm.length > 8 ? 'long' : '') + '">' + esc(nm) + '</b></div>' +
-        '<div class="bf-sd">' + seatDice(v, p, plan2, el) + '<span class="bf-shn">' + capIco() + '<em>' + (gain ? p.score - 1 : p.score) + '</em>' +
-        (gain ? '<em class="up" style="' + dl(plan.lose + 300 - el) + '">' + p.score + '</em>' : '') + '</span></div>' + seatTag(v, p, plan, el) + '</div>';
+        '<div class="bf-sd">' + seatDice(v, p, plan2, el) + shiny(p, gain, plan, el) + '</div>' + seatTag(v, p, plan, el) + '</div>';
     }).join('');
     const k = plan ? 'rv' + v.game + '-' + v.round : '';
     const nd = Math.max(3, ...ring.map(p => (plan && plan.r.dice[p.name] ? plan.r.dice[p.name].length : p.dice) || 0));
@@ -182,7 +186,7 @@
       body = '<div class="bf-cby">' + av(rb.by, tv ? 'md' : 'sm') + '<span>' + (rb.by === v.me && !tv ? t('says.you') : t('says', { name: rb.by })) + '</span></div>' +
         claimBig(v, rb, tv) +
         '<div class="bf-count"><span>' + t('rev.counting', { die: die(rb.f, 'sm') }) + '</span>' + ticks + '</div>' + verdict +
-        '<p class="bf-out" style="' + dl(plan.lose - el) + '">' + loseTxt + '</p>';
+        '<p class="bf-out" style="' + dl(plan.lose - el) + '">' + loseTxt + '</p>' + payLine(v, r, tv, plan, el);
       const k = 'cl' + v.game + '-' + v.round + (tv ? 't' : '');
       return '<div class="bf-claim rv ' + (r.truth ? 'true' : 'fib') + (tv ? ' tv' : '') + '" data-key="' + k + '" data-keep="' + k + '">' + body + '</div>';
     }
@@ -195,6 +199,13 @@
       claimBig(v, b, tv) + '<div class="bf-cmeta">' + alley + odds + '</div>' +
       (st === 'side' ? '<i class="bf-stamp" data-key="st' + v.game + v.round + '">' + t('tag.liar') + '</i>' : '');
     return '<div class="bf-claim' + (st === 'side' ? ' called' : '') + (tv ? ' tv' : '') + '" data-key="cb' + v.game + '-' + v.round + '-' + (v.bids || []).length + '">' + body + '</div>';
+  }
+  // the right side's payoff, under the lost die: "Erik and you picked the right side: +1 shiny each"
+  function payLine(v, r, tv, plan, el) {
+    if (!r.right.length) return '';
+    const mine = !tv && r.right.indexOf(v.me) >= 0, others = r.right.filter(n => tv || n !== v.me);
+    const txt = mine && !others.length ? t('rev.youShiny') : t('rev.shiny', { names: names2(others.concat(mine ? [t('you.low')] : [])), n: r.right.length });
+    return '<p class="bf-pay" style="' + dl(plan.lose + 300 - el) + '">' + capIco() + '<span>' + txt + '</span></p>';
   }
   // the earlier claims of this round, newest first (the standing one is big above, so it isn't repeated here)
   function histHTML(v, tv) {
@@ -250,7 +261,7 @@
     if (st === 'side') {
       if (v.canSide) {
         const c = clk(t('clock.side'), { pending: !v.mySide });
-        const b = k => '<button class="btn bf-side ' + k + (v.mySide === k ? ' on' : v.mySide ? ' off' : '') + '" data-act="bf-side" data-pick="' + k + '">' + (v.mySide === k ? '✓ ' : '') + t(k === 'back' ? 'btn.back' : 'btn.doubt') + '</button>';
+        const b = k => '<button class="btn bf-side ' + k + (v.mySide === k ? ' on' : '') + '" data-act="bf-side" data-pick="' + k + '">' + (v.mySide === k ? '<i class="bf-ok">✓</i>' : av(k === 'back' ? v.bid.by : v.caller, 'xs')) + '<span>' + t(k === 'back' ? 'btn.back' : 'btn.doubt') + '</span></button>';
         return '<div class="pk-turn"><div class="pk-btns cols2 bf-sides' + (c ? ' timed' : '') + '">' + (c ? A.clock(c) : '') + b('back') + b('doubt') + '</div></div>';
       }
       if (v.beat) return wait(t('wait.lids'));
@@ -265,7 +276,9 @@
     const ps = v.players.slice().sort((a, b) => (a.place || 99) - (b.place || 99) || b.score - a.score), W = v.winners || [];
     const el = since(v), k = 'bfend' + v.game + (tv ? 't' : ''), per = v.per || 0;
     const title = !W.length ? t('end.title') : W.length === 1 && W[0] === v.me ? t('end.you') : t('end.win', { names: names2(W), n: W.length });
-    const sub = v.why === 'host' ? t('end.host') : v.why === 'empty' ? t('end.empty') : '';
+    const top = W.length ? (ps.find(p => p.name === W[0]) || {}).dice : null;
+    const onShinies = top != null && ps.some(p => W.indexOf(p.name) < 0 && !p.gone && p.dice === top);
+    const sub = v.why === 'host' ? t('end.host') : v.why === 'empty' ? t('end.empty') : onShinies ? t('end.onShinies') : '';
     const R0 = 400, RS = 140;
     const rows = '<ol class="bf-erank n' + ps.length + '">' + ps.map((p, i) => {
       const d = p.dice != null ? p.dice : 0;
@@ -340,8 +353,7 @@
     return '<div class="bf-bin' + cls + '" data-bf-seat="' + esc(p.name) + '">' +
       '<div class="bf-bart">' + rac + '<i class="bf-blid' + (lift != null ? ' lift' : '') + (ajar ? ' ajar' : '') + '"' + (lift != null ? ' style="' + dl(lift - el) + '"' : '') + '>' + use('bf-lid', 'bf-lidsvg') + '</i>' + use('bf-bin', 'bf-binsvg') +
       '<div class="bf-bdice d' + (plan && r.dice[p.name] ? r.dice[p.name].length : p.dice) + '">' + seatDice(v, p, plan, el, true) + '</div></div>' +
-      '<div class="bf-bname">' + av(p.name, 'sm') + '<b>' + esc(p.name) + '</b><span class="bf-shn">' + capIco() + '<em>' + (gain ? p.score - 1 : p.score) + '</em>' +
-      (gain ? '<em class="up" style="' + dl(plan.lose + 300 - el) + '">' + p.score + '</em>' : '') + '</span></div>' + seatTag(v, p, plan, el) + '</div>';
+      '<div class="bf-bname">' + av(p.name, 'sm') + '<b>' + esc(p.name) + '</b>' + shiny(p, gain, plan, el) + '</div>' + seatTag(v, p, plan, el) + '</div>';
   }
   function tvHTML(v) {
     if (v.phase === 'over') return '<main class="bf-tv over">' + sprite() + endHTML(v, true) + '</main>';
@@ -354,13 +366,45 @@
         clock = { end, total: v.msTotal, zero: cr ? t('clock.turn') : t('clock.call'), scope: 'turn', who: v.turn };
       } else if (st === 'side') clock = { end, total: v.msTotal, zero: t('clock.side'), scope: 'all', done: v.sideDone, of: v.sideOf };
     }
-    const logs = (v.log || []).slice(-10).reverse().map((l, i) => '<li class="' + (i ? '' : 'new') + '">' + logText(l) + '</li>').join('');
+    // the reveal writes its verdict, the lost die and the right side into the log at once: each line waits for its moment
+    // (the verdict line at the verdict, the rest when the die rolls away), so the side panel never spoils the count
+    const LATE = { held: 'verdict', caught: 'verdict', lose: 'lose', side: 'lose' };
+    let fresh = !!plan;
+    const logs = (v.log || []).slice(-10).reverse().map((l, i) => {
+      const key = l && l.k ? l.k.replace(/^bigfib\.log\./, '') : '';
+      const w = fresh && LATE[key];
+      if (key === 'call') fresh = false;
+      return '<li class="' + (i && !w ? '' : 'new') + (w ? ' late' : '') + '"' + (w ? ' style="' + dl(plan[w] - el) + '"' : '') + '>' + logText(l) + '</li>';
+    }).join('');
     const k = plan ? 'tvrv' + v.game + '-' + v.round : '';
-    return '<main class="bf-tv st-' + st + ' n' + n + '">' + sprite() +
+    const split = splitHTML(v, plan, el);
+    return '<main class="bf-tv st-' + st + ' n' + n + (split ? ' split' : '') + '">' + sprite() +
       '<div class="bf-sky"><i class="bf-moon"></i><i class="bf-lamp"></i>' +
-      '<div class="bf-tmid">' + claimHTML(v, true) + histHTML(v, true) + '</div>' +
+      '<div class="bf-tmid">' + claimHTML(v, true) + (split || histHTML(v, true)) + '</div>' +
       '<div class="bf-bins n' + n + '"' + (k ? ' data-key="' + k + '" data-keep="' + k + '"' : '') + '>' + ps.map(p => binHTML(v, p, plan, el)).join('') + '</div></div>' +
       '<aside class="bf-tlog"><h3>' + t('tv.log') + '</h3><ul>' + logs + '</ul></aside>' + A.tvClock(clock) + '</main>';
+  }
+  // Pick a Side on the big screen: the claimer (Back it) on the left, the caller (Doubt it) on the right; each player who
+  // locks a side hops into the crowd between them (which side stays hidden); at the verdict the crowd splits behind the two,
+  // and the right side gets its caps
+  function splitHTML(v, plan, el) {
+    const st = v.stage, r = plan && plan.r;
+    if (st !== 'side' && !r) return '';
+    const by = r ? r.bid.by : v.bid && v.bid.by, caller = r ? r.caller : v.caller;
+    const waiting = v.players.filter(p => p.inSide && !p.gone);
+    const crowd = r ? Object.keys(r.sides).filter(n => r.sides[n]) : waiting.map(p => p.name);
+    if (!by || !caller || !crowd.length) return '';
+    const tok = (n, cls) => '<i class="bf-tok' + (cls ? ' ' + cls : '') + '">' + av(n, 'sm') + '</i>';
+    const group = k => {
+      const ns = crowd.filter(n => r.sides[n] === k), right = ns.length && r.right.indexOf(ns[0]) >= 0;
+      return '<span class="bf-grp' + (ns.length ? right ? ' right' : ' wrong' : '') + '" style="' + dl(plan.verdict - el) + '">' + ns.map(n => tok(n)).join('') +
+        (right ? '<i class="bf-gcap" style="' + dl(plan.lose + 300 - el) + '">' + capIco() + '+1</i>' : '') + '</span>';
+    };
+    const pole = (k, n) => '<div class="bf-pole ' + k + '"><span class="bf-pav">' + av(n, 'md') + '<i class="bf-ptag ' + (k === 'back' ? 'claim' : 'liar') + '">' + t(k === 'back' ? 'tag.claim' : 'tag.liar') + '</i></span>' +
+      '<b>' + t(k === 'back' ? 'btn.back' : 'btn.doubt') + '</b>' + (r ? group(k) : '') + '</div>';
+    const mid = r ? '<span class="bf-crowd gone" style="' + dl(plan.verdict - el) + '">' + crowd.map(n => tok(n)).join('') + '</span>' :
+      '<span class="bf-crowd">' + waiting.map(p => p.done ? tok(p.name, 'in') : '<i class="bf-tok wait"></i>').join('') + '</span>';
+    return '<div class="bf-split' + (r ? ' rv' : '') + '"><h4>' + t('tv.sides') + '</h4><div class="bf-srow">' + pole('back', by) + mid + pole('doubt', caller) + '</div></div>';
   }
   function logText(l) {
     if (!l) return '';
@@ -433,6 +477,11 @@
           if (!tv && hit) { redEdge(); buzz(big ? [300, 100, 300, 100, 300] : [300, 100, 300]); jolt(document.querySelector(root + ' .bf-body'), big ? 14 : 8); }
           else if (tv) jolt(document.querySelector('.bf-sky'), big ? 14 : 6);
           const from = document.querySelector(root + ' .bf-claim');
+          at(300, () => {
+            if (r.winner) sticker(seatEl(root, r.winner), t('rev.winShiny'), 'shiny');
+            if (!tv && r.right.indexOf(v.me) >= 0) sticker(seatEl(root, v.me), t('rev.youShiny'), 'shiny');
+            else if (!tv && (r.wrong || []).indexOf(v.me) >= 0) sticker(seatEl(root, v.me), t('rev.noShiny'), 'none');
+          });
           [r.winner].concat(r.right).forEach((n, i) => flyCap(from, seatEl(root, n), tv, 150 + i * 90));
           if ((loud || r.winner === v.me || r.right.indexOf(v.me) >= 0) && (r.right.length || r.winner)) at(450, () => A.sfx('coin', 0.5));
         });

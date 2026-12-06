@@ -55,7 +55,8 @@ I18N.add('bigfib', {
   'rev.out': '{name} has no dice left. That’s the game!',
   'rev.shiny': { one: '{names} picked the right side: +1 shiny', other: '{names} picked the right side: +1 shiny each' },
   'rev.youShiny': 'Right side! +1 shiny',
-  'rev.winShiny': '{name} wins the showdown: +1 shiny',
+  'rev.winShiny': 'Showdown won: +1 shiny',
+  'rev.noShiny': 'Wrong side: no shiny',
   'auto': 'Played for you',
 
   // the end
@@ -85,6 +86,7 @@ I18N.add('bigfib', {
 
   // the UI (phone and big screen)
   'you': 'You',
+  'you.low': 'you',
   'says': '{name} says',
   'says.you': 'Your claim',
   'claim.big': { one: 'At least {=num} {=die}', other: 'At least {=num} {=die}' },
@@ -114,7 +116,7 @@ I18N.add('bigfib', {
   'rev.fib': 'Big fib!',
   'rev.youOut': 'You’re out of dice. That’s the game!',
   'tv.log': 'In the alley',
-  'tv.odds': 'Odds with no lid seen',
+  'tv.odds': 'Odds for the room',
   'tv.sides': 'The alley picks a side',
 
   // lobby
@@ -130,6 +132,7 @@ I18N.add('bigfib', {
   'end.you': 'You win the alley!',
   'end.host': 'The host ended the game',
   'end.empty': 'Everyone else left',
+  'end.onShinies': 'Won on shinies',
   'end.rank': 'Dice left',
   'end.story': 'Every call',
   'end.more': { one: '▾ 1 earlier call', other: '▾ {n} earlier calls' },
@@ -157,7 +160,7 @@ I18N.add('bigfib', {
   'rules.1': 'Everyone hides a few dice under a lid. Only you see yours.',
   'rules.2': 'Take turns raising the claim about all the dice in the alley: more dice, or the same number of a higher face. A moon counts as any face.',
   'rules.3': 'Don’t believe the claim? Call Liar! Everyone else picks a side, then the lids come off. Wrong claim: the claimer loses a die. True claim: the caller does. The winner of the showdown and everyone on the right side grab a shiny.',
-  'rules.4': 'The game ends when someone loses their last die. Most dice left wins; shinies break ties.'
+  'rules.4': 'The game ends when someone loses their last die. Most dice left wins; shinies break ties, and at a big table they usually decide it.'
 });
 
 // the log's lists of names come as arrays: the shell's log and ours read them as one line ("Erik, Amara")

@@ -3,7 +3,7 @@
 Game #8 on the roster (docs/ROSTER.md): the **quiz race**. A question goes up on the TV, everyone answers on their phone
 at once, fast right answers score more, and the standings swing after every question. Built from the mechanics of
 Trivial Pursuit, You Don't Know Jack and Kahoot!; every name, question, word and picture is ours. 2–12 players, about
-about 8 minutes at the default settings (20 questions).
+8 minutes at the default settings (20 questions).
 
 Phase 1 (this doc, the engine, the sim and the English question bank) is done. Phase 2 (the UI on the D11 skeleton, the
 TV studio monitor, strings, a placeholder cover drawn in code, scenes and shot rows) is done; see "UI as built" below.
@@ -54,8 +54,9 @@ Jackbox trivia games, pub quizzes, TV quiz shows from the 1960s to Millionaire),
   shows, NAM-NGU §5b).
 - **Reveal** 7 s: the right answer at 0.9 s, the points at 2.3 s, the standings swing at 3.9 s.
 - **Board** 6.5 s after every 5th question: the round's standings, then the next round.
-- Default 25 questions in 5 rounds: the sim (people-like answer times, the slowest phone closing each question) says
-  9.9–10.4 minutes at 4–12 players. Real tables run a little longer. 10 questions is a 4-minute warm-up; 30 is ~12.
+- Default 20 questions in 4 rounds: the sim (people-like answer times, the slowest phone closing each question) says
+  7.8–8.6 minutes at 4–12 players. Real tables run a little longer. 10 questions is a 4-minute warm-up; 25 is ~10 and
+  30 is ~12 (the long games).
 
 **Fairness with phone latency**
 - Answers are timed on the **server**, from the moment the options opened to the moment the answer arrived (the room's
@@ -89,7 +90,7 @@ Jackbox trivia games, pub quizzes, TV quiz shows from the 1960s to Millionaire),
   decided on nerve, not on obscurity.
 - **The plan:** categories go round all ten before any comes twice, never the same twice in a row; difficulty climbs from
   level 1 to 3 across the game with a little mix. A room never sees a question twice until it has used the whole bank
-  (469 questions: 18 games of 25), then the room's memory starts over.
+  (474 questions: 23 games of 20), then the room's memory starts over.
 - Options are shuffled, except when all four start with a number (years, counts): then low to high, like every quiz show.
 - Most points wins; ties share first place. Scores can go negative (only a burnt Sure Thing costs points).
 - A player who leaves keeps their score on the board and is not waited for; an answer they gave before leaving counts; an
@@ -103,15 +104,16 @@ Jackbox trivia games, pub quizzes, TV quiz shows from the 1960s to Millionaire),
 - No picture or sound questions in v1 (the data format can grow a field later).
 
 ## The twist: Sure Thing ⭐
-Each player has **one Sure Thing token per round** (N/5: 5 in the default game). While the question is up and the options
-are still hidden, you may arm one: **"⭐ Sure thing"**. If you then answer right, your points are **doubled**; if you
+Each player has **one Sure Thing token for every 5 questions, for the whole show** (N/5: 4 in the default game of 20),
+spendable whenever they like, even all in round 1. While the question is up and the options are still hidden, you may
+arm one: **"⭐ Sure Thing"**. If you then answer right, your points are **doubled**; if you
 answer wrong (or not at all), you **lose 1000** (2000 on the Final).
 
 - **You bet on the question alone, before you see the options.** That is the nerve: "Capital of Slovenia… I *think* I
   know that." The options may then make you doubt.
 - **The bet is public.** A star lights over your face on the TV the moment you arm it. The room sees who is confident
   and heckles; the reveal pays off the heckling.
-- **Scarce, so it's a decision.** Five tokens in 25 questions: save one for your category, spend one to catch up, keep one
+- **Scarce, so it's a decision.** Four tokens in 20 questions: save one for your category, spend one to catch up, keep one
   for the Final (where a right Sure Thing is worth up to 4000: the last-place player can still steal the night).
 - **Why this twist and not the others:** stealing points creates a victim but needs a target pick and a new phase;
   "last place picks the category" is fair but quiet. The bet uses time that already exists (the read beat), adds one
@@ -214,7 +216,7 @@ Bots plan each question when it opens, from the question's difficulty and a per-
   for" there.
 
 ## QA
-- `node test/surething-sim.js`: all green, stable over repeated runs. Covers the bank (469 rows: ids, four distinct
+- `node test/surething-sim.js`: all green, stable over repeated runs. Covers the bank (474 rows: ids, four distinct
   options, lengths, wording, per-category and per-level counts), seats 2–12, options, the plan, no repeats across 18
   games in one room and a clean reset after, read / ask / reveal, arming and disarming, answer timing (server time,
   the 600 ms credit cap, slower claims, the grace window, bad input), every scoring rule (speed, streaks, Sure Thing,
@@ -223,7 +225,7 @@ Bots plan each question when it opens, from the question's difficulty and a per-
   end, every point accounted for), and the game length.
 
 ## Question bank
-469 questions, English, UK spelling, typographic quotes. Per category (levels 1 / 2 / 3):
+474 questions, English, UK spelling, typographic quotes. Per category (levels 1 / 2 / 3):
 
 | Category | Count | 1 / 2 / 3 |
 |---|---|---|
@@ -231,11 +233,11 @@ Bots plan each question when it opens, from the question's difficulty and a per-
 | 🏛️ History | 46 | 15 / 19 / 12 |
 | 🔬 Science | 46 | 14 / 22 / 10 |
 | 🦔 Nature | 46 | 18 / 17 / 11 |
-| 🍝 Food & Drink | 46 | 17 / 19 / 10 |
+| 🍝 Food & Drink | 46 | 18 / 18 / 10 |
 | ⚽ Sport & Games | 46 | 17 / 21 / 8 |
 | 🎨 Art & Books | 48 | 14 / 26 / 8 |
-| 🎷 Music | 48 | 13 / 21 / 14 |
-| 🎬 Film & TV | 48 | 22 / 19 / 7 |
+| 🎷 Music | 48 | 13 / 23 / 12 |
+| 🎬 Film & TV | 53 | 22 / 23 / 8 |
 | 🔤 Words | 48 | 16 / 22 / 10 |
 
 Written for a European party: European capitals, rivers and islands; European history from Rome to the euro; European
@@ -245,6 +247,12 @@ most-medals or most-populous questions; disputed facts like the longest river ar
 writing, and doubtful ones were dropped or reworded (e.g. "only marsupial in Europe", a chestnut-flour polenta
 distractor, a double bass that can also be plucked). Level 3 is thinner in Film & TV, Sport and Art: the next content
 pass should add 5 hard questions to each.
+
+QA pass 1 fixes (admin/qa/surething-pass1.md, batch E): sci22 (a second right answer), mus36 (gave the answer away,
+now level 2), art17 / mus18 / mus41 (the nationality ruled out the distractors), sci20 ("3,000,000" so the numeric sort
+works), wor10 "Stingy", wor26 "comes from", nat35 "Moose (elk)", levels for scr46 / food35 / mus47, mus48 singers only,
+hist23 "Caesar's Wall", spo46 "St Moritz". Five European film and TV rows were added (scr49–scr53: Money Heist,
+Amélie, Life Is Beautiful, Good Bye Lenin!, Dogme 95).
 
 ## UI as built (phase 2)
 The open questions were settled with the most player-friendly choice:
@@ -277,6 +285,17 @@ Other choices:
 - The engine snapshots scores at the start of each round (`g.rb`, given per player as `rb`) so the board can show the
   round's gains.
 - Negative numbers use a real minus (−1,000).
+- QA pass 1 (batches A–D, F #28): the bet is said on the intro card, on question 1's empty frames and in the armed
+  pill ("×2 or −1,000", "×2 or −2,000" on the Final); the rules sheet says the tokens are for the whole show. Tiles have
+  three states on every tile (live; dimmed or off = one grey-tan; mine = lifted with a cream-and-ink double ring). At
+  the reveal the faces strip keeps only the stars. The TV bet star is a big chip; a landed or burnt Sure Thing names
+  the player in the host's line and hits their desk (flash, slammed points, shake for a burn). One Final tag ("Final
+  ×2"). The board after round 1 opens on the standings; the end fills the phone and says the moment that decided it.
+  The question card is a rounded CRT screen in a cream bezel, tiles carry a halftone corner, "Everyone's in!" is the
+  applause sign.
+- **The read clock** (3–6 s) would be red from its first frame under the shell's last-5-s rule; surething.css keeps it
+  gold while reading. The shell would need a short-stage option (e.g. `A.clock({ urgentAt: 1500 })` and the ticker
+  reading it from a data attribute) for the chip to turn red only in the read's last 1.5 s.
 - **Sounds:** the shell kit has no ding, buzzer, trombone, clink or applause yet; the UI uses the existing sounds
   (knock, nope, coin, gong and the like). Add the new ones to the kit later and swap them in `events()`.
 - **Art:** the cover is a code-drawn placeholder (the cabinet TV with a cream star on a tangerine screen, teal field,
@@ -294,10 +313,10 @@ Other choices:
 3. **Public bets:** the star shows on the TV the moment someone arms it (and disarming shows too). That is the drama we
    want, but it lets people copy a confident player. Keep public (recommended), or reveal the stars only when the
    options open?
-4. **Default length:** 25 questions measures ~10 minutes. Nam may prefer 20 (~8 min) as the default with 25 as "long".
+4. **Default length:** settled: 20 questions (~8 min), 25 and 30 as the long games.
 5. **Host:** a text-only host voice (recommended) or a host character? A character would be the second host face on the
    front page after Zingers.
 6. **Category names** live in the question files (content); the shell may want them in strings.js instead.
-7. **Translations:** which language first? The format is ready; 469 questions is a real translation job, and some
+7. **Translations:** which language first? The format is ready; 474 questions is a real translation job, and some
    Words questions (anagrams, English plurals) need a local replacement rather than a translation.
 8. Show the answer time on the reveal ("1.4 s" on the fastest face only, recommended) or for everyone?

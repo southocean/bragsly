@@ -14,7 +14,7 @@ I18N.add('surething', {
   'st.round': 'Round {r} of {n}',
   'st.q': 'Q {i}/{n} · {=cat}',
   'st.qn': 'Q {i}/{n}',
-  'st.final': 'Final · double points',
+  'st.final': 'Final ×2',
   'st.answer': 'Q {i}/{n} · the answer',
   'st.board': 'Round {r} done',
   rules: 'Rules',
@@ -22,11 +22,12 @@ I18N.add('surething', {
   // the show card (intro) and the board
   'show.title': 'Sure Thing!',
   'show.sub': 'Live from Studio 4',
+  'show.bet': '⭐ Sure Thing? Bet before the answers show: right ×2, wrong −1,000.',
   'board.title': 'After round {r}',
   'board.final': 'Next: the last round',
 
   // the button row
-  'btn.sure': 'Sure thing',
+  'btn.sure': 'Sure Thing',
   'w.intro': 'The show starts',
   'w.read': 'Read the question',
   'w.pick': 'Pick an answer',
@@ -44,7 +45,8 @@ I18N.add('surething', {
   // my zone
   'me.tokens': { one: '1 Sure Thing left', other: '{n} Sure Things left' },
   'me.noTokens': 'No Sure Things left',
-  'me.armed': 'Sure thing! ×2',
+  'me.armed': '×2 or −1,000',
+  'me.armedF': '×2 or −2,000',
   'me.streak': '{n} in a row',
 
   // results
@@ -58,7 +60,7 @@ I18N.add('surething', {
   'res.up': '↑{n}',
   'res.down': '↓{n}',
   'res.fast': '{s} s',
-  'splash.sure': 'Sure thing!',
+  'splash.sure': 'Sure Thing!',
   'splash.burnt': 'Burnt!',
   'splash.final': 'The Final',
   'splash.finalSub': 'Double points',
@@ -66,11 +68,16 @@ I18N.add('surething', {
   // the host: a voice on the banner, several lines per moment split by |, one picked per question
   'host.intro': 'Good evening, and welcome to Sure Thing!|Phones at the ready. Here we go!|Good evening, contestants!',
   'host.armed': 'Is that a sure thing?|Ooh, bold.|Somebody’s feeling lucky.|Brave. Very brave.',
-  'host.final': 'The Final! Everything counts double.|Last question. Make it count!',
+  'host.final': 'Last question. Make it count!|This is it: the Final!|One more. Steady nerves, everyone.',
+  'host.first': 'Sure of it? Bet a Sure Thing: ×2 if right, −1,000 if wrong.',
   'host.nobody': 'Nobody? Nobody.|Not one of you!|Well, that was a tough one.',
   'host.everyone': 'Too easy!|Everybody knew that one.|A clean sweep!',
   'host.burnt': 'Ooh. That one smarts.|Not so sure now, are we?|And that’s why we don’t bet the house.',
   'host.sure': 'Now that’s a sure thing!|Called it!|Nerves of steel.',
+  // a Sure Thing landed or burnt, by name ({who}: one or two names, or "Erik, Noor and 2 more")
+  'host.burntN': '{=who} bet the house… and lost it.|Ouch, {=who}. That one smarts.|Not so sure now, {=who}?',
+  'host.sureN': '{=who} called it!|Nerves of steel, {=who}!|Now that’s a sure thing, {=who}!',
+  'more': '{a}, {b} and {n} more',
   'host.plain': 'Let’s see the scores!|There it is!|Did you get it?',
   'host.board': 'Let’s look at the board.|Here’s how it stands.|Halfway heroes and late bloomers…',
 
@@ -82,6 +89,12 @@ I18N.add('surething', {
   'end.host': 'The host ended the show early',
   'end.empty': 'Everyone else went home',
   'end.chart': 'Question by question',
+  // the moment that decided it (the end screen, under the title)
+  'd.wire': '{name} led from the first question to the last.',
+  'd.sureFinal': '{name}’s Sure Thing on the Final took first place.',
+  'd.final': '{name} took first place on the Final.',
+  'd.sure': '{name}’s Sure Thing on Q{i} took the lead for good.',
+  'd.lead': '{name} took the lead for good on Q{i}.',
   'hl.right': '🎯 Most right',
   'hl.rightV': '{n}/{of}',
   'hl.fast': '⚡ Quickest',
@@ -102,9 +115,9 @@ I18N.add('surething', {
   // rules sheet
   'r.lead': '<b>Sure Thing</b> · 2–12 players · about 8 minutes. A TV quiz show: everyone answers every question on their phone at the same time.',
   'r.read': '<b>Read:</b> the question shows first, on its own. Then the four answers appear. Tap one, once: no changing.',
-  'r.speed': '<b>Fast and right:</b> a right answer is worth 1,000 at once, down to 500 at the buzzer. Wrong or no answer: 0.',
+  'r.speed': '<b>Fast and right:</b> a right answer is worth 1,000 at once, down to 500 at the buzzer. Wrong or no answer: 0 (unless you bet).',
   'r.streak': '<b>Streak:</b> 2 right in a row +100, 3 in a row +200, 4 or more +300.',
-  'r.sure': '<b>⭐ Sure thing:</b> you get one per round. Arm it while you read the question, before the answers show. Right: your points double. Wrong: you lose 1,000. Everyone sees who bet.',
-  'r.final': '<b>The Final</b> (the last question) counts double, Sure Thing included.',
+  'r.sure': '<b>⭐ Sure Thing:</b> you get one for every 5 questions (4 in a 20-question show), for the whole show: spend them whenever you like, even all early. Arm one while you read the question, before the answers show. Right: your points double. Wrong or no answer: −1,000. Everyone sees who bet.',
+  'r.final': '<b>The Final</b> (the last question) counts double, Sure Thing included: a right Sure Thing scores four times, a burnt one costs 2,000.',
   'r.win': 'Most points after the last question wins.'
 });

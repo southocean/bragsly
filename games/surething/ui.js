@@ -129,21 +129,24 @@
   const zeroOf = v => (v.stage === 'read' ? t('clock.open') : v.stage === 'ask' ? t('clock.lock') : v.stage === 'board' ? t('clock.round', { r: v.nextRound }) : '');
 
   /* ---------- the host's line (picked per question, so every screen and every re-render says the same) ---------- */
-  function outcomeKey(R) {
-    const ps = Object.keys(R.picks).map(n => R.picks[n]);
-    if (ps.some(p => p.sure && !p.ok)) return 'host.burnt';
-    if (!R.nRight) return 'host.nobody';
-    if (ps.some(p => p.sure && p.ok)) return 'host.sure';
-    if (R.nRight === ps.length && ps.length > 1) return 'host.everyone';
-    return 'host.plain';
+  // who: one or two names, or "Erik, Noor and 2 more" (t escapes the names)
+  const whoOf = l => (l.length === 1 ? esc(l[0]) : l.length === 2 ? t('and', { a: l[0], b: l[1] }) : t('more', { a: l[0], b: l[1], n: l.length - 2 }));
+  function outcome(R) {
+    const names = Object.keys(R.picks), burnt = names.filter(n => R.picks[n].sure && !R.picks[n].ok), won = names.filter(n => R.picks[n].sure && R.picks[n].ok);
+    if (burnt.length) return { key: 'host.burntN', who: burnt };
+    if (!R.nRight) return { key: 'host.nobody' };
+    if (won.length) return { key: 'host.sureN', who: won };
+    if (R.nRight === names.length && names.length > 1) return { key: 'host.everyone' };
+    return { key: 'host.plain' };
   }
+  // the host's line as HTML (escaped here; callers put it in as is)
   function hostLine(v) {
-    const st = v.stage, s = seedOf(v);
-    if (st === 'intro') return quip('host.intro', s);
-    if (st === 'board') return quip('host.board', s);
-    if (st === 'read') { if (v.players.some(p => p.armed)) return quip('host.armed', s); if (v.q && v.q.final) return quip('host.final', s); return ''; }
-    if (st === 'ask') { if (v.q && v.q.final) return quip('host.final', s); return v.players.some(p => p.sure) ? quip('host.armed', s) : ''; }
-    if (st === 'reveal' && v.res && subOf(v) >= 1) return quip(outcomeKey(v.res), s);
+    const st = v.stage, s = seedOf(v), Q = k => esc(quip(k, s));
+    if (st === 'intro') return Q('host.intro');
+    if (st === 'board') return Q('host.board');
+    if (st === 'read') { if (v.players.some(p => p.armed)) return Q('host.armed'); if (v.q && v.q.final) return Q('host.final'); return v.q && v.q.i === 0 ? Q('host.first') : ''; }
+    if (st === 'ask') { if (v.q && v.q.final) return Q('host.final'); return v.players.some(p => p.sure) ? Q('host.armed') : ''; }
+    if (st === 'reveal' && v.res && subOf(v) >= 1) { const o = outcome(v.res); if (!o.who) return Q(o.key); const l = String(t(o.key, { who: whoOf(o.who) })).split('|'); return l[Math.abs(s) % l.length]; }
     return '';
   }
 
@@ -159,19 +162,22 @@
   function qcard(v, tv) {
     const q = v.q, len = qText(v).length;
     return '<div class="qz-card' + (q.final ? ' fin' : '') + (tv ? ' tv' : '') + '" data-key="qc' + qkey(v) + (tv ? 't' : '') + '">' +
-      (tv ? '<em class="qz-cat">' + catTxt(v) + '</em>' : '') + (q.final ? '<em class="qz-finx">' + t('st.final') + '</em>' : '') +
+      (tv ? '<em class="qz-cat">' + catTxt(v) + '</em>' + (q.final ? '<em class="qz-finx">' + t('st.final') + '</em>' : '') : '') +
       '<p class="qz-qt' + (len > 92 ? ' l2' : len > 62 ? ' l1' : '') + '">' + esc(qText(v)) + '</p></div>';
   }
   // who picked tile k (fastest first), shown once the right answer is lit
   function dots(v, k, tv) {
     const R = v.res, l = Object.keys(R.picks).filter(n => R.picks[n].pick === k).sort((a, b) => R.picks[a].ms - R.picks[b].ms);
     if (!l.length) return '';
-    return '<span class="qz-dots n' + Math.min(l.length, 12) + '">' + l.map((n, j) => '<span class="qz-dot' + (n === v.me ? ' me' : '') + '" style="--j:' + j + '">' + av(n, tv ? 'md' : 'xs') +
+    return '<span class="qz-dots n' + Math.min(l.length, 12) + '">' + l.map((n, j) => '<span class="qz-dot' + (n === v.me ? ' me' : '') + (n === R.fastest ? ' fast' : '') + '" style="--j:' + j + '">' + av(n, tv ? 'md' : 'xs') +
       (n === R.fastest ? '<em class="qz-fast">⚡' + (tv ? ' ' + t('res.fast', { s: secTxt(R.picks[n].ms) }) : '') + '</em>' : '') + '</span>').join('') + '</span>';
   }
+  const otCls = s => (s.length > 20 ? ' o2' : s.length > 13 ? ' o1' : '');
   function tiles(v, tv) {
     const st = v.stage, sub = subOf(v), R = v.res, mine = tv ? null : pickOf(v);
     const can = !tv && st === 'ask' && v.inGame && mine == null && !v.beat && meOf(v) && !meOf(v).gone;
+    // question 1, while reading: the empty frames say what the bet does (said once, where the eye already is)
+    const note = !tv && st === 'read' && v.q.i === 0 && v.mine && v.mine.tokens > 0 && !armedOf(v) ? '<p class="qz-betnote">' + esc(t('show.bet')) + '</p>' : '';
     return '<div class="qz-tiles' + (tv ? ' tv' : '') + (st === 'read' ? ' empty' : '') + '">' + [0, 1, 2, 3].map(k => {
       let cls = 'qz-tile t' + k, mark = '', extra = '';
       const lit = st === 'reveal' && sub >= 1;
@@ -183,8 +189,8 @@
         extra = dots(v, k, tv);
       }
       return '<button class="' + cls + '" data-key="tl' + qkey(v) + k + (tv ? 't' : '') + '"' + (can ? ' data-act="qz-pick" data-k="' + k + '"' : ' disabled') + '>' +
-        '<b class="qz-let">' + LET[k] + '</b><span class="qz-ot">' + esc(optText(v, k)) + '</span>' + mark + extra + '</button>';
-    }).join('') + '</div>';
+        '<b class="qz-let">' + LET[k] + '</b><span class="qz-ot' + otCls(optText(v, k)) + '">' + esc(optText(v, k)) + '</span>' + mark + extra + '</button>';
+    }).join('') + note + '</div>';
   }
 
   /* ---------- phone ---------- */
@@ -193,7 +199,7 @@
       (v.q && v.q.final && v.stage !== 'board' ? '<em class="qz-fin">' + t('st.final') + '</em>' : '') +
       '<button class="pk-guide-btn" data-act="qz-guide">' + t('rules') + '</button></div>';
   }
-  // the other contestants, in seat order: ⭐ when they bet, ✓ when locked in; at the reveal, right or wrong
+  // the other contestants, in seat order: ⭐ when they bet, ✓ when locked in; at the reveal only the star (won / burnt): the tiles show who was right
   function faces(v) {
     const st = v.stage, sub = subOf(v), R = v.res;
     return '<div class="qz-faces n' + v.players.length + '">' + v.players.map(p => {
@@ -202,7 +208,6 @@
       // the star first: a ✓ arriving later must not replace it (morph matches by index)
       if (star) b += '<i class="qz-b qzs' + (st === 'reveal' && sub >= 1 && R && R.picks[p.name] ? (R.picks[p.name].ok ? ' won' : ' burnt') : '') + '">' + STAR + '</i>';
       if (st === 'ask' && (p.done || v.beat)) { b += '<i class="qz-b ok">✓</i>'; cls += ' in'; }
-      if (st === 'reveal' && sub >= 1 && R && R.picks[p.name]) { const x = R.picks[p.name]; cls += x.ok ? ' good' : ' bad'; b += '<i class="qz-b ' + (x.ok ? 'ok' : 'no') + '">' + (x.ok ? '✓' : '✗') + '</i>'; }
       if (p.name === v.me) cls += ' me';
       if (p.gone) cls += ' gone';
       return '<span class="' + cls + '" title="' + esc(p.name) + '">' + av(p.name, 'sm') + b + '</span>';
@@ -213,7 +218,8 @@
     if (!me || !m) return '<div class="qz-me"></div>';
     const st = v.stage, sub = subOf(v), tot = tokTotal(v), armed = st === 'read' && armedOf(v);
     const shown = st === 'reveal' && sub < 2 ? me.before : me.score;
-    const pl = places(v.players, p => (st === 'reveal' && sub < 2 ? p.before : p.score))[me.name];
+    const scOf = p => (st === 'reveal' && sub < 2 ? p.before : p.score), pl = places(v.players, scOf)[me.name];
+    const level = v.players.every(p => scOf(p) === scOf(v.players[0])); // everyone level: a place would mean nothing
     // the stars: left = still to spend; the one in play is lifted (armed while reading, live while the answer is out)
     const live = (st === 'ask' || (st === 'reveal' && sub < 2)) && m.sure, done = st === 'reveal' && sub >= 2 && m.sure && m.res;
     let stars = '';
@@ -226,19 +232,20 @@
     const streak = st === 'reveal' && sub < 2 ? 0 : m.streak;
     return '<div class="qz-me"><span class="qz-toks" title="' + esc(m.tokens ? t('me.tokens', { n: m.tokens }) : t('me.noTokens')) + '">' + stars + '</span>' +
       (streak >= 2 ? '<span class="qz-streak" title="' + esc(t('me.streak', { n: streak })) + '">🔥' + streak + '</span>' : '') +
-      ((live || armed) ? '<em class="qz-x2">' + t('me.armed') + '</em>' : '') +
-      '<span class="qz-score" data-key="sc' + v.game + '"><b>' + num(shown) + '</b><small>' + ord(pl) + '</small></span></div>';
+      ((live || armed) ? '<em class="qz-x2">' + t(v.q && v.q.final ? 'me.armedF' : 'me.armed') + '</em>' : '') +
+      '<span class="qz-score" data-key="sc' + v.game + '"><b>' + num(shown) + '</b>' + (level ? '' : '<small>' + ord(pl) + '</small>') + '</span></div>';
   }
   function showCard(v, tv) {
     return '<div class="qz-show' + (tv ? ' tv' : '') + '" data-key="show' + v.game + '">' + TVSET +
-      '<div class="qz-showt"><h2>' + t('show.title') + '</h2><p>' + t('show.sub') + '</p><q>' + esc(hostLine(v)) + '</q></div></div>';
+      '<div class="qz-showt"><h2>' + t('show.title') + '</h2><p>' + t('show.sub') + '</p><q>' + hostLine(v) + '</q><em class="qz-bet">' + esc(t('show.bet')) + '</em></div></div>';
   }
   function board(v, tv) {
-    const ps = v.players, sub = subOf(v), n = ps.length;
+    const ps = v.players, n = ps.length;
+    const fresh = ps.every(p => p.rb === ps[0].rb); // everyone level before (round 1): open straight on the standings (no "1 · 0" rows, no slide)
+    const sub = fresh ? 2 : subOf(v);
     const so = slots(ps, p => p.rb), sn = slots(ps, p => p.score), po = places(ps, p => p.rb), pn = places(ps, p => p.score);
-    const fresh = ps.every(p => p.rb === ps[0].rb); // everyone level before (round 1): a place change would mean nothing
     const cols = tv && n > 6 ? 2 : 1, per = Math.ceil(n / cols);
-    return '<div class="qz-board' + (tv ? ' tv' : '') + '" style="--n:' + per + ';--c:' + cols + '"><h3>' + (tv ? t('board.title', { r: v.round }) : '<q>' + esc(hostLine(v)) + '</q>') + '</h3><ol>' + ps.map(p => {
+    return '<div class="qz-board' + (tv ? ' tv' : '') + (n <= 6 ? ' roomy' : '') + '" style="--n:' + per + ';--c:' + cols + '"><h3>' + (tv ? t('board.title', { r: v.round }) : '<q>' + hostLine(v) + '</q>') + '</h3><ol>' + ps.map(p => {
       const s = sub < 2 ? so[p.name] : sn[p.name], place = sub < 2 ? po[p.name] : pn[p.name], gain = p.score - p.rb, move = fresh ? 0 : po[p.name] - pn[p.name];
       return '<li class="' + (p.name === v.me ? 'me' : '') + (p.gone ? ' gone' : '') + (sub >= 2 && pn[p.name] === 1 && p.score > 0 ? ' lead' : '') + '" style="--y:' + (s % per) + ';--x:' + Math.floor(s / per) + '">' +
         '<span class="qz-bpos">' + place + '</span>' + av(p.name, tv ? 'md' : 'sm') + '<b class="qz-bname">' + esc(p.name) + '</b>' +
@@ -276,7 +283,7 @@
       return wait(t('w.read'), clk(v, t('clock.open')));
     }
     if (st === 'ask') {
-      if (v.beat) return wait(t('w.allIn'), null, 'ok');
+      if (v.beat) return wait(t('w.allIn'), null, 'ok applause'); // the studio's applause sign
       const c = clk(v, t('clock.lock'));
       // my answer is still open: the chip widens in the last 5 s to say what zero does ("Answers lock · 3s"); clockIn keeps wait-slot chips narrow, so it goes in by hand
       if (pickOf(v) == null) return '<div class="pk-turn"><div class="pk-btns cols1"><div class="pk-wait-row qz-wait' + (c ? ' timed' : '') + '">' + (c ? A.clock(Object.assign({ wait: true, pending: true }, c)) : '') + '<span>' + t('w.pick') + '</span></div></div></div>';
@@ -285,7 +292,7 @@
     if (st === 'reveal') {
       const sub = subOf(v);
       if (sub === 0) return wait(t('w.reveal'));
-      if (sub === 1) return wait(esc(hostLine(v)), null, 'host');
+      if (sub === 1) return wait(hostLine(v), null, 'host');
       const x = m.res, pl = places(v.players, p => p.score)[me.name], rb = v.res && v.res.rankBefore, level = !rb || Object.keys(rb).every(n => rb[n] === 1);
       const mv = level ? 0 : rb[me.name] - v.res.rankAfter[me.name]; // from a level start (everyone 0) a place change means nothing
       const place = '<b>' + ord(pl) + '</b>' + (mv ? ' <i class="qz-mv ' + (mv > 0 ? 'up' : 'dn') + '">' + (mv > 0 ? t('res.up', { n: mv }) : t('res.down', { n: -mv })) + '</i>' : '');
@@ -316,6 +323,20 @@
     if (bn) H.push([t('hl.burnt'), esc(bn), ptsTxt(burnt[bn]), 'bad']);
     return H;
   }
+  // the moment that decided it (D4c): when the winner took first place for good, and how
+  function decider(v) {
+    const H = v.hist || [], W = v.winners || [];
+    if (W.length !== 1 || H.length < 2) return '';
+    const w = W[0], run = {}; v.players.forEach(p => { run[p.name] = 0; });
+    let from = 0; // the first question after which the winner led alone, every time from then on
+    H.forEach((h, i) => { Object.keys(h.picks).forEach(n => { run[n] = (run[n] || 0) + h.picks[n].pts; });
+      const sole = Object.keys(run).every(n => n === w || run[n] < run[w]); if (!sole) from = i + 1; });
+    if (from >= H.length) return '';
+    const h = H[from], x = h.picks[w] || {};
+    if (from === 0) return t('d.wire', { name: w });
+    if (h.final) return t(x.sure && x.ok ? 'd.sureFinal' : 'd.final', { name: w });
+    return t(x.sure && x.ok ? 'd.sure' : 'd.lead', { name: w, i: h.i + 1 });
+  }
   // the score after every question, one line per player (the winners and you on top, the rest quiet)
   function chart(v, tv) {
     const H = v.hist || [], ps = v.players, W = 300, Ht = 100, P = 6;
@@ -334,8 +355,8 @@
   function endHTML(v, tv) {
     const ranked = v.players.slice().sort((a, b) => (a.place || 99) - (b.place || 99) || b.score - a.score), W = v.winners || [], n = ranked.length;
     const title = !W.length ? t('end.none') : W.length > 1 ? t('end.tie', { names: W.length === 2 ? t('and', { a: W[0], b: W[1] }) : W.map(esc).join(', ') }) : W[0] === v.me && !tv ? t('end.you') : t('end.win', { name: W[0] });
-    const sub = v.why === 'host' ? t('end.host') : v.why === 'empty' ? t('end.empty') : '';
-    const rows = '<ol class="qz-rank' + (n > 6 ? ' two' : '') + '" style="--rows:' + (n > 6 ? Math.ceil(n / 2) : n) + '">' + ranked.map((p, i) => '<li class="' + (p.place === 1 ? 'first' : '') + (p.name === v.me ? ' me' : '') + '" style="--i:' + (n - 1 - i) + '">' +
+    const sub = v.why === 'host' ? t('end.host') : v.why === 'empty' ? t('end.empty') : decider(v);
+    const rows = '<ol class="qz-rank' + (n > 6 ? ' two' : n <= 4 ? ' few' : '') + '" style="--rows:' + (n > 6 ? Math.ceil(n / 2) : n) + '">' + ranked.map((p, i) => '<li class="' + (p.place === 1 ? 'first' : '') + (p.name === v.me ? ' me' : '') + '" style="--i:' + (n - 1 - i) + '">' +
       '<span class="qz-rpos">' + (['🥇', '🥈', '🥉'][p.place - 1] || p.place) + '</span>' + av(p.name, tv ? 'md' : 'sm') + '<b>' + esc(p.name) + '</b><em>' + num(p.score) + '</em></li>').join('') + '</ol>';
     const hl = story(v), hlH = hl.length ? '<ul class="qz-hl">' + hl.map(h => '<li class="' + (h[3] || '') + '"><span>' + h[0] + '</span><p><b>' + h[1] + '</b><small>' + h[2] + '</small></p></li>').join('') + '</ul>' : '';
     const head = '<div class="qz-endhead"><span class="qz-trophy">' + STAR + '</span><div><h2>' + title + '</h2>' + (sub ? '<p>' + sub + '</p>' : '') + '</div></div>';
@@ -373,7 +394,8 @@
       const s = sl[p.name], x = R && R.picks[p.name], showPts = st === 'reveal' && sub >= 2 && x;
       const star = (st === 'read' && p.armed) || ((st === 'ask' || st === 'reveal') && p.sure);
       const lead = pl[p.name] === 1 && sc(p) > 0 && st !== 'intro';
-      let cls = 'qz-desk' + (p.gone ? ' gone' : '') + (st === 'ask' && (p.done || v.beat) ? ' in' : '') + (st === 'reveal' && sub >= 1 && x ? (x.ok ? ' good' : ' bad') : '');
+      let cls = 'qz-desk' + (p.gone ? ' gone' : '') + (st === 'ask' && (p.done || v.beat) ? ' in' : '') + (st === 'reveal' && sub >= 1 && x ? (x.ok ? ' good' : ' bad') : '') +
+        (showPts && x.sure ? (x.ok ? ' win' : ' burn') : '');
       return '<div class="' + cls + '" style="--x:' + (s % cols) + ';--y:' + Math.floor(s / cols) + '">' +
         '<span class="qz-dav">' + av(p.name, 'lg') + (lead ? CROWN : '') +
         (star ? '<i class="qz-b qzs' + (st === 'reveal' && sub >= 1 && x ? (x.ok ? ' won' : ' burnt') : '') + '">' + STAR + '</i>' : '') +
@@ -392,9 +414,9 @@
     let mid = '';
     if (st === 'intro') mid = showCard(v, true);
     else if (st === 'board') mid = board(v, true);
-    else if (v.q) { const h = hostLine(v); mid = qcard(v, true) + '<div class="qz-host' + (h ? '' : ' none') + '"><span>' + (h ? '🎙️ ' + esc(h) : '&nbsp;') + '</span></div>' + tiles(v, true); }
+    else if (v.q) { const h = hostLine(v); mid = qcard(v, true) + '<div class="qz-host' + (h ? '' : ' none') + '"><span>' + (h ? '🎙️ ' + h : '&nbsp;') + '</span></div>' + tiles(v, true); }
     return '<main class="qz-tv st-' + st + (v.q && v.q.final ? ' final' : '') + '"><div class="qz-tbg"></div>' +
-      '<div class="qz-thead"><span class="qz-st">' + statusTxt(v, true) + '</span>' + (v.q && v.q.final && st !== 'board' ? '<em class="qz-fin">' + t('st.final') + '</em>' : '') + '</div>' +
+      '<div class="qz-thead"><span class="qz-st">' + statusTxt(v, true) + '</span></div>' +
       '<div class="qz-tmid">' + mid + '</div>' + (st === 'board' ? '' : desks(v)) + clock + '</main>';
   }
 

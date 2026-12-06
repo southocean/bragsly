@@ -1,5 +1,5 @@
 /* Pass the Pencil: the drawing telephone chain (our take on the genre of Telephone Pictionary, Telestrations and Gartic Phone).
-   Pure state machine on the room (s.pc); no DOM. Works in the browser and in the Worker.
+   Pure state machine on the room (s.pn); no DOM. Works in the browser and in the Worker.
 
    The table: n players (3–10) sit in seat order; there are n sketchbooks, one per player (its owner). Every step, every
    player works on one sketchbook at once, then all books pass one seat on: you always receive from the player before you.
@@ -64,7 +64,7 @@
     const isBot = (s, n) => /^bot:/.test((s.claims || {})[n] || '');
     function log(s, m) { s.log.push(m); if (s.log.length > 60) s.log.shift(); }
     function ev(s, e) { e.seq = ++s.seq; s.events.push(e); if (s.events.length > 30) s.events.shift(); }
-    const opts = s => Object.assign({}, DEFAULTS, s.pcOpts || {});
+    const opts = s => Object.assign({}, DEFAULTS, s.pnOpts || {});
     const hostOf = s => (s.host && s.claims && s.claims[s.host] ? s.host : (E.seatOrder(s)[0] || null));
     const chainLen = (n, length) => { let L = Math.max(3, n % 2 ? n : n - 1); if (length === 'short') L = Math.min(L, 5); return L; };
     const kindOf = k => (k === 0 ? 'write' : k % 2 ? 'draw' : 'guess');
@@ -183,9 +183,9 @@
     const seatIx = (g, n) => g.order.indexOf(n);
     const whoAt = (g, j, k) => g.order[(j + k) % g.n];                      // who works on book j at step k
     const bookOf = (g, n, k) => (seatIx(g, n) - k + g.n) % g.n;       // which book n works on at step k
-    const taskDone = (s, n) => { const g = s.pc; return !!g.sheets[bookOf(g, n, g.k)].steps[g.k]; };
+    const taskDone = (s, n) => { const g = s.pn; return !!g.sheets[bookOf(g, n, g.k)].steps[g.k]; };
     const allDone = s => live(s).every(p => taskDone(s, p.name));
-    const stat = (s, n, k, v) => { const st = s.pc.stats[n] || (s.pc.stats[n] = {}); st[k] = (st[k] || 0) + (v == null ? 1 : v); };
+    const stat = (s, n, k, v) => { const st = s.pn.stats[n] || (s.pn.stats[n] = {}); st[k] = (st[k] || 0) + (v == null ? 1 : v); };
 
     function start(s) {
       if (s.phase === 'play') return 'Game already running';
@@ -196,7 +196,7 @@
       s.phase = 'play'; s.winner = null; s.awards = null; s.log = []; s.events = []; s.stats = {};
       s.players = names.map(nm => ({ name: nm, chips: 0, score: 0, alive: true, place: null, hand: [] }));
       const o = opts(s), n = names.length, L = chainLen(n, o.length);
-      const g = s.pc = { stage: 'write', k: 0, n, L, order: names.slice(), sheets: names.map(nm => ({ owner: nm, steps: [] })),
+      const g = s.pn = { stage: 'write', k: 0, n, L, order: names.slice(), sheets: names.map(nm => ({ owner: nm, steps: [] })),
         dares: {}, drafts: {}, ideas: {}, used: [], beat: null, deadline: null, stageAt: 0, rv: null, stats: {}, winners: [], why: null, awards: null };
       names.forEach(nm => { g.ideas[nm] = [freshPrompt(g), freshPrompt(g), freshPrompt(g)]; });
       dealDares(s);
@@ -204,11 +204,11 @@
       toStep(s, Date.now(), 0);
       return null;
     }
-    function again(s) { if (s.phase === 'play') return 'Game still running'; s.pc = null; return E.again(s); }
+    function again(s) { if (s.phase === 'play') return 'Game still running'; s.pn = null; return E.again(s); }
 
     // the dares for every drawing step, decided up front: spread so nobody gets many more than anyone else
     function dealDares(s) {
-      const g = s.pc, mode = opts(s).dares, count = {}, last = {};
+      const g = s.pn, mode = opts(s).dares, count = {}, last = {};
       g.order.forEach(n => { count[n] = 0; last[n] = null; });
       if (mode === 'off') return;
       for (let k = 1; k < g.L; k += 2) {
@@ -228,23 +228,23 @@
     const dareOf = (g, j, k) => (g.dares[k] ? g.dares[k][j] : null) || null;
 
     function toStep(s, now, k) {
-      const g = s.pc;
+      const g = s.pn;
       g.k = k; g.stage = kindOf(k); g.beat = null; g.drafts = {}; g.stageAt = now; g.deadline = now + stageMs(s, k);
       ev(s, { type: 'step', k, stage: g.stage });
       if (k) log(s, g.stage === 'draw' ? '✏️ Page ' + (k + 1) + ': draw' : '💭 Page ' + (k + 1) + ': guess');
       s.players.forEach(p => { if (p.gone) fill(s, p.name, now, true); });
       if (allDone(s)) beat(s, now);
     }
-    function beat(s, now) { const g = s.pc; g.beat = { at: now, until: now + DONE_MS }; g.deadline = g.beat.until; }
+    function beat(s, now) { const g = s.pn; g.beat = { at: now, until: now + DONE_MS }; g.deadline = g.beat.until; }
     // a finished page: into the book
     function put(s, n, step) {
-      const g = s.pc, j = bookOf(g, n, g.k);
+      const g = s.pn, j = bookOf(g, n, g.k);
       g.sheets[j].steps[g.k] = Object.assign({ kind: g.k % 2 ? 'draw' : 'text', by: n }, step);
       delete g.drafts[n];
     }
     // the clock ran out (or the player left): their draft if any, else the pencil fairy's
     function fill(s, n, now, quiet) {
-      const g = s.pc, j = bookOf(g, n, g.k), k = g.k;
+      const g = s.pn, j = bookOf(g, n, g.k), k = g.k;
       if (g.sheets[j].steps[k]) return;
       const dr = g.drafts[n];
       if (k % 2) {
@@ -257,11 +257,11 @@
       }
       if (!quiet) ev(s, { type: 'sent', who: n, auto: true });
     }
-    function afterStep(s, now) { const g = s.pc; if (g.k + 1 < g.L) toStep(s, now, g.k + 1); else toReveal(s, now); }
+    function afterStep(s, now) { const g = s.pn; if (g.k + 1 < g.L) toStep(s, now, g.k + 1); else toReveal(s, now); }
 
     /* ---------- the reveal ---------- */
     function toReveal(s, now) {
-      const g = s.pc;
+      const g = s.pn;
       // from the closest chain to the wildest; chains the fairy filled a lot go early
       const key = g.sheets.map((sh, j) => { const last = sh.steps[g.L - 1], autos = sh.steps.filter(x => x && x.auto).length;
         sh.close = closeness(sh.steps[0].text, last.text); sh.full = fullCircle(sh.steps[0].text, last.text);
@@ -275,7 +275,7 @@
     const pageMs = (g, page) => (page < 0 ? TITLE_MS : page >= g.L ? SUM_MS : page % 2 ? DRAW_MS : TEXT_MS);
     const curBook = g => g.sheets[g.rv.order[g.rv.ci]];
     function advance(s, now) {
-      const g = s.pc, rv = g.rv;
+      const g = s.pn, rv = g.rv;
       if (rv.page < g.L) rv.page++;
       else {
         closeBook(s);
@@ -287,19 +287,19 @@
     }
     // the steps a voter may star in the open book: revealed, not their own, not the fairy's
     function starable(s, n, upto) {
-      const g = s.pc, sh = curBook(g), out = [];
+      const g = s.pn, sh = curBook(g), out = [];
       for (let k = 0; k <= Math.min(upto, g.L - 1); k++) { const st = sh.steps[k]; if (st && st.by !== n && !st.auto) out.push(k); }
       return out;
     }
     function botStar(s, n) {
-      const g = s.pc, sh = curBook(g), can = starable(s, n, g.L - 1);
+      const g = s.pn, sh = curBook(g), can = starable(s, n, g.L - 1);
       if (!can.length) return null;
       const people = can.filter(k => !isBot(s, sh.steps[k].by)), draws = (people.length ? people : can).filter(k => k % 2);
       const list = draws.length && Math.random() < 0.7 ? draws : people.length ? people : can;
       return pick(list);
     }
     function closeBook(s) {
-      const g = s.pc, rv = g.rv, sh = curBook(g);
+      const g = s.pn, rv = g.rv, sh = curBook(g);
       live(s).forEach(p => { if (isBot(s, p.name) && !(p.name in rv.stars)) { const k = botStar(s, p.name); if (k != null) rv.stars[p.name] = k; } });
       sh.steps.forEach(st => { st.stars = 0; st.from = []; });
       Object.keys(rv.stars).forEach(v => { const st = sh.steps[rv.stars[v]]; if (!st || st.by === v || st.auto) return;
@@ -312,7 +312,7 @@
       ev(s, { type: 'book', ci: rv.ci, owner: sh.owner, full: !!sh.full, top: sh.top.slice() });
     }
     function finish(s, why) {
-      const g = s.pc; g.stage = 'end'; g.beat = null; g.deadline = null; g.why = why || null; g.stageAt = Date.now();
+      const g = s.pn; g.stage = 'end'; g.beat = null; g.deadline = null; g.why = why || null; g.stageAt = Date.now();
       const ranked = s.players.slice().sort((a, b) => b.score - a.score);
       let place = 0, last = null;
       ranked.forEach((p, i) => { if (p.score !== last) { place = i + 1; last = p.score; } p.place = place; });
@@ -328,7 +328,7 @@
     /* ---------- moves ---------- */
     function act(s, name, msg, now) {
       now = now || Date.now();
-      const g = s.pc, p = byName(s, name);
+      const g = s.pn, p = byName(s, name);
       if (!g || s.phase !== 'play') return 'No game running';
       if (!p || p.gone) return 'You are not in this game';
       msg = msg || {};
@@ -384,7 +384,7 @@
 
     /* ---------- clocks + bots ---------- */
     function tick(s, now) {
-      const g = s.pc;
+      const g = s.pn;
       if (s.phase !== 'play' || !g || !g.deadline || now < g.deadline) return false;
       if (g.beat) { g.beat = null; afterStep(s, now); return true; }
       if (g.stage === 'write' || g.stage === 'draw' || g.stage === 'guess') {
@@ -395,14 +395,14 @@
       if (g.stage === 'reveal') { advance(s, now); return true; }
       return false;
     }
-    const due = s => (s.phase === 'play' && s.pc && s.pc.deadline ? [s.pc.deadline] : []);
+    const due = s => (s.phase === 'play' && s.pn && s.pn.deadline ? [s.pn.deadline] : []);
     function needed(s) {
-      const g = s.pc; if (!g || s.phase !== 'play' || g.beat) return [];
+      const g = s.pn; if (!g || s.phase !== 'play' || g.beat) return [];
       if (g.stage === 'write' || g.stage === 'draw' || g.stage === 'guess') return live(s).map(p => p.name).filter(n => !taskDone(s, n));
       return [];   // the reveal runs on its clock; stars are a choice, not a duty
     }
     function botMove(s, name) {
-      const g = s.pc, p = byName(s, name); if (!g || s.phase !== 'play' || g.beat || !p || p.gone) return null;
+      const g = s.pn, p = byName(s, name); if (!g || s.phase !== 'play' || g.beat || !p || p.gone) return null;
       if (g.stage === 'write' || g.stage === 'draw' || g.stage === 'guess') {
         if (taskDone(s, name)) return null;
         const j = bookOf(g, name, g.k), k = g.k, dr = g.drafts[name];
@@ -423,7 +423,7 @@
     }
     // a player who leaves keeps the seat; the fairy does their pages, the game goes on without waiting
     function kick(s, name) {
-      const g = s.pc, p = byName(s, name);
+      const g = s.pn, p = byName(s, name);
       if (s.phase !== 'play' || !p || !g || p.gone) return 'Cannot remove';
       p.gone = true; log(s, '🚪 ' + name + ' left');
       const now = Date.now();
@@ -445,11 +445,11 @@
     };
     function view(s, name, now) {
       now = now || Date.now();
-      const g = s.pc || { sheets: [], order: [], stats: {}, winners: [], k: 0, L: 0 };
+      const g = s.pn || { sheets: [], order: [], stats: {}, winners: [], k: 0, L: 0 };
       const me = name ? byName(s, name) : null, o = opts(s), st = g.stage, over = s.phase === 'over', working = st === 'write' || st === 'draw' || st === 'guess';
       let task = null, reveal = null, album = null;
       const blobs = {}, blob = id => d => { blobs[id] = d; return id; };
-      if (s.pc && me && !me.gone && working) {
+      if (s.pn && me && !me.gone && working) {
         const j = bookOf(g, me.name, g.k), sh = g.sheets[j], mine = sh.steps[g.k], prev = g.k ? sh.steps[g.k - 1] : null, dr = g.drafts[me.name];
         task = { k: g.k, kind: kindOf(g.k), done: !!mine,
           prev: prev ? (prev.kind === 'draw' ? { kind: 'draw', ink: blob('prev')(prev.d) } : { kind: 'text', text: prev.text }) : null,   // never who, never the dare
@@ -458,7 +458,7 @@
           draft: !mine && dr ? (dr.d ? { ink: blob('draft')(dr.d) } : { text: dr.text }) : null,
           ideas: g.k === 0 ? (g.ideas[me.name] || []).slice() : null };
       }
-      if (s.pc && st === 'reveal') {
+      if (s.pn && st === 'reveal') {
         const rv = g.rv, sh = curBook(g), owner = sh.owner, ow = byName(s, owner), here = ow && !ow.gone && !isBot(s, owner);
         const sum = rv.page >= g.L;
         reveal = { ci: rv.ci, n: rv.order.length, owner, presenter: here ? owner : hostOf(s), page: rv.page, pageAgo: now - rv.pageAt, minPageMs: MIN_PAGE_MS,
@@ -469,7 +469,7 @@
           canStar: me && !me.gone ? starable(s, me.name, rv.page) : [],
           canNext: !!me && (me.name === owner ? here : me.name === hostOf(s) && !here) };
       }
-      if (s.pc && over) {
+      if (s.pn && over) {
         album = (g.rv ? g.rv.order : g.sheets.map((_, j) => j)).map(j => { const sh = g.sheets[j];
           return { j, owner: sh.owner, full: !!sh.full, top: sh.top || [], pages: sh.steps.map((x, k) => Object.assign(pageOut(x, k, true, blob('b' + j + 'p' + k)) || {}, x ? { stars: x.stars || 0, from: (x.from || []).slice() } : {})) }; });
       }
@@ -477,11 +477,11 @@
       return {
         gameId: 'pencil', phase: s.phase, game: s.game, me: name || null, host: hostOf(s), claims: Object.keys(s.claims), seats: E.seatOrder(s), opts: o,
         players: s.players.map((p, i) => ({ name: p.name, score: p.score, chips: p.score, gone: !!p.gone, alive: !p.gone, place: p.place, seat: i,
-          done: s.pc && working ? taskDone(s, p.name) : false })),
-        stage: st || null, k: g.k || 0, L: g.L || 0, kind: s.pc && working ? kindOf(g.k) : null,
+          done: s.pn && working ? taskDone(s, p.name) : false })),
+        stage: st || null, k: g.k || 0, L: g.L || 0, kind: s.pn && working ? kindOf(g.k) : null,
         beat: !!g.beat, beatAgo: g.beat ? now - g.beat.at : null,
         ms: g.deadline ? Math.max(0, g.deadline - now) : null, msTotal: g.beat ? DONE_MS : total, stageAgo: g.stageAt ? now - g.stageAt : 0, passMs: g.k ? PASS_MS : 0,
-        progress: s.pc && working ? { done: live(s).filter(p => taskDone(s, p.name)).length, of: live(s).length } : null,
+        progress: s.pn && working ? { done: live(s).filter(p => taskDone(s, p.name)).length, of: live(s).length } : null,
         task, reveal, album, awards: over ? g.awards : null, blobs: Object.keys(blobs).length ? blobs : null,
         ink: { grid: GRID, maxChars: MAX_CHARS, maxStrokes: MAX_STROKES, brush: BRUSH, colours: NCOL, tiny: TINY },
         maxLen: MAXLEN, winners: g.winners || [], why: g.why || null,

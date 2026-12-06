@@ -14,10 +14,17 @@ I18N.add('pencil', {
   'do.guess': 'What is this?',
   'do.wait': { one: 'Waiting for {name}', other: 'Waiting for {n} players' },
   'do.passing': 'Passing the books…',
+  'tv.do.write': 'Everyone writes something to draw',
+  'tv.do.draw': 'Everyone draws',
+  'tv.do.guess': 'Everyone guesses',
+  'you': 'You',
+  'and': '{=a} and {=b}',
 
   // the table (phone)
   'write.hint': 'A thing, or someone doing something',
   'write.ideas': 'Or pick one:',
+  'write.mine': 'Page 1 of your sketchbook',
+  'draw.hint': 'Draw with your finger',
   'draw.from': 'Draw this',
   'guess.hint': 'Write what you see',
   'sent': 'Sent',
@@ -50,6 +57,7 @@ I18N.add('pencil', {
 
   // dares (our twist): the drawer's card, and the stamp the room sees at the reveal
   'dare': 'Dare!',
+  'dare.count': '{n}/{of}',
   'dare.oneline': 'One line: your finger never lifts',
   'dare.five': 'Five strokes, no more',
   'dare.mono': 'Graphite only',
@@ -89,6 +97,10 @@ I18N.add('pencil', {
   'end.bestGuess': 'Best guess',
   'end.fullCircles': { one: 'Full circle', other: 'Full circles' },
   'end.album': 'The album',
+  'end.early': 'The host ended the game early',
+  'end.empty': 'Too few players left',
+  'end.hostBtn': 'End the game',
+  'end.ask': 'Tap again to end it for everyone',
 
   // lobby options (host)
   'opt.drawSec': 'Drawing time',
@@ -106,6 +118,7 @@ I18N.add('pencil', {
   'rules.4': 'When the clock runs out, your page goes in as it is.',
   'rules.5': 'Then each book comes home and its owner shows it, page by page.',
   'rules.6': 'Give one ⭐ per book to the best page. Most stars wins.',
+  'rules.7': 'No letters or numbers in your drawings. The room is watching.',
 
   // engine messages (mirrors of the engine's English text)
   'err.notNow': 'Not now',

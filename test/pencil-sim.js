@@ -11,7 +11,7 @@ if (E.setCaps) E.setCaps(g => (g === 'pencil' ? 10 : 8));   // what the router d
 function room(n, o, bots) {
   // the lobby's seat cap: newer brew takes it from the router (E.setCaps, from meta.cap); older brew hard-codes a table, where
   // pencil isn't listed yet, so seat as a 10-seat game there
-  const s = E.newRoom(); s.gameId = E.setCaps ? 'pencil' : 'zingers'; s.pcOpts = Object.assign({}, o || {});
+  const s = E.newRoom(); s.gameId = E.setCaps ? 'pencil' : 'zingers'; s.pnOpts = Object.assign({}, o || {});
   NAMES.slice(0, n).forEach((nm, i) => assert.ifError(E.claim(s, (bots && bots.indexOf(nm) >= 0 ? 'bot:' : 'c') + i, nm)));
   s.gameId = 'pencil';
   assert.ifError(G.start(s));
@@ -19,15 +19,15 @@ function room(n, o, bots) {
 }
 const act = (s, n, m, t) => assert.ifError(G.act(s, n, m, t || Date.now()));
 const names = s => s.players.map(p => p.name);
-const run = s => G.tick(s, s.pc.deadline);                     // let a timed moment run out
-const book = (s, n) => { const g = s.pc; return (g.order.indexOf(n) - g.k + g.n) % g.n; };
+const run = s => G.tick(s, s.pn.deadline);                     // let a timed moment run out
+const book = (s, n) => { const g = s.pn; return (g.order.indexOf(n) - g.k + g.n) % g.n; };
 const sq = (x, y, r, c) => ({ c: c == null ? 1 : c, w: 1, pts: [[x - r, y - r], [x + r, y - r], [x + r, y + r], [x - r, y + r], [x - r, y - r]] });
 const pic = (k) => I.encode([sq(256, 256, 40 + (k % 100)), sq(100, 100, 20)]);
 // everyone does their task with something recognisable of their own
 function doAll(s, f) { for (const n of names(s)) { if (s.players.find(p => p.name === n).gone) continue; const t = G.view(s, n).task; if (!t || t.done) continue;
-  const m = t.kind === 'draw' ? { type: 'draw', d: pic(s.pc.k * 7 + names(s).indexOf(n)) } : { type: t.kind, text: f ? f(n, t) : n + ' page ' + s.pc.k };
+  const m = t.kind === 'draw' ? { type: 'draw', d: pic(s.pn.k * 7 + names(s).indexOf(n)) } : { type: t.kind, text: f ? f(n, t) : n + ' page ' + s.pn.k };
   act(s, n, m); } }
-function playToReveal(s, f) { while (s.pc.stage !== 'reveal') { doAll(s, f); assert(s.pc.beat); run(s); } }
+function playToReveal(s, f) { while (s.pn.stage !== 'reveal') { doAll(s, f); assert(s.pn.beat); run(s); } }
 
 // seats: 3–10
 { const s = E.newRoom(); s.gameId = 'pencil'; ['A', 'B'].forEach((n, i) => E.claim(s, 'c' + i, n)); assert(G.start(s)); }
@@ -39,14 +39,14 @@ const LEN = { 3: 3, 4: 3, 5: 5, 6: 5, 7: 7, 8: 7, 9: 9, 10: 9 };
 for (let n = 3; n <= 10; n++) {
   assert.strictEqual(G.chainLen(n, 'full'), LEN[n]); assert.strictEqual(G.chainLen(n, 'short'), Math.min(5, LEN[n]));
   assert(G.chainLen(n, 'full') <= n); assert.strictEqual(G.kindOf(G.chainLen(n, 'full') - 1), n === 3 || n === 4 ? 'guess' : 'guess');
-  const s = room(n, { length: n % 2 ? 'full' : 'short' }); assert.strictEqual(s.pc.L, G.chainLen(n, s.pcOpts.length));
+  const s = room(n, { length: n % 2 ? 'full' : 'short' }); assert.strictEqual(s.pn.L, G.chainLen(n, s.pnOpts.length));
 }
 ['write', 'draw', 'guess', 'draw', 'guess'].forEach((k, i) => assert.strictEqual(G.kindOf(i), k));
 ok('chains: write, draw, guess, … always ending on a guess; L = n or n − 1 (min 3), short ≤ 5');
 
 // the pass: every step each player works on exactly one book; nobody touches a book twice; you always receive from the seat before
 for (const n of [3, 4, 6, 9, 10]) {
-  const s = room(n), g = s.pc;
+  const s = room(n), g = s.pn;
   playToReveal(s);
   g.sheets.forEach((sh, j) => {
     assert.strictEqual(sh.steps.length, g.L); assert.strictEqual(sh.steps[0].by, sh.owner);
@@ -62,13 +62,13 @@ ok('the pass: one book each per step, nobody twice in a book, always from the se
 { const s = room(5), all = [];
   names(s).forEach(n => { const t = G.view(s, n).task; assert.strictEqual(t.kind, 'write'); assert.strictEqual(t.ideas.length, 3); all.push(...t.ideas); assert.strictEqual(t.prev, null); });
   assert.strictEqual(new Set(all).size, 15);
-  const idea = G.view(s, 'A').task.ideas[1]; act(s, 'A', { type: 'write', text: idea, dice: true }); assert(s.pc.sheets[0].steps[0].dice);
-  act(s, 'B', { type: 'write', text: 'my own', dice: true }); assert(!s.pc.sheets[1].steps[0].dice);
+  const idea = G.view(s, 'A').task.ideas[1]; act(s, 'A', { type: 'write', text: idea, dice: true }); assert(s.pn.sheets[0].steps[0].dice);
+  act(s, 'B', { type: 'write', text: 'my own', dice: true }); assert(!s.pn.sheets[1].steps[0].dice);
   assert(G.act(s, 'A', { type: 'write', text: 'again' }), 'twice');
   assert(G.act(s, 'C', { type: 'write', text: '   ' }));
   assert(G.act(s, 'C', { type: 'draw', d: pic(1) }), 'not time to draw');
   assert(G.act(s, 'C', { type: 'guess', text: 'x' }), 'not time to guess');
-  act(s, 'C', { type: 'write', text: '  two   wörds\n' + 'x'.repeat(100) }); const t = s.pc.sheets[2].steps[0].text;
+  act(s, 'C', { type: 'write', text: '  two   wörds\n' + 'x'.repeat(100) }); const t = s.pn.sheets[2].steps[0].text;
   assert(t.length <= G.MAXLEN && t.startsWith('two wörds x'));
   assert(G.act(s, 'C', { type: 'star', k: 0 }));
 }
@@ -91,16 +91,16 @@ ok('writing: 3 different ideas each, 🎲 flag only for an idea, once, trimmed a
 ok('ink: 512 grid, 3 chars a point, junk strokes dropped, cut at ' + I.MAX_STROKES + ' strokes / ' + I.MAX_CHARS + ' chars; a full drawing < 8 KB on the wire');
 
 // drawing: you see only the text you were handed; an empty or eraser-only drawing is refused
-{ const s = room(4); doAll(s, n => 'prompt of ' + n); run(s); assert.strictEqual(s.pc.stage, 'draw');
+{ const s = room(4); doAll(s, n => 'prompt of ' + n); run(s); assert.strictEqual(s.pn.stage, 'draw');
   const t = G.view(s, 'B').task; assert.deepStrictEqual(t.prev, { kind: 'text', text: 'prompt of A' }); assert.strictEqual(t.kind, 'draw');
   assert(G.act(s, 'B', { type: 'draw', d: [] })); assert(G.act(s, 'B', { type: 'draw', d: I.encode([{ c: 0, w: 2, pts: [[5, 5], [9, 9]] }]) }));
   assert(G.act(s, 'B', { type: 'guess', text: 'x' }));
-  act(s, 'B', { type: 'draw', d: pic(3) }); assert(G.view(s, 'B').task.done); { const v = G.view(s, 'B'); assert.deepStrictEqual(v.blobs[v.task.sent.ink], s.pc.sheets[0].steps[1].d); }
+  act(s, 'B', { type: 'draw', d: pic(3) }); assert(G.view(s, 'B').task.done); { const v = G.view(s, 'B'); assert.deepStrictEqual(v.blobs[v.task.sent.ink], s.pn.sheets[0].steps[1].d); }
 }
 ok('drawing: only the prompt you were handed; empty or eraser-only refused; sent shows as done');
 
 // guessing never leaks: a guesser's view holds the drawing and nothing else of the book (no prompt, no names, no dare)
-{ const s = room(5, { dares: 'all' }); doAll(s, n => 'SECRET-' + n); run(s); doAll(s); run(s); assert.strictEqual(s.pc.stage, 'guess');
+{ const s = room(5, { dares: 'all' }); doAll(s, n => 'SECRET-' + n); run(s); doAll(s); run(s); assert.strictEqual(s.pn.stage, 'guess');
   for (const n of names(s)) { const v = G.view(s, n), js = JSON.stringify(v.task);
     assert.strictEqual(v.task.prev.kind, 'draw'); assert(!/SECRET/.test(js)); assert(!/"by"/.test(js)); assert(!/dare":"/.test(js)); assert.strictEqual(v.task.dare, null);
     assert(!/SECRET/.test(JSON.stringify(Object.assign({}, v, { task: null })))); }
@@ -112,15 +112,15 @@ ok('drawing: only the prompt you were handed; empty or eraser-only refused; sent
 ok('a guesser sees the drawing only (no prompt, no author, no dare); the big screen sees nothing private');
 
 // dares: dealt per mode, spread fairly, never the same dare twice running for a player; shown to the drawer only
-{ const s0 = room(9, { dares: 'off' }); assert.deepStrictEqual(s0.pc.dares, {});
-  const sa = room(9, { dares: 'all' }); for (let k = 1; k < sa.pc.L; k += 2) assert(sa.pc.dares[k].every(Boolean));
+{ const s0 = room(9, { dares: 'off' }); assert.deepStrictEqual(s0.pn.dares, {});
+  const sa = room(9, { dares: 'all' }); for (let k = 1; k < sa.pn.L; k += 2) assert(sa.pn.dares[k].every(Boolean));
   for (let t = 0; t < 50; t++) {
-    const s = room(9, { dares: 'some' }), g = s.pc, cnt = {};
+    const s = room(9, { dares: 'some' }), g = s.pn, cnt = {};
     assert(!g.dares[1], 'the first drawing is plain when more follow');
     for (let k = 3; k < g.L; k += 2) { assert.strictEqual(g.dares[k].filter(Boolean).length, 3); g.dares[k].forEach((d, j) => { if (d) { const w = g.order[(j + k) % 9]; cnt[w] = (cnt[w] || 0) + 1; } }); }
     const v = Object.values(cnt); assert(Math.max(...v) - Math.min(...v.concat(names(s).filter(n => !cnt[n]).map(() => 0))) <= 1, 'fair spread');
   }
-  const s3 = room(3, { dares: 'some' }); assert.strictEqual(s3.pc.dares[1].filter(Boolean).length, 1);
+  const s3 = room(3, { dares: 'some' }); assert.strictEqual(s3.pn.dares[1].filter(Boolean).length, 1);
   const s = room(5, { dares: 'all' }); doAll(s); run(s);
   names(s).forEach(n => { const t = G.view(s, n).task; assert(G.DARES.indexOf(t.dare) >= 0); });
 }
@@ -138,35 +138,35 @@ ok('dares: off / some (a third of each round, not the first drawing, fair) / all
   assert.deepStrictEqual(I.applyDare(many, 'blind'), many); assert.deepStrictEqual(I.applyDare(many, 'lefty'), many); assert.deepStrictEqual(I.applyDare(many, null), many);
   // through the engine: a dared drawing is stored coerced and keeps its dare for the reveal
   const s = room(5, { dares: 'all' }); doAll(s); run(s);
-  const n = 'C', j = book(s, n), dare = s.pc.dares[1][j]; act(s, n, { type: 'draw', d: many });
-  assert.deepStrictEqual(s.pc.sheets[j].steps[1].d, I.applyDare(many, dare)); assert.strictEqual(s.pc.sheets[j].steps[1].dare, dare);
+  const n = 'C', j = book(s, n), dare = s.pn.dares[1][j]; act(s, n, { type: 'draw', d: many });
+  assert.deepStrictEqual(s.pn.sheets[j].steps[1].d, I.applyDare(many, dare)); assert.strictEqual(s.pn.sheets[j].steps[1].dare, dare);
 }
 ok('dares coerce the drawing: one line, five strokes, graphite only, fat brush, tiny box, upside down turned upright; blind and lefty are the phone\'s and the honour system\'s');
 
 // everyone done → a beat (the last ✓ shows, nothing is needed, moves refused), then the books pass
 { const s = room(4); doAll(s);
-  assert(s.pc.beat); assert.deepStrictEqual(G.needed(s), []); assert.strictEqual(G.due(s)[0], s.pc.beat.until); assert.strictEqual(G.botMove(s, 'A'), null);
+  assert(s.pn.beat); assert.deepStrictEqual(G.needed(s), []); assert.strictEqual(G.due(s)[0], s.pn.beat.until); assert.strictEqual(G.botMove(s, 'A'), null);
   assert(G.act(s, 'A', { type: 'draw', d: pic(1) })); assert.strictEqual(G.view(s, 'A').msTotal, G.DONE_MS);
-  run(s); assert.strictEqual(s.pc.stage, 'draw'); assert(!s.pc.beat); assert.deepStrictEqual(G.needed(s).sort(), names(s).sort());
+  run(s); assert.strictEqual(s.pn.stage, 'draw'); assert(!s.pn.beat); assert.deepStrictEqual(G.needed(s).sort(), names(s).sort());
   // the pass animation does not eat the drawing time
-  assert.strictEqual(s.pc.deadline - s.pc.stageAt, G.DEFAULTS.drawSec * 1000 + G.PASS_MS); assert.strictEqual(G.view(s, 'A').passMs, G.PASS_MS);
+  assert.strictEqual(s.pn.deadline - s.pn.stageAt, G.DEFAULTS.drawSec * 1000 + G.PASS_MS); assert.strictEqual(G.view(s, 'A').passMs, G.PASS_MS);
 }
 ok('a beat when the last page lands, then the pass; the pass animation is added to the clock');
 
 // clocks: at zero a draft is used (marked clock), else the pencil fairy fills it (marked auto); chains never break
-{ const s = room(5, { drawSec: 45, guessSec: 20 }); assert.strictEqual(s.pc.deadline - s.pc.stageAt, G.WRITE_SEC[20] * 1000);
+{ const s = room(5, { drawSec: 45, guessSec: 20 }); assert.strictEqual(s.pn.deadline - s.pn.stageAt, G.WRITE_SEC[20] * 1000);
   act(s, 'A', { type: 'draft', text: 'half a thought' }); act(s, 'B', { type: 'write', text: 'done properly' });
   assert.deepStrictEqual(G.view(s, 'A').task.draft, { text: 'half a thought' });
-  run(s); assert(s.pc.beat); const st = s.pc.sheets;
+  run(s); assert(s.pn.beat); const st = s.pn.sheets;
   assert.strictEqual(st[0].steps[0].text, 'half a thought'); assert(st[0].steps[0].clock); assert(!st[0].steps[0].auto);
   assert(!st[1].steps[0].clock && !st[1].steps[0].auto);
   [2, 3, 4].forEach(j => { assert(st[j].steps[0].auto); assert(G.P.prompts.indexOf(st[j].steps[0].text) >= 0); });
-  run(s); assert.strictEqual(s.pc.stage, 'draw');
+  run(s); assert.strictEqual(s.pn.stage, 'draw');
   const draft = pic(9); act(s, 'C', { type: 'draft', d: draft }); act(s, 'D', { type: 'draft', d: 'junk' });
-  run(s); const g = s.pc;
+  run(s); const g = s.pn;
   const jc = book(s, 'C'); assert.deepStrictEqual(g.sheets[jc].steps[1].d, draft); assert(g.sheets[jc].steps[1].clock);
   g.sheets.forEach(sh => { const x = sh.steps[1]; assert(I.inked(x.d)); if (x.auto) assert(x.src && x.src.length); });
-  run(s); assert.strictEqual(s.pc.stage, 'guess'); run(s);
+  run(s); assert.strictEqual(s.pn.stage, 'guess'); run(s);
   g.sheets.forEach(sh => { assert(sh.steps[2].text && sh.steps[2].text.length <= G.MAXLEN); });
   // a draft after sending changes nothing; a draft is private
   assert.strictEqual(G.act(s, 'A', { type: 'draft', text: 'x' }), 'One moment');
@@ -175,21 +175,21 @@ ok('clocks: drafts are used at zero (✓ clock), the pencil fairy fills the rest
 
 // leaving: the fairy does the pages, the game never waits; under two players it ends
 { const s = room(4); act(s, 'A', { type: 'write', text: 'a' }); act(s, 'B', { type: 'write', text: 'b' }); act(s, 'C', { type: 'write', text: 'c' });
-  assert(!s.pc.beat); G.kick(s, 'D'); assert(s.pc.beat); assert(s.pc.sheets[3].steps[0].auto);
-  run(s); assert.strictEqual(s.pc.stage, 'draw'); assert(G.needed(s).indexOf('D') < 0);
-  const jd = book(s, 'D'); assert(s.pc.sheets[jd].steps[1].auto, 'filled at the start of the step');
-  doAll(s); run(s); doAll(s); run(s); assert.strictEqual(s.pc.stage, 'reveal');
+  assert(!s.pn.beat); G.kick(s, 'D'); assert(s.pn.beat); assert(s.pn.sheets[3].steps[0].auto);
+  run(s); assert.strictEqual(s.pn.stage, 'draw'); assert(G.needed(s).indexOf('D') < 0);
+  const jd = book(s, 'D'); assert(s.pn.sheets[jd].steps[1].auto, 'filled at the start of the step');
+  doAll(s); run(s); doAll(s); run(s); assert.strictEqual(s.pn.stage, 'reveal');
   assert(G.act(s, 'D', { type: 'star', k: 0 }));
-  G.kick(s, 'C'); G.kick(s, 'B'); assert.strictEqual(s.phase, 'over'); assert.strictEqual(s.pc.why, 'empty');
+  G.kick(s, 'C'); G.kick(s, 'B'); assert.strictEqual(s.phase, 'over'); assert.strictEqual(s.pn.why, 'empty');
 }
 ok('a player who leaves: the fairy fills their pages at once, nobody waits; the game ends when fewer than two remain');
 
 // the reveal: books from the closest chain to the wildest; title, every page, summary; the clock turns pages
 { const s = room(5); const close = { A: 'A dog on a bike', B: 'A cat on a boat' };
   // A's chain comes full circle; the rest drift
-  playToReveal(s, (n, t) => { const k = s.pc.k, j = book(s, n), owner = s.pc.order[j]; if (k === 0) return close[n] || 'Prompt number ' + n;
-    if (owner === 'A') return 'dogs on a bike'; if (owner === 'B') return k === s.pc.L - 1 ? 'a cat in a rocket' : 'a cat'; return 'something else ' + n + k; });
-  const g = s.pc, rv = g.rv; assert.strictEqual(g.stage, 'reveal'); assert.strictEqual(rv.page, -1);
+  playToReveal(s, (n, t) => { const k = s.pn.k, j = book(s, n), owner = s.pn.order[j]; if (k === 0) return close[n] || 'Prompt number ' + n;
+    if (owner === 'A') return 'dogs on a bike'; if (owner === 'B') return k === s.pn.L - 1 ? 'a cat in a rocket' : 'a cat'; return 'something else ' + n + k; });
+  const g = s.pn, rv = g.rv; assert.strictEqual(g.stage, 'reveal'); assert.strictEqual(rv.page, -1);
   assert.strictEqual(g.sheets[rv.order[0]].owner, 'A', 'the full circle goes first'); assert(g.sheets[0].full); assert(!g.sheets[1].full);
   const cl = rv.order.map(j => g.sheets[j].close); for (let i = 1; i < cl.length; i++) assert(cl[i] <= cl[i - 1] + 1e-9, 'closest first');
   assert.deepStrictEqual(G.needed(s), []);
@@ -208,7 +208,7 @@ assert(!G.fullCircle('A cat stuck in a tree', 'A tax return')); assert(!G.fullCi
 ok('full circle: the same words, plurals, accents and little words aside');
 
 // Next: the owner presents; the host only when the owner is a bot or gone; never faster than a beat per page
-{ const s = room(4, null, ['C']); playToReveal(s); const g = s.pc, t0 = g.rv.pageAt;
+{ const s = room(4, null, ['C']); playToReveal(s); const g = s.pn, t0 = g.rv.pageAt;
   if (g.sheets[g.rv.order[0]].owner === 'C') g.rv.order.push(g.rv.order.shift());   // a person's book first (the bot's comes later)
   const owner = g.sheets[g.rv.order[0]].owner, other = names(s).find(n => n !== owner && n !== 'A');
   assert.strictEqual(G.act(s, owner, { type: 'next' }, t0 + 100), 'One moment');
@@ -223,7 +223,7 @@ ok('full circle: the same words, plurals, accents and little words aside');
 ok('Next: the owner turns their own pages (the host for a bot or a leaver), at most one page a beat');
 
 // stars: one per book, on a revealed page, not your own, not the fairy's; toggled or moved; bots give theirs at the close; a star is a point
-{ const s = room(5, null, ['F']); playToReveal(s); const g = s.pc, rv = g.rv;
+{ const s = room(5, null, ['F']); playToReveal(s); const g = s.pn, rv = g.rv;
   const sh = g.sheets[rv.order[0]];
   const A = 'A', mineK = sh.steps.findIndex(x => x.by === A);
   assert(G.act(s, A, { type: 'star', k: 0 }), 'title page: nothing revealed');
@@ -240,15 +240,15 @@ ok('Next: the owner turns their own pages (the host for a bot or a leaver), at m
   assert.strictEqual(s.players.reduce((a, p) => a + p.score, 0) - before, sh.steps.reduce((a, x) => a + x.stars, 0));
   assert.strictEqual(sh.steps[other2].from.indexOf(A) >= 0, true);
   // the fairy's pages cannot be starred
-  const s2 = room(3); run(s2); run(s2); while (s2.pc.stage !== 'reveal') { run(s2); }
-  const sh2 = s2.pc.sheets[s2.pc.rv.order[0]]; while (s2.pc.rv.page < s2.pc.L) run(s2);
+  const s2 = room(3); run(s2); run(s2); while (s2.pn.stage !== 'reveal') { run(s2); }
+  const sh2 = s2.pn.sheets[s2.pn.rv.order[0]]; while (s2.pn.rv.page < s2.pn.L) run(s2);
   const autoK = sh2.steps.findIndex(x => x.auto && x.by !== 'A'); if (autoK >= 0) assert.strictEqual(G.act(s2, 'A', { type: 'star', k: autoK }), 'The pencil fairy did that one');
 }
 ok('stars: one per book on a revealed page, never your own or the fairy\'s; changeable; bots star at the close; each star a point');
 
 // the end: most stars wins; the album keeps every book in reveal order with stars; awards
-{ const s = room(4); playToReveal(s); while (s.phase === 'play') { const v = s.pc.rv; if (v.page === s.pc.L) names(s).forEach(n => { const c = G.view(s, n).reveal.canStar; if (c.length) act(s, n, { type: 'star', k: c[c.length - 1] }); }); run(s); }
-  const g = s.pc; assert.strictEqual(g.stage, 'end'); const best = Math.max(...s.players.map(p => p.score)); g.winners.forEach(w => assert.strictEqual(s.players.find(p => p.name === w).score, best));
+{ const s = room(4); playToReveal(s); while (s.phase === 'play') { const v = s.pn.rv; if (v.page === s.pn.L) names(s).forEach(n => { const c = G.view(s, n).reveal.canStar; if (c.length) act(s, n, { type: 'star', k: c[c.length - 1] }); }); run(s); }
+  const g = s.pn; assert.strictEqual(g.stage, 'end'); const best = Math.max(...s.players.map(p => p.score)); g.winners.forEach(w => assert.strictEqual(s.players.find(p => p.name === w).score, best));
   const v = G.view(s, 'A'); assert.strictEqual(v.album.length, 4); assert.deepStrictEqual(v.album.map(b => b.j), g.rv.order);
   assert(v.album.every(b => b.pages.length === g.L));
   assert.strictEqual(v.album.reduce((a, b) => a + b.pages.reduce((c, p) => c + p.stars, 0), 0), s.players.reduce((a, p) => a + p.score, 0));
@@ -257,7 +257,7 @@ ok('stars: one per book on a revealed page, never your own or the fairy\'s; chan
 ok('the end: most stars wins (ties share); the album holds every book in reveal order with its stars; best drawing and guess');
 
 // the host can end it; only the host
-{ const s = room(4); assert(G.act(s, 'B', { type: 'endgame' })); act(s, 'A', { type: 'endgame' }); assert.strictEqual(s.phase, 'over'); assert.strictEqual(s.pc.why, 'host');
+{ const s = room(4); assert(G.act(s, 'B', { type: 'endgame' })); act(s, 'A', { type: 'endgame' }); assert.strictEqual(s.phase, 'over'); assert.strictEqual(s.pn.why, 'host');
   assert(G.view(s, 'A').album.length === 4); }
 ok('the host ends early (the album shows what was made)');
 
@@ -274,7 +274,7 @@ ok('reserved message types are not moves');
   // an upside dare: the bot draws it upside down so it lands the right way up
   const up = G.botDrawing('A cat', 'upside'); const back = I.decode(I.applyDare(up.d, 'upside')); const yTop = Math.min(...back[1].pts.map(p => p[1])); assert(yTop < 256, 'ears end up on top');
   // the bot's guess of a bot doodle names it; of a human drawing, a misheard version of the text before
-  const s2 = room(4, null, ['A', 'B', 'C', 'D']); while (s2.pc.k < 2) { names(s2).forEach(n => { const mv = G.botMove(s2, n); if (mv) act(s2, n, mv); }); run(s2); }
+  const s2 = room(4, null, ['A', 'B', 'C', 'D']); while (s2.pn.k < 2) { names(s2).forEach(n => { const mv = G.botMove(s2, n); if (mv) act(s2, n, mv); }); run(s2); }
   names(s2).forEach(n => { const mv = G.botMove(s2, n); assert.strictEqual(mv.type, 'guess'); assert(mv.text && mv.text.length <= G.MAXLEN); });
   let named = 0; for (let t = 0; t < 40; t++) { if (/^(The|A|An) /.test(G.botMove(s2, 'A').text)) named++; } assert(named > 20);
   for (let t = 0; t < 30; t++) { const d = G.drift('A cat stuck in a tree'); assert(d && d !== 'A cat stuck in a tree', d); }
@@ -287,7 +287,7 @@ ok('bots: an idea for a prompt, a matching doodle (two side by side), a guess th
 { const s = room(10); const fat = I.clean(Array.from({ length: 400 }, (_, i) => I.encode([{ c: 1 + i % 7, w: i % 4, pts: Array.from({ length: 30 }, (_, k) => [(i * 7 + k * 13) % 512, (i * 3 + k * 17) % 512]) }])[0]));
   assert(I.size(fat) > I.MAX_CHARS - 200);
   let maxPlay = 0, maxRev = 0;
-  while (s.pc.stage !== 'reveal') { for (const n of names(s)) { const t = G.view(s, n).task; act(s, n, t.kind === 'draw' ? { type: 'draft', d: fat } : { type: 'draft', text: 'x'.repeat(60) }); maxPlay = Math.max(maxPlay, JSON.stringify(G.view(s, n)).length); } run(s); run(s); }
+  while (s.pn.stage !== 'reveal') { for (const n of names(s)) { const t = G.view(s, n).task; act(s, n, t.kind === 'draw' ? { type: 'draft', d: fat } : { type: 'draft', text: 'x'.repeat(60) }); maxPlay = Math.max(maxPlay, JSON.stringify(G.view(s, n)).length); } run(s); run(s); }
   while (s.phase === 'play') { maxRev = Math.max(maxRev, JSON.stringify(G.view(s, 'A')).length, JSON.stringify(G.view(s, null)).length); run(s); }
   const album = JSON.stringify(G.view(s, 'A')).length, state = JSON.stringify(s).length;
   assert(maxPlay < 24 * 1024, 'play view ' + maxPlay); assert(maxRev < 48 * 1024, 'reveal view ' + maxRev); assert(album < 400 * 1024, 'album ' + album); assert(state < 1024 * 1024, 'state ' + state);
@@ -298,7 +298,7 @@ ok('bots: an idea for a prompt, a matching doodle (two side by side), a guess th
     Object.keys(have).forEach(k => delete have[k]); Object.assign(have, now); w.blobs = v.blobs ? b : null; if (kept.length) w.blobsKept = kept; return JSON.stringify(w); };
   const STROKE = /"[0-7][0-3][A-Za-z0-9_-]{6,}"/, kb = x => (x.length / 1024).toFixed(1);
   { const u = room(10); playToReveal(u); const have = {}, first = wire(have, G.view(u, 'A')), again = wire(have, G.view(u, 'A'));
-    while (u.pc.rv.page < 3) run(u); const pg = wire(have, G.view(u, 'A')), pg2 = wire(have, G.view(u, 'A'));
+    while (u.pn.rv.page < 3) run(u); const pg = wire(have, G.view(u, 'A')), pg2 = wire(have, G.view(u, 'A'));
     assert(!STROKE.test(again) && !STROKE.test(pg2) && STROKE.test(pg), 'a repeat update carries no strokes');
     ok('on the wire: a reveal update ' + kb(first) + ' KB, the same page again ' + kb(again) + ' KB; a new drawing page ' + kb(pg) + ' KB, again ' + kb(pg2) + ' KB'); }
   { const u = room(10); doAll(u); run(u); const have = {}, n = names(u)[3], a = wire(have, G.view(u, n)); act(u, n, { type: 'draft', d: fat }); act(u, names(u)[4], { type: 'draw', d: pic(1) });
@@ -322,15 +322,15 @@ ok('bots: an idea for a prompt, a matching doodle (two side by side), a guess th
       steps++;
       if (leaver && steps === 12 && !s.players.find(p => p.name === leaver).gone) G.kick(s, leaver);
       // stars during the reveal, from people (bots star by themselves at the close)
-      if (s.pc.stage === 'reveal') names(s).forEach(x => { if (Math.random() < 0.3) { const m = G.botMove(s, x); if (m) assert.ifError(G.act(s, x, m, t)); } });
+      if (s.pn.stage === 'reveal') names(s).forEach(x => { if (Math.random() < 0.3) { const m = G.botMove(s, x); if (m) assert.ifError(G.act(s, x, m, t)); } });
       const need = G.needed(s);
       const lazy = need.filter(x => (x.charCodeAt(0) + gi) % 5 === 0);
       const n0 = need.find(x => lazy.indexOf(x) < 0);
-      if (n0) { const m = G.botMove(s, n0); assert(m, 'bot has a move ' + s.pc.stage); assert.ifError(G.act(s, n0, m, t)); continue; }
-      const d = G.due(s)[0]; assert(d, 'a clock while nobody can move: ' + s.pc.stage); t = Math.max(t, d); assert(G.tick(s, t));
+      if (n0) { const m = G.botMove(s, n0); assert(m, 'bot has a move ' + s.pn.stage); assert.ifError(G.act(s, n0, m, t)); continue; }
+      const d = G.due(s)[0]; assert(d, 'a clock while nobody can move: ' + s.pn.stage); t = Math.max(t, d); assert(G.tick(s, t));
     }
     assert.strictEqual(s.phase, 'over', 'game ' + gi + ' ended');
-    const g = s.pc;
+    const g = s.pn;
     if (g.why !== 'empty') {
       g.sheets.forEach(sh => { assert.strictEqual(sh.steps.length, g.L); assert(sh.closed); sh.steps.forEach(x => { pages++; if (x.auto) autos++; if (x.dare) dared++;
         if (x.kind === 'draw') assert(I.inked(x.d) && I.size(x.d) <= I.MAX_CHARS); else assert(x.text && x.text.length <= G.MAXLEN); }); if (sh.full) full++; });
@@ -347,7 +347,7 @@ ok('bots: an idea for a prompt, a matching doodle (two side by side), a guess th
 for (const quick of [true, false]) {
   const s = room(8); let t = Date.now(); const t0 = t; let rev = 0;
   while (s.phase === 'play') { const need = G.needed(s); if (quick && need.length) { const m = G.botMove(s, need[0]); assert.ifError(G.act(s, need[0], m, t)); t += 2500; continue; }
-    if (s.pc.stage === 'reveal' && !rev) rev = t; t = Math.max(t, G.due(s)[0]); G.tick(s, t); }
+    if (s.pn.stage === 'reveal' && !rev) rev = t; t = Math.max(t, G.due(s)[0]); G.tick(s, t); }
   ok('an 8-player game, ' + (quick ? 'quick players' : 'every clock run out') + ': ' + Math.round((rev - t0) / 6000) / 10 + ' min of play, ' + Math.round((t - rev) / 6000) / 10 + ' min of reveal (nobody pressing Next)');
 }
 console.log('ALL OK');

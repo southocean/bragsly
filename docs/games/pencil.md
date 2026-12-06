@@ -6,7 +6,7 @@ it to the room, page by page. **Our twist: dares.** Some drawings come with a ha
 down, blind…), shown only to the drawer and revealed to the room with the drawing.
 
 Phase 1 (6 Dec 2026): research, this doc, engine, sim. No UI yet (the shared skeleton is being rebuilt).
-Files: engine `games/pencil/engine.js` (state `s.pc`, options `s.pcOpts`, global `window.Pencil`), content
+Files: engine `games/pencil/engine.js` (state `s.pn`, options `s.pnOpts`, global `window.Pencil`), content
 `games/pencil/prompts.en.js` (`window.PencilPrompts`), bot doodles `games/pencil/doodles.js` (`window.PencilDoodles`),
 strings `games/pencil/strings.js`, sim `test/pencil-sim.js`.
 
@@ -17,7 +17,7 @@ strings `games/pencil/strings.js`, sim `test/pencil-sim.js`.
 | Scribble Chain | Says drawing + chain. | "Chain" sounds like chain letters; less warm. |
 | Doodle Relay | Light and sporty. | "Relay" suggests a race, which this isn't. |
 
-id `pencil`; internal prefix `pc` (state `s.pc`, options `s.pcOpts`, CSS and scene ids `pc…` in the UI phase).
+id `pencil`; internal prefix `pn` (state `s.pn`, options `s.pnOpts`, CSS and scene ids `pn…` in the UI phase).
 
 ## Research
 
@@ -271,7 +271,7 @@ The same code is the fairy that fills unfinished pages at zero (marked auto, nev
 
 ## Engine
 `make(E, prompts, doodles)` returns the standard interface: `DEFAULTS`, `OPTS_OK`, `start`, `again`, `act`, `tick`,
-`needed`, `botMove`, `kick`, `due`, `view` (pure state on `s.pc`, no DOM), plus `ink` (the codec, shared with the UI),
+`needed`, `botMove`, `kick`, `due`, `view` (pure state on `s.pn`, no DOM), plus `ink` (the codec, shared with the UI),
 `chainLen`, `kindOf`, `closeness`, `fullCircle`, `clean`, `botDrawing`, `drift`, `doodleKeys` and the timing constants.
 
 Moves: `{type:'write', text, dice}` · `{type:'draw', d}` · `{type:'guess', text}` · `{type:'draft', d | text}` (any time
@@ -308,13 +308,26 @@ with timeouts and leavers; game length.
 Game length at 8 players (sim): quick players 2.3 min of play, every clock run out 5.5 min; the reveal 6.4 min if nobody
 presses Next (presenters usually go faster).
 
+## Phase 2: the server path and the screens (Dec 2026)
+- **Server** (docs/games/SHELL.md, "quiet moves and blobs"): `draft` is a quiet move (stored, resets the away clock, never
+  broadcast); drawings travel as `view.blobs` and each socket gets a drawing once, then `blobsKept`. This settles open
+  questions 1 and 3 (the album's drawings go out once per socket; only its small page list repeats).
+- **Screens:** games/pencil/ui.js + pencil.css (every class `pn-`), art in games/pencil/art.js (sprite, the pencil fairy,
+  dare marks, all hand-drawn SVG with a seeded wobble) and the cover from art/pencil/make_cover.py (`cover.webp`).
+  Phone: the pad is a square canvas (pointer events, one finger, coalesced points, simplified before sending); a draft goes
+  every 3 s after a stroke and once 1.8 s before zero; Undo, a long press clears. The reveal replays a drawing over 2.5 s
+  on phone and TV (answering question 6), then the dare stamp slams on.
+- **Prefix `pn`, not `pc`:** Picnic Pass already owns `pc` (its prefix, its state `s.pc`, `pcOpts`, every `.pc-` class), and
+  the shell routes `data-act` by the first prefix it finds, so Pencil's taps went to Picnic. Everything here is `pn`.
+- **Shots:** test/scenes/pencil.js (and `pencilrec`), test/rows/pencil.mjs.
+
 ## Open questions for the UI phase
 1. **Drafts and the server.** The server broadcasts every player's view after every move, drafts included. Send a draft
    after each stroke ends, throttled to one per ~3 s (and one at 2 s left). Drafts also reset the server's 45 s idle timer,
    which otherwise lets a bot take over the last slow drawer mid-drawing. A quiet path for drafts (store, don't broadcast)
    would be a small server change worth making.
-2. **Registration** (not done in phase 1, by the brief): `games/registry.js`; `meta.js` (state `pc`, opts `pcOpts`, prefix
-   `pc`, players [3, 10], cap 10, scripts `prompts.en.js`, `doodles.js`, `engine.js`, `strings.js`, `ui.js`; **not**
+2. **Registration** (not done in phase 1, by the brief): `games/registry.js`; `meta.js` (state `pn`, opts `pnOpts`, prefix
+   `pn`, players [3, 10], cap 10, scripts `prompts.en.js`, `doodles.js`, `engine.js`, `strings.js`, `ui.js`; **not**
    `noSeats`, because the seat order is the passing order). The lobby's seat cap comes from `meta.cap` (the router hands it
    to brew's `claim()` through `E.setCaps`, being added on 6 Dec); the sim sets it the same way, and falls back to seating as
    a 10-seat game on the older brew that hard-coded its caps.

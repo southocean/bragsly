@@ -132,7 +132,7 @@
   function handHTML(v) {
     const my = v.myTurn, sel = selOf(v), spin = v.stage === 'spin' && !v.myPass && !v.beat, n = v.hand.length;
     const got = v.swap && v.swap.got;
-    return '<div class="sc-hand' + (my ? ' my' : '') + (spin ? ' spin' : '') + '" data-key="hand" style="--n1:' + Math.max(1, n - 1) + '">' + v.hand.map(c => {
+    return '<div class="sc-hand' + (my ? ' my' : '') + (spin ? ' spin' : '') + (v.stage === 'board' ? ' off' : '') + '" data-key="hand" style="--n1:' + Math.max(1, n - 1) + '">' + v.hand.map(c => {
       const can = my ? v.playable.indexOf(c) >= 0 : spin;
       const cls = (can ? ' can' : my ? ' dim' : '') + (c === sel ? ' sel' : '') + (c === got ? ' got' : '') + (spin && c === v.myPass ? ' sel' : '');
       return ART().card(c, { cls: 'in' + cls, attrs: ' data-act="sc-card" data-c="' + c + '" data-k="' + c + '" role="button" aria-label="' + esc(cardName(c)) + '"' });

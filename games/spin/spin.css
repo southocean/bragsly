@@ -270,3 +270,13 @@ body.pk-on .pk-ph.sc .pk-act > * { max-width: 536px; margin: 0 auto; }
 .sc-chart.tv ol:has(li:nth-child(6)) .sc-bar { height: 2.8vh; }
 .sc-chart.tv ol:has(li:nth-child(6)) .sc-cnm { font-size: 2.4vh; }
 .sc-chart.tv ol:has(li:nth-child(6)) .sc-ctot { font-size: 2.8vh; }
+/* the hand's board shows my leftovers in its own row: my basket steps aside so 8 rows fit at 650 px */
+.sc-hand.off { display: none; }
+/* a big table on the phone end: tighter chart rows so the highlights stay on screen */
+.sc-chart ol:has(li:nth-child(6)) { gap: 2px; }
+.sc-chart ol:has(li:nth-child(6)) li { min-height: 23px; }
+.sc-tv.over:has(.sc-chart li:nth-child(6)) .sc-ehead h2 { font-size: 5.4vh; }
+.sc-tv.over:has(.sc-chart li:nth-child(6)) .sc-dec { font-size: 2.4vh; }
+.sc-tv.over:has(.sc-chart li:nth-child(6)) .sc-end.tv { gap: 1.2vh; }
+.sc-tv.over:has(.sc-chart li:nth-child(6)) .sc-hl li { font-size: 2.2vh; padding: .7vh 1.2vw; }
+@media (max-height: 700px) { .sc-end:has(.sc-chart li:nth-child(6)) .sc-hl li:nth-child(n+3) { display: none; } }

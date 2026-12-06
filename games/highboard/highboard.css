@@ -381,3 +381,5 @@ body.pk-on .pk-ph.hb .pk-act > * { max-width: 536px; margin: 0 auto; }
 .hb-towers.hb-tvm:is(.n1, .n2, .n3) { grid-auto-columns: minmax(0, 34vh); justify-content: space-evenly; }
 .hb-towers.hb-tvm:is(.n1, .n2, .n3) .hb-tw .hb-c { --w: 9vh; --h: 6.2vh; font-size: 4.2vh; }
 .hb-towers.hb-tvm:is(.n1, .n2, .n3) .hb-slot { width: 8vh; height: 5.8vh; font-size: 2.2vh; }
+/* the Gold pill wraps inside my panel's score column (long languages) */
+.hb-myside small.hb-gl { white-space: normal; max-width: 100%; box-sizing: border-box; }

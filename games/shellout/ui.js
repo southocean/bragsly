@@ -46,7 +46,8 @@
   // where stone k sits (percent of the path box), and which way a snail there faces
   function cell(k, tv) {
     k = Math.min(16, Math.max(1, k));
-    if (tv) return { x: (k - 0.5) * 100 / 16, y: 74, left: false };   // the big screen: one long straight
+    // the big screen: two straights read like lines of text (1–8 above, 9–15 and the lettuce below), every snail racing right
+    if (tv) { const row = k <= 8 ? 0 : 1, i = (k - 1) % 8; return { x: (i + 0.5) * 12.5, y: row ? 85 : 38, left: false }; }
     const row = Math.floor((k - 1) / 4), i = (k - 1) % 4, col = row % 2 ? 3 - i : i;   // the phone: four rows, up and back
     return { x: (col + 0.5) * 25, y: (3 - row + 0.5) * 25, left: row % 2 === 1 };
   }
@@ -86,7 +87,9 @@
       if (ok && v.phase === 'play' && rank && rank <= 2) badges += '<em class="so-rk r' + rank + (q.left ? ' rl' : '') + '" data-key="rk-' + c + '" style="' + pos + '">' + rank + '</em>';
     });
     h += badges;
-    return '<div class="so-path' + (tv ? ' tv' : '') + '"><i class="so-probe" aria-hidden="true"></i>' + h + '</div>';
+    // the big screen: a faint dashed line from the end of the first straight back to the start of the second
+    const lane = tv ? '<svg class="so-lane" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M95 47 C104 55 104 64 50 64 C-4 64 -4 74 5 83"/></svg>' : '';
+    return '<div class="so-path' + (tv ? ' tv' : '') + '"><i class="so-probe" aria-hidden="true"></i>' + lane + h + '</div>';
   }
 
   /* ---------- the dice: out this heat (top strip), and the two of a roll (in the deck) ---------- */

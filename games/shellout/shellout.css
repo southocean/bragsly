@@ -87,17 +87,16 @@ body.pk-on .pk-ph.so .pk-act > * { max-width: 536px; margin: 0 auto; }
 .so-st.lettuce .so-let { width: 100%; height: 100%; }
 /* a stack climbs by --st a level; a tall one (3–4) squeezes its step so it never reaches the row above, and fans a little forward */
 .so-sn, .so-slug { position: absolute; width: var(--sw); height: calc(var(--sw) * .625); z-index: calc(3 + var(--h, 0)); pointer-events: none; }
-.so-sn, .so-rk { --st: min(var(--step), calc((14cqh - var(--sw) * .3625) / max(1, var(--n, 1) - 1)));
-  --fan: calc(clamp(0, var(--n, 1) - 2, 1) * min(var(--sw) * .35, (25cqw - var(--sw)) / max(1, var(--n, 1) - 1))); --off: calc(var(--h, 0) - (var(--n, 1) - 1) / 2); --stpx: var(--st);
+.so-sn, .so-rk { --st: min(var(--step), calc((var(--room, 14cqh) - var(--sw) * .3625) / max(1, var(--n, 1) - 1)));
+  --fan: calc(clamp(0, var(--n, 1) - 2, 1) * min(var(--sw) * .35, (var(--cellw, 25cqw) - var(--sw)) / max(1, var(--n, 1) - 1))); --off: calc(var(--h, 0) - (var(--n, 1) - 1) / 2); --stpx: var(--st);
   translate: calc(-50% + var(--off) * var(--fan)) calc(-58% - var(--h, 0) * var(--st)); }
 .so-sn.rl { translate: calc(-50% - var(--off) * var(--fan)) calc(-58% - var(--h, 0) * var(--st)); }
 .so-sn svg, .so-slug svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .so-sn.rl svg, .so-slug.rl svg { transform: scaleX(-1); }
 .so-slug { height: calc(var(--sw) * .41); translate: -50% -38%; z-index: 2; }
-.so-path.tv .so-sn, .so-path.tv .so-rk { --st: var(--step); --fan: 0px; }
-.so-rk { position: absolute; z-index: 20; translate: calc(-50% - var(--sw) * .094 + var(--off) * var(--fan)) calc(-50% - var(--sw) * .089 - var(--h, 0) * var(--st)); width: 15px; height: 15px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 11px; font-weight: 900; background: var(--so-c); color: var(--so-v); box-shadow: 0 0 0 2px var(--so-v); animation: soPop .3s ease-out both; }
+.so-rk { position: absolute; z-index: 20; --bg: 16px; translate: calc(-50% - var(--sw) * .094 + var(--off) * var(--fan)) calc(-50% - var(--sw) * .089 - (var(--n, 1) - 1) * var(--st) + (var(--n, 1) - 1 - var(--h, 0)) * max(var(--st), var(--bg))); width: 15px; height: 15px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 11px; font-weight: 900; background: var(--so-c); color: var(--so-v); box-shadow: 0 0 0 2px var(--so-v); animation: soPop .3s ease-out both; }
 .so-rk.r1 { background: var(--so-gold); }
-.so-rk.rl { translate: calc(-50% + var(--sw) * .094 - var(--off) * var(--fan)) calc(-50% - var(--sw) * .089 - var(--h, 0) * var(--st)); }
+.so-rk.rl { translate: calc(-50% + var(--sw) * .094 - var(--off) * var(--fan)) calc(-50% - var(--sw) * .089 - (var(--n, 1) - 1) * var(--st) + (var(--n, 1) - 1 - var(--h, 0)) * max(var(--st), var(--bg))); }
 @keyframes soPop { from { transform: scale(.2); opacity: 0; } to { transform: none; opacity: 1; } }
 
 /* the deck below the path: tickets and cards, or the two dice of a roll, or the heat board (the path is never covered) */
@@ -296,11 +295,13 @@ body.pk-on .pk-ph.so .pk-act > * { max-width: 536px; margin: 0 auto; }
 .so-tkrow.tv .so-pile small { font-size: 1.6vh; }
 .so-tst { text-align: center; font-size: 5.6vh; line-height: 1.1; font-weight: 900; color: var(--so-c); white-space: nowrap; overflow: hidden; }
 .so-tst.gold { color: var(--so-gold); }
-.so-path.tv { flex: 1 1 auto; min-height: 0; border-radius: 0; background: transparent; overflow: visible; --cw: 6.25cqw; --ch: 100cqh; --sw: min(6cqw, 26cqh * 1.6); --step: calc(var(--sw) * .46); }
-.so-path.tv .so-st { width: calc(var(--cw) - .5vw); height: 16cqh; box-shadow: .5vh .5vh 0 rgba(20, 12, 34, .55); }
+.so-path.tv { flex: 1 1 auto; min-height: 0; border-radius: 0; background: transparent; overflow: visible; --cw: 12.5cqw; --ch: 50cqh; --cellw: 12.5cqw; --room: 34cqh; --sw: min(10.5cqw, 22cqh * 1.6); --step: calc(var(--sw) * .4); }
+.so-path.tv .so-st { width: calc(var(--cw) - 1.2vw); height: 12cqh; box-shadow: .5vh .5vh 0 rgba(20, 12, 34, .55); }
 .so-path.tv .so-no { font-size: 2.2vh; }
-.so-path.tv .so-st.lettuce { width: 7.4cqw; height: 34cqh; box-shadow: none; }
-.so-path.tv .so-rk { width: 3.6vh; height: 3.6vh; font-size: 2.2vh; box-shadow: 0 0 0 .35vh var(--so-v); }
+.so-lane { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.so-lane path { fill: none; stroke: var(--so-c); stroke-width: .5vh; stroke-dasharray: 1.4vh 1.2vh; opacity: .3; vector-effect: non-scaling-stroke; }
+.so-path.tv .so-st.lettuce { width: 10cqw; height: 30cqh; box-shadow: none; translate: -50% -40%; }
+.so-path.tv .so-rk { --bg: 4.4vh; width: 3.8vh; height: 3.8vh; font-size: 2.4vh; box-shadow: 0 0 0 .35vh var(--so-v); }
 .so-path.tv .so-gh { border-width: .5vh; inset: calc(-1vh - var(--i) * 1vh); }
 .so-low { flex: none; min-height: 16vh; display: flex; align-items: stretch; }
 .so-low > * { flex: 1 1 auto; }

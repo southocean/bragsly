@@ -12,8 +12,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 EDGE = r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'
 W, H = 1536, 864
 VIOLET, SHADOW, CREAM, CREAM2 = '#3B2D57', '#281D3D', '#F1E7D2', '#DCCDAE'
+ROAD = '#31254A'
 RUBY, RUBY2, BODY, BODY2, INK = '#E2472F', '#A82A17', '#C9A574', '#9E7C4E', '#2A2230'
-VX, VY = 40, 300                     # where the streaks run back to
+VX, VY = 40, 330                     # where the streaks run back to
 
 
 def f(x):
@@ -47,7 +48,19 @@ def spiral(cx, cy, rx, ry, rot, turns, phase):
 
 def cover():
     o = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" width="%d" height="%d">' % (W, H, W, H),
-         '<rect width="%d" height="%d" fill="%s"/>' % (W, H, VIOLET)]
+         '<rect width="%d" height="%d" fill="%s"/>' % (W, H, VIOLET),
+         # the road, seen from the ground: a darker wedge from the far upper left to the full width of the bottom edge,
+         # its edge lines and a dashed centre line running back to the vanishing point (the low angle of a Grand Prix bill)
+         '<path d="M%d %d L1536 600 L1536 864 L420 864 Z" fill="%s"/>' % (VX, VY, ROAD),
+         '<path d="M%d %d L420 864" stroke="%s" stroke-width="10" opacity=".5"/>' % (VX, VY, CREAM),
+         '<path d="M%d %d L1536 600" stroke="%s" stroke-width="10" opacity=".5"/>' % (VX, VY, CREAM)]
+    for i in range(7):
+        t0, t1 = .1 + i * .13, .1 + i * .13 + .06 * (1 + i * .25)
+        x0, y0 = VX + (980 - VX) * t0, VY + (864 - VY) * t0
+        x1, y1 = VX + (980 - VX) * t1, VY + (864 - VY) * t1
+        o.append('<path d="M%s L%s" stroke="%s" stroke-width="%s" stroke-linecap="butt" opacity=".55"/>' % (pts([(x0, y0)]), pts([(x1, y1)]), CREAM, f(3 + 14 * t1)))
+    # the snail, tilted into a harder diagonal and pushed toward us (cropped by the frame)
+    o.append('<g>')
     # speed streaks behind the snail (long and thin above, a few short ones low by the ground)
     for x0, y0, w0, k in [(760, 150, 20, .82), (660, 250, 12, .7), (640, 520, 30, .9), (700, 640, 14, .8),
                           (860, 740, 22, .86), (620, 380, 8, .55), (980, 810, 10, .7)]:
@@ -77,6 +90,7 @@ def cover():
     # dust kicked up at the front
     for x, y, r in [(1080, 838, 26), (1030, 812, 16), (1290, 860, 20), (990, 846, 11)]:
         o.append('<circle cx="%d" cy="%d" r="%d" fill="%s"/>' % (x, y, r, CREAM2))
+    o.append('</g>')
     o.append('</svg>')
     return '\n'.join(o)
 

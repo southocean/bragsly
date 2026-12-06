@@ -32,6 +32,8 @@ import highboard_meta from '../../games/highboard/meta.js';
 import highboard_engine from '../../games/highboard/engine.js';
 import fleeced_meta from '../../games/fleeced/meta.js';
 import fleeced_engine from '../../games/fleeced/engine.js';
+import thumbs_meta from '../../games/thumbs/meta.js';
+import thumbs_engine from '../../games/thumbs/engine.js';
 export default [
   { meta: brew_meta },
   { meta: zingers_meta, engine: zingers_engine },
@@ -49,5 +51,6 @@ export default [
   { meta: drop_meta, engine: drop_engine },
   { meta: shellout_meta, engine: shellout_engine },
   { meta: highboard_meta, engine: highboard_engine },
-  { meta: fleeced_meta, engine: fleeced_engine }
+  { meta: fleeced_meta, engine: fleeced_engine },
+  { meta: thumbs_meta, engine: thumbs_engine }
 ];

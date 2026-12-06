@@ -68,6 +68,7 @@ I18N.add('whoboo', {
   // the status line
   'st.explore': 'Pick a room',
   'st.exploreMe': 'Pick a room, then Go',
+  'st.to': 'To the {room}',
   'st.locked': 'Locked in',
   'st.haunt': 'Midnight! Read your card',
   'st.hidden': 'One of you is possessed',
@@ -108,7 +109,7 @@ I18N.add('whoboo', {
   'cap.salt': '{name} throws Salt: the ghost flees to the Boiler Room',
   'cap.shoo': 'Shoo! {=names} chase the ghost to the Boiler Room',
   'cap.chime': 'The clock strikes on its own',
-  'cap.midnight': 'Midnight! {=thing} wakes the house',
+  'cap.midnight': 'Midnight! The house wakes',
   'cap.dawn': 'The sun comes up',
   'cap.won.heroes': 'The heroes win!',
   'cap.won.ghost': 'The ghost wins!',

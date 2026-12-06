@@ -1,7 +1,7 @@
 /* Going Gone: a 1920s auction house selling lots nobody wants (our lite take on the take-it-or-pay-to-pass genre).
    Pure state machine on the room (s.gg). Browser: window.GoingGone = make(window.Engine). Node / server: require(...)(E).
-   The catalogue is lots 3–35; 9 are withdrawn unseen before the sale, so 24 go under the hammer. Everyone starts with a
-   purse of brass coins (11 at 3–5 players, 9 at 6, 7 at 7), and THE PURSE IS PRIVATE: only you see your own coins until
+   The catalogue is lots 5–34; 8 are withdrawn unseen before the sale, so 22 go under the hammer. Everyone starts with a
+   purse of brass coins (12 at 3 players, 10 at 4, 9 at 5, 8 at 6–7), and THE PURSE IS PRIVATE: only you see your own coins until
    the end. One lot is on the block with the coins on it (the pot). On your turn:
      No bid       drop one of your coins on the lot; the turn moves to the next seat. No coins: you can't.
      Take it      the lot and every coin on it are yours; the next lot comes up and you decide again.
@@ -24,8 +24,8 @@
   function make(E) {
     const DEFAULTS = { turnSec: 15, hints: 'on' };
     const OPTS_OK = { turnSec: [10, 15, 25, 0], hints: ['on', 'off'] };      // 0 = no clock
-    const MIN = 3, MAX = 7, LOW = 3, HIGH = 35, OUT = 9, SOLD = HIGH - LOW + 1 - OUT;   // 24 lots go under the hammer
-    const COINS = n => (n <= 5 ? 11 : n === 6 ? 9 : 7);
+    const MIN = 3, MAX = 7, LOW = 5, HIGH = 34, OUT = 8, SOLD = HIGH - LOW + 1 - OUT;   // 30 lots, 8 withdrawn: 22 go under the hammer
+    const COINS = n => 4 + Math.ceil(24 / n);            // 12 coins at 3, 10 at 4, 9 at 5, 8 at 6–7 (docs/games/going.md "Our numbers")
     const DEAL_MS = 1200;           // the first lot comes up
     const TAKE_MS = 1300;           // the lot and its coins fly to the taker
     const GIFT_MS = 2000;           // a lot sent with compliments: an impactful moment, a longer beat

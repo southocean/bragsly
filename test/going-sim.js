@@ -27,12 +27,14 @@ const coinsTotal = s => names(s).reduce((a, n) => a + s.gg.coins[n], 0) + s.gg.p
 { const s = E.newRoom(); s.gameId = 'going'; NAMES.forEach((n, i) => E.claim(s, 'c' + i, n)); assert.strictEqual(G.start(s), 'Going Gone is for 3–7 players'); }
 for (let n = 3; n <= 7; n++) {
   const s = room(n); assert.strictEqual(s.players.length, n);
-  names(s).forEach(x => { assert.strictEqual(s.gg.coins[x], n <= 5 ? 11 : n === 6 ? 9 : 7); assert.deepStrictEqual(s.gg.lots[x], []); assert(s.gg.gift[x]); });
-  assert.strictEqual(s.gg.out.length, 9); assert.strictEqual(s.gg.deck.length, 23); assert(s.gg.lot >= 3 && s.gg.lot <= 35);
-  const all = s.gg.out.concat(s.gg.deck, [s.gg.lot]).sort((a, b) => a - b); assert.deepStrictEqual(all, Array.from({ length: 33 }, (_, i) => i + 3));
+  names(s).forEach(x => { assert.strictEqual(s.gg.coins[x], G.COINS(n)); assert.deepStrictEqual(s.gg.lots[x], []); assert(s.gg.gift[x]); });
+  assert.strictEqual(s.gg.out.length, G.OUT); assert.strictEqual(s.gg.deck.length, G.SOLD - 1); assert(s.gg.lot >= G.LOW && s.gg.lot <= G.HIGH);
+  const all = s.gg.out.concat(s.gg.deck, [s.gg.lot]).sort((a, b) => a - b); assert.deepStrictEqual(all, Array.from({ length: G.HIGH - G.LOW + 1 }, (_, i) => i + G.LOW));
   assert.strictEqual(s.gg.stage, 'deal'); assert.strictEqual(G.act(s, cur(s), { type: 'pass' }), 'One moment'); run(s); assert.strictEqual(s.gg.stage, 'turn');
 }
-ok('3–7 players (2 and 8 refused); 11 coins at 3–5, 9 at 6, 7 at 7; lots 3–35 with 9 withdrawn, 24 for sale; a deal beat first');
+// our numbers (docs/games/going.md "Our numbers"), not No Thanks!'s 3–35 / 9 out / 11 chips
+assert.deepStrictEqual([G.LOW, G.HIGH, G.OUT, G.SOLD], [5, 34, 8, 22]); assert.deepStrictEqual([3, 4, 5, 6, 7].map(G.COINS), [12, 10, 9, 8, 8]);
+ok('3–7 players (2 and 8 refused); 12 coins at 3, 10 at 4, 9 at 5, 8 at 6–7; lots 5–34 with 8 withdrawn, 22 for sale; a deal beat first');
 
 // sets scoring: a set of numbers in a row costs its lowest; delta sees extend, bridge and extend-down
 { assert.deepStrictEqual(G.sets([30, 3, 31, 5, 29, 4, 10]), [[3, 4, 5], [10], [29, 30, 31]]);
@@ -77,11 +79,11 @@ ok('privacy: each phone sees only its own purse, the TV none, no event or log ca
 // No bid: a coin onto the lot, the turn moves on; Take it: lot and pot to the taker, who faces the next lot
 { const s = room(3); toTurn(s); rig(s, 27, [10, 11, 12], 0); const before = coinsTotal(s);
   assert.strictEqual(G.act(s, 'B', { type: 'pass' }), 'Not your turn');
-  act(s, 'A', { type: 'pass' }); assert.strictEqual(cur(s), 'B'); assert.strictEqual(s.gg.pot, 1); assert.strictEqual(s.gg.coins.A, 10);
+  act(s, 'A', { type: 'pass' }); assert.strictEqual(cur(s), 'B'); assert.strictEqual(s.gg.pot, 1); assert.strictEqual(s.gg.coins.A, G.COINS(3) - 1);
   act(s, 'B', { type: 'pass' }); act(s, 'C', { type: 'pass' }); assert.strictEqual(s.gg.pot, 3);
   assert(s.events.some(e => e.type === 'pass' && e.around), 'went round the room'); assert(G.view(s, 'A').around);
   assert(s.log.some(l => l.k === 'going.log.lap' && l.p.n === 3));
-  act(s, 'A', { type: 'take' }); assert.strictEqual(s.gg.stage, 'took'); assert.strictEqual(s.gg.coins.A, 13); assert.deepStrictEqual(s.gg.lots.A, [27]);
+  act(s, 'A', { type: 'take' }); assert.strictEqual(s.gg.stage, 'took'); assert.strictEqual(s.gg.coins.A, G.COINS(3) + 2); assert.deepStrictEqual(s.gg.lots.A, [27]);
   assert.strictEqual(coinsTotal(s), before);
   assert.strictEqual(G.act(s, 'A', { type: 'pass' }), 'One moment'); assert.deepStrictEqual(G.needed(s), []);
   assert.strictEqual(s.gg.deadline - s.gg.stageAt, G.TAKE_MS);
@@ -105,7 +107,7 @@ ok('an empty purse must take');
   assert.strictEqual(G.act(s, 'C', { type: 'gift', to: 'Z' }), 'Pick someone at the table');
   assert(G.view(s, 'C').canGift); assert(!G.view(s, 'A').canGift);
   act(s, 'C', { type: 'gift', to: 'A' });
-  assert.deepStrictEqual(s.gg.lots.A, [34]); assert.strictEqual(s.gg.coins.A, 12); assert.strictEqual(s.gg.coins.C, 11);
+  assert.deepStrictEqual(s.gg.lots.A, [34]); assert.strictEqual(s.gg.coins.A, G.COINS(4) + 1); assert.strictEqual(s.gg.coins.C, G.COINS(4));
   assert.strictEqual(s.gg.gift.C, false); assert.strictEqual(G.view(s, 'B').players.find(p => p.name === 'C').gift, false);
   assert.strictEqual(s.gg.stage, 'took'); assert.strictEqual(s.gg.deadline - s.gg.stageAt, G.GIFT_MS);
   const e = s.events[s.events.length - 1]; assert.deepStrictEqual([e.type, e.who, e.to, e.lot, e.pot, e.delta], ['gift', 'C', 'A', 34, 2, 34]);
@@ -141,7 +143,7 @@ ok('the turn clock: No bid at zero, or Take it when broke or when the lot is fre
   assert.strictEqual(G.view(s, 'A').cost, -4); assert.strictEqual(G.view(s, 'B').cost, -5); assert.strictEqual(G.view(s, 'C').cost, -26);
   assert.deepStrictEqual(G.view(s, null).players.map(p => p.wants), [0, -1, -22]);
   const s2 = room(3, { hints: 'off' }); toTurn(s2); assert.strictEqual(G.view(s2, 'A').cost, null); assert.strictEqual(G.view(s2, 'A').hints, false);
-  assert.strictEqual(G.view(s, 'B').myScore, 22 - 11);
+  assert.strictEqual(G.view(s, 'B').myScore, 22 - G.COINS(3));
 }
 ok('the peek: my cost to take it now (sets and pot included), hidden when the lobby turns hints off; who-wants-it is public');
 
@@ -252,7 +254,7 @@ ok('bots take free lots and fat pots, pass costly bare lots, milk lots only they
       // conservation every step: coins never appear or vanish; every lot is in exactly one place
       assert.strictEqual(coinsTotal(s), coins0, 'coins conserved');
       const placed = [].concat(s.gg.out, s.gg.deck, s.gg.lot != null ? [s.gg.lot] : [], ...names(s).map(x => s.gg.lots[x]));
-      assert.strictEqual(placed.length, 33); assert.strictEqual(new Set(placed).size, 33);
+      assert.strictEqual(placed.length, G.HIGH - G.LOW + 1); assert.strictEqual(new Set(placed).size, G.HIGH - G.LOW + 1);
       names(s).forEach(x => assert(s.gg.coins[x] >= 0));
       // privacy holds in every state: no other purse in any view, the TV included
       if (steps % 5 === 0) { const v = G.view(s, steps % 10 ? names(s)[0] : null); v.players.forEach(p => assert.strictEqual(p.coins, null)); assert.strictEqual(v.out, null); }
@@ -264,7 +266,7 @@ ok('bots take free lots and fat pots, pass costly bare lots, milk lots only they
     }
     assert.strictEqual(s.phase, 'over', 'game ' + g + ' ended');
     assert(s.gg.why === 'sold', 'why ' + s.gg.why);
-    assert.strictEqual(s.gg.hist.length, 24); assert.strictEqual(s.gg.sold, 24);
+    assert.strictEqual(s.gg.hist.length, G.SOLD); assert.strictEqual(s.gg.sold, G.SOLD);
     assert(s.gg.winners.length >= 1);
     // the bill adds up
     s.players.forEach(p => assert.strictEqual(p.score, G.points(s.gg.lots[p.name]) - s.gg.coins[p.name]));
@@ -280,9 +282,9 @@ ok('bots take free lots and fat pots, pass costly bare lots, milk lots only they
     const sc = s.players.map(p => p.score); pn.score += sc.reduce((a, b) => a + b, 0) / n; pn.spread += Math.max(...sc) - Math.min(...sc);
     total++;
   }
-  ok(total + ' bot games (3–7 players, timeouts, no-clock games, leavers, hints on and off) all ended with 24 lots sold; coins and lots conserved every step');
+  ok(total + ' bot games (3–7 players, timeouts, no-clock games, leavers, hints on and off) all ended with ' + G.SOLD + ' lots sold; coins and lots conserved every step');
   console.log('   compliments: ' + (gifts / total).toFixed(1) + ' sent a game; ' + Math.round(100 * gamesWithGift / total) + '% of games have one; shared wins ' + Math.round(100 * ties / total) + '%');
-  console.log('   No bids per lot: ' + Object.keys(perN).map(n => n + 'p ' + (perN[n].passes / perN[n].g / 24).toFixed(1)).join(', '));
+  console.log('   No bids per lot: ' + Object.keys(perN).map(n => n + 'p ' + (perN[n].passes / perN[n].g / G.SOLD).toFixed(1)).join(', '));
   console.log('   average bill: ' + Object.keys(perN).map(n => n + 'p ' + (perN[n].score / perN[n].g).toFixed(0)).join(', ') +
     '; best-to-worst spread ' + Object.keys(perN).map(n => n + 'p ' + (perN[n].spread / perN[n].g).toFixed(0)).join(', '));
   for (let n = 3; n <= 7; n++) {

@@ -464,3 +464,10 @@ small.r-wolf { color: var(--fc-berry); }
 /* the end really fills the phone (the frame's flex:none had kept it at its content height) */
 .pk-ph.fc > .fc-end { flex: 1 1 auto; min-height: 0; }
 .fc-fn b { max-width: 96px; }
+
+/* even card: the same three ruled one-line rows and two-line goal and night lines for every role */
+.fc-cf .fc-cfl, .fc-cf .fc-cfn { width: 100%; height: 2.6em; line-height: 1.3; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; flex: none; }
+.fc-cxs { min-height: 0; gap: 2px; flex: none; }
+.fc-cf .fc-cx { height: 30px; box-sizing: border-box; padding-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 26px !important; }
+.fc-cx .fc-face .av { width: 20px; height: 20px; }
+@media (max-height: 700px) { .fc-cxs { min-height: 0; } .fc-cf .fc-cx { height: 26px; line-height: 22px !important; } .fc-cx .fc-face .av { width: 18px; height: 18px; } }

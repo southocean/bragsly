@@ -171,7 +171,10 @@ never stalls the table (pass 1).
 - No ✓ on any face at night, no count of who has chosen, on the phone or the TV: a slow phone is a tell.
 - The wolves' live choices ("Erik wants Mia") and the Sheepdog's results live only inside the held card. The held card is one
   fixed size and one ink for every role: every card wears the same fleece (wolves in sheep's clothing), faces on it are in
-  grey, and only the words differ, so a glance at an open card across the room says little.
+  grey, and only the words differ, so a glance at an open card across the room says little. Every role's card has the same
+  layout line for line: a two-line goal, a two-line night line and exactly three one-line ruled rows (the wolf's pack and
+  the pack's pick, the Sheepdog's last two sniffs, flavour lines for the sheep and the Black Sheep, then everyone's own
+  choice), so the number of lines is no tell either.
 - Every card has a night line ("Tonight: not chosen yet", then "Tonight you chose Lukas"), so everyone has a reason to hold
   the card at night, not only the wolves.
 - At dawn every card has a new line (your choice last night, your sniff, the pack's choice), so everyone has a reason to peek.
@@ -242,7 +245,8 @@ never stalls the table (pass 1).
   - the end fills a tall phone (the frame's `flex: none` had held it at content height).
 
   Left as P2:
-  - the open card's inner rows still differ by role (same size, fleece and ink);
+  - the open card's inner rows still differ by role (same size, fleece and ink): fixed after pass 3, every role now
+    shows the same three ruled rows;
   - the TV end still has a band.
 
 ## Strings (D13)

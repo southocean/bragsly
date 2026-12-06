@@ -199,20 +199,25 @@
   /* ---------- my card: the held card (private), one size and one ink for every role ---------- */
   function cardFace(v) {
     const r = v.role, me = meOf(v), cloud = me && !me.alive;
-    let extra = '';
+    // every role gets exactly three one-line ruled rows, so the card's shape is no tell across the room
+    const row = x => '<p class="fc-cx">' + x + '</p>';
+    let A, B;
     if (r === 'wolf') {
-      const mates = (v.mates || []).filter(n => n !== v.me);
-      extra += mates.length ? '<p class="fc-cx">' + t('card.pack', { n: mates.length, faces: mates.map(face).join('') }) + '</p>' : '';
-      if (v.stage === 'night') extra += '<p class="fc-cx">' + ((v.packPicks || []).length ? v.packPicks.map(x => t('card.packPick', { a: x.who === v.me ? t('you') : esc(x.who), b: face(x.target) })).join('<br>') : t('card.packNone')) + '</p>';
+      const mates = (v.mates || []).filter(n => n !== v.me), P = v.packPicks || [];
+      const tg = P.map(x => x.target).filter((x, i, a) => a.indexOf(x) === i);
+      A = mates.length ? t('card.pack', { n: mates.length, faces: mates.map(face).join('') }) : t('card.lone');
+      B = v.stage === 'night' ? (tg.length ? t('card.packWants', { faces: tg.map(face).join('') }) : t('card.packNone')) : t('card.wolfB');
     } else if (r === 'dog') {
-      const S = v.sniffs || [];
-      extra += '<p class="fc-cx"><small>' + t('card.sniffs') + '</small>' + (S.length ? S.slice(-3).map(x => t('card.sniff', { n: x.wolf ? 1 : 2, a: face(x.who) })).join('<br>') : t('card.noSniff')) + '</p>';
+      const S = v.sniffs || [], sn = x => t('card.sniff', { n: x.wolf ? 1 : 2, a: face(x.who) });
+      A = S.length ? sn(S[S.length - 1]) : t('card.noSniff');
+      B = S.length > 1 ? sn(S[S.length - 2]) : t('card.dogB');
+    } else {
+      A = t('card.' + r + 'A'); B = t('card.' + r + 'B');
     }
     // everyone: the night's choice (so every card has something new at dawn)
     const ch = v.stage === 'night' ? v.myPick : v.lastPick;
-    if (ch) extra += '<p class="fc-cx">' + t(v.stage === 'night' ? 'card.chose' : 'card.last', { a: face(ch) }) + '</p>';
-    else if (v.stage === 'night') extra += '<p class="fc-cx">' + t('card.notYet') + '</p>';
-    if (cloud) extra += '<p class="fc-cx">' + t('card.cloud') + '</p>';
+    const C = ch ? t(v.stage === 'night' ? 'card.chose' : 'card.last', { a: face(ch) }) : t(v.stage === 'night' ? 'card.notYet' : v.stage === 'deal' || !v.round ? 'card.soon' : 'card.noLast');
+    const extra = row(A) + row(B) + row(C);
     return '<div class="fc-cf">' + icon('sheep', 'fc-cfart') + '<h3>' + roleName(r) + '</h3><p class="fc-cfl">' + t('goal.' + r) + '</p>' +
       '<p class="fc-cfn">' + (cloud ? t('night.cloud') : r === 'sheep' || r === 'black' ? t('night.' + r, { n: v.huddleNeed }) : t('night.' + r)) + '</p>' +
       '<div class="fc-cxs">' + extra + '</div>' +

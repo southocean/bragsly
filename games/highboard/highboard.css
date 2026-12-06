@@ -408,4 +408,4 @@ body.pk-on .pk-ph.hb .pk-act > * { max-width: 536px; margin: 0 auto; }
 .pk-ph.hb .hb-end.hb-endfew .hb-endart { width: 150px; height: 150px; }
 .pk-ph.hb .hb-end.hb-endfew .hb-endhead { flex-direction: column; text-align: center; }
 .pk-ph.hb .hb-end.hb-endfew .hb-rows li { min-height: 72px; }
-@media (max-height: 700px) { .pk-ph.hb .hb-end.hb-endfew .hb-endart { width: 110px; height: 110px; } .pk-ph.hb .hb-end.hb-endfew .hb-rows li { min-height: 56px; } }
+@media (max-height: 700px) { .pk-ph.hb .hb-end.hb-endfew .hb-endart { width: 88px; height: 88px; } .pk-ph.hb .hb-end.hb-endfew .hb-rows li { min-height: 48px; } }

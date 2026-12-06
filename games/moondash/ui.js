@@ -117,7 +117,8 @@
     const aim = !tv && v.myPick && v.myPick === p.name && (v.stage === 'count' || v.stage === 'lock') ? '<i class="md-aim">' + icon('spanner') + '</i>' : '';
     const pct = Math.min(100, 100 * p.total / Math.max(1, v.goal));
     const tick = (v.stage === 'count' || v.stage === 'lock') && p.locked ? '<i class="md-ok">' + icon('check') + '</i>' : (v.stage === 'result' || v.stage === 'done') && p.ready ? '<i class="md-ok">' + icon('check') + '</i>' : '';
-    return '<div class="md-lane st-' + (p.gone ? 'out' : r.st) + think + (pick ? ' pickable' + (md.sel && !sel ? ' md-calm' : '') : '') + (sel ? ' md-picked' : '') + fresh + (p.name === v.me ? ' md-mine' : '') + '" data-key="ln-' + esc(p.name) + '"' +
+    const tagged = tagOf(v, p.name, tv) && v.stage !== 'result' && v.stage !== 'done' ? ' md-tagged' : '';
+    return '<div class="md-lane st-' + (p.gone ? 'out' : r.st) + tagged + think + (pick ? ' pickable' + (md.sel && !sel ? ' md-calm' : '') : '') + (sel ? ' md-picked' : '') + fresh + (p.name === v.me ? ' md-mine' : '') + '" data-key="ln-' + esc(p.name) + '"' +
       (pick ? ' data-act="md-tap" data-n="' + esc(p.name) + '" role="button"' : '') + '>' +
       '<span class="md-who"><span class="md-av">' + av(p.name, tv ? 'md' : 'sm') + tick + '</span><span class="md-nm"><b>' + whoH(v, p.name, tv) + '</b><small>' + icon('moon', 'md-tm') + p.total + '</small></span></span>' +
       cellsHTML(v, p, r, false) + stateHTML(v, p, r, tv) + tagHTML(v, p.name, tv) + aim +
@@ -141,10 +142,12 @@
     let head;
     if (r.st === 'fizz') head = '<span class="md-mybig fizz">' + (r.kept ? t('me.kept', { n: r.kept }) : t('row.fizz')) + '</span>' + (r.gotcha ? '<i class="md-chip gain">' + t('me.gotcha', { n: r.gotcha }) + '</i>' : '') +
       '<span class="md-gremc' + (r.spent ? ' spent' : '') + '">' + icon('gremlin') + '<b>' + t(r.spent ? 'row.spent' : 'row.ready') + '</b></span>';
-    else head = '<span class="md-mysc"><small>' + t('me.score') + '</small><b class="' + (r.st === 'coast' ? 'coast' : '') + '">' + r.score + '</b></span>' + chips.join('') +
+    else if (r.st === 'coast') head = '<span class="md-mysc coast">' + icon('coast') + '<b class="coast">' + r.score + '</b></span>'
+    else head = '<span class="md-mysc"><small>' + t('me.score') + '</small><b>' + r.score + '</b></span>' + chips.join('') +
       (od != null ? '<span class="md-odds l' + oddsLvl(od) + '" title="' + esc(t('me.oddsTitle', { dup: me.odds.dup, left: me.odds.left })) + '"><b>' + t('me.odds', { p: od }) + '</b></span>' : '<span class="md-odds none"></span>');
     const pct = Math.min(100, 100 * me.total / Math.max(1, v.goal));
-    return '<div class="md-me st-' + r.st + fresh + '">' + tagHTML(v, v.me, false) +
+    const tagged = tagOf(v, v.me, false) && v.stage !== 'result' && v.stage !== 'done' ? ' md-tagged' : '';
+    return '<div class="md-me st-' + r.st + fresh + tagged + '">' + tagHTML(v, v.me, false) +
       '<div class="md-myhead">' + head + '</div>' + cellsHTML(v, me, r, true) +
       '<div class="md-mytrack"><span>' + t('me.total') + ' <b>' + me.total + '</b></span><i class="md-track big"><i style="width:' + pct.toFixed(1) + '%"></i>' + icon('rocket', 'md-tr-r') + '</i>' + icon('moon', 'md-tr-m') + '<b class="md-goal">' + v.goal + '</b></div></div>';
   }
@@ -154,7 +157,7 @@
     const st = v.stage, me = !tv && meOf(v), r = me ? me.row : null;
     if (st === 'result' || st === 'done') return { a: v.tie ? t('st.tie') : t('st.result', { n: v.round }) };
     if (st === 'flip' && v.last && v.last.lift) return { a: t('st.lift'), cls: 'md-hot' };
-    if (st === 'flip' && r && landed(v)) { const f = flipOf(v.last, v.me); if (f && (f.res === 'fizz' || f.res === 'chute')) return { a: t('st.fizzMe'), cls: 'fizz' }; }
+    if (st === 'flip' && r && landed(v)) { const f = flipOf(v.last, v.me); if (f && (f.res === 'fizz' || f.res === 'chute')) return f.forced ? { a: t('st.gotMe', { by: andList((f.by || []).map(n => esc(n))) }), cls: 'fizz' } : { a: t('st.fizzMe'), cls: 'fizz' }; }
     if (st === 'lock') return { a: t('st.lock', { c: v.count }) };
     if (st === 'flip') return { a: t('st.reveal', { c: v.last ? v.last.count : v.count }) };
     if (st === 'count') {
@@ -185,18 +188,18 @@
       if (me.locked) {
         const w = waiting(), p = v.myPick;
         const k = p === 'burn' ? 'wait.burn' : p === 'coast' ? 'wait.coast' : p ? 'wait.jinx' : 'wait.hold';
-        return wait(t(k, { n: w.n, who: w.who, name: p && p !== 'burn' && p !== 'coast' ? p : '' }), t('clock.lock'));
+        return wait(t(k, { n: w.n, who: w.who }), t('clock.lock'));
       }
-      return wait(r.st === 'coast' ? t('wait.coasted', { n: r.score }) : r.st === 'fizz' ? t(r.spent ? 'wait.spent' : 'wait.fizz') : '', t('clock.lock'));
+      return wait(r.st === 'coast' ? t('wait.coasted') : r.st === 'fizz' ? t(r.spent ? 'wait.spent' : 'wait.fizz') : '', t('clock.lock'));
     }
     if (st === 'flip') {
       if (v.last && v.last.lift) return wait(t('wait.lift'));
-      if (r.st === 'coast') return wait(t('wait.coasted', { n: r.score }));
+      if (r.st === 'coast') return wait(t('wait.coasted'));
       if (r.st === 'fizz') return wait(t(r.spent ? 'wait.spent' : 'wait.fizz'));
       return wait(t('wait.lock'));
     }
     if (st === 'lock') {
-      if (r.st === 'coast' && !(v.myPick === 'coast')) return wait(t('wait.coasted', { n: r.score }));
+      if (r.st === 'coast' && !(v.myPick === 'coast')) return wait(t('wait.coasted'));
       return wait(t('wait.lock'));
     }
     if (st === 'result') {
@@ -233,7 +236,7 @@
     const gt = Object.keys(h.gotcha || {}).filter(n => h.gotcha[n] > 0);
     if (gt.length) story.push('<li>' + icon('gremlin') + '<span>' + t('res.gotchaLine', { names: names(gt), n: gt.length, g: v.consts.GOTCHA }) + '</span></li>');
     if ((h.fizz || []).length) story.push('<li>' + icon('puff') + '<span>' + t('res.fizzLine', { names: names(h.fizz), n: h.fizz.length }) + '</span></li>');
-    return '<div class="md-res' + (tv ? ' md-tvm' : '') + '"' + (tv ? '' : ' data-act="md-tuck"') + '>' + (tv ? '<h3 class="md-rest">' + t('res.title', { n: v.round }) + '</h3>' : '') + resultRows(v, tv, false) + (story.length ? '<ul class="md-story">' + story.join('') + '</ul>' : '') + '</div>';
+    return '<div class="md-res' + (tv ? ' md-tvm' : '') + '"' + (tv ? '' : ' data-act="md-tuck"') + '>' + resultRows(v, tv, false) + (story.length ? '<ul class="md-story">' + story.join('') + '</ul>' : '') + '</div>';
   }
 
   /* ---------- phone ---------- */
@@ -292,7 +295,7 @@
     const vv = (md.ctx && md.ctx.view && md.ctx.view.phase === 'play') ? md.ctx.view : (md.lobbyV || (md.ctx && md.ctx.view));
     return '<div class="pk-rules md-rules"><img class="rules-cover" src="art/moondash/cover.webp?v=1" alt="" onerror="this.remove()">' +
       '<p>' + t('rules.1') + '</p><p>' + t('rules.2') + '</p><div class="md-rex">' + ex + '</div>' +
-      '<p>' + t('rules.3', { g: E.GOTCHA }) + '</p><div class="md-rex md-rgrem">' + icon('gremlin') + '</div><p>' + t('rules.4', { goal: goalOf(vv) }) + '</p>' +
+      '<p>' + t('rules.3', { g: E.GOTCHA }) + '</p><div class="md-rex md-rgrem">' + icon('gremlin') + '</div><p class="md-rcap">' + t('rules.face') + '</p><p>' + t('rules.4', { goal: goalOf(vv) }) + '</p>' +
       '<div class="md-rex sp">' + sp + '</div><p>' + t('rules.cards', { b: E.BOOST }) + '</p>' +
       '<div class="md-rex md-crate">' + crate + '</div><p class="md-rdeck">' + t('rules.crate', { n: E.CRATE_SIZE }) + '</p></div>';
   }
@@ -319,14 +322,14 @@
       '<div class="md-tracks n' + n + '">' + P.map(p => {
         const live = p.row.st === 'fly' || p.row.st === 'coast' ? p.row.score : p.row.st === 'fizz' ? p.row.kept : 0;
         const h = Math.min(100, 100 * p.total / max), h2 = Math.min(100, 100 * (p.total + (v.stage === 'result' || v.stage === 'done' ? 0 : live)) / max);
-        return '<div class="md-tk' + (p.gone ? ' gone' : '') + ' st-' + p.row.st + '" data-key="tk-' + esc(p.name) + '"><i class="md-tk-line"></i><i class="md-tk-ghost" style="bottom:' + h2.toFixed(1) + '%"></i>' +
-          '<span class="md-tk-r" style="bottom:' + h.toFixed(1) + '%">' + icon(p.row.st === 'fly' ? 'ship' : 'rocket') + '<b>' + p.total + '</b></span>' +
+        return '<div class="md-tk' + (p.gone ? ' gone' : '') + ' st-' + p.row.st + '" data-key="tk-' + esc(p.name) + '"><i class="md-tk-line"></i><i class="md-tk-ghost"></i>' +
+          '<span class="md-tk-r" style="bottom:calc(14vh + (100% - 26vh) * ' + (h / 100).toFixed(3) + ')">' + icon(p.row.st === 'fly' ? 'ship' : 'rocket') + '<b>' + p.total + '</b></span>' +
           '<span class="md-tk-av">' + av(p.name, 'sm') + '<small>' + esc(p.name) + '</small></span></div>';
       }).join('') + '</div></aside>';
   }
   function tvHTML(v) {
     sprite();
-    if (v.phase === 'over') return '<main class="md-tv md-over">' + endHTML(v, true) + '</main>';
+    if (v.phase === 'over') return '<main class="md-tv md-over"><div class="md-tend">' + endHTML(v, true) + raceHTML(v, v.players) + '</div></main>';
     const st = v.stage, s = status(v, true), end = (v.receivedAt || Date.now()) + (v.ms || 0), P = pres(v);
     let clock = null;
     if (v.ms != null && !v.beat && v.msTotal) {
@@ -349,9 +352,9 @@
   // the big screen's Gotcha: the rare brag moment gets a splash over everything (outside the re-rendered tree)
   function splash(got) {
     if (typeof document === 'undefined' || !got.length) return;
-    const g = got[0], el = document.createElement('div');
+    const el = document.createElement('div');
     el.className = 'md-splash';
-    el.innerHTML = icon('gremlin') + '<b>' + t('tv.gotcha', { by: andList((g.by || []).map(n => esc(n))), name: esc(g.who) }) + '</b>';
+    el.innerHTML = icon('gremlin') + '<div>' + got.map(g => '<b>' + t('tv.gotcha', { by: andList((g.by || []).map(n => esc(n))), name: esc(g.who) }) + '</b>').join('') + '</div>';
     document.body.appendChild(el); setTimeout(() => el.remove(), 2800);
   }
   function events(evs, v, ctx, first, tv) {

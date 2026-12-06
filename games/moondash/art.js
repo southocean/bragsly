@@ -90,10 +90,10 @@
   const ko = (g, w) => '<g fill="' + PAPER + '" stroke="' + PAPER + '" stroke-width="' + w + '" stroke-linejoin="round">' + g.replace(/fill="[^"]*"/g, '') + '</g>' + g;
   function cover() {
     const W = 1536, H = 864;
-    const rx = 610, ry = 360, rot = 12;
-    const puffs = [[548, 700, 70], [460, 770, 96], [660, 790, 92], [330, 850, 120], [800, 860, 118], [560, 880, 130], [180, 900, 120], [960, 910, 110]];
+    const rx = 600, ry = 330, rot = 12;
+    const puffs = [[548, 640, 80], [700, 610, 70], [800, 690, 95], [460, 730, 100], [660, 770, 100], [330, 850, 120], [800, 860, 118], [560, 880, 130], [180, 900, 120], [960, 910, 110]];
     const plume = puffs.map(p => '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + p[2] + '"/>').join('');
-    const shade = puffs.map(p => '<circle cx="' + (p[0] + p[2] * 0.25) + '" cy="' + (p[1] + p[2] * 0.2) + '" r="' + p[2] * 0.75 + '"/>').join('');
+    const shade = puffs.map(p => '<circle cx="' + (p[0] + p[2] * 0.35) + '" cy="' + (p[1] + p[2] * 0.35) + '" r="' + p[2] * 0.5 + '"/>').join('');
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '">' + sprite().replace('<svg id="md-sprite" width="0" height="0" style="position:absolute;width:0;height:0" aria-hidden="true">', '<g>').replace(/<\/svg>$/, '</g>') +
       '<rect width="' + W + '" height="' + H + '" fill="' + BLUE + '"/>' +
       sky(W, H, { step: 26, holes: puffs.concat([[1210, 230, 200]]), top: 0.08, low: 0.5, col: PAPER }) +
@@ -104,7 +104,7 @@
       ko('<g transform="translate(' + rx + ' ' + ry + ') rotate(' + rot + ') translate(-180 -180) scale(3.6)">' +
         '<path d="M37 74C37 110 50 140 50 140C50 140 63 110 63 74Z" fill="' + SUN + '"/><path d="M43 74C43 100 50 122 50 122C50 122 57 100 57 74Z" fill="' + ORANGE + '" transform="translate(1 0)"/>' + ROCKET + '</g>', 3) +
       // the gremlin hangs from the right fin's tip by one hand, spanner out
-      ko('<g transform="translate(' + (rx + 50) + ' ' + (ry + 20) + ') rotate(-14 50 50) scale(2.1)">' + GREMLIN + '</g>', 3.5) +
+      ko('<g transform="translate(' + (rx + 70) + ' ' + (ry + 120) + ') rotate(-24 50 50) scale(2.3)">' + GREMLIN + '</g>', 3.5) +
       '</svg>';
   }
 

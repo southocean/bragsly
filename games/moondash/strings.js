@@ -26,6 +26,7 @@ I18N.add('moondash', {
   'st.result': 'Launch {n} scored',
   'st.tie': 'A tie past the Moon: one more launch',
   'st.fizzMe': 'Fizzle! You turn Gremlin',
+  'st.gotMe': 'Gotcha! {=by} jinxed you',
 
   // lanes (every rocket this launch)
   'row.fly': 'Flying',
@@ -72,11 +73,11 @@ I18N.add('moondash', {
   'tv.clock.next': 'Next launch · {done}/{of} ready',
   'wait.burn': { one: 'Burn locked · waiting for {who}', other: 'Burn locked · waiting for {n}' },
   'wait.coast': { one: 'Coast locked · waiting for {who}', other: 'Coast locked · waiting for {n}' },
-  'wait.jinx': { one: 'Jinx on {name} · waiting for {who}', other: 'Jinx on {name} · waiting for {n}' },
+  'wait.jinx': { one: 'Jinx locked · waiting for {who}', other: 'Jinx locked · waiting for {n}' },
   'wait.hold': { one: 'Jinx held · waiting for {who}', other: 'Jinx held · waiting for {n}' },
-  'wait.coasted': 'Home safe with {n}',
-  'wait.spent': 'Jinx fired. Watch the rest',
-  'wait.fizz': 'Fizzle. Watch the rest',
+  'wait.coasted': 'Home safe · watch the rest',
+  'wait.spent': 'Watch the rest',
+  'wait.fizz': 'Your jinx is ready next count',
   'wait.lift': 'Here we go…',
   'wait.lock': 'Revealing…',
   'wait.pickRocket': 'Tap a rocket',
@@ -125,8 +126,9 @@ I18N.add('moondash', {
   // rules sheet
   'rules.1': 'Every launch, all rockets fly at once. Each count, pick in secret: Burn (flip a fuel cell) or Coast (bank this launch).',
   'rules.2': 'A second cell with the same number: Fizzle. Nothing this launch.',
-  'rules.3': 'Fizzled? You’re a Gremlin, with one jinx a launch (a gremlin face on a lane means it’s ready). A jinxed rocket that coasts must burn one more cell first. Fizzle it: Gotcha, +{g}.',
+  'rules.3': 'Fizzled? You’re a Gremlin, with one jinx a launch. A jinxed rocket that coasts must burn one more cell first. Fizzle it: Gotcha, +{g}.',
   'rules.4': 'First past the Moon ({goal}) wins. A tie flies one more launch.',
+  'rules.face': 'On a lane, this face means a jinx is ready.',
   'rules.cards': 'Booster +{b}. Slingshot: your biggest cell counts twice. Parachute: a fizzle keeps half.',
   'rules.crate': 'Every rocket has its own crate with the same {n} cards. Cells 1 to 13: the middle numbers come most often (the warmer the colour, the more copies).'
 });

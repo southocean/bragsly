@@ -112,7 +112,7 @@ night), **clouds** (the taken), the **shadow** (the clouds' extra vote), **chase
   no outlines, no gloss.
 
 ## Rules as built
-1. **Seats and cards.** 5–12 players. One shuffled card each: wolves (they know each other), the Sheepdog (two at 11), the
+1. **Seats and cards.** 5–12 players. One shuffled card each: wolves (they know each other), the Sheepdog (two at 9, 11 and 12), the
    Black Sheep (from 7, lobby on/off), the rest sheep.
 2. **The deal.** Everyone holds their card to look; Got it from everyone (a beat), or the clock (25 s).
 3. **Night.** Everyone in the room chooses one face (never themselves) and presses Choose, on the same screen.
@@ -138,7 +138,7 @@ night), **clouds** (the taken), the **shadow** (the clouds' extra vote), **chase
 | Players | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |
 |---|---|---|---|---|---|---|---|---|
 | Wolves | 1 | 1 | 1 | 2 | 2 | 2 | 3 | 3 |
-| Sheepdogs | 1 | 1 | 1 | 1 | 1 | 1 | 2 | 1 |
+| Sheepdogs | 1 | 1 | 1 | 1 | 2 | 1 | 2 | 2 |
 | Black Sheep (option) | – | – | 1 | 1 | 1 | 1 | 1 | 1 |
 | Huddle (flock beside to save) | 1 | 2 | 2 | 1 | 2 | 2 | 1 | 2 |
 
@@ -196,19 +196,22 @@ wolf clouds, a sheep).
   minimum, Vote now from more than half, every ending (with the Black Sheep winning alongside), the host, leavers, no-clock
   games, reserved message types, every log key in strings.js.
 - **1600 mixed bot games** (5–12 players, every clock, Black Sheep on and off, a leaver in one game of nine, lazy players
-  timing out): all end; 3.2 nights a game, 0.9 huddle saves, 1 shadow.
+  timing out): all end; 3.1 nights a game, 0.9 huddle saves, 0.9 shadows.
 - **Fairness** (1500 seeded bot games per size, the test asserts 40–62% for the flock with the Black Sheep on and off):
 
 | Players | Flock | Wolves | Black Sheep voted off | Flock, Black Sheep off | Nights |
 |---|---|---|---|---|---|
-| 5 | 56% | 44% | – | – | 2.1 |
-| 6 | 55% | 45% | – | – | 2.2 |
-| 7 | 57% | 43% | 23% | 61% | 2.6 |
-| 8 | 51% | 49% | 23% | 50% | 3.2 |
-| 9 | 42% | 58% | 23% | 45% | 3.3 |
-| 10 | 55% | 45% | 24% | 55% | 3.7 |
-| 11 | 55% | 45% | 22% | 56% | 4.4 |
-| 12 | 45% | 55% | 22% | 46% | 4.2 |
+| 5 | 56% | 44% | – | – | 2.0 |
+| 6 | 59% | 41% | – | – | 2.1 |
+| 7 | 60% | 40% | 21% | 62% | 2.5 |
+| 8 | 52% | 48% | 24% | 50% | 3.2 |
+| 9 | 53% | 47% | 20% | 56% | 3.3 |
+| 10 | 56% | 44% | 23% | 56% | 3.7 |
+| 11 | 55% | 45% | 22% | 57% | 4.4 |
+| 12 | 51% | 49% | 20% | 54% | 4.3 |
+
+9 and 12 players first measured 42% and 45% for the flock with one Sheepdog; a second Sheepdog at both brings them to 53%
+and 51%.
 
 - **Length:** 8 players with 60 s of real talk a day run 5 minutes at the median (4–10) with bots; a table that uses the
   90 s default every day and takes its time at night lands at 8–12 minutes, inside the 15-minute brief.

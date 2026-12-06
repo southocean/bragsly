@@ -303,3 +303,6 @@ small.r-wolf { color: var(--fc-berry); }
 .fc-cf .fc-cfart.fc-i-sheep { filter: grayscale(1) drop-shadow(0 0 1px rgba(29, 37, 64, .8)); }
 .fc-meadow.tv.n11 .fc-av, .fc-meadow.tv.n12 .fc-av, .fc-meadow.tv.n9 .fc-av, .fc-meadow.tv.n10 .fc-av { width: 16vh; height: 16vh; }
 .fc-meadow.tv.n11 .av, .fc-meadow.tv.n12 .av, .fc-meadow.tv.n9 .av, .fc-meadow.tv.n10 .av { width: 6.8vh; height: 6.8vh; font-size: 3vh; }
+/* long names win over role names on the end rows */
+.fc-roles b { min-width: 40px; }
+.fc-rname { flex: 0 1 auto; min-width: 0; max-width: 48%; overflow: hidden; text-overflow: ellipsis; }

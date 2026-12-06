@@ -165,7 +165,7 @@ I18N.add('fleeced', {
   'opt.off': 'Off',
 
   // rules sheet
-  'rules.1': 'A few of you are wolves in sheep’s clothing, and they know each other. One sheep is the Sheepdog. Everyone else is a sheep.',
+  'rules.1': 'A few of you are wolves in sheep’s clothing, and they know each other. One sheep is the Sheepdog (two in some bigger flocks). Everyone else is a sheep.',
   'rules.2': 'Night: everyone chooses a face on their phone, and every phone looks the same. The wolves take their choice. The Sheepdog sniffs theirs. Sheep stand beside theirs: enough of them beside the wolves’ choice (one or two, your card says) save them, but never the same face two nights running.',
   'rules.3': 'Day: talk, then vote. The face with the most votes (at least 2) leaves the meadow and shows their card. A tie sends nobody.',
   'rules.4': 'The taken become clouds. They keep talking, and each night their shadow puts one extra vote on a face.',

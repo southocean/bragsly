@@ -22,6 +22,7 @@ const TABS = [
   { id: 'palette', name: 'Palette', match: /^palette/i },
   { id: 'shared', name: 'Shared screens', match: /./ },
 ];
+const CAP = { 'brew-tv': 'Big screen: a few turns', 'brew-phone': 'Phone: swiping through the hand' };
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 let idx = [];
@@ -61,7 +62,7 @@ function page(pub) {
     const groups = [...new Set(shots.map(s => s.group))];
     const v = vids(t.id);
     return `<div class="pane" id="p-${t.id}"${i ? ' hidden' : ''}>
-${v.length ? `<section><h2>Videos</h2><div class="vids">${v.map(x => `<figure class="vid ${x.k}"><video controls preload="metadata" playsinline src="video/${x.f}"></video><figcaption><b>${x.k === 'tv' ? 'Big screen' : 'Phone'}: a whole game, bots playing</b></figcaption></figure>`).join('')}</div></section>` : ''}
+${v.length ? `<section><h2>Videos</h2><div class="vids">${v.map(x => `<figure class="vid ${x.k}"><video controls preload="metadata" playsinline src="video/${x.f}"></video><figcaption><b>${CAP[`${t.id}-${x.k}`] || (x.k === 'tv' ? 'Big screen' : 'Phone') + ': a whole game, bots playing'}</b></figcaption></figure>`).join('')}</div></section>` : ''}
 ${groups.map(g => `<section><h2>${esc(head(g))}</h2><div class="grid">${shots.filter(s => s.group === g).map(s => `<figure class="shot ${s.device === 'tv' ? 'tv' : ''}"><button class="frame" aria-label="Enlarge ${esc(s.title)}"><img loading="lazy" src="${img(s)}" alt="${esc(s.title)}"></button><figcaption><span class="num">${esc(fileOf(s).replace('.png', ''))}</span><b>${esc(s.title)}</b></figcaption></figure>`).join('')}</div></section>`).join('\n')}
 </div>`;
   }).join('\n') + `<div class="pane" id="p-motifs" hidden><section>${motifs()}</section></div>`;

@@ -38,6 +38,8 @@ import whoboo_meta from '../../games/whoboo/meta.js';
 import whoboo_engine from '../../games/whoboo/engine.js';
 import moondash_meta from '../../games/moondash/meta.js';
 import moondash_engine from '../../games/moondash/engine.js';
+import pencil_meta from '../../games/pencil/meta.js';
+import pencil_engine from '../../games/pencil/engine.js';
 export default [
   { meta: brew_meta },
   { meta: zingers_meta, engine: zingers_engine },
@@ -58,5 +60,6 @@ export default [
   { meta: fleeced_meta, engine: fleeced_engine },
   { meta: thumbs_meta, engine: thumbs_engine },
   { meta: whoboo_meta, engine: whoboo_engine },
-  { meta: moondash_meta, engine: moondash_engine }
+  { meta: moondash_meta, engine: moondash_engine },
+  { meta: pencil_meta, engine: pencil_engine }
 ];

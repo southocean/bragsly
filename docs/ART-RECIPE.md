@@ -60,6 +60,20 @@ What to ask for:
 - **The RESTRAINT block** (paste into every prompt): "Restrained and deliberate, like a human illustrator with a clear point of view. Generous empty space. One focal subject. Matte, flat colour, visible technique. No glow, haze, rim light, sparkles, particles, lens effects or glossy shine. Limited palette."
 - **After generation, edit like a designer:** crop, remove elements, mute colour. Doing less is the fix more often than regenerating.
 
+## Wacky but professional (Nam, 6 Dec 2026)
+- **Where the fun comes from:** exaggeration (big heads, stretched poses, extreme expressions), never from the number of things in the picture.
+- **Where the polish comes from:** strict, repeated rules: one palette, one line weight, one shape language, flat colour.
+- **Bright colour is fine** when it's 3–4 flat colours plus black. The limited-palette rule is about *how many* colours, not how loud they are.
+- **Name a real tradition, never another game's look:**
+  - 1950s–60s limited-animation cartoons (UPA, Hanna-Barbera backgrounds);
+  - rubber-hose cartoons;
+  - Memphis design;
+  - mid-century poster art;
+  - sticker art;
+  - risograph zines.
+- **Make a one-page style sheet per game before the real sheets.** One character in 3 expressions plus the palette swatches. Then start every later prompt from it ("same style as the style sheet above").
+- **WACKY block** (on top of RESTRAINT): "Flat 2D vector cartoon, thick even black outlines, no gradients, no 3D shading (at most one flat hard-edged shadow), bold flat colours from this palette only: …. Exaggerated proportions and a big, clear facial expression. Simple geometric shapes. One character, plain solid background."
+
 ## Prompt blocks (pasted into every sheet; real examples in art/lathinh/PROMPTS.md, art/typhu/PROMPTS.md)
 - **STYLE:** written per game from its art direction (above). The old Bubble Arena block is one example, not the default: "chibi-painterly storybook rendering with soft textured brushwork, cute rounded chibi proportions, bold clean shapes with warm dark-brown outlines, warm rich colours, soft top-left light. Every piece must read instantly at phone size: one bold simple silhouette, no clutter."
 - **MAGENTA**: "Background: a perfectly flat, plain solid magenta #FF00FF everywhere around the pieces, no shadows, gradients, glow, texture or vignette. WIDE magenta gutters between pieces (at least 10% of the image width), every piece centred in its own invisible cell, nothing touching the cell edges or another piece, no magenta inside the pieces. Absolutely no text, letters, numbers, labels, borders, frames or grid lines."

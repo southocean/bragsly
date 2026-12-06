@@ -129,7 +129,6 @@ I18N.add('bigfib', {
   'end.more': { one: '▾ 1 earlier call', other: '▾ {n} earlier calls' },
   'end.less': '▴ Fewer',
   'end.r': 'R{r}',
-  'story.claim': '{name}: {=claim}',
   'story.liar': '{name}: Liar!',
   'story.count': '{n} found',
   'story.lose': '{name} −1',

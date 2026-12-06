@@ -234,7 +234,7 @@
     }).join('');
     const moon = hand.indexOf(1) >= 0 && v.round <= 2;
     return '<div class="bf-mine' + (OPT.lidTap ? ' tap' : '') + ' n' + hand.length + '"' + (OPT.lidTap ? ' data-act="bf-lid"' : '') + '>' +
-      '<span class="bf-ml' + (moon ? ' moon' : '') + '">' + (moon ? '<small>' + t('moon.how', { moon: die(1, 'sm') }) + '</small>' : use('bf-lid', 'bf-lidico')) + '<b>' + t('lid.you') + '</b></span><span class="bf-md">' + ds + '</span></div>';
+      '<span class="bf-ml' + (moon ? ' moon' : '') + '">' + (moon ? '<small data-fit>' + t('moon.how', { moon: die(1, 'sm') }) + '</small>' : use('bf-lid', 'bf-lidico')) + '<b>' + t('lid.you') + '</b></span><span class="bf-md">' + ds + '</span></div>';
   }
 
   /* ---------- phone ---------- */
@@ -307,10 +307,12 @@
         '<span class="bf-rdice" aria-label="' + t('end.dice', { n: d }) + '">' + Array.from({ length: per }, (_, j) => j < d ? back('xs') : '<i class="bf-die gh xs"></i>').join('') + '</span>' +
         '<span class="bf-rsh">' + capIco() + '<em>' + p.score + '</em></span></li>';
     }).join('') + '</ol>';
-    const fold = tv ? 6 : ps.length <= 2 ? 7 : ps.length <= 4 ? 4 : 3, open = bf.story && !tv;
+    // as many calls as the phone has room for (a short phone at 7-8 players has no highlights box, so the story gets it)
+    const tall = typeof innerHeight === 'number' && innerHeight > 720, n = ps.length;
+    const fold = tv ? 6 : n <= 2 ? (tall ? 9 : 7) : n <= 4 ? 4 : n <= 6 ? 3 : tall ? 3 : 5, open = bf.story && !tv;
     const shown = open ? hist.slice().reverse() : hist.slice(-fold).reverse(), more = hist.length - shown.length;
     const story = shown.map(h => '<li class="' + (h.truth ? 'true' : 'fib') + (h === last && outName ? ' out' : '') + '"><span class="bf-sr">' + t('end.r', { r: h.round }) + '</span>' +
-      '<span class="bf-sc">' + av(h.bid.by, 'xs') + t('story.claim', { name: who(v, h.bid.by), claim: t('claim.short', { n: h.bid.n, die: die(h.bid.f, 'sm') }) }) + '</span>' +
+      '<span class="bf-sc">' + av(h.bid.by, 'xs') + t('claim.short', { n: h.bid.n, die: die(h.bid.f, 'sm') }) + '</span>' +
       '<span class="bf-sl">' + t('story.liar', { name: who(v, h.caller) }) + '</span>' +
       '<span class="bf-sv">' + t('story.count', { n: h.count }) + '</span>' +
       '<span class="bf-slose">' + back('xs') + (h === last && outName ? '<b class="bf-sout">' + t('story.out', { name: who(v, h.loser) }) + '</b>' : t('story.lose', { name: who(v, h.loser) })) + '</span></li>').join('');

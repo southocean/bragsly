@@ -157,7 +157,7 @@ body.pk-on .pk-ph.bfg .pk-act, body.pk-on.myturn .pk-ph.bfg .pk-act { padding: 1
 .bf-ml { flex: none; width: 48px; display: flex; flex-direction: column; align-items: center; gap: 1px; font-size: 11.5px; font-weight: 800; line-height: 1.05; text-align: center; }
 .bf-lidico { width: 40px; height: 20px; }
 .bf-ml.moon { width: 66px; }
-.bf-ml small { font-size: 12.5px; font-weight: 800; line-height: 1.1; color: var(--bf-yel); display: inline-flex; align-items: center; gap: 2px; white-space: nowrap; }
+.bf-ml small { font-size: 12.5px; font-weight: 800; line-height: 1.1; color: var(--bf-yel); display: flex; justify-content: center; align-items: center; gap: 2px; white-space: nowrap; width: 100%; overflow: hidden; }
 .bf-ml small .bf-die.sm { --ds: 17px; margin: 0; }
 /* on my turn: the claim I'm judging ringed in cream, the face I'm picking in Sunflower */
 .bf-md .bf-die.ring { outline: 3px solid var(--bf-paper); outline-offset: 2px; }
@@ -233,7 +233,8 @@ body.pk-on .pk-ph.bfg .pk-act, body.pk-on.myturn .pk-ph.bfg .pk-act { padding: 1
 .bf-story li { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; min-height: 22px; white-space: nowrap; }
 .bf-story li > span { flex: none; display: inline-flex; align-items: center; gap: 3px; }
 /* long words: the claim, the call and the count give way before the loss cell clips */
-.bf-story li > .bf-sc, .bf-story li > .bf-sl, .bf-story li > .bf-sv { flex: 0 1 auto; min-width: 0; overflow: hidden; }
+/* the claim cell (avatar, count, die) never shrinks: an icon is never cut; the call and the count ellipsize */
+.bf-story li > .bf-sl, .bf-story li > .bf-sv { display: block; flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .bf-sr { width: 26px; opacity: .55; font-weight: 800; }
 .bf-sc { font-weight: 800; }
 .bf-sc .bf-die.sm { --ds: 16px; margin: 0; }
@@ -308,9 +309,10 @@ body:has(.bf-tv) { background: #0A5A92; }
 .bf-tok .av.sm { width: 5vh; height: 5vh; font-size: 2.4vh; margin: 0; box-shadow: 0 0 0 .3vh var(--bf-ink); }
 .bf-tok.in { animation: bfHop .45s cubic-bezier(.2, 1.4, .5, 1) both; }
 .bf-tok.wait { border: .3vh dashed rgba(242, 235, 220, .45); box-sizing: border-box; }
-.bf-grp { flex-basis: 100%; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .8vh; overflow: hidden; animation: bfGrpIn .45s cubic-bezier(.2, 1.2, .5, 1) both; }
+.bf-grp { flex-basis: 100%; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .8vh; animation: bfGrpIn .45s cubic-bezier(.2, 1.2, .5, 1) both; }
 @keyframes bfGrpIn { 0% { max-height: 0; opacity: 0; transform: scale(.5); } 100% { max-height: 24vh; opacity: 1; transform: none; } }
-.bf-grp.wrong .bf-tok { opacity: .55; filter: saturate(.3); }
+/* the wrong side dims on the face itself (a filter on the token inside the animated group stopped Chromium painting it) */
+.bf-grp.wrong .bf-tok .av { opacity: .5; }
 .bf-gcap { font-style: normal; display: inline-flex; align-items: center; gap: .4vh; font-size: 3vh; font-weight: 800; padding: 0 1.2vh 0 .4vh; border-radius: 99px; background: var(--bf-yel); color: var(--bf-ink); border: .25vh solid var(--bf-ink); animation: bfPopIn .45s cubic-bezier(.2, 1.4, .5, 1) both; }
 .bf-gcap .bf-cap { width: 3.6vh; height: 3.6vh; }
 @keyframes bfHop { 0% { transform: translateY(6vh) scale(.5); opacity: 0; } 60% { transform: translateY(-1.2vh) scale(1.08); opacity: 1; } 100% { transform: none; opacity: 1; } }
@@ -445,3 +447,4 @@ body:has(.bf-tv) { background: #0A5A92; }
 .bf-tv.split .bf-claim.tv .bf-verdict, .bf-tv.split .bf-claim.tv .bf-stamp { font-size: 3.6vh; top: -1.6vh; right: -1.6vh; }
 .bf-alley { white-space: nowrap; }
 .bf-bins:is(.n7, .n8) .bf-bin .bf-tag { font-size: 2.2vh; height: 3.4vh; padding: 0 .9vh; }
+.bf-bins:is(.n7, .n8) .bf-bin .bf-tag { display: block; max-width: calc(var(--bw) - .8vh); box-sizing: border-box; overflow: hidden; text-overflow: ellipsis; line-height: 3vh; }

@@ -6,7 +6,10 @@ Kachuful; Wizard (1984) is the best-known boxed descendant); the family goes bac
 are copied: our name, deck, theme, text and art.
 
 Status (6 Dec 2026): **phase 1 done**: research, this doc, `games/calledit/engine.js`, `test/calledit-sim.js` (all green).
-`meta.js` and `strings.js` exist but the game is **not in games/registry.js** yet. No UI: the shared skeleton is being rebuilt.
+**Phase 2 (UI) built**: `games/calledit/ui.js` + `calledit.css` on the D11 skeleton (phone 390×760 and 390×650, TV), every
+string in `strings.js`, the D12 clock chip, the 💬 slot first in the row; scenes `test/scenes/calledit.js` (recording scene
+`calleditrec`) and shot rows `test/rows/calledit.mjs`; a placeholder cover drawn in SVG (`art/calledit/src/cover.svg` →
+`art/calledit/cover.webp`). Waiting for the Nam Int passes; the lead registers it (games/registry.js, games.gen.js).
 
 ## Name
 
@@ -173,7 +176,7 @@ like a mid-century textile print.
    During the call, the hand is shown (you call by looking at it) and the **call picker** replaces the help line: number
    chips 0..n; tapping a chip leans (`{ type: 'lean', n }`).
 5. **Button row:** [💬 reactions] [primary] [secondary].
-   - Call: primary **Call 2** (the leaned number, wears the clock ring when callSec > 0); no secondary.
+   - Call: primary **Call** (the picked chip shows the number; wears the clock ring when callSec > 0); no secondary.
    - Play: primary **Play** (enabled once a card is lifted; wears the ring); the lift sends `{ type: 'lean', id }`.
    - Not my turn: the wait slot "Linh is playing" with the clock chip.
    - Score: primary **Next** (timed, auto-tapped at zero), then the wait slot "Waiting for …".
@@ -227,15 +230,36 @@ the help, secret calls and the reveal, the meter, clocks (lean, bot default, off
 screen, the dealer passing, leavers in every stage, host end, view privacy, 300 full bot games with timeouts and leavers
 (cards conserved, points add up, every bot card legal, the table over and under), bot hit rate vs random, game lengths.
 
-## Open (for the UI phase)
-1. **Seat cap 7:** `meta.cap` is 7, but the lobby's claim cap lives in the shared Boom Brew engine
-   (`{ zingers: 10, … }[s.gameId] || 8`), so an 8th player can sit down and `start` then refuses. Add `calledit: 7` there
-   when registering.
-2. **Errors as keys:** should `act` return keys (`err.follow`) once the shell can translate them?
-3. **Turn direction on screen:** this is not a Vietnamese game, so clockwise? (Turn order is seat order either way.)
-4. **Lift-to-play or tap-to-play** for the single legal card (a forced play): auto-lift it?
-5. **Score screen every round:** 9 short results per game; if it drags, make the result a 4 s auto beat on the table
-   and keep the full board only at the half-way point and the end.
-6. **Sounds** to add to the kit: a soft card `snap`, a trump `thump`, the stamp, the starburst crack.
-7. **The 1-card round party move** (Indian / forehead variant: see everyone's card but your own) as an optional
-   later twist? Not built.
+## UI choices (phase 2, 6 Dec 2026: the most player-friendly pick; Nam decides, each is a small change)
+The open questions from phase 1, settled:
+1. **Seat cap 7:** already handled: the router hands every game's `meta.cap` to the lobby (`E.setCaps`), so nothing shared
+   needs a `calledit: 7`.
+2. **Errors as keys:** `act` still returns English (the shell shows it as-is); the keys wait under `err.*`. The phone only
+   offers legal moves, so players should never see one.
+3. **Turn direction:** clockwise: the next player sits on your left (the Western table habit). Seat order is turn order.
+4. **A forced play is lifted for you:** with one legal card, it rises by itself and Play is ready (one tap). Tapping a
+   lifted card again also plays it.
+5. **Score board every round:** kept, short and self-moving: the round's stamps and points land in the old ranking order,
+   then the rows slide into the new one and the totals tick; Next wears a 15 s clock (bots and away players tap at once).
+6. **Sounds:** only names already in the kit (`deal`, `snap`, `thump`, `chip`, `draw`, `nope`, `win`, `miss`, `flip`,
+   `poppers`, `tick`, `blip`); new ones (a stamp, a starburst crack) need app.js, which is shared.
+7. **The 1-card forehead variant:** not built.
+
+Other screen decisions (against the Screens section above):
+- **The Call button says "Call"**, not "Call 2": the picked chip already shows the number (NAM-NGU P1, nothing twice).
+  Before a pick it is dimmed but tappable (the picker shakes); at zero the engine calls the lean, else its estimate.
+- **The seat pill reads taken / called** ("1/2" = one of two), the way progress reads; gold when on target, tomato when over.
+- **The trump card sits in the status line**, not beside the centre: on a 390×650 phone the centre needs the room for up
+  to 7 trick cards. The TV shows it large in its top strip.
+- **No dealer chip and no last-trick stack** (P1): the dealer never matters in play (the leader is ringed on turn), the
+  pills count every trick, and a finished trick holds on the table for its beat before it sweeps to the winner.
+- **The help line shows only on my turn**; the call picker stays on screen, locked, after I call (nothing jumps).
+- **Streak starbursts:** one per hit in a row up to three, then one starburst and ×n.
+- **The meter chip** (top strip, from the reveal on) is coloured by what it means: tomato when more tricks are wanted
+  than are left (someone misses), mustard when it is even, teal when tricks are spare (someone goes over).
+- **Phone seats are compact** (avatar left, name over the pill) so 7 seats and 6 trick cards fit 390×650; the TV seats are
+  tall and also show each total.
+- **The end:** the winner line, the ranking with hits ("7/9 called"), a points chart round by round (one ink per player,
+  matching swatches in the ranking), and up to three story tiles: longest streak, zero heroes, clean sweeps, sharpest caller.
+- **Cover:** a placeholder drawn in SVG to the cover brief (five fanned cards, the Sun tipping out, a small mustard
+  starburst on flat navy); the painted cover comes later.

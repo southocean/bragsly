@@ -12,6 +12,8 @@ import picnic_meta from '../../games/picnic/meta.js';
 import picnic_engine from '../../games/picnic/engine.js';
 import calledit_meta from '../../games/calledit/meta.js';
 import calledit_engine from '../../games/calledit/engine.js';
+import bigfib_meta from '../../games/bigfib/meta.js';
+import bigfib_engine from '../../games/bigfib/engine.js';
 export default [
   { meta: brew_meta },
   { meta: zingers_meta, engine: zingers_engine },
@@ -19,5 +21,6 @@ export default [
   { meta: palette_meta, engine: palette_engine },
   { meta: surething_meta, engine: surething_engine },
   { meta: picnic_meta, engine: picnic_engine },
-  { meta: calledit_meta, engine: calledit_engine }
+  { meta: calledit_meta, engine: calledit_engine },
+  { meta: bigfib_meta, engine: bigfib_engine }
 ];

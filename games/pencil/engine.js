@@ -434,10 +434,12 @@
     }
 
     /* ---------- view ---------- */
-    const pageOut = (st, k, withDare) => {
+    /* Drawings leave the view as blobs (view.blobs = { id: ink }, pages carry ink: id): the server sends each socket a blob
+       only when it changed, so stroke data is not pushed again on every update (server/src/index.js, unchanged). */
+    const pageOut = (st, k, withDare, ref) => {
       if (!st) return null;
       const o = { k, kind: st.kind, by: st.by };
-      if (st.kind === 'draw') { o.d = st.d; if (withDare && st.dare) o.dare = st.dare; } else o.text = st.text;
+      if (st.kind === 'draw') { o.ink = ref(st.d); if (withDare && st.dare) o.dare = st.dare; } else o.text = st.text;
       if (st.auto) o.auto = true; if (st.clock) o.clock = true; if (st.dice) o.dice = true;
       return o;
     };
@@ -446,20 +448,21 @@
       const g = s.pc || { sheets: [], order: [], stats: {}, winners: [], k: 0, L: 0 };
       const me = name ? byName(s, name) : null, o = opts(s), st = g.stage, over = s.phase === 'over', working = st === 'write' || st === 'draw' || st === 'guess';
       let task = null, reveal = null, album = null;
+      const blobs = {}, blob = id => d => { blobs[id] = d; return id; };
       if (s.pc && me && !me.gone && working) {
         const j = bookOf(g, me.name, g.k), sh = g.sheets[j], mine = sh.steps[g.k], prev = g.k ? sh.steps[g.k - 1] : null, dr = g.drafts[me.name];
         task = { k: g.k, kind: kindOf(g.k), done: !!mine,
-          prev: prev ? (prev.kind === 'draw' ? { kind: 'draw', d: prev.d } : { kind: 'text', text: prev.text }) : null,   // never who, never the dare
+          prev: prev ? (prev.kind === 'draw' ? { kind: 'draw', ink: blob('prev')(prev.d) } : { kind: 'text', text: prev.text }) : null,   // never who, never the dare
           dare: g.k % 2 ? dareOf(g, j, g.k) : null,
-          sent: mine ? (mine.kind === 'draw' ? { d: mine.d } : { text: mine.text }) : null,
-          draft: !mine && dr ? (dr.d ? { d: dr.d } : { text: dr.text }) : null,
+          sent: mine ? (mine.kind === 'draw' ? { ink: blob('sent')(mine.d) } : { text: mine.text }) : null,
+          draft: !mine && dr ? (dr.d ? { ink: blob('draft')(dr.d) } : { text: dr.text }) : null,
           ideas: g.k === 0 ? (g.ideas[me.name] || []).slice() : null };
       }
       if (s.pc && st === 'reveal') {
         const rv = g.rv, sh = curBook(g), owner = sh.owner, ow = byName(s, owner), here = ow && !ow.gone && !isBot(s, owner);
         const sum = rv.page >= g.L;
         reveal = { ci: rv.ci, n: rv.order.length, owner, presenter: here ? owner : hostOf(s), page: rv.page, pageAgo: now - rv.pageAt, minPageMs: MIN_PAGE_MS,
-          pages: sh.steps.slice(0, Math.max(0, Math.min(rv.page + 1, g.L))).map((x, k) => pageOut(x, k, true)),
+          pages: sh.steps.slice(0, Math.max(0, Math.min(rv.page + 1, g.L))).map((x, k) => pageOut(x, k, true, blob('b' + rv.order[rv.ci] + 'p' + k))),
           full: sum ? !!sh.full : null,
           counts: sum ? sh.steps.map((_, k) => Object.keys(rv.stars).filter(v => rv.stars[v] === k).length) : null,
           myStar: me && me.name in rv.stars ? rv.stars[me.name] : null, nStars: Object.keys(rv.stars).length,
@@ -468,7 +471,7 @@
       }
       if (s.pc && over) {
         album = (g.rv ? g.rv.order : g.sheets.map((_, j) => j)).map(j => { const sh = g.sheets[j];
-          return { j, owner: sh.owner, full: !!sh.full, top: sh.top || [], pages: sh.steps.map((x, k) => Object.assign(pageOut(x, k, true) || {}, x ? { stars: x.stars || 0, from: (x.from || []).slice() } : {})) }; });
+          return { j, owner: sh.owner, full: !!sh.full, top: sh.top || [], pages: sh.steps.map((x, k) => Object.assign(pageOut(x, k, true, blob('b' + j + 'p' + k)) || {}, x ? { stars: x.stars || 0, from: (x.from || []).slice() } : {})) }; });
       }
       const total = { write: stageMs(s, 0), draw: stageMs(s, 1), guess: stageMs(s, 2), reveal: g.rv ? pageMs(g, g.rv.page) : 0 }[st] || 0;
       return {
@@ -479,7 +482,7 @@
         beat: !!g.beat, beatAgo: g.beat ? now - g.beat.at : null,
         ms: g.deadline ? Math.max(0, g.deadline - now) : null, msTotal: g.beat ? DONE_MS : total, stageAgo: g.stageAt ? now - g.stageAt : 0, passMs: g.k ? PASS_MS : 0,
         progress: s.pc && working ? { done: live(s).filter(p => taskDone(s, p.name)).length, of: live(s).length } : null,
-        task, reveal, album, awards: over ? g.awards : null,
+        task, reveal, album, awards: over ? g.awards : null, blobs: Object.keys(blobs).length ? blobs : null,
         ink: { grid: GRID, maxChars: MAX_CHARS, maxStrokes: MAX_STROKES, brush: BRUSH, colours: NCOL, tiny: TINY },
         maxLen: MAXLEN, winners: g.winners || [], why: g.why || null,
         inGame: !!me, canEnd: !!(me && (me.name === hostOf(s) || !s.players.some(q => q.name === hostOf(s)))),
@@ -488,7 +491,8 @@
     }
 
     const ink = { encode, decode, clean: cleanInk, size: inkSize, inked, applyDare, GRID, MAX_CHARS, MAX_STROKES, BRUSH, NCOL, TINY };
-    return { DEFAULTS, OPTS_OK, MAXLEN, DARES, DONE_MS, PASS_MS, TITLE_MS, TEXT_MS, DRAW_MS, SUM_MS, MIN_PAGE_MS, WRITE_SEC,
+    const QUIET = ['draft'];   // drafts are stored, never broadcast (the server's quiet path)
+    return { QUIET, DEFAULTS, OPTS_OK, MAXLEN, DARES, DONE_MS, PASS_MS, TITLE_MS, TEXT_MS, DRAW_MS, SUM_MS, MIN_PAGE_MS, WRITE_SEC,
       chainLen, kindOf, closeness, fullCircle, clean, ink, botDrawing, drift, doodleKeys, P, D,
       start, again, act, tick, due, needed, botMove, kick, view };
   }

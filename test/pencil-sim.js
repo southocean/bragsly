@@ -95,7 +95,7 @@ ok('ink: 512 grid, 3 chars a point, junk strokes dropped, cut at ' + I.MAX_STROK
   const t = G.view(s, 'B').task; assert.deepStrictEqual(t.prev, { kind: 'text', text: 'prompt of A' }); assert.strictEqual(t.kind, 'draw');
   assert(G.act(s, 'B', { type: 'draw', d: [] })); assert(G.act(s, 'B', { type: 'draw', d: I.encode([{ c: 0, w: 2, pts: [[5, 5], [9, 9]] }]) }));
   assert(G.act(s, 'B', { type: 'guess', text: 'x' }));
-  act(s, 'B', { type: 'draw', d: pic(3) }); assert(G.view(s, 'B').task.done); assert.deepStrictEqual(G.view(s, 'B').task.sent.d, s.pc.sheets[0].steps[1].d);
+  act(s, 'B', { type: 'draw', d: pic(3) }); assert(G.view(s, 'B').task.done); { const v = G.view(s, 'B'); assert.deepStrictEqual(v.blobs[v.task.sent.ink], s.pc.sheets[0].steps[1].d); }
 }
 ok('drawing: only the prompt you were handed; empty or eraser-only refused; sent shows as done');
 
@@ -104,7 +104,10 @@ ok('drawing: only the prompt you were handed; empty or eraser-only refused; sent
   for (const n of names(s)) { const v = G.view(s, n), js = JSON.stringify(v.task);
     assert.strictEqual(v.task.prev.kind, 'draw'); assert(!/SECRET/.test(js)); assert(!/"by"/.test(js)); assert(!/dare":"/.test(js)); assert.strictEqual(v.task.dare, null);
     assert(!/SECRET/.test(JSON.stringify(Object.assign({}, v, { task: null })))); }
-  const tv = G.view(s, null); assert.strictEqual(tv.task, null); assert(!/SECRET/.test(JSON.stringify(tv)));
+  const tv = G.view(s, null); assert.strictEqual(tv.task, null); assert(!/SECRET/.test(JSON.stringify(tv))); assert.strictEqual(tv.blobs, null);
+  // the drawing travels as a blob only: the task names it, no stroke data anywhere else in the view
+  const v = G.view(s, 'A'); assert.strictEqual(typeof v.task.prev.ink, 'string'); assert(I.inked(v.blobs[v.task.prev.ink]));
+  assert(!/"[0-7][0-3][A-Za-z0-9_-]{6,}"/.test(JSON.stringify(Object.assign({}, v, { blobs: null }))), 'no strokes outside blobs');
 }
 ok('a guesser sees the drawing only (no prompt, no author, no dare); the big screen sees nothing private');
 
@@ -206,6 +209,7 @@ ok('full circle: the same words, plurals, accents and little words aside');
 
 // Next: the owner presents; the host only when the owner is a bot or gone; never faster than a beat per page
 { const s = room(4, null, ['C']); playToReveal(s); const g = s.pc, t0 = g.rv.pageAt;
+  if (g.sheets[g.rv.order[0]].owner === 'C') g.rv.order.push(g.rv.order.shift());   // a person's book first (the bot's comes later)
   const owner = g.sheets[g.rv.order[0]].owner, other = names(s).find(n => n !== owner && n !== 'A');
   assert.strictEqual(G.act(s, owner, { type: 'next' }, t0 + 100), 'One moment');
   assert(G.act(s, other, { type: 'next' }, t0 + 2000));
@@ -288,6 +292,19 @@ ok('bots: an idea for a prompt, a matching doodle (two side by side), a guess th
   const album = JSON.stringify(G.view(s, 'A')).length, state = JSON.stringify(s).length;
   assert(maxPlay < 24 * 1024, 'play view ' + maxPlay); assert(maxRev < 48 * 1024, 'reveal view ' + maxRev); assert(album < 400 * 1024, 'album ' + album); assert(state < 1024 * 1024, 'state ' + state);
   ok('sizes at 10 players, every drawing at the cap: play view ' + (maxPlay / 1024).toFixed(1) + ' KB, reveal view ' + (maxRev / 1024).toFixed(1) + ' KB, end view (album) ' + (album / 1024).toFixed(0) + ' KB, room state ' + (state / 1024).toFixed(0) + ' KB');
+  // on the wire (the server's blob path): a phone is sent a drawing once; later updates of the same page carry none
+  const fp = x => JSON.stringify(x), wire = (have, v) => { const w = Object.assign({}, v), b = Object.assign({}, v.blobs || {}), now = {}, kept = [];
+    Object.keys(b).forEach(id => { now[id] = fp(b[id]); if (have[id] === now[id]) { kept.push(id); delete b[id]; } });
+    Object.keys(have).forEach(k => delete have[k]); Object.assign(have, now); w.blobs = v.blobs ? b : null; if (kept.length) w.blobsKept = kept; return JSON.stringify(w); };
+  const STROKE = /"[0-7][0-3][A-Za-z0-9_-]{6,}"/, kb = x => (x.length / 1024).toFixed(1);
+  { const u = room(10); playToReveal(u); const have = {}, first = wire(have, G.view(u, 'A')), again = wire(have, G.view(u, 'A'));
+    while (u.pc.rv.page < 3) run(u); const pg = wire(have, G.view(u, 'A')), pg2 = wire(have, G.view(u, 'A'));
+    assert(!STROKE.test(again) && !STROKE.test(pg2) && STROKE.test(pg), 'a repeat update carries no strokes');
+    ok('on the wire: a reveal update ' + kb(first) + ' KB, the same page again ' + kb(again) + ' KB; a new drawing page ' + kb(pg) + ' KB, again ' + kb(pg2) + ' KB'); }
+  { const u = room(10); doAll(u); run(u); const have = {}, n = names(u)[3], a = wire(have, G.view(u, n)); act(u, n, { type: 'draft', d: fat }); act(u, names(u)[4], { type: 'draw', d: pic(1) });
+    const b = wire(have, G.view(u, n)), c = wire(have, G.view(u, n)); assert(!STROKE.test(a) && STROKE.test(b) && !STROKE.test(c), 'drawing step, a repeat update carries no strokes');
+    assert.deepStrictEqual(G.QUIET, ['draft']);
+    ok('drafts are quiet (the server stores them, broadcasts nothing); a drawing step update after a draft ' + kb(b) + ' KB, the next ' + kb(c) + ' KB'); }
   const t = room(10); while (t.phase === 'play') { names(t).forEach(n => { const mv = G.botMove(t, n); if (mv) act(t, n, mv); }); run(t); }
   ok('the same game drawn by bots: end view ' + (JSON.stringify(G.view(t, 'A')).length / 1024).toFixed(0) + ' KB');
 }

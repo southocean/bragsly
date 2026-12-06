@@ -48,6 +48,29 @@ preview, a static host) uses the deployed Worker. `?room=DEMO` never touches a s
   - Durable Objects: only `ROOMS` → `Room`. Migrations are append-only: `v1` Room, `v2` Club (from the friends'
     site), `v3` deletes Club. If `bragsly` was never deployed, v2 and v3 cancel out; if it was, v3 cleans the Club up.
 
+## The room protocol: quiet moves and blobs (Dec 2026, for Pass the Pencil)
+
+Every view is per screen (`G.view(S, name)`), so private state (a hand, a role, an answer) already reaches only its owner.
+Two opt-in additions keep bandwidth down when a game has heavy or chatty private data. A game that uses neither is untouched.
+
+- **Quiet moves.** An engine may export `QUIET: ['draft', …]`, a list of move types. The router's `G.quiet(S, msg)` says
+  whether a message is one (only during play). The server runs it through `G.act` as usual and it counts as activity (it
+  resets the player's away clock, `S.wait`), then saves and stops: **no broadcast, no error back**, no bot step. Pass the
+  Pencil sends a draft of the drawing or the text after each stroke (throttled), so at zero the engine has the page as it
+  was; nobody else's phone hears about it.
+- **Blobs.** A view may put large, rarely changing parts in `view.blobs = { id: value }` and point at them by id (Pass the
+  Pencil: `task.prev.ink = 'prev'`, a reveal page's `ink = 'b3p1'`, the album's drawings). The engine still decides who
+  sees what (a blob is only in the views that may see it). In `broadcast`, `unchanged(ws, v)` fingerprints each blob
+  (FNV-1a of its JSON) and remembers, per socket, what that socket was last sent: a blob goes out only when it is new or
+  changed; the ids the socket already holds are listed in `view.blobsKept` and their values left out. The memory is a
+  `WeakMap` on the Durable Object instance: after hibernation or on a new socket everything is simply sent again.
+  The client (`app.js`, `unblob`, called in `roomLink` for every state message) keeps one copy per socket and fills
+  `view.blobs` back in, so a game's UI always sees whole blobs. demo.js and the shot harness pass views straight through
+  (no `blobsKept`), which works unchanged.
+- **Evidence:** `node test/server-smoke.mjs ws://127.0.0.1:8790` (the Pencil section: drafts reach nobody, drawings stay
+  with their drawer until the reveal, a drawing crosses once and then travels as `blobsKept`); every game's sim; and a
+  start / move / end round on the local server for every registered game (no game but Pencil produces a blob).
+
 ## Build and deploy
 
 ```sh

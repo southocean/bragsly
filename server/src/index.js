@@ -22,12 +22,15 @@ const REACT_GAP_MS = 700;
 // Bots the host can sit at the table (robot names, so nobody mistakes one for a person)
 const BOT_NAMES = ['Beep', 'Boop', 'Robo', 'Chip', 'Pixel', 'Buzz', 'Sprocket', 'Bolt', 'Gizmo', 'Nugget', 'Bleep', 'Dot'];
 const isBot = (S, n) => /^bot:/.test((S.claims || {})[n] || '');
+// a short fingerprint of a view part (FNV-1a over its JSON), so a socket is sent a blob only when it changed
+const fp = x => { const s = JSON.stringify(x); let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); } return s.length + ':' + (h >>> 0); };
 
 export class Room extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
     this.S = null;
     this.code = null;
+    this.blobsSent = new WeakMap(); // socket → { blob id: fingerprint } (in memory: after hibernation every blob is simply sent again)
     // Answer keep-alive pings without waking the room (keeps it hibernating = free).
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('{"type":"ping"}', '{"type":"pong"}'));
     ctx.blockConcurrencyWhile(async () => {
@@ -79,8 +82,20 @@ export class Room extends DurableObject {
       v.more = this.S.phase === 'over' ? (this.S.more || []).concat(v.bots.filter(b => this.S.claims[b])) : [];
       // after a game: the waiting room as it will look, for phones that tapped "Back to waiting room" before the clock ran out
       if (this.S.phase === 'over') { const L = Object.assign({}, this.S, { phase: 'lobby', players: [], winner: null, awards: null }); v.lobbyView = G.view(L, name, t); }
+      this.unchanged(ws, v);
       this.send(ws, { type: 'state', view: v });
     }
+  }
+  /* Blobs: a game may put the heavy, rarely changing parts of a view (stroke data, an album) in view.blobs = { id: value }
+     and refer to them by id. Each socket is sent a blob only when it is new or changed for that socket; the ids it already
+     holds are listed in view.blobsKept, and the client fills them in from its copy (app.js, unblob). Views without blobs
+     are untouched. */
+  unchanged(ws, v) {
+    if (!v.blobs) { this.blobsSent.delete(ws); return; }
+    const had = this.blobsSent.get(ws) || {}, now = {}, kept = [];
+    Object.keys(v.blobs).forEach(id => { const h = now[id] = fp(v.blobs[id]); if (had[id] === h) { kept.push(id); delete v.blobs[id]; } });
+    this.blobsSent.set(ws, now);
+    if (kept.length) v.blobsKept = kept;
   }
 
   // A game whose result screen should stay until people leave it (none of the four do: they all count down to the lobby)
@@ -279,9 +294,17 @@ export class Room extends DurableObject {
         case 'back': if (S.away) { delete S.away[name]; if (S.wait && S.wait[name]) S.wait[name] = now; } break;
         case 'again': if (S.phase !== 'over') err = G.again(S); else this.oneMore(name, now, 'left'); break; // after a game each phone goes back to the waiting room by itself (see lobbyView)
         case 'more': err = this.oneMore(name, now, 'more'); break; // One more: everyone who stays on the result screen taps it → the next game starts by itself
-        default:
-          if (name && S.away && S.away[name]) err = X('botPlaying');
-          else { err = name ? G.act(S, name, msg, now) : X('pickName'); if (!err && S.wait && S.wait[name]) S.wait[name] = now; }
+        default: {
+          /* A quiet move (the game lists its type in QUIET, e.g. Pass the Pencil's drafts): the engine stores it for that
+             player and it counts as activity (it resets the away clock), but nobody is sent anything: no broadcast, no error. */
+          const quiet = G.quiet(S, msg);
+          if (name && S.away && S.away[name]) { if (quiet) return; err = X('botPlaying'); }
+          else {
+            err = name ? G.act(S, name, msg, now) : X('pickName');
+            if (!err && S.wait && S.wait[name]) S.wait[name] = now;
+            if (quiet) { if (!err) await this.save(); return; }
+          }
+        }
       }
     } else return;
 

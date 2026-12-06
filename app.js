@@ -50,6 +50,15 @@
   }
   const saveProfile = p => store('bragsly-me', p);
 
+  // A view's blobs (heavy parts such as drawings) arrive only when they changed; the ids listed in blobsKept come from the copy
+  // this socket already holds. Afterwards view.blobs is whole again and the copy is exactly the view's blobs.
+  function unblob(v, have) {
+    const b = v.blobs || {};
+    (v.blobsKept || []).forEach(id => { if (id in have) b[id] = have[id]; });
+    Object.keys(have).forEach(id => { delete have[id]; });
+    if (v.blobs || v.blobsKept) { Object.assign(have, b); v.blobs = b; }
+    delete v.blobsKept;
+  }
   // One WebSocket to the room, reconnecting by itself. onMsg gets parsed messages, onStatus 'online' or a message.
   function roomLink(code, role, cid, onMsg, onStatus) {
     if (code === 'DEMO' && window.BragslyDemo) return window.BragslyDemo.link(role, cid, onMsg, onStatus); // the cheat room runs in this browser (demo.js)
@@ -60,8 +69,10 @@
       onStatus(I18N.t(tries ? 'net.reconnecting' : 'net.connecting'));
       const w = new WebSocket(SERVER + '/room/' + code + '?role=' + role + '&cid=' + encodeURIComponent(cid || ''));
       ws = w;
+      const blobs = {}; // this socket's copy of the view's blobs (server/src/index.js, unchanged): one per socket, like the server's
       w.onopen = () => { if (w !== ws) return; tries = 0; lastMsg = Date.now(); onStatus('online'); };
       w.onmessage = e => { if (w !== ws) return; lastMsg = Date.now(); let m; try { m = JSON.parse(e.data); } catch (x) { return; }
+        if (m.type === 'state' && m.view) unblob(m.view, blobs);
         if (m.type !== 'pong') onMsg(m); };
       w.onclose = () => { if (w !== ws || closed) return; tries++; onStatus(I18N.t('net.lost')); setTimeout(open, Math.min(8000, 600 * tries)); };
       w.onerror = () => { /* onclose follows */ };

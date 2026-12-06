@@ -37,6 +37,8 @@
       botMove: (s, n) => G(s).botMove(s, n),
       kick: (s, n) => G(s).kick(s, n),
       due: s => (G(s).due ? G(s).due(s) : []),
+      // a quiet move is stored by the engine but not broadcast (the game lists the move types in QUIET; see server/src/index.js)
+      quiet: (s, m) => !!(m && s.phase === 'play' && G(s).QUIET && G(s).QUIET.indexOf(m.type) >= 0),
       // the host switches the room to another game between games
       setGame(s, g) {
         if (LIST.indexOf(g) < 0) return { k: 'err.unknownGame', p: {} };

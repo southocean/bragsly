@@ -18,7 +18,7 @@ window.MORE_SCENES.push(rig => {
   const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   function start(names, o) {
     o = o || {}; Math.random = seeded(o.seed || 11); S.gameId = 'moondash';
-    claimAll(names || N5); S.phase = 'lobby'; S.mdOpts = Object.assign({ goal: 250, countSec: 10 }, o.opts || {}); Gm.start(S); done();
+    claimAll(names || N5); S.phase = 'lobby'; S.mdOpts = Object.assign({ goal: 400, countSec: 10 }, o.opts || {}); Gm.start(S); done();
   }
   // fly with the bots until the launch `round` lifts off (or the game ends); tilt: someone banks a little extra each launch
   function fly(stop, tilt) {
@@ -29,7 +29,7 @@ window.MORE_SCENES.push(rig => {
       if (G.beat) { tk(); continue; }
       if (G.stage === 'count') { let moved = false; S.players.forEach(p => { const m = MD().botMove(S, p.name); if (m) { A(p.name, m); moved = true; } }); if (!moved) tk(); continue; }
       if (G.stage === 'result') {
-        if (tilt && tilted !== G.round) { tilted = G.round; G.totals[tilt] += 16; }
+        if (tilt && tilted !== G.round) { tilted = G.round; G.totals[tilt] += 26; }
         S.players.forEach(p => { if (!p.gone && G.ready.indexOf(p.name) < 0) A(p.name, { type: 'next' }); });
         continue;
       }
@@ -70,6 +70,7 @@ window.MORE_SCENES.push(rig => {
     lay('Amara', [12, 6, 8], { chute: true });
     lay('Mateo', [5, 8, 3, 1], { sling: true });
     lay(ME, [8, 11, 6]);
+    Object.assign(g().totals, { [ME]: 96, Lukas: 121, Erik: 74, Amara: 88, Mateo: 103 });
     countAt(3);
   }
   function mid8(o) {
@@ -82,6 +83,7 @@ window.MORE_SCENES.push(rig => {
     lay('Noah', [11, 6, 9, 3], { st: 'fizz', fizzV: 6, spent: true });
     lay('Maximilian', [6, 9]);
     lay(ME, [8, 11, 6]);
+    Object.assign(g().totals, { [ME]: 96, Lukas: 121, Erik: 74, Amara: 88, Mateo: 103, Chloé: 112, Noah: 67, Maximilian: 131 });
     countAt(3);
   }
   // everyone still flying coasts (Erik waits), so the launch is scored the engine's way
@@ -93,11 +95,11 @@ window.MORE_SCENES.push(rig => {
   }
   function toEnd(names, seed, who) { start(names, { seed: seed || 4 }); fly(null, who); g().stageAt = now() - 3000; F.lobbyIn = 24000; done(); }
   return {
-    mdlobby: () => { S.gameId = 'moondash'; claimAll(N5); S.mdOpts = { goal: 250, countSec: 10 }; done(); },
-    mdlobby8: () => { S.gameId = 'moondash'; claimAll(N8); S.mdOpts = { goal: 350, countSec: 0 }; done(); },
+    mdlobby: () => { S.gameId = 'moondash'; claimAll(N5); S.mdOpts = { goal: 400, countSec: 10 }; done(); },
+    mdlobby8: () => { S.gameId = 'moondash'; claimAll(N8); S.mdOpts = { goal: 550, countSec: 0 }; done(); },
     // launch 1 lifts off: every rocket's first cell (landed, and in the air)
     mdlift: () => { start(N5); holdFlip(1000); done(); },
-    mdliftair: () => { start(N5); holdFlip(250); done(); },
+    mdliftair: () => { start(N5); holdFlip(-4000); done(); },
     // count 3: burn or coast? Coast wears the clock
     mdcount: () => { mid5(); done(); },
     mdcount3: () => { start(N3); playTo(2); lay('Lukas', [3, 9, 12, 5], { boost: 1 }); lay('Amara', [4, 7], { st: 'coast' }); lay(ME, [2, 10]); countAt(2); done(); },
@@ -112,7 +114,7 @@ window.MORE_SCENES.push(rig => {
     // the reveal: I burn a 4, Mateo a 13, Amara coasts but Erik jinxed her: her forced cell is a 6. Gotcha!
     mdreveal: () => { mid5(); onTop(ME, C('n', 4)); onTop('Mateo', C('n', 13)); onTop('Amara', C('n', 6)); reveal({ [ME]: 'burn', Amara: 'coast', Mateo: 'burn', Erik: 'Amara' }); },
     // the same, in the air (before the cells land)
-    mdair: () => { mid5(); onTop(ME, C('n', 4)); onTop('Mateo', C('n', 13)); onTop('Amara', C('n', 6)); reveal({ [ME]: 'burn', Amara: 'coast', Mateo: 'burn', Erik: 'Amara' }, 250); },
+    mdair: () => { mid5(); onTop(ME, C('n', 4)); onTop('Mateo', C('n', 13)); onTop('Amara', C('n', 6)); reveal({ [ME]: 'burn', Amara: 'coast', Mateo: 'burn', Erik: 'Amara' }, -4000); },
     // my fizzle: a second 11
     mdfizz: () => { mid5(); onTop(ME, C('n', 11)); onTop('Mateo', C('n', 7)); reveal({ [ME]: 'burn', Amara: 'coast', Mateo: 'burn', Erik: null }); },
     // Erik jinxes me as I coast: my forced cell is an 8. Gotcha on me
@@ -134,7 +136,7 @@ window.MORE_SCENES.push(rig => {
     mdresult8: () => { resultOf(mid8); hold(12000); ['Lukas', 'Erik', 'Noah'].forEach(n => A(n, { type: 'next' })); done(); },
     mdresultready: () => { resultOf(mid5); hold(9000); ['Lukas', 'Erik', ME].forEach(n => A(n, { type: 'next' })); done(); },
     // a tie past the Moon
-    mdtie: () => { mid5(); Object.assign(g().totals, { Lukas: 230, [ME]: 234, Mateo: 150, Amara: 181, Erik: 172 }); resultOf(() => {}); hold(12000); done(); },
+    mdtie: () => { mid5(); Object.assign(g().totals, { Lukas: 380, [ME]: 384, Mateo: 250, Amara: 301, Erik: 292 }); resultOf(() => {}); hold(12000); done(); },
     // a player who left mid-launch
     mdleft: () => { mid5(); Gm.kick(S, 'Mateo'); done(); },
     // the ends

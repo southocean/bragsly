@@ -4,8 +4,8 @@ const G = 'Moon Dash — phone', GE = 'Moon Dash — the end', GT = 'Moon Dash �
 const click = sel => `(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) throw new Error('missing ${sel}'); e.click(); })()`;
 const opts = `document.querySelector('.pk-opts') && document.querySelector('.pk-opts').scrollIntoView({ block: 'center' })`;
 export default [
-  ['md01-lobby', G, 'Waiting room set to Moon Dash', 'The Moon (150 / 250 / 350) and the count clock (6 / 10 / 15 s / off).', 'mdlobby', P, ME, [opts]],
-  ['md02-lobby-8', G, 'Eight seated, the Moon at 350, no clock', '', 'mdlobby8', P, ME, [opts]],
+  ['md01-lobby', G, 'Waiting room set to Moon Dash', 'The Moon (250 / 400 / 550) and the count clock (6 / 10 / 15 s / off).', 'mdlobby', P, ME, [opts]],
+  ['md02-lobby-8', G, 'Eight seated, the Moon at 550, no clock', '', 'mdlobby8', P, ME, [opts]],
   ['md03-rules', G, 'Rules', 'The cover, four lines, a fizzle as the cells look in play, the gremlin, the three specials, the crate.', 'mdcount', P, ME, [click('[data-act=md-guide]'), 'WAIT:300']],
   ['md04-lift', G, 'Liftoff: every rocket’s first cell', '', 'mdlift', P, ME, ['WAIT:300']],
   ['md05-lift-air', G, 'Liftoff, the cells in the air', '', 'mdliftair', P, ME, []],

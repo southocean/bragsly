@@ -208,7 +208,7 @@
     const max = Math.max(v.goal, ...v.players.map(p => p.total));
     const rows = v.players.slice().sort((a, b) => b.total - a.total || a.seat - b.seat);
     const key = 'rs' + v.game + '-' + v.round + (final ? 'f' : ''), el = ago(key);
-    return '<ol class="md-rows' + (rows.length > 5 ? ' dense' : rows.length < 4 ? ' md-few' : '') + '" style="--goal:' + (100 * v.goal / max).toFixed(1) + '%">' + rows.map((p, i) => {
+    return '<ol class="md-rows' + (final ? ' md-final' : '') + (rows.length > 5 ? ' dense' : rows.length < 4 ? ' md-few' : '') + '" style="--goal:' + (100 * v.goal / max).toFixed(1) + '%">' + rows.map((p, i) => {
       const g = (h.gain || {})[p.name] || 0, fz = (h.fizz || []).indexOf(p.name) >= 0, gt = (h.gotcha || {})[p.name] || 0;
       let segs = '';
       if (final) { let acc = 0; segs = H.map((x, j) => { const w = 100 * ((x.gain || {})[p.name] || 0) / max; const s = '<i class="md-seg s' + (j % 2) + '" style="left:' + acc.toFixed(1) + '%;width:' + w.toFixed(1) + '%"></i>'; acc += w; return s; }).join(''); }
@@ -275,7 +275,7 @@
   /* ---------- rules and lobby ---------- */
   function goalOf(v) {
     if (v && v.phase === 'play' && v.goal) return v.goal;
-    return (v && v.mdOpts && +v.mdOpts.goal) || (T() ? T().DEFAULTS.goal : 250);
+    return (v && v.mdOpts && +v.mdOpts.goal) || (T() ? T().DEFAULTS.goal : 400);
   }
   function rules() {
     sprite();
@@ -298,9 +298,9 @@
   }
   function lobbyOptsHTML(v, attr) {
     md.lobbyV = v;   // the rules (drawn next) read the goal from here
-    const E = T(), o = Object.assign({}, E ? E.DEFAULTS : { goal: 250, countSec: 10 }, v.mdOpts || {});
+    const E = T(), o = Object.assign({}, E ? E.DEFAULTS : { goal: 400, countSec: 10 }, v.mdOpts || {});
     const row = (key, label, list) => '<div class="pk-opt"><span>' + label + '</span>' + list.map(x => '<button class="btn sm' + (String(o[key]) === String(x[0]) ? '' : ' ghost') + '" ' + attr + '="gopts" data-arg="' + key + '|' + x[0] + '">' + x[1] + '</button>').join('') + '</div>';
-    return '<div class="pk-opts">' + row('goal', t('opt.goal'), (E ? E.OPTS_OK.goal : [150, 250, 350]).map(n => [n, t('opt.goal.n', { n })])) +
+    return '<div class="pk-opts">' + row('goal', t('opt.goal'), (E ? E.OPTS_OK.goal : [250, 400, 550]).map(n => [n, t('opt.goal.n', { n })])) +
       row('countSec', t('opt.countSec'), (E ? E.OPTS_OK.countSec : [6, 10, 15, 0]).map(n => [n, n ? t('opt.countSec.n', { n }) : t('opt.countSec.0')])) + '</div>';
   }
 

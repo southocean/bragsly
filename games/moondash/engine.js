@@ -23,8 +23,8 @@
 
   function make(E) {
     // the Moon is GOAL away. Everyone flies at once, so the length hardly depends on the table: one goal fits every size
-    const DEFAULTS = { goal: 250, countSec: 10 };
-    const OPTS_OK = { goal: [150, 250, 350], countSec: [6, 10, 15, 0] };
+    const DEFAULTS = { goal: 400, countSec: 10 };
+    const OPTS_OK = { goal: [250, 400, 550], countSec: [6, 10, 15, 0] };
     const MIN = 2, MAX = 8;
     // the crate (docs/games/moondash.md, "Our numbers")
     const VALUES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13];

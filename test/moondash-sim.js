@@ -28,6 +28,7 @@ const rig = (s, n, cards) => { s.md.crates[n] = Array.from({ length: 12 }, (_, i
 // a fresh launch whose liftoff cells are rigged: lift = { name: card }
 function launch(n, lift, o) {
   const s = room(n, o), g = s.md;
+  g.order.forEach(nm => rig(s, nm, []));   // every crate safe unless a test rigs it: no flaky fizzles
   // the liftoff already flipped: put the rigged cells in place of what came up
   Object.keys(lift || {}).forEach(nm => { const r = g.rows[nm]; r.nums = []; r.cards = []; r.boost = 0; r.sling = false; r.chute = false; r.n = 0; [].concat(lift[nm]).forEach(c => { r.cards.push(c); r.n++; if (c.k === 'n') r.nums.push(c.v); else if (c.k === 'boost') r.boost++; else if (c.k === 'sling') r.sling = true; else if (c.k === 'chute') r.chute = true; }); r.score = G.scoreOf(r); });
   pass(s);   // the liftoff beat ends: count 1
@@ -188,7 +189,7 @@ function playOut(n, o, lazy) {
   s.log.forEach(l => used.add(l.k));
   return s;
 }
-for (let i = 0; i < 300; i++) playOut(2 + (i % 7), { countSec: [6, 10, 15, 0][i % 4], goal: [150, 250, 350][i % 3] }, i % 5 === 0);
+for (let i = 0; i < 300; i++) playOut(2 + (i % 7), { countSec: [6, 10, 15, 0][i % 4], goal: G.OPTS_OK.goal[i % 3] }, i % 5 === 0);
 used.forEach(k => { const key = k.replace(/^moondash\./, ''); assert(STR[key] != null, 'missing string ' + key); });
 Object.keys(STR).forEach(k => { const v = STR[k]; assert(typeof v === 'string' || (v && typeof v.one === 'string' && typeof v.other === 'string'), 'string ' + k); });
 ok('300 games end (lazy players, leavers, every option); privacy holds at every step; every log key exists (' + used.size + ' keys)');
@@ -199,7 +200,7 @@ ok('300 games end (lazy players, leavers, every option); privacy holds at every 
 const POOL = ['Ava', 'Ben', 'Cleo', 'Dan', 'Eli', 'Fay', 'Gus', 'Hal'];
 const mix = a => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 function bots(n, styles, o) {
-  const names = mix(POOL).slice(0, n), s = room(n, Object.assign({ goal: 250, countSec: 10 }, o || {}), names), g = s.md; let secs = 0, k = 0;
+  const names = mix(POOL).slice(0, n), s = room(n, Object.assign({ goal: G.DEFAULTS.goal, countSec: 10 }, o || {}), names), g = s.md; let secs = 0, k = 0;
   while (s.phase === 'play' && k++ < 20000) {
     if (g.beat) { secs += (g.beat.until - g.beat.at) / 1000; pass(s); continue; }
     const need = G.needed(s); if (!need.length) { pass(s); continue; }

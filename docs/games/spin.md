@@ -244,3 +244,21 @@ Not done:
 - The faded TV board avatars.
 - The icon beside the TV seat counts still looks small.
 - With 8 players at 650, Erik's "Last card!" plate sits 7 px from Lukas's next-ring, one pixel under the 8 px rule.
+
+## Nam Int pass 3 (admin/qa/spin-pass3.md): SHIP
+
+**Verdict: SHIP.** There is no P0 and no P1. Culture, Distance and English are all ✅. Before the pass, the lead fixed three class collisions with the shell's style.css:
+- `.board span { opacity: .75 }` faded the avatars and cards on the TV board; the wrapper is now `.sc-tboard`.
+- `.spin`, a shaking 4em rule, hit the Spin hand, the status line and the sticker; these are now `.sc-spinning` and `.sc-spin`, and the Spin status keeps a still −2° tilt.
+- `.mini svg` set at 12 px shrank the seat-count icon; the class is now `.sc-mini`.
+
+Pass 3 then scripted an audit of every other bare class and found no further collisions.
+
+**Fixed after pass 3:**
+- On the TV, the oval's y radius went from 40 to 43, so the top seat's count clears the load tag.
+- The load picker's tiles moved out onto the rim at 54/52 % and got smaller, so the top card stays visible.
+- At small tables, the board's rows are taller.
+
+**Left open, both P2:**
+- The phone's end screen still has an empty band under the highlights, largest at 2 players. A flex change that tried to spread it squeezed the chart, so it was reverted.
+- At 390×650 with 8 players, the end screen shows 2 of its 3 highlights. This is deliberate, because the third doesn't fit.

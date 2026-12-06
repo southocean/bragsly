@@ -327,3 +327,7 @@ body.pk-on .pk-ph.sc .pk-act > * { max-width: 536px; margin: 0 auto; }
 .sc-cap { margin: -2px 0 6px; font-size: 12px; opacity: .8; }
 /* the shell owns bare .spin (a shaking 4em) and .mini (12 px svg): Spin Cycle's classes carry the sc- prefix; the Spin status keeps a still tilt */
 .sc-st.sc-spin b, .sc-tst.sc-spin b { transform: rotate(-2deg); }
+/* pass-3 batch: picker tiles out on the rim (the top card stays visible), board rows taller at small tables */
+.sc-pk { width: 54px; } .sc-pk .sc-sw { width: 30px; height: 30px; } .sc-pk b { font-size: 11px; }
+.sc-board:not(.tv) .sc-brows:not(.dense) .sc-brow { max-height: 76px; }
+.sc-board.tv .sc-brows:not(.dense) .sc-brow { min-height: 7vh; }

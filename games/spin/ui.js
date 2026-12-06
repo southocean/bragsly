@@ -47,7 +47,7 @@
   // the big screen: everyone round an oval, the first seat at the bottom
   function ovalXY(i, n) {
     const a = Math.PI / 2 + (i / n) * Math.PI * 2;
-    return { x: 50 + Math.cos(a) * 43, y: 50 + Math.sin(a) * 40 };
+    return { x: 50 + Math.cos(a) * 43, y: 50 + Math.sin(a) * 43 };   // 43: the top seat's count clears the load tag
   }
 
   /* ---------- seats ---------- */
@@ -85,7 +85,7 @@
   function pickerHTML(v) {
     if (!sc.pick || !sc.sel || !isWild(sc.sel)) return '';
     return '<div class="sc-picker">' + LOADS.map((l, i) => { const a = -Math.PI / 2 + i / 5 * Math.PI * 2;
-      return '<button class="sc-pk" data-act="sc-load" data-load="' + l + '" style="left:' + (50 + Math.cos(a) * 47).toFixed(1) + '%;top:' + (50 + Math.sin(a) * 45).toFixed(1) + '%" aria-label="' + t('load.' + l) + '">' + ART().swatch(l) + '<b>' + t('load.' + l) + '</b></button>'; }).join('') + '</div>';
+      return '<button class="sc-pk" data-act="sc-load" data-load="' + l + '" style="left:' + (50 + Math.cos(a) * 54).toFixed(1) + '%;top:' + (50 + Math.sin(a) * 52).toFixed(1) + '%" aria-label="' + t('load.' + l) + '">' + ART().swatch(l) + '<b>' + t('load.' + l) + '</b></button>'; }).join('') + '</div>';
   }
   function tableHTML(v) {
     const os = others(v), k = os.length;

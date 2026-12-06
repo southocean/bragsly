@@ -96,15 +96,15 @@ The first 31 are the easy deck. Colour is a second cue only; each is told apart 
 
 | # | Key | Ink | # | Key | Ink | # | Key | Ink |
 |---|---|---|---|---|---|---|---|---|
-| 1 | umbrella | vermilion | 20 | sandal | vermilion | 39 | drum | ultramarine |
+| 1 | umbrella | vermilion | 20 | sandal (flip-flop) | vermilion | 39 | drum | ultramarine |
 | 2 | key | ink | 21 | backpack | ultramarine | 40 | clock | ultramarine |
 | 3 | duck | ultramarine | 22 | phone | ink | 41 | mug | ink |
 | 4 | passport | ultramarine | 23 | car | ink | 42 | bottle | jade |
 | 5 | apple | vermilion | 24 | sailboat | ultramarine | 43 | pear | jade |
-| 6 | fish | ultramarine | 25 | bell | ink | 44 | banana | jade |
+| 6 | bowtie | ultramarine | 25 | bell | ink | 44 | banana | jade |
 | 7 | cat | ink | 26 | scissors | ink | 45 | ticket | vermilion |
-| 8 | dog | vermilion | 27 | trumpet | ultramarine | 46 | mushroom | vermilion |
-| 9 | hat | ink | 28 | wallet | jade | 47 | leaf | vermilion |
+| 8 | dog | vermilion | 27 | trumpet | ultramarine | 46 | cap | vermilion |
+| 9 | hat | ink | 28 | wallet | jade | 47 | dummy | vermilion |
 | 10 | boot | jade | 29 | watch | jade | 48 | ring | ultramarine |
 | 11 | glasses | ink | 30 | lipstick | vermilion | 49 | wig | ink |
 | 12 | teapot | jade | 31 | scarf | ultramarine | 50 | rocket | vermilion |
@@ -126,8 +126,15 @@ Each new silhouette was checked on a contact sheet at 96, 40 and 28 px, in colou
 bell and the teddy a proper bear shape so neither leans on its neighbours. The joke of the theme is now the false teeth
 and the wig: who loses those?
 
+**Pass 2 swap (N6, N7):** the leaf (Dobble's red maple look), the fish and the mushroom went for a bow tie, a baby's
+dummy and a cap. Redrawn to read at 30 px: the sandal is now a flip-flop from above (named "Flip-flop"), the scarf one
+wrapped loop with two fringed tails, the ball a tennis ball (two curved seams), the wig a bob with a straight fringe;
+the backpack shows its shoulder straps and the padlock a taller shackle (checked in greyscale). **The disc back** is no
+longer a saffron bullseye (Dobble's target): it is a saffron luggage label with an eyelet and a string, no text.
+
 **Confusable pairs checked at 28 px:** apple / cherries / pear (one fruit with a leaf; two balls on stems; a
-narrow-topped pear in a different ink), boot / sock / sandal (heel and sole step; ribbed cuff; open straps), mug / teapot
+narrow-topped pear in a different ink), boot / sock / flip-flop (heel and sole step; ribbed cuff; a sole seen from above with a chalk V strap), hat / cap
+(bowler brim both sides; a peak to one side), ring / dummy (a stone on top; a shield and teat), mug / teapot
 (no spout vs spout and lid), watch / clock (strap vs bells), handbag / suitcase / backpack / wallet (handle arch; wide
 case; straps and pocket; flat with a clasp), comb / toothbrush, ball / balloon (seams vs string), ring / padlock, cat / dog (pointed ears and upright tail vs floppy ear and short tail), hat / bell. Avoided on purpose: anything that is
 only a colour swap, letters or numbers, and Dobble's own signature symbols (yin-yang, treble clef, question mark, clown,
@@ -477,6 +484,14 @@ counter disc", the scroller is padded and wraps; #20 the lobby's minutes follow 
 (easy)"; #21 the claim tag plus the swap; #22 the deck note and the swap; #23 the name is kept, "found the most", unused
 keys wired or deleted; #24 trumpet, teddy, bone (gone), the cover's fingertip on the duck. Partly: #14, the discs at 760
 grew only a little (seat column 100 px, discs about 240 px); a 2-wide seat grid was not tried.
+
+**Nam Int pass 2 (SHIP, admin/qa/mine-pass2.md):** N1 with one seat a corner the disc grows past the seat column as long
+as its curve clears the short seat block by 6 px (`post()`, `.mn-table.few`): about 265 px at 2–3 players at 760; N2
+with a two-digit score the head tag drops its "s" and tightens; N3 a tie gets "Dead heat: 3 tied at 19", up to three
+winner faces, two letters where an initial repeats (Mx / Mt), the strip in the shell's seat colours (`Arena.colorOf`,
+the avatars' colours) with ink initials on pale colours and a thin outline on every cell; N4 the claim tag sits inside
+the disc; N5 TV pops settle on the tile's inner side, and the claim tag fades as the disc leaves; N6 and N7 above; N8
+"You took a point off Lukas!".
 
 ## Open questions for the UI phase (and Nam)
 1. **Name:** Mine! (recommended), Same Same or Eagle Eye. And the theme (Lost & Found) and the twist (Showdown).

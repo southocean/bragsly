@@ -69,7 +69,11 @@
   }
   // the Lost & Found cue: a luggage claim tag ("No. 12") tied to the counter disc's rim, in the slot's free corner
   const claimTag = v => (v.i ? '<span class="mn-tag" aria-hidden="true">' + t('tag.no', { n: v.i }) + '</span>' : '');
-  const back = (k, cls) => '<div class="mn-back' + (cls ? ' ' + cls : '') + '"' + (k ? ' data-key="' + k + '"' : '') + '><i></i></div>';
+  // the face-down disc: a Lost & Found luggage label (no text), not a target
+  const BACK_ART = '<svg viewBox="0 0 100 100" aria-hidden="true"><g transform="rotate(-18 50 50)"><path d="M8 50 C4 40 10 34 20 36" fill="none" stroke="#1B1B1B" stroke-width="3.5" stroke-linecap="round"/>' +
+    '<path d="M18 38 L32 24 H90 V76 H32 L18 62 Z" fill="#F0A830"/><circle cx="30" cy="50" r="6.5" fill="#F8F4EA"/><circle cx="30" cy="50" r="6.5" fill="none" stroke="#1B1B1B" stroke-width="3"/>' +
+    '<rect x="44" y="36" width="36" height="7" rx="3.5" fill="#1B1B1B"/><rect x="44" y="50" width="28" height="7" rx="3.5" fill="#1B1B1B"/><rect x="44" y="64" width="20" height="5" rx="2.5" fill="#1B1B1B" opacity=".45"/></g></svg>';
+  const back = (k, cls) => '<div class="mn-back' + (cls ? ' ' + cls : '') + '"' + (k ? ' data-key="' + k + '"' : '') + '><i>' + BACK_ART + '</i></div>';
 
   /* ---------- seats ---------- */
   function seatHTML(v, p, o) {
@@ -81,7 +85,7 @@
     return '<div class="mn-seat' + cls + '" data-seat="' + esc(p.name) + '" data-pname="' + esc(p.name) + '">' +
       '<span class="mn-sav">' + K().av(p.name, o.tv ? 'md' : 'sm') + (p.crown ? crownSVG() : '') + (got ? '<i class="mn-tick">✓</i>' : frz ? '<i class="mn-x">✗</i>' : '') + '</span>' +
       '<b class="mn-sn">' + who(v, p.name, o.tv) + '</b><em class="mn-sc">' + p.score +
-      (head ? '<small class="mn-head">' + t('seat.head', { s: (p.head / 1000).toFixed(2) }) + '</small>' : '') + '</em></div>';
+      (head ? '<small class="mn-head' + (p.score >= 10 ? ' tight' : '') + '">' + t(p.score >= 10 ? 'seat.headShort' : 'seat.head', { s: (p.head / 1000).toFixed(2) }) + '</small>' : '') + '</em></div>';
   }
 
   /* ---------- the phone table ---------- */
@@ -180,17 +184,29 @@
   // the strip and the swatches beside the ranking colour players by seat from a palette of ten distinct inks
   // (avatar colours repeat across a table, so they cannot tell ten players apart)
   const SEATC = ['#E0442A', '#1F8A65', '#2A4BA0', '#1A1A1A', '#8E5BB5', '#4FA3C7', '#B23A6B', '#7A8B2E', '#8A5A2E', '#9AA0A6'];
-  const seatC = (v, n) => { const p = v.players.find(q => q.name === n); return SEATC[(p ? p.seat : 0) % SEATC.length]; };
+  // a pale seat colour (the shell's yellow, sky) takes ink initials instead of chalk
+  const light = c => { const m = /^#?([0-9a-f]{6})$/i.exec(String(c || '').trim()); if (!m) return false; const n = parseInt(m[1], 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255; return (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.62; };
+  const seatC = (v, n) => { if (K() && K().colorOf) return K().colorOf(n); const p = v.players.find(q => q.name === n); return SEATC[(p ? p.seat : 0) % SEATC.length]; };
   // every disc in order, a cell each in the claimer's seat colour with their initial; a small crown on Showdown discs, a red
   // corner where a Showdown was a steal; grey for discs nobody found. post() sizes the cells to fill the free space.
-  const initial = n => esc(Array.from(String(n || '?'))[0].toUpperCase());
+  // the claimer's initial; where two players share one, the first letter that tells them apart joins it (Maximilian Mx, Mateo Mt)
+  function initials(v) {
+    const names = v.players.map(p => p.name), out = {};
+    names.forEach(n => {
+      const a = Array.from(String(n)), f = (a[0] || '?').toUpperCase(), twins = names.filter(m => m !== n && Array.from(String(m))[0].toUpperCase() === f);
+      if (!twins.length) { out[n] = f; return; }
+      let k = 1; while (k < a.length && twins.some(m => (Array.from(String(m))[k] || '').toLowerCase() === a[k].toLowerCase())) k++;
+      out[n] = f + (a[k] || a[1] || '').toLowerCase();
+    });
+    return out;
+  }
   function strip(v, tv) {
     const H = v.hist || []; if (!H.length) return '';
-    let last = null, cells = '';
+    let last = null, cells = ''; const ini = initials(v);
     H.forEach(h => {
       if (h.r !== last) { cells += '<b class="rl">' + h.r + '</b>'; last = h.r; }
-      cells += '<i class="' + (h.skip ? 'skip' : '') + (h.show ? ' sd' : '') + (h.stole ? ' stole' : '') + '"' + (h.skip ? '' : ' style="background:' + seatC(v, h.who) + '"') + ' title="' + esc(h.who || '') + '">' +
-        (h.skip ? '' : '<span>' + initial(h.who) + '</span>') + (h.show ? crownSVG('sc') : '') + '</i>';
+      cells += '<i class="' + (h.skip ? 'skip' : '') + (h.show ? ' sd' : '') + (h.stole ? ' stole' : '') + '"' + (h.skip ? '' : ' style="background:' + seatC(v, h.who) + (light(seatC(v, h.who)) ? ';color:#1B1B1B' : '') + '"') + ' title="' + esc(h.who || '') + '">' +
+        (h.skip ? '' : '<span' + ((ini[h.who] || '').length > 1 ? ' class="two"' : '') + '>' + esc(ini[h.who] || Array.from(String(h.who || '?'))[0].toUpperCase()) + '</span>') + (h.show ? crownSVG('sc') : '') + '</i>';
     });
     return '<div class="mn-strip' + (tv ? ' tv' : '') + '"><h4>' + t('end.strip') + '</h4><div class="mn-cells" data-n="' + (H.length + new Set(H.map(h => h.r)).size) + '">' + cells + '</div></div>';
   }
@@ -199,7 +215,8 @@
     const H = v.hist || [], W = v.winners || []; if (!H.length || !W.length) return '';
     const sds = H.filter(h => h.show && !h.skip), lastSd = sds[sds.length - 1];
     if (lastSd && W.indexOf(lastSd.who) >= 0 && lastSd.stole) return t('end.story.steal', { by: who(v, lastSd.who, tv), from: whoObj(v, lastSd.stole, tv) });
-    if (lastSd && W.indexOf(lastSd.who) >= 0 && lastSd.who === lastSd.show && W.length === 1) return t('end.story.defend', { name: who(v, lastSd.who, tv) });
+    if (W.length > 1) { const top = (v.players.find(p => p.name === W[0]) || {}).score; return t('end.story.tie', { n: W.length, s: top }); }
+    if (lastSd && W.indexOf(lastSd.who) >= 0 && lastSd.who === lastSd.show) return t('end.story.defend', { name: who(v, lastSd.who, tv) });
     let best = null, cur = null, n = 0, r = 0;
     H.forEach(h => { if (h.skip || h.r !== r) { cur = null; n = 0; r = h.r; } if (h.skip) return; if (h.who === cur) n++; else { cur = h.who; n = 1; } if (n >= 4 && (!best || n > best.n)) best = { name: cur, n, r: h.r }; });
     if (best) return t('end.story.streak', { name: who(v, best.name, tv), n: best.n, r: best.r });
@@ -226,7 +243,7 @@
     const rows = '<ol class="mn-rank' + (n > 5 ? ' two' : '') + '" style="--rows:' + (n > 5 ? Math.ceil(n / 2) : n) + '">' + ranked.map((p, i) => '<li class="' + (p.place === 1 ? 'first' : '') + (p.name === v.me && !tv ? ' me' : '') + '" style="' + dl(R0 + (n - 1 - i) * RS - el) + '">' +
       '<span class="mn-rpos">' + (p.place === 1 ? crownSVG('in') : p.place) + '</span>' + K().av(p.name, tv ? 'md' : 'sm') + '<b>' + who(v, p.name, tv) + '</b><i class="mn-sw" style="background:' + seatC(v, p.name) + '"></i><em>' + p.score + '</em></li>').join('') + '</ol>';
     const after = R0 + n * RS + 200;
-    const face = W.length ? '<span class="mn-wface">' + W.slice(0, 2).map(n => K().av(n, 'lg')).join('') + crownSVG('big') + '</span>' : crownSVG('big');
+    const face = W.length ? '<span class="mn-wface">' + W.slice(0, 3).map(n => K().av(n, 'lg')).join('') + crownSVG('big') + '</span>' : crownSVG('big');
     const line = storyLine(v, tv);
     const head = '<div class="mn-endhead">' + face + '<div><h2 data-fit>' + title + '</h2>' + (sub ? '<p>' + sub + '</p>' : line ? '<p class="mn-line">' + line + '</p>' : '') + '</div></div>';
     const story = '<div class="mn-story" style="' + dl(after - el) + '">' + highlights(v, tv) + strip(v, tv) + '</div>';
@@ -275,9 +292,15 @@
       // two equal circles in opposite corners of a W × H box, at least `gap` apart: the largest d with (W−d)² + (H−d)² ≥ (d + gap)².
       // A Showdown rings both discs (8 px of chalk and ink outside the rim): they move in by `inset` and keep the rings apart too.
       const show = tb.classList.contains('show'), inset = show ? 10 : 0, gap = show ? 26 : 10, W2 = W - 2 * inset, H2 = H - 2 * inset;
+      // The seats sit in the two free corners. Usually they take a column beside each disc (d ≤ W − SEAT_W); with few seats a
+      // corner (a short block) the disc may grow past that column as long as its curve clears the block by 6 px.
+      const cn = Math.max(...['.mn-tr', '.mn-bl'].map(q => { const e = tb.querySelector(q); return e ? e.children.length : 0; }));
+      const s1 = tb.querySelector('.mn-seat'), sh = 8 + cn * ((s1 ? s1.offsetHeight : 46) + 4), col = W - SEAT_W;
+      const clear = m => { if (m <= col - 2 * inset) return true; const cx = inset + m / 2, dx = Math.max(0, col - cx), dy = Math.max(0, cx - sh); return dx > 0 && Math.hypot(dx, dy) >= m / 2 + 6; };
       let lo = 60, hi = Math.min(W2, H2);
-      for (let i = 0; i < 24; i++) { const m = (lo + hi) / 2; if ((W2 - m) * (W2 - m) + (H2 - m) * (H2 - m) >= (m + gap) * (m + gap)) lo = m; else hi = m; }
-      const d = Math.max(120, Math.min(lo, W - SEAT_W - 2 * inset, H - 62, 420)); // a column of compact seats beside each disc
+      for (let i = 0; i < 24; i++) { const m = (lo + hi) / 2; if ((W2 - m) * (W2 - m) + (H2 - m) * (H2 - m) >= (m + gap) * (m + gap) && clear(m)) lo = m; else hi = m; }
+      const d = Math.max(120, Math.min(lo, H - 62, 420));
+      tb.classList.toggle('few', d > col - 2 * inset);
       const b = document.body.style; b.setProperty('--mn-d', Math.floor(d) + 'px'); b.setProperty('--mn-in', inset + 'px');
     }
     document.querySelectorAll('.mn-cells').forEach(box => {   // re-measured on every render: the head and highlights settle late
@@ -404,9 +427,11 @@
   function popAt(el, text, cls, above, ms) {
     if (!el) return; const r = el.getBoundingClientRect(); if (!r.width) return;
     // a seat high on the phone would push the pop into the status line and Rules: it settles beside the seat, towards the table
-    const bar = document.querySelector('.pk-ph.mn .mn-top'), side = above && bar && r.top - 44 < bar.getBoundingClientRect().bottom;
-    const d = document.createElement('div'); d.className = 'mn-pop' + (cls ? ' ' + cls : '') + (side ? ' side' : above ? ' above' : ''); d.innerHTML = text;
-    Object.assign(d.style, side ? { left: Math.round(r.left - 6) + 'px', top: Math.round(r.top + r.height / 2) + 'px' } :
+    // on the TV a seat pop settles on the tile's inner side, towards the stage, so it never covers the tile above
+    const bar = document.querySelector('.pk-ph.mn .mn-top'), tile = above && el.closest && el.closest('.mn-tv .mn-side');
+    const right = tile && !tile.classList.contains('r'), side = above && (tile || (bar && r.top - 44 < bar.getBoundingClientRect().bottom));
+    const d = document.createElement('div'); d.className = 'mn-pop' + (cls ? ' ' + cls : '') + (right ? ' sideR' : side ? ' side' : above ? ' above' : ''); d.innerHTML = text;
+    Object.assign(d.style, right ? { left: Math.round(r.right + 8) + 'px', top: Math.round(r.top + r.height / 2) + 'px' } : side ? { left: Math.round(r.left - 6) + 'px', top: Math.round(r.top + r.height / 2) + 'px' } :
       { left: Math.round(Math.max(60, Math.min(innerWidth - 60, r.left + r.width / 2))) + 'px', top: Math.round(above ? Math.max(30, r.top - 4) : Math.max(40, r.top + r.height / 2)) + 'px' });
     if (ms) d.style.animationDuration = ms + 'ms';
     document.body.appendChild(d); setTimeout(() => d.remove(), (ms || 1400) + 100);

@@ -36,11 +36,11 @@
   // The symbols, as keys (names in strings.js as sym.<key>; drawn in SVG by the UI). The first 31 are the easy deck: the boldest,
   // most different silhouettes. Order matters only for that split.
   const SYMS = [
-    'umbrella', 'key', 'duck', 'passport', 'apple', 'fish', 'cat', 'dog', 'hat', 'boot', 'glasses', 'teapot', 'bicycle', 'guitar',
+    'umbrella', 'key', 'duck', 'passport', 'apple', 'bowtie', 'cat', 'dog', 'hat', 'boot', 'glasses', 'teapot', 'bicycle', 'guitar',
     'handbag', 'balloon', 'ball', 'teeth', 'headphones', 'sandal', 'backpack', 'phone', 'car', 'sailboat', 'bell', 'scissors', 'trumpet', 'wallet',
     'watch', 'lipstick', 'scarf',
     'glove', 'sock', 'suitcase', 'book', 'camera', 'teddy', 'kite', 'drum', 'clock', 'mug', 'bottle', 'pear', 'banana', 'ticket',
-    'mushroom', 'leaf', 'ring', 'wig', 'rocket', 'plane', 'hammer', 'pencil', 'toothbrush', 'cherries', 'padlock', 'comb'
+    'cap', 'dummy', 'ring', 'wig', 'rocket', 'plane', 'hammer', 'pencil', 'toothbrush', 'cherries', 'padlock', 'comb'
   ];
   const SYM_IX = {}; SYMS.forEach((k, i) => { SYM_IX[k] = i; });
 

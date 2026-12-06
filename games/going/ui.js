@@ -1,4 +1,4 @@
-/* Going Gone: the phone and the big screen (docs/games/going.md "Screens"). A 1925 auction salon in art deco marquetry:
+/* Sold!: the phone and the big screen (docs/games/going.md "Screens"). A 1925 auction salon in art deco marquetry:
    a macassar wall, maple-ivory lot cards with brass stringing, brass coins, a galuchat-sage plinth top, ebony numbers.
    Everything is flat: no gradients, glow or gloss (the pieces are CSS and the few inline SVGs below).
    Phone (D11, one screen at 390 × 650 with 7 players):
@@ -183,7 +183,7 @@
     let lotH = '', stamp = '';
     if (sold) {
       lotH = card(l.lot, 'gg-lot sold' + (l.how === 'gift' ? ' gift' : ''), ' data-key="S' + v.game + '-' + l.i + '" data-gg-lot style="' + dl(-el) + '"');
-      // a take: the "Gone!" stamp (the nudge, every few turns). Compliments: the room's big moment, a banner across the
+      // a take: the "Sold!" stamp (the nudge, every few turns). Compliments: the room's big moment, a banner across the
       // block with the stamp big and who sent it to whom, while the lot flies across the table
       stamp = l.how === 'gift'
         ? '<div class="gg-gban" data-key="gb' + v.game + '-' + l.i + '"><i class="gg-stamp gift big">' + t('mo.gift') + '</i>' +

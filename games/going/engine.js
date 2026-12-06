@@ -1,4 +1,4 @@
-/* Going Gone: a 1920s auction house selling lots nobody wants (our lite take on the take-it-or-pay-to-pass genre).
+/* Sold! (id going): a 1920s auction house selling lots nobody wants (our lite take on the take-it-or-pay-to-pass genre).
    Pure state machine on the room (s.gg). Browser: window.GoingGone = make(window.Engine). Node / server: require(...)(E).
    The catalogue is lots 5–34; 8 are withdrawn unseen before the sale, so 22 go under the hammer. Everyone starts with a
    purse of brass coins (12 at 3 players, 10 at 4, 9 at 5, 8 at 6–7), and THE PURSE IS PRIVATE: only you see your own coins until
@@ -61,8 +61,8 @@
     function start(s) {
       if (s.phase === 'play') return 'Game already running';
       const ns = E.seatOrder(s);
-      if (ns.length < MIN) return 'Going Gone needs at least 3 players';
-      if (ns.length > MAX) return 'Going Gone is for 3–7 players';
+      if (ns.length < MIN) return 'Sold! needs at least 3 players';
+      if (ns.length > MAX) return 'Sold! is for 3–7 players';
       const n = ns.length, now = Date.now();
       s.game = (s.game || 0) + 1;
       s.phase = 'play'; s.winner = null; s.awards = null; s.log = []; s.events = []; s.stats = {};

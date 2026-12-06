@@ -1,4 +1,4 @@
-"""Going Gone placeholder cover, drawn in code (no image generation): art deco marquetry (docs/games/going.md, Art direction).
+"""Sold! placeholder cover, drawn in code (no image generation): art deco marquetry (docs/games/going.md, Art direction).
 One absurd lot on a stepped plinth: a taxidermy gilded garden gnome, three-quarter view, cut flat at the chest and
 standing on the top step, off-centre right, with a blank brass lot tag on a string; a single brass coin beside it; a half-sunburst inlay rising from the lower-left corner in
 two wood tones; plain macassar above. Every piece is one flat veneer tone with a faint even grain, joined to its neighbours by

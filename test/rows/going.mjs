@@ -1,11 +1,11 @@
-// Going Gone shots (ONLY='^gg'): [file, group, title, note, scene, 'phone'|'tv', extra, steps]. Scenes: test/scenes/going.js.
+// Sold! shots (ONLY='^gg'): [file, group, title, note, scene, 'phone'|'tv', extra, steps]. Scenes: test/scenes/going.js.
 const P = 'phone', T = 'tv', ME = '&room=DEMO&cid=c0', TV = '&host&code=DEMO';
-const G = 'Going Gone — phone', G7 = 'Going Gone — phone, 3 to 7 players', GT = 'Going Gone — big screen';
+const G = 'Sold! — phone', G7 = 'Sold! — phone, 3 to 7 players', GT = 'Sold! — big screen';
 const click = sel => `(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) throw new Error('missing ${sel}'); e.click(); })()`;
 const opts = `document.querySelector('.pk-opts') && document.querySelector('.pk-opts').scrollIntoView({ block: 'center' })`;
 const GO = 'window.__ggGo()';
 export default [
-  ['gg01-lobby', G, 'Waiting room set to Going Gone', 'The table line (players, coins each, the catalogue), the turn clock and the peek.', 'gglobby', P, ME, [opts]],
+  ['gg01-lobby', G, 'Waiting room set to Sold!', 'The table line (players, coins each, the catalogue), the turn clock and the peek.', 'gglobby', P, ME, [opts]],
   ['gg02-rules', G, 'Rules', 'Four rule lines, a set folded (20 21 22 = 20), a bridge (20 + 22, then 21), the peek, Compliments.', 'ggmine', P, ME, [click('[data-act=gg-guide]'), 'WAIT:300']],
   ['gg03-deal', G, 'The first lot comes up', 'The lot rises onto the plinth; the wait slot says who opens the bidding.', 'ggdeal', P, ME, ['WAIT:200']],
   ['gg04-wait', G, 'Someone else’s turn', 'Erik is bidding: his seat is lit; the status says the lot and its coins; every seat has its colour edge, matching its lots in the catalogue strip.', 'ggwait', P, ME, []],
@@ -17,7 +17,7 @@ export default [
   ['gg10-pick', G, 'Compliments: pick a seat', 'Each seat shows what the lot (coins counted) would do to them; Back (with the clock, labelled) / Send.', 'ggmine', P, ME, [click('[data-act=gg-gift]'), 'WAIT:200']],
   ['gg11-picked', G, 'Compliments: Erik picked', 'The seat lights; the confirm says Send to Erik.', 'ggmine', P, ME, [click('[data-act=gg-gift]'), 'WAIT:150', click('[data-act=gg-to][data-to="Erik"]'), 'WAIT:200']],
   ['gg12-lap', G, 'Round the room', 'The pot went all the way round: a fat heap of coins.', 'gglap', P, ME, []],
-  ['gg13-take', G, 'Lukas takes it', 'Gone! The lot and its coins fly to Lukas.', 'ggtake', P, ME, [GO, 'WAIT:300']],
+  ['gg13-take', G, 'Lukas takes it', 'Sold! The lot and its coins fly to Lukas.', 'ggtake', P, ME, [GO, 'WAIT:300']],
   ['gg14-took', G, 'After a take', 'The block is empty for a beat; the wait slot says Amara faces the next lot; the new lot lands in her sets.', 'ggtook', P, ME, []],
   ['gg15-gift', G, 'With compliments, to me', 'Lukas sends me lot 33: the big banner (stamp, Lukas → 33 → You), the lot flies to my zone, the red edge.', 'gggift', P, ME, [GO, 'WAIT:450']],
   ['gg16-giftland', G, 'The gift has landed', '33 sits in my sets; the next lot is mine to face.', 'gggift', P, ME, [GO, 'WAIT:2600']],

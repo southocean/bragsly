@@ -1,8 +1,8 @@
-/* Going Gone: every player-visible string (NAM-NGU D13), English first. The engine never writes text: its log lines are
+/* Sold!: every player-visible string (NAM-NGU D13), English first. The engine never writes text: its log lines are
    { k: 'going.log.<key>', p: { … } }. A lot {lot} is a number from the catalogue (5–34; the UI draws it as a lot card).
    Placeholders: {name} is escaped, {=x} raw (markup the UI built: an avatar, a lot chip). Plurals use { one, other }. */
 I18N.add('going', {
-  name: 'Going Gone',
+  name: 'Sold!',
   desc: 'A grand auction of lots nobody wants. Take the lot and its coins, or drop a coin and say No bid. Lowest bill wins.',
 
   // the pieces
@@ -69,7 +69,7 @@ I18N.add('going', {
   // moments
   'mo.gift': 'With compliments!',
   'mo.lap': 'Going… going…',
-  'mo.gone': 'Gone!',
+  'mo.gone': 'Sold!',
   'mo.fits': 'Fits the set',
   'mo.bridge': 'Two sets join!',
 
@@ -100,7 +100,7 @@ I18N.add('going', {
   'tv.log': 'The sale so far',
 
   // the play-by-play (engine log keys)
-  'log.start': { one: '🔨 Going Gone · {n} player, {c} coins each', other: '🔨 Going Gone · {n} players, {c} coins each' },
+  'log.start': { one: '🔨 Sold! · {n} player, {c} coins each', other: '🔨 Sold! · {n} players, {c} coins each' },
   // (no coin counts in the log: the pot is on the table live, but nobody can count every purse back from the log)
   'log.pass': '{name}: No bid on lot {lot}',
   'log.autopass': '⏰ {name} (auto): No bid on lot {lot}',

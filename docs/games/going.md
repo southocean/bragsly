@@ -1,4 +1,6 @@
-# Going Gone (`going`)
+# Sold! (`going`)
+
+**Renamed 6 Dec 2026:** "Going Gone" became **Sold!** (Nam approved): Going, Going, GONE! (Stronghold Games, 2013) is a party auction game, too close. The id `going`, the folders, the `gg` prefix and the `GoingGone` globals stay.
 
 Game #13 on the roster (docs/ROSTER.md): **bid on hidden value**. 3–7 players, about 10–15 minutes, starts in under a minute. Phase 1 (6 Dec 2026): research, this doc, `games/going/engine.js`, `games/going/strings.js` and `test/going-sim.js` (all green). Phase 2 (7 Dec 2026): our own numbers, the phone and TV UI (`ui.js`, `going.css`), `meta.js`, the placeholder cover (`art/going/`), scenes and shot rows (`test/scenes/going.js`, `test/rows/going.mjs`).
 
@@ -12,15 +14,16 @@ Easy to say, no consonant clusters, no clash with the other 19.
 
 | Option | For | Against |
 |---|---|---|
-| **Going Gone** (pick) | The auctioneer's call everybody knows; g-o-ing g-o-ne, no clusters; it *is* the game's rhythm: every No bid is "going…", the take is "Gone!" (the moment strings use it) | Says the drama, not the decision |
+| **Sold!** (pick, 6 Dec 2026) | The hammer's last word; one short word anyone says; the take is its moment | Common word, so it needs the cover to own it |
+| Going Gone (was) | The auctioneer's call everybody knows; g-o-ing g-o-ne, no clusters; it *is* the game's rhythm: every No bid is "going…", the take is "Gone!" (the moment strings use it) | Says the drama, not the decision |
 | No Bid | Says exactly what you do; two tiny words | Too close in spirit to the original's name; flat as a shout |
 | Gavel | One word, easy anywhere, an iconic object for the cover | Says nothing about declining; sounds like a legal app |
 
 | Hammer Price | An auction term that also says "what it costs you"; two easy words | Quieter; loses the "Going… going…" rhythm |
 
-Id `going` (state `s.gg`, options `s.ggOpts`, prefix `gg`, global `GoingGone`) works for any of the three.
+Id `going` (state `s.gg`, options `s.ggOpts`, prefix `gg`, global `GoingGone`) stays whatever the name.
 
-**Status (QA pass 1, 7 Dec 2026):** "Going Gone" stays the working name; Nam decides. Caution: from memory there is a published auction game called **Going, Going, GONE!** (Stronghold Games, early 2010s): same genre, almost the same name. Check it on BGG before the name ships. If it is close, the alternative is **Hammer Price**.
+**Status (6 Dec 2026):** renamed **Sold!** (see the top). History: "Going Gone" was the working name through QA pass 2. Caution: from memory there is a published auction game called **Going, Going, GONE!** (Stronghold Games, early 2010s): same genre, almost the same name. Check it on BGG before the name ships. If it is close, the alternative is **Hammer Price**.
 
 ## Research notes
 
@@ -102,7 +105,7 @@ The brief: your coins are private on your phone; lots taken are public. What we 
 ## Theme
 A **grand 1920s auction house**: a salon with a stepped plinth, an auctioneer who never smiles, a room of bidders desperately not bidding. The lots are absurd unwanted objects; the number on the card is both its catalogue number and what it costs you. Lots with numbers in a row came from the same estate, so a set is "sold as a set" at the price of its first lot. Universal, dry, a little posh, never mean (the meanness is in the compliments, which is the joke).
 
-Our vocabulary on screen: **lot** (card), **coins** and **purse** (chips), **No bid** (pass), **Take it** (take), **set** (run), **bill** (score; lowest wins), **withdrawn** (the 8 removed), **Compliments** (the twist), and the auctioneer's **"Going… going… Gone!"** for the pot going round and the take.
+Our vocabulary on screen: **lot** (card), **coins** and **purse** (chips), **No bid** (pass), **Take it** (take), **set** (run), **bill** (score; lowest wins), **withdrawn** (the 8 removed), **Compliments** (the twist), and the auctioneer's **"Going… going… Sold!"** for the pot going round and the take.
 
 ## Art direction
 - **Mood:** suave, sly, deadpan.
@@ -121,7 +124,7 @@ Our vocabulary on screen: **lot** (card), **coins** and **purse** (chips), **No 
 - **Drawn in code (SVG/CSS), not painted:** this is a graphic style (ROSTER step 5). The lot cards (ivory card, ebony number in a deco face, a thin brass stringing frame), coins (a brass disc with a stepped rim), the plinth (three flat steps), the sunburst inlay, the catalogue strip, the compliments card (sage with a brass edge and a simple fan motif), the gavel icon. Optionally, small flat silhouettes of the absurd lots (gnome, tuba, aunt's portrait, urn, moose head, lamp…) as SVG decorations on the card corners, one per number band; never required to read the card.
 - **Painted (ChatGPT, one sheet):** the cover, and a TV salon background if the flat field reads too plain. STYLE block: "Art deco marquetry panel, 1925 Paris: flat geometric shapes cut from wood veneers (macassar brown, maple ivory, sage shagreen, ebony, brass inlay), each shape one flat tone with a faint wood grain, fine ivory stringing lines between pieces, stepped plinth and half-sunburst inlay, crafted and dry. A taxidermy gilded garden gnome in a tall ebony hat on a stepped plinth, three-quarters view, off-centre right and cropped by the edge; one brass coin on the top step." + RESTRAINT + WACKY-lite (the gnome's dignified, deadpan expression; no cartoon outlines) + MAGENTA for any piece sheet. No text in images.
 - **AI-tells to watch:** shiny varnish on the "wood" (ask for matte veneer), symmetrical dead-centre sunbursts (crop it to a corner), ornament that means nothing (count the sunburst rays: even, clean), a melted hat brim or tusks (zoom in), gold glow on the brass.
-- **Distance from the set:** Picnic (cream, four inks, sunny poster), Pencil (paper and ballpoint), Sure Thing (teal and tangerine cut paper), Lids Up (riso blue night), Mutiny (bone paper wood engraving), Mine (saffron Isotype), Called It (navy mid-century cards), Odd One Out (black/teal/gold masks). Going Gone is the only warm-wood, inlay-built, brown-field cover. Judge it with the others on the front page.
+- **Distance from the set:** Picnic (cream, four inks, sunny poster), Pencil (paper and ballpoint), Sure Thing (teal and tangerine cut paper), Lids Up (riso blue night), Mutiny (bone paper wood engraving), Mine (saffron Isotype), Called It (navy mid-century cards), Odd One Out (black/teal/gold masks). Sold! is the only warm-wood, inlay-built, brown-field cover. Judge it with the others on the front page.
 
 ## Screens (D11 skeleton, for the UI phase)
 
@@ -132,7 +135,7 @@ Our vocabulary on screen: **lot** (card), **coins** and **purse** (chips), **No 
 4. **My zone:** my sets big, my **purse** (a coin stack with the count; "Only you see your coins" on first view), my bill, my compliments card. The **peek** sits on the lot card's bottom edge on my turn: "Take it: +27" / "free" / "−4".
 5. **Button row:** [💬] [**No bid**] [**Take it**] and, while I hold it, a third, smaller-text slot **Compliments** (D11 allows the secondary). The clock ring goes on whatever `auto` says (No bid, or Take it when I'm broke or it's free). Compliments opens an inline seat picker over the table (each seat shows "Adds 31"), with [Back] [Send to Greta] (§5a two steps: a mis-tap here hurts). Not my turn: [💬] [wait slot: "Greta is thinking"] with the chip.
 
-**Moments:** a No bid drops a coin from the passer's seat onto the lot (small clink; level 0); the pot going round the room shows "Going… going…" once per lap; a take flies the lot and coins to the taker with "Gone!" and the bill change on their seat (green for a fit, red for a big buy); **Compliments** is level-2 juice: the lot slides across the table to the target with a brass ribbon, a thump, a red flash on the victim's phone, "With compliments!" on every screen (GIFT_MS 2 s beat).
+**Moments:** a No bid drops a coin from the passer's seat onto the lot (small clink; level 0); the pot going round the room shows "Going… going…" once per lap; a take flies the lot and coins to the taker with "Sold!" and the bill change on their seat (green for a fit, red for a big buy); **Compliments** is level-2 juice: the lot slides across the table to the target with a brass ribbon, a thump, a red flash on the victim's phone, "With compliments!" on every screen (GIFT_MS 2 s beat).
 
 **Phone, end:** "The final bill": rows from last place up; each row's lots fold into sets, then the **purse opens** (the first time anyone sees it) and the coins come off; the total pops; the winner's stamp. Then the catalogue (withdrawn lots struck out), then highlights from `stats` (fattest pot, worst buy, longest set, tightest purse, kindest compliments).
 
@@ -193,7 +196,7 @@ Every choice below is a switch or a constant, easy to change. The switches are `
 
 **Layout.** Phone: status + Rules, the strip, the others (two per row; full width at 3 players), the block (the lot on a stepped plinth, the coin heap and its count, the peek), my zone (sets folded, purse coin "only you", Bill plate, my compliments fan), the button row [💬] [No bid] [Take it] [Compliments]. The lot and heap size to the space left (container query), so 7 players fit 390 × 650 with no scrolling. TV: the salon (macassar wall, sunburst inlay), seats top and bottom in table order, the lot big in the middle, the strip, the log at the side, the clock plate. End (phone and TV): the final bill rows from last place up (sets fold, then the purse opens "−n", then the bill), the withdrawn lots, highlights.
 
-**Moments.** A No bid flies a coin from the passer's seat to the heap (a "Going… going…" sticker on a lap); a take flies the lot and coins to the taker with the "Gone!" stamp and a bill-change sticker; compliments: the sage "With compliments!" stamp, a thump and gong, the lot flies to the receiver, whose phone gets a red edge and a buzz; my turn chimes; confetti at the end.
+**Moments.** A No bid flies a coin from the passer's seat to the heap (a "Going… going…" sticker on a lap); a take flies the lot and coins to the taker with the "Sold!" stamp and a bill-change sticker; compliments: the sage "With compliments!" stamp, a thump and gong, the lot flies to the receiver, whose phone gets a red edge and a buzz; my turn chimes; confetti at the end.
 
 **Art.** Art deco marquetry in SVG/CSS: walnut, ebony, sage, ivory and brass veneers with ivory stringing and a faint grain; no gradients or glow. Placeholder cover `art/going/cover.webp`, drawn in code by `art/going/make_cover.py` (a gilded garden gnome with the lot tag on his hat tip, on a stepped plinth, a half-sunburst inlay, one brass coin).
 
@@ -205,14 +208,14 @@ Every choice below is a switch or a constant, easy to change. The switches are `
 - **Long locale (#3):** button labels shrink inside their buttons (`data-fit` on a block label); the status wraps to two lines; the end folds tighter on short phones (at 6–7 players the highlights give way to the rows).
 - **Picker (#4, #5):** [Back] [Send to Erik]. The clock sits on Back with its label from the start ("No bid · 10s").
 - **Table (#6–#11):** the lot is centred and grows into the block, the pot (count on top of a narrow heap) hangs beside it, and the meta line sits under the plinth. The ring is ebony inside sage. The status says what's at stake ("Lot 26 · 2 coins on it", "Your bid · lot 29"), and the wait slot says who. Compliments keeps its slot once sent (dimmed "Sent"). The picker tags sit in the seat header. A leaver's seat says "Left · house bids".
-- **Moments (#13):** Compliments is the big moment: a banner across the block with the big stamp and "Lukas → [33] → Amara", the lot flying from the banner to the receiver, a level-2 shake on the TV, and the red edge and buzz on the receiver's phone. "Gone!" stays the nudge. The landing card's delay is fixed at its first render (a re-render no longer shows it early).
+- **Moments (#13):** Compliments is the big moment: a banner across the block with the big stamp and "Lukas → [33] → Amara", the lot flying from the banner to the receiver, a level-2 shake on the TV, and the red edge and buzz on the receiver's phone. "Sold!" stays the nudge. The landing card's delay is fixed at its first render (a re-render no longer shows it early).
 - **End (#14):** one story line under the title (compliments to the winner that didn't stop them, a loser's worst buy, a winning bridge, or the margin). The withdrawn lots are drawn as the whole catalogue, owners in seat colours and the withdrawn ones struck through.
 - **Ghost and copy (#15, #16):** the ghost is half-transparent with a dashed brass edge. "the clock decides at zero" replaces "auto-plays at zero". The bill uses −. Deal: "Amara opens the bidding". rules.3 now says how to win and that "= 16" counts lots only. Unused string keys removed.
 - **Privacy (#17):** the log lines carry no coin counts ("Lukas: No bid on lot 15", "Erik takes lot 15 and its coins"), so a counter has to watch the table live.
 - **Cover (#19):** the bust is cut flat at the chest and stands on the top step on a socle, with a blank brass lot tag on a string and the coin beside it.
 
 ## Open (for Nam)
-- Pick the name (Going Gone / Hammer Price; check Going, Going, GONE! on BGG) and approve the deco auction house, the gnome, Compliments, our numbers and the UI choices above.
+- Name settled: **Sold!** (6 Dec 2026). Approve the deco auction house, the gnome, Compliments, our numbers and the UI choices above.
 - A −3 bonus for unused compliments (hold-or-use tension) stays an idea; not built.
 - Registry: `going` joins `games/registry.js` LIST when the lead registers it (it loads with zero console errors); the recording (`goingrec`) hasn't been made.
 - Small type: the strip's numbers (9px) and tucked numbers on seats are small at 390px; readable, but worth a look on a real phone.

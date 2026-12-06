@@ -1,4 +1,4 @@
-// node test/going-sim.js — Going Gone engine: seats, coins and the catalogue, purse privacy (no phone or TV sees another
+// node test/going-sim.js — Sold! (going) engine: seats, coins and the catalogue, purse privacy (no phone or TV sees another
 // purse or the withdrawn lots before the end), No bid / Take it / Compliments, the taker goes again, broke must take, sets
 // scoring and ties, the turn clock, leavers, the host, the catch-up opener, and 1400+ bot games at 3–7 players that all
 // end, with seat fairness, bots vs careless players, and game length
@@ -24,7 +24,7 @@ const coinsTotal = s => names(s).reduce((a, n) => a + s.gg.coins[n], 0) + s.gg.p
 
 // seats: 3–7, coins per table, the catalogue
 { const s = E.newRoom(); s.gameId = 'going'; E.claim(s, 'c0', 'A'); E.claim(s, 'c1', 'B'); assert(G.start(s)); }
-{ const s = E.newRoom(); s.gameId = 'going'; NAMES.forEach((n, i) => E.claim(s, 'c' + i, n)); assert.strictEqual(G.start(s), 'Going Gone is for 3–7 players'); }
+{ const s = E.newRoom(); s.gameId = 'going'; NAMES.forEach((n, i) => E.claim(s, 'c' + i, n)); assert.strictEqual(G.start(s), 'Sold! is for 3–7 players'); }
 for (let n = 3; n <= 7; n++) {
   const s = room(n); assert.strictEqual(s.players.length, n);
   names(s).forEach(x => { assert.strictEqual(s.gg.coins[x], G.COINS(n)); assert.deepStrictEqual(s.gg.lots[x], []); assert(s.gg.gift[x]); });

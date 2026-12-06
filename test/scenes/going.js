@@ -1,4 +1,4 @@
-/* Going Gone harness rigs (scene goingrec is the recording). Seat order: Sofia (the phone, c0), Lukas, Erik, Amara, Mateo,
+/* Sold! harness rigs (scene goingrec is the recording). Seat order: Sofia (the phone, c0), Lukas, Erik, Amara, Mateo,
    Chloé, Jonas. Every state is reached with real engine moves (bots play the sale up to the moment we want); a scene that
    needs a particular lot on the block swaps it in from the deck (or from the withdrawn pile), and gives a player a lot the
    same way, so every number is still in exactly one place. window.__ggGo() plays the scene's next move live (rows call it),

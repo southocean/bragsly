@@ -48,6 +48,18 @@ A false reject annoys a table more than a leak, so the lists never catch an ordi
 - Rules sheet: a small studio scene (`scene.webp`), a 5 × 5 scoring diagram (the answer, the solid frame, the dashed ring, 3/2/1), then short rules.
 - End: a mini board narrower than 60% of its plate is dropped, not squeezed; the mini board comes back if there's room after it was dropped (no empty band); unfolding all rounds keeps the mascot and the top 3 when the list still fits, else hides them; the TV names each round's closest guess.
 
+## Art direction
+*(6 Dec 2026, replaces the chibi Montmartre studio set.)*
+- **Mood:** calm, clever, artistic.
+- **Style reference:** Swiss / International Typographic Style posters and the quiet of a writing app (Mộng Nam): a grid, ink lines and flat colour on paper. Made in code (SVG rendered to the same .webp names) by `art/palette/make_palette.py`, not by an image model.
+- **Palette:** off-white paper (#f3efe6), ink (#1d1d1b), and the game's own colours: the hat colours in `HAT` (ui.js) and colour swatches from the board. The colours are the art; nothing else is coloured.
+- **Light:** none. Flat colour, no shading, no shadows (at most a 1-px ink line).
+- **Empty space:** most of every picture is paper. The TV background is plain paper with a faint pencil grid and a few colour chips near one edge.
+- **Line:** one ink line weight per piece, slightly hand-wobbled (drawn with a small jitter), round caps.
+- **Pawns:** a simple peg figure (round head, tapered body) drawn as an ink outline on paper-white, with a flat-colour hat in its `HAT` colour. No faces except two dots on the mascot.
+- **Mascot:** a painter's palette (kidney shape with a thumb hole) as an ink outline, with flat colour dabs, two dot eyes and a tiny line mouth; think / clue / cheer told by one brush and the tilt.
+- **Cover's single subject:** a field of colour swatches set on a strict grid fading into paper on the right, with one swatch picked out by a hand-drawn ink circle and a single pawn standing beside it.
+
 ## Theme and art
 - Kept (checked, neutral): the palette mascot with a red beret (think / clue / cheer), pawns `tophat`, `wizard`, `bobble`.
 - Removed (Vietnamese or East-Asian coded): the conical-hat pawn, tiger-hood pawn, hair-bun-with-chopsticks pawn, and the old sprout, beret, crown and boater pawns (their sashes carried lotus, blossom, bamboo or cloud motifs); the old cover (conical hat, Vietnamese dress); both old backgrounds (lotus vases, bamboo, rice-field painting).

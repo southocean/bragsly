@@ -72,7 +72,7 @@ window.MORE_SCENES.push(rig => {
     shpickother: () => { start(); leg2(); roll('Amara', 'y', 3, 'x', 4); g().deadline = later(9000); done(); },
     // landed: Sky from the back onto the pack (piggyback, leads); the slug slimes a stack
     shrun: () => { start(); leg2(); run(ME, 'b', 3, 'r', 1); hold(); g().stageAt = now() - 4000; done(); },
-    shslug: () => { start(); leg1(); go(ME, 'g', 2); go('Lukas', 'r', 4); run('Amara', 'x', 4); hold(); g().stageAt = now() - 4000; done(); },
+    shslug: () => { start(); leg1(); go(ME, 'g', 2); go('Lukas', 'r', 4); g().b.slug = 10; run('Amara', 'x', 4); hold(); g().stageAt = now() - 4000; done(); },
     // the leg board
     shleg: () => { start(); leg1(); tick(ME, 'r'); tick('Lukas', 'r'); tick('Amara', 'y'); go('Erik', 'r', 2); go(ME, 'y', 3); go('Lukas', 'b', 1); go('Amara', 'g', 3);
       hold(); g().stageAt = now() - 4000; done(); },

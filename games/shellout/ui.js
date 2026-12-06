@@ -43,9 +43,9 @@
   // where stone k sits (percent of the path box), and which way a snail there faces
   function cell(k, tv) {
     k = Math.min(16, Math.max(1, k));
-    if (tv) return { x: (k - 0.5) / 16 * 100, y: 50, left: false };
-    const row = Math.floor((k - 1) / 4), i = (k - 1) % 4, col = row % 2 ? 3 - i : i;
-    return { x: (col + 0.5) * 25, y: (3 - row + 0.5) * 25, left: row % 2 === 1 };
+    const per = tv ? 8 : 4, rows = 16 / per;                // the phone: four rows of four; the big screen: two rows of eight
+    const row = Math.floor((k - 1) / per), i = (k - 1) % per, col = row % 2 ? per - 1 - i : i;
+    return { x: (col + 0.5) * 100 / per, y: (rows - 1 - row + 0.5) * 100 / rows, left: row % 2 === 1 };
   }
   // the stacks as drawn: stones 1–15 as the engine has them; every snail past 15 on the lettuce, in finishing order
   function stacks(v) {
@@ -217,7 +217,7 @@
     }
     const ranked = (v.players || []).slice().sort((a, b) => (a.place || 99) - (b.place || 99) || b.coins - a.coins);
     const after = 900 + 2800;
-    const purse = '<div class="so-ebox so-epurse" style="' + dl(after - el) + '"><h4>' + t('end.purse') + '</h4><ol class="' + (ranked.length > 4 && !tv ? 'two' : '') + '">' + ranked.map((p, i) => '<li class="' + (p.place === 1 ? 'gold' : '') + (p.name === v.me && !tv ? ' me' : '') + (p.gone ? ' gone' : '') + '" style="' + dl(after + i * 120 - el) + '"><em>' + (p.place || '') + '</em>' + av(p.name, tv ? 'sm' : 'xs') + '<b>' + who(v, p.name, tv) + '</b><span>' + ART().coin() + p.coins + '</span></li>').join('') + '</ol></div>';
+    const purse = '<div class="so-ebox so-epurse" style="' + dl(after - el) + '"><h4>' + t('end.purse') + '</h4><ol class="' + (ranked.length > 4 && !tv ? 'two' : '') + '">' + ranked.map((p, i) => '<li class="' + (p.place === 1 ? 'gold' : '') + (p.name === v.me && !tv ? ' me' : '') + (p.gone ? ' gone' : '') + '" style="' + dl(after + i * 120 - el) + '"><em>' + (p.place || '') + '</em>' + av(p.name, tv ? 'sm' : 'xs') + '<b>' + who(v, p.name, tv) + '</b><span class="so-epc">' + ART().coin() + p.coins + '</span></li>').join('') + '</ol></div>';
     const hl = highlights(v, tv);
     const k = 'soend' + v.game + (tv ? 't' : '');
     return '<div class="so-end' + (tv ? ' tv' : '') + '" data-key="' + k + '">' + head +

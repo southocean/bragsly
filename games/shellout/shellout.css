@@ -18,11 +18,11 @@ body.pk-on .pk-ph.so .pk-act > * { max-width: 536px; margin: 0 auto; }
 .pk-ph.so .pk-btns.cols3 { grid-template-columns: 1fr 1fr 1fr; }
 .pk-ph.so .pk-btns .btn { display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: 16px; min-height: 64px; font-size: 20px; min-width: 0; padding: 0 8px; }
 .pk-ph.so .pk-btns.cols3 .btn { font-size: 17px; }
-.pk-ph.so .pk-btns .btn > span { min-width: 0; white-space: nowrap; overflow: hidden; display: inline-flex; align-items: center; gap: 6px; }
+.pk-ph.so .pk-btns .btn > span[data-fit] { min-width: 0; white-space: nowrap; overflow: hidden; display: inline-flex; align-items: center; gap: 6px; }
 .pk-ph.so .so-bi { width: 1.3em; height: 1.3em; flex: none; }
 .pk-ph.so .so-bi path:first-child, .pk-ph.so .so-bi rect { fill: currentColor; }
 .pk-ph.so .pk-wait-row { min-height: 64px; display: flex; align-items: center; justify-content: center; padding: 8px 14px; box-sizing: border-box; border-radius: 16px; font-weight: 700; font-size: 16px; text-align: center; line-height: 1.25; }
-.pk-ph.so .pk-wait-row > span { white-space: nowrap; overflow: hidden; min-width: 0; }
+.pk-ph.so .pk-wait-row > span[data-fit] { white-space: nowrap; overflow: hidden; min-width: 0; }
 .pk-ph.so .pk-guide-btn { flex: none; margin: 0 0 0 auto; font: inherit; font-size: 13px; font-weight: 800; padding: 3px 10px; border-radius: 99px; border: 2px solid var(--so-v); background: var(--so-c); color: var(--so-v); cursor: pointer; }
 .so-shk { animation: soNo .36s; }
 @keyframes soNo { 15%, 55% { transform: translateX(-7px); } 35%, 75% { transform: translateX(7px); } }
@@ -72,7 +72,7 @@ body.pk-on .pk-ph.so .pk-act > * { max-width: 536px; margin: 0 auto; }
 .so-tk.c-y { color: var(--so-ink); }
 .so-tk.xs { width: 15px; height: 13px; font-size: 9.5px; border-radius: 3px; }
 .so-tk.sm { width: 24px; height: 20px; font-size: 13px; }
-.so-tk.lost { opacity: .45; text-decoration: line-through 2px; }
+.so-tk.lost { opacity: .5; }
 
 /* ---------- the path: 15 stones up and back, the lettuce at the top ---------- */
 .pk-ph.so .so-path { flex: 1 1 auto; min-height: 120px; }
@@ -80,7 +80,6 @@ body.pk-on .pk-ph.so .pk-act > * { max-width: 536px; margin: 0 auto; }
   --cw: 25cqw; --ch: 25cqh; --sw: min(17cqw, 24cqh * 1.6); --step: calc(var(--sw) * .3); }
 .so-probe { position: absolute; width: 1px; height: var(--step); left: 0; top: 0; visibility: hidden; }
 .so-st { position: absolute; width: calc(var(--cw) - 8px); height: calc(var(--ch) * .42); translate: -50% 10%; border-radius: 50%; background: var(--so-c); box-shadow: 3px 3px 0 rgba(20, 12, 34, .55); }
-.so-st:nth-child(4n+1) { background: var(--so-c2); }
 .so-no { position: absolute; left: 7%; top: 50%; translate: 0 -50%; font-size: 11px; font-weight: 900; color: var(--so-v); opacity: .55; }
 .so-st.lettuce { background: transparent; box-shadow: none; height: calc(var(--ch) * .8); translate: -50% -50%; }
 .so-st.lettuce .so-let { width: 100%; height: 100%; }
@@ -88,15 +87,16 @@ body.pk-on .pk-ph.so .pk-act > * { max-width: 536px; margin: 0 auto; }
 .so-sn svg, .so-slug svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .so-sn.rl svg, .so-slug.rl svg { transform: scaleX(-1); }
 .so-slug { height: calc(var(--sw) * .41); translate: -50% -38%; z-index: 2; }
-.so-rk { position: absolute; top: -2px; left: 34%; translate: -50% -50%; width: 17px; height: 17px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 11px; font-weight: 900; background: var(--so-c); color: var(--so-v); box-shadow: 0 0 0 2px var(--so-v); animation: soPop .3s ease-out both; }
+.so-rk { position: absolute; top: 70%; left: 4%; translate: -50% -50%; width: 17px; height: 17px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 11px; font-weight: 900; background: var(--so-c); color: var(--so-v); box-shadow: 0 0 0 2px var(--so-v); animation: soPop .3s ease-out both; }
 .so-rk.r1 { background: var(--so-gold); }
+.so-sn.rl .so-rk { left: 96%; }
 @keyframes soPop { from { transform: scale(.2); opacity: 0; } to { transform: none; opacity: 1; } }
 
 /* the plates over the path: the two dice of a roll, the leg board */
 .so-plate { position: absolute; inset: 8px; z-index: 20; border-radius: 12px; background: var(--so-c); box-shadow: 5px 5px 0 rgba(20, 12, 34, .6); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 10px; box-sizing: border-box; animation: soIn .28s ease-out both; }
 @keyframes soIn { from { transform: translateY(14px) scale(.96); opacity: 0; } to { transform: none; opacity: 1; } }
 .so-plate p { margin: 0; font-weight: 800; font-size: 15px; }
-.so-plate.pick { background: rgba(241, 231, 210, .94); inset: auto 8px 8px; top: 22%; }
+.so-plate.pick { inset: auto 8px; top: 50%; translate: 0 -50%; }
 .so-pks { display: flex; gap: 14px; justify-content: center; width: 100%; }
 .so-pk { flex: 1 1 0; max-width: 150px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 6px; border-radius: 12px; border: 3px solid var(--so-k); background: var(--so-c); font: inherit; color: var(--so-ink); cursor: pointer; animation: soDie .5s cubic-bezier(.3, 1.4, .5, 1) both; }
 .so-pk[disabled] { cursor: default; }
@@ -104,7 +104,7 @@ body.pk-on .pk-ph.so .pk-act > * { max-width: 536px; margin: 0 auto; }
 .so-pkart { width: 58px; height: 36px; display: block; }
 .so-pkart svg { width: 100%; height: 100%; }
 @keyframes soDie { from { transform: translateY(-30px) rotate(-20deg); opacity: 0; } to { transform: none; opacity: 1; } }
-.so-plate.leg { justify-content: flex-start; gap: 6px; }
+.so-plate.leg { justify-content: center; gap: 8px; }
 .so-plate h4 { margin: 0; font-size: 13px; font-weight: 900; text-transform: uppercase; letter-spacing: .1em; color: var(--so-v); }
 .so-pod { display: flex; gap: 10px; justify-content: center; }
 .so-pod > span { display: flex; align-items: center; gap: 4px; padding: 2px 8px 2px 4px; border-radius: 8px; background: var(--so-c2); animation: soPop .35s ease-out both; }
@@ -206,7 +206,7 @@ body.pk-on .pk-ph.so .pk-act > * { max-width: 536px; margin: 0 auto; }
 .so-epurse li em { font-style: normal; font-weight: 900; width: 14px; text-align: right; flex: none; }
 .so-epurse li .av { width: 20px; height: 20px; font-size: 10px; margin: 0; flex: none; }
 .so-epurse li b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1 1 auto; }
-.so-epurse li span { display: inline-flex; align-items: center; gap: 2px; font-weight: 900; flex: none; }
+.so-epurse li .so-epc { display: inline-flex; align-items: center; gap: 2px; font-weight: 900; flex: none; }
 .so-epurse li.gold { background: var(--so-gold); border-radius: 6px; padding: 0 4px; margin: 0 -4px; }
 .so-epurse li.me b { text-decoration: underline 2px var(--so-v); }
 .so-epurse li.gone { opacity: .5; }
@@ -218,6 +218,9 @@ body.pk-on .pk-ph.so .pk-act > * { max-width: 536px; margin: 0 auto; }
   .so-ehead h2 { font-size: 19px; }
   .so-efin svg { width: 36px; height: 23px; }
   .so-ebox { padding: 4px 7px; }
+  .so-ehl li:nth-child(n+2) { display: none; }
+  .so-efin li b { font-size: 11px; }
+  .so-ehead { padding: 0 2px; }
   .pk-ph.so .so-p .av { width: 24px; height: 24px; }
   .so-tk.big { height: 40px; }
   .so-rc { height: 36px; }
@@ -265,15 +268,12 @@ body.pk-on .pk-ph.so .pk-act > * { max-width: 536px; margin: 0 auto; }
 .so-tkrow.tv .so-pbk i:nth-child(3) { transform: translate(1.2vh, -1.2vh); }
 .so-tkrow.tv .so-pbk b { font-size: 3vh; }
 .so-tkrow.tv .so-pile small { font-size: 1.9vh; }
-.so-path.tv { flex: 1 1 auto; min-height: 0; border-radius: 2vh; --cw: 6.25cqw; --ch: 100cqh; --sw: min(9cqw, 34cqh * 1.6); --step: calc(var(--sw) * .3); }
-.so-path.tv .so-st { width: calc(var(--cw) - .6vw); height: 16cqh; translate: -50% 120%; box-shadow: .5vh .5vh 0 rgba(20, 12, 34, .55); }
-.so-path.tv .so-no { font-size: 2vh; left: 50%; translate: -50% -50%; }
-.so-path.tv .so-st.lettuce { width: 8cqw; height: 40cqh; translate: -50% -10%; }
-.so-path.tv .so-sn { translate: -50% calc(30% - var(--h, 0) * var(--step)); }
-.so-path.tv .so-slug { translate: -50% 140%; }
+.so-path.tv { flex: 1 1 auto; min-height: 0; border-radius: 2vh; --cw: 12.5cqw; --ch: 50cqh; --sw: min(8.6cqw, 30cqh * 1.6); --step: calc(var(--sw) * .3); }
+.so-path.tv .so-st { width: calc(var(--cw) - 1.4vw); box-shadow: .5vh .5vh 0 rgba(20, 12, 34, .55); }
+.so-path.tv .so-no { font-size: 2.2vh; }
 .so-path.tv .so-rk { width: 3.6vh; height: 3.6vh; font-size: 2.2vh; box-shadow: 0 0 0 .35vh var(--so-v); }
 .so-plate.tv { inset: 3vh 14vw; border-radius: 2vh; gap: 2vh; box-shadow: 1vh 1vh 0 rgba(20, 12, 34, .6); }
-.so-plate.pick.tv { inset: 6vh 26vw; top: 6vh; }
+.so-plate.pick.tv { inset: auto 24vw; top: 50%; }
 .so-plate.tv p { font-size: 3vh; }
 .so-plate.tv h4 { font-size: 2.6vh; }
 .so-plate.tv .so-pks { gap: 3vw; }

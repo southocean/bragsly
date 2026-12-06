@@ -183,7 +183,7 @@
     const c = caption(v, b.beat, tv); if (!c) return '';
     // a room: the caption goes to the other half; no room (midnight, dawn…): to the half with fewer people in it
     const ri = b.beat.p && b.beat.p.room ? ROOMS().indexOf(b.beat.p.room) : -1, ps = Object.values(b.pos || {});
-    const low = !tv && (ri >= 0 ? ri >= 6 : ps.filter(i => i >= 6).length > ps.filter(i => i < 6).length);
+    const low = !tv && (ri >= 0 ? ri >= 6 : ps.filter(i => i >= 6).length >= ps.filter(i => i < 6).length);   // a tie: up top
     return '<div class="wb-cap ' + (c.cls || '') + (low ? ' top' : '') + '" data-key="cap' + v.round + '-' + b.bi + '">' + (c.i ? icon(c.i, 'wb-ci') : '') + '<p><span>' + c.a + '</span>' + (c.s ? '<small>' + c.s + '</small>' : '') + '</p></div>';
   }
   function capHTML(v, b, tv) {

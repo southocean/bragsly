@@ -15,7 +15,7 @@
    - the theme;
    - **the art direction** (mood, a named style reference, palette, light, empty space, the cover subject).
 3. **Engine and sim:** `games/<id>/engine.js` and `test/<id>-sim.js`, all green.
-4. **UI on the shared game skeleton** (NAM-NGU D11): the standard timer (D12), every string in the game's string table (D13), and the reactions slot in the button row (D14).
+4. **UI on the shared game skeleton** (NAM-NGU D11): the standard timer (D12), every string in the game's string table (D13), and the reactions slot in the button row (D14). **Prefix every CSS class with the game's prefix** (`.sc-…`, never bare `.board`, `.spin`, `.mini`): the shell's style.css styles many short class names, and Spin Cycle's TV board went faded and its status shook because of them (6 Dec 2026).
 5. **Art** per its art direction. Graphic styles are drawn by hand in SVG/CSS. Painted pieces come from ChatGPT sheets, then the AI-tells check.
 6. **Shots and scenes** `test/scenes/<id>.js` and `test/rows/<id>.mjs`, at 390×760 and 390×650, plus the TV.
 7. **Nam Int pass 1, then fix the whole backlog in batches. Pass 2, fix. Pass 3, fix.** Reports go to `admin/qa/<id>-pass<n>.md`. Ship only on a pass-3 SHIP.

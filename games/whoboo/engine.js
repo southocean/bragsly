@@ -35,9 +35,9 @@
     const START_HOUR = 8, MIDNIGHT = 12;
     // tuned with test/whoboo-sim.js (bot games) to keep each side near half: rounds from midnight to dawn, cursed objects the
     // seance needs, scares the hunting ghost needs
-    const DAWN = { seance: { 3: 5, 4: 5, 5: 5, 6: 5, 7: 5, 8: 5 }, hunt: { 3: 8, 4: 8, 5: 6, 6: 6, 7: 9, 8: 9 } };
+    const DAWN = { seance: { 3: 6, 4: 7, 5: 7, 6: 7, 7: 7, 8: 8 }, hunt: { 3: 8, 4: 8, 5: 6, 6: 6, 7: 9, 8: 9 } };
     const dawnOf = (sc, n) => (DAWN[sc || 'seance'] || DAWN.seance)[n] || 6;
-    const NEED = { 3: 2, 4: 3, 5: 3, 6: 3, 7: 3, 8: 3 };
+    const NEED = { 3: 2, 4: 4, 5: 4, 6: 4, 7: 4, 8: 4 };
     const SCARES = { 3: 2, 4: 2, 5: 2, 6: 2, 7: 3, 8: 3 };
     const HAUNT_SEC = 25;           // reading the haunt card (only with a clock)
     const DONE_MS = 900;            // the last ✓ shows before the round plays out (NAM-NGU §5b)
@@ -89,6 +89,8 @@
     }
     function again(s) { if (s.phase === 'play') return 'Game still running'; s.wb = null; return E.again(s); }
 
+    // the night's story (the end screen's timeline): every entry carries its round
+    const tell = (s, e) => { s.wb.story.push(Object.assign({ round: s.wb.round }, e)); };
     const stat = (s, n, k, v) => { const st = s.wb.stats[n] || (s.wb.stats[n] = {}); st[k] = (st[k] || 0) + (v == null ? 1 : v); };
     function toMove(s, now) {
       const g = s.wb;
@@ -137,8 +139,8 @@
         if ((g.hold[nm] || []).indexOf('camera') < 0 || g.pos[p.target] !== g.pos[nm] || p.target === nm) return;
         spend(s, nm, 'camera'); stat(s, nm, 'photos');
         const hit = isGhost(s, p.target) && !g.revealed;
-        if (hit) { reveal(s, now); voided = p.target; stat(s, nm, 'exposed'); log(s, 'exposed', { name: nm, ghost: p.target }); g.story.push({ k: 'exposed', name: nm, ghost: p.target, night: g.night }); }
-        else { if (g.cleared.indexOf(p.target) < 0 && !isGhost(s, p.target)) g.cleared.push(p.target); log(s, 'photo', { name: nm, target: p.target }); }
+        if (hit) { reveal(s, now); voided = p.target; stat(s, nm, 'exposed'); log(s, 'exposed', { name: nm, ghost: p.target }); tell(s, { k: 'exposed', name: nm, ghost: p.target, night: g.night }); }
+        else { if (g.cleared.indexOf(p.target) < 0 && !isGhost(s, p.target)) g.cleared.push(p.target); log(s, 'photo', { name: nm, target: p.target }); tell(s, { k: 'clear', name: nm, target: p.target }); }
         B('photo', { by: nm, target: p.target, ghost: hit, clear: !isGhost(s, p.target) });
         ev(s, { type: 'photo', by: nm, target: p.target, ghost: hit });
       });
@@ -150,7 +152,7 @@
         at(s, room).filter(x => x !== gh).forEach(x => { if (spend(s, x, 'salt')) salted.push(x); else { scare(s, x, gh); scared.push(x); fled.add(x); } });
         stat(s, gh, 'booed', scared.length);
         log(s, 'boo', { name: gh, n: scared.length });
-        g.story.push({ k: 'boo', name: gh, scared: scared.slice(), night: g.night, room: ROOMS[room] });
+        tell(s, { k: 'boo', name: gh, scared: scared.slice(), night: g.night, room: ROOMS[room] });
         B('boo', { by: gh, scared, salted, room: ROOMS[room] });
         ev(s, { type: 'boo', by: gh, scared, salted });
       }
@@ -168,7 +170,7 @@
       Object.keys(entered).map(Number).sort((a, b) => order.indexOf(entered[a][0]) - order.indexOf(entered[b][0])).forEach(i => {
         const r = g.rooms[i], who = entered[i][0], t = r.thing; r.lit = true; r.by = who; opened++; stat(s, who, 'opened');
         const kind = kindOf(t), pre = !haunted(s);
-        if (kind === 'omen') { g.hold[who].push(t); g.lastOmen = t; stat(s, who, 'omens'); if (pre) { g.hour++; if (g.hour >= MIDNIGHT && !midnightBy) midnightBy = t; } }
+        if (kind === 'omen') { g.hold[who].push(t); g.lastOmen = t; stat(s, who, 'omens'); tell(s, { k: 'omen', name: who, thing: t, room: ROOMS[i] }); if (pre) { g.hour++; if (g.hour >= MIDNIGHT && !midnightBy) midnightBy = t; } }
         else if (kind === 'item') g.hold[who].push(t);
         let extra = {};
         if (kind === 'event') {
@@ -193,23 +195,23 @@
       // the circle needs CIRCLE heroes: a hidden ghost stands in it but doesn't count (the candles sputter: a clue)
       // and it sits for a round: only those who were already in the Attic when the round began (a BOO can still break it up)
       const inAttic = at(s, ATTIC).filter(x => !(out(s) && isGhost(s, x)) && start0[x] === ATTIC), circle = inAttic.filter(x => !isGhost(s, x));
-      if (g.scenario === 'seance' && circle.length < CIRCLE && inAttic.length >= CIRCLE && inAttic.some(x => g.hold[x].some(isOmen))) { B('fizzle', { names: inAttic }); ev(s, { type: 'fizzle' }); }
+      if (g.scenario === 'seance' && circle.length < CIRCLE && inAttic.length >= CIRCLE && inAttic.some(x => g.hold[x].some(isOmen))) { B('fizzle', { names: inAttic }); ev(s, { type: 'fizzle' }); tell(s, { k: 'fizzle', names: inAttic.slice() }); }
       if (g.scenario === 'seance' && circle.length >= CIRCLE) inAttic.forEach(x => {
         const om = g.hold[x].filter(isOmen); if (!om.length) return;
         g.hold[x] = g.hold[x].filter(t => !isOmen(t)); g.placed.push(...om); stat(s, x, 'placed', om.length);
         log(s, 'placed', { name: x, n: om.length, total: g.placed.length });
-        B('place', { name: x, things: om, total: g.placed.length, need: NEED[n] });
+        B('place', { name: x, things: om, total: g.placed.length, need: NEED[n] }); tell(s, { k: 'place', name: x, things: om.slice(), total: g.placed.length, need: NEED[n] });
         ev(s, { type: 'placed', name: x, n: om.length });
       });
       // 7. the ghost, once out: two or more heroes in its room shoo it to the Boiler Room; one alone is scared (unless Salt)
       let won = null;
       if (out(s) && voided !== gh) {   // not in the round it came out (BOO or the photo is its moment)
         const room = g.pos[gh], here = at(s, room).filter(x => x !== gh);
-        if (here.length >= 2) { g.pos[gh] = BOILER; here.forEach(x => stat(s, x, 'shoo')); log(s, 'shoo', { names: here }); B('shoo', { by: here, ghost: gh, room: ROOMS[room] }); ev(s, { type: 'shoo', by: here }); g.story.push({ k: 'shoo', by: here, night: g.night }); }
+        if (here.length >= 2) { g.pos[gh] = BOILER; here.forEach(x => stat(s, x, 'shoo')); log(s, 'shoo', { names: here }); B('shoo', { by: here, ghost: gh, room: ROOMS[room] }); ev(s, { type: 'shoo', by: here }); tell(s, { k: 'shoo', by: here, night: g.night }); }
         else if (here.length === 1) {
           const x = here[0];
-          if (spend(s, x, 'salt')) { g.pos[gh] = BOILER; log(s, 'salt', { name: x }); B('salt', { name: x, room: ROOMS[room] }); ev(s, { type: 'salt', name: x }); }
-          else if (!fled.has(x)) { const lost = scare(s, x, gh); log(s, 'scared', { name: x }); B('scare', { name: x, lost, room: ROOMS[room] }); ev(s, { type: 'scare', name: x }); g.story.push({ k: 'scare', name: x, night: g.night }); }
+          if (spend(s, x, 'salt')) { g.pos[gh] = BOILER; log(s, 'salt', { name: x }); tell(s, { k: 'salt', name: x }); B('salt', { name: x, room: ROOMS[room] }); ev(s, { type: 'salt', name: x }); }
+          else if (!fled.has(x)) { const lost = scare(s, x, gh); log(s, 'scared', { name: x }); B('scare', { name: x, lost, room: ROOMS[room] }); ev(s, { type: 'scare', name: x }); tell(s, { k: 'scare', name: x, night: g.night }); }
         }
       }
       // 8. the goals
@@ -223,7 +225,7 @@
         if (g.hour >= MIDNIGHT) { midnight = true; possess(s, midnightBy || g.lastOmen); B('midnight', { thing: g.midnightBy, scenario: g.scenario }); }
       } else if (!won) {
         g.night++;
-        if (g.night >= dawnOf(g.scenario, n)) { won = g.scenario === 'seance' ? { side: 'ghost', why: 'dawn' } : { side: 'heroes', why: 'dawn' }; B('dawn', { side: won.side }); }
+        if (g.night >= dawnOf(g.scenario, n)) { won = g.scenario === 'seance' ? { side: 'ghost', why: 'dawn' } : { side: 'heroes', why: 'dawn' }; B('dawn', { side: won.side }); tell(s, { k: 'dawn', side: won.side }); }
       }
       if (won) { B('won', won); g.pending = won; }
       g.stage = 'show'; g.beat = null; g.stageAt = now;
@@ -239,6 +241,7 @@
       g.ghost = bag[rnd(bag.length)]; g.midnightBy = by || OMENS[0]; g.scenario = SCENARIO[g.midnightBy] || 'seance'; g.night = 0; g.seen = [];
       s.players.forEach(p => { if (p.gone) g.seen.push(p.name); });
       log(s, 'midnight', { thing: g.midnightBy, scenario: g.scenario });
+      tell(s, { k: 'midnight', thing: g.midnightBy, scenario: g.scenario, ghost: g.ghost });
     }
     function afterShow(s, now) {
       const g = s.wb;
@@ -259,6 +262,8 @@
       g.winners = side ? s.players.filter(p => !p.gone && won(p.name)).map(p => p.name) : [];
       s.players.forEach(p => { p.place = side ? (won(p.name) ? 1 : 2) : null; p.score = won(p.name) ? 1 : 0; p.chips = p.score; });
       s.phase = 'over'; s.winner = g.winners[0] || null;
+      // tonight's tally, kept on the room across Play again (a ghost's win is worth 2, each winning hero 1)
+      if (side) { const T = s.wbTally = s.wbTally || { nights: 0, pts: {} }; T.nights++; s.players.forEach(p => { T.pts[p.name] = (T.pts[p.name] || 0) + (won(p.name) && !p.gone ? (isGhost(s, p.name) ? 2 : 1) : 0); }); }
       log(s, side ? 'win.' + side : 'ended', { names: g.winners.slice(), why: g.why || '' });
       ev(s, { type: 'gameover', side: g.side, winners: g.winners.slice(), why: g.why });
     }
@@ -473,6 +478,7 @@
         ms: g.deadline ? Math.max(0, g.deadline - now) : null, msTotal: g.beat ? DONE_MS : total, stageAgo: g.stageAt ? now - g.stageAt : 0,
         side: g.side || null, winners: g.winners || [], why: g.why || null,
         stats: over ? JSON.parse(JSON.stringify(g.stats)) : {}, story: over ? JSON.parse(JSON.stringify(g.story)) : [],
+        tally: over && s.wbTally ? JSON.parse(JSON.stringify(s.wbTally)) : null,
         inGame: !!me, canEnd: !!(me && (me.name === hostOf(s) || !s.players.some(q => q.name === hostOf(s)))),
         log: s.log.slice(-30), events: s.events.slice(), winner: s.winner, awards: s.awards || null, notices: []
       };

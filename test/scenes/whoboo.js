@@ -46,10 +46,11 @@ window.MORE_SCENES.push(rig => {
     });
     tk();   // the beat, then the round plays out
   }
-  // wind the show's clock to the middle of the beat k (the n-th of its kind)
+  // wind the show's clock so the beat k (the n-th of its kind) is on screen when the shot is taken (about 2 s after the scene runs)
+  const LEAD = 1950;
   function at(k, n, into) {
     const B = g().show.beats; let acc = 0, seen = 0;
-    for (const b of B) { if (b.k === k && seen++ === (n || 0)) { g().stageAt = now() - acc - (into != null ? into : Math.min(500, b.ms / 2)); hold(); done(); return; } acc += b.ms; }
+    for (const b of B) { if (b.k === k && seen++ === (n || 0)) { g().stageAt = now() - acc - (into != null ? into : Math.min(500, b.ms / 2)) + LEAD; hold(); done(); return; } acc += b.ms; }
     console.warn('wb scene: no beat', k);
   }
   // midnight: Sofia walks into the Wine Cellar with the hour at 11 (o.thing: what is down there), the ghost set by hand
@@ -111,9 +112,9 @@ window.MORE_SCENES.push(rig => {
     wbscare: () => { night(N6, { pos: { Erik: 8, Sofia: 8, Mateo: 7 } }); round({ Erik: 'boo', Mateo: 4 }); tk(); round({ Erik: 5 }); at('scare', 0); },
     wbshoo: () => { night(N6, { pos: { Erik: 8, Sofia: 8, Mateo: 7, Lukas: 7 } }); round({ Erik: 'boo', Mateo: 'stay' }); tk(); round({ Erik: 7 }); at('shoo', 0); },
     // the Camera: Sofia has it, Erik and Amara are in her room; the photo catches Erik
-    wbcamera: () => { night(N6, { pos: { Erik: 8, Sofia: 8, Amara: 8 }, hold: { Sofia: ['camera'] } }); },
-    wbphoto: () => { night(N6, { pos: { Erik: 8, Sofia: 8, Amara: 8 }, hold: { Sofia: ['camera'] } }); round({ Sofia: { photo: 'Erik' } }); at('photo', 0, 900); },
-    wbphotoclear: () => { night(N6, { pos: { Erik: 8, Sofia: 8, Amara: 8 }, hold: { Sofia: ['camera'] } }); round({ Sofia: { photo: 'Amara' } }); at('photo', 0, 900); },
+    wbcamera: () => { night(N6, { pos: { Erik: 8, Sofia: 8, Amara: 8 }, hold: { Sofia: ['camera'], Amara: ['portrait'] } }); },
+    wbphoto: () => { night(N6, { pos: { Erik: 8, Sofia: 8, Amara: 8 }, hold: { Sofia: ['camera'], Amara: ['portrait'] } }); round({ Sofia: { photo: 'Erik' } }); at('photo', 0, 900); },
+    wbphotoclear: () => { night(N6, { pos: { Erik: 8, Sofia: 8, Amara: 8 }, hold: { Sofia: ['camera'], Amara: ['portrait'] } }); round({ Sofia: { photo: 'Amara' } }); at('photo', 0, 900); },
     // a player who left: the bots play the seat
     wbleft: () => { mid(N6); Gm.kick(S, 'Chloé'); hold(21000); done(); },
     // the ends

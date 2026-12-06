@@ -36,11 +36,15 @@
       ? [[50, 10], [64, 14], [72, 28], [86, 14], [94, 20], [80, 40], [78, 60], [84, 82], [74, 78], [64, 84], [54, 78], [44, 85], [34, 78], [24, 84], [18, 80], [22, 60], [20, 40], [6, 20], [14, 14], [28, 28], [36, 14]]
       : [[50, 10], [66, 16], [74, 34], [76, 56], [82, 82], [72, 78], [62, 84], [52, 78], [42, 85], [32, 78], [22, 84], [20, 80], [24, 56], [26, 34], [34, 16]];
     const fill = o.fill || SHEET;
+    // a shorter sheet (o.hem: its lowest point) shows the socks: it's one of your friends under there
+    const B = o.hem ? body.map(([x, y]) => [x, 10 + (y - 10) * (o.hem - 10) / 75]) : body;
     let h = '';
+    if (o.socks) h += '<path d="M37 72 h8 v14 h-8 z M56 72 h8 v14 h-8 z" fill="' + SHEET + '" stroke="' + INK + '" stroke-width="2.4"/>' +
+      '<path d="M37 76 h8 M37 80 h8 M37 84 h8 M56 76 h8 M56 80 h8 M56 84 h8" stroke="#B0413A" stroke-width="2.2"/>';
     if (o.shoes !== false) h += '<path d="M33 84 h11 c3 0 6 3 6 6 v2 h-20 c0-4 1-8 3-8z" fill="#5B3A24" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"/>' +
       '<path d="M56 84 h11 c2 0 3 4 3 8 h-20 v-2 c0-3 3-6 6-6z" fill="#5B3A24" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"/>' +
       '<path d="M36 80 v5 M42 80 v5 M58 80 v5 M64 80 v5" stroke="' + INK + '" stroke-width="2.4"/>';
-    h += '<path d="' + wob(body, o.seed || 3, 2.2, true) + '" fill="' + fill + '" stroke="' + INK + '" stroke-width="4" stroke-linejoin="round"/>';
+    h += '<path d="' + wob(B, o.seed || 3, 2.2, true) + '" fill="' + fill + '" stroke="' + INK + '" stroke-width="4" stroke-linejoin="round"/>';
     h += line(wob([[40, 46], [44, 64], [42, 76]], 9, 1.5), 2.2).replace('currentColor', INK) + line(wob([[60, 48], [57, 66], [60, 77]], 11, 1.5), 2.2).replace('currentColor', INK);
     h += '<ellipse cx="41" cy="32" rx="4.4" ry="6" fill="' + INK + '"/><ellipse cx="57" cy="31" rx="4.4" ry="6" fill="' + INK + '"/>';
     if (o.mouth) h += '<ellipse cx="49" cy="46" rx="6" ry="8" fill="' + INK + '"/>';
@@ -130,8 +134,10 @@
     const W = 1600, H = 900, r = rng(17);
     const brush = '<filter id="wbc-brush" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter>';
     // the wash: two flat tones laid in loose bands (the brush shows at their edges)
-    let wash = '<rect width="' + W + '" height="' + H + '" fill="' + NIGHT + '"/>';
-    for (let i = 0; i < 4; i++) { const y = 60 + i * 190 + r() * 40; wash += '<path d="' + wob([[-40, y], [400, y - 20 + r() * 40], [800, y + r() * 30], [1200, y - 10 + r() * 30], [1660, y + r() * 20], [1660, y + 60], [1200, y + 70], [800, y + 50 + r() * 20], [400, y + 64], [-40, y + 50]], 30 + i, 14, true) + '" fill="' + WASH + '" opacity=".22"/>'; }
+    // the cover's night leans plum, off the navy of the other night covers on the front page
+    const PLUM = '#382F40', PLUM2 = '#54485E';
+    let wash = '<rect width="' + W + '" height="' + H + '" fill="' + PLUM + '"/>';
+    for (let i = 0; i < 4; i++) { const y = 60 + i * 190 + r() * 40; wash += '<path d="' + wob([[-40, y], [400, y - 20 + r() * 40], [800, y + r() * 30], [1200, y - 10 + r() * 30], [1660, y + r() * 20], [1660, y + 60], [1200, y + 70], [800, y + 50 + r() * 20], [400, y + 64], [-40, y + 50]], 30 + i, 14, true) + '" fill="' + PLUM2 + '" opacity=".3"/>'; }
     // the floor: a darker band, boards in loose ink
     const fy = 770;
     let floor = '<path d="' + wob([[-40, fy], [600, fy + 6], [1660, fy - 4], [1660, H + 40], [-40, H + 40]], 40, 6, true) + '" fill="' + INK + '" opacity=".55"/>';
@@ -142,19 +148,19 @@
       '<path d="' + P([[dx, fy], [dx + dw, fy], [dx + dw + 230, H + 10], [dx - 250, H + 10]]) + 'Z" fill="#C99A3C"/>' +
       '<path d="' + P([[dx - 16, fy + 4], [dx - 16, dt - 16], [dx + dw + 16, dt - 16], [dx + dw + 16, fy + 4]]) + '" fill="none" stroke="' + INK + '" stroke-width="15" stroke-linejoin="round" stroke-linecap="round"/>' +
       // the open door leaf, in the wash, swung out into the room
-      '<path d="' + P([[dx + dw + 18, dt - 12], [dx + dw + 128, dt + 34], [dx + dw + 128, fy - 26], [dx + dw + 18, fy + 4]]) + 'Z" fill="' + WASH + '" stroke="' + INK + '" stroke-width="10" stroke-linejoin="round"/>' +
+      '<path d="' + P([[dx + dw + 18, dt - 12], [dx + dw + 128, dt + 34], [dx + dw + 128, fy - 26], [dx + dw + 18, fy + 4]]) + 'Z" fill="' + PLUM2 + '" stroke="' + INK + '" stroke-width="10" stroke-linejoin="round"/>' +
       '<circle cx="' + (dx + dw + 100) + '" cy="' + (fy - 300) + '" r="9" fill="' + INK + '"/>';
     // the ghost in the doorway: arms up, the shoes on the threshold; its shadow on the lit floor
     const gs = 4.4, gx = dx + dw / 2 - 50 * gs, gy = fy - 92 * gs;
     const g = '<ellipse cx="' + (dx + dw / 2) + '" cy="' + (fy + 40) + '" rx="190" ry="26" fill="' + INK + '" opacity=".35"/>' +
-      '<g transform="translate(' + f1(gx) + ' ' + f1(gy) + ') scale(' + gs + ')" stroke-width="1">' + ghost({ up: true, mouth: true, seed: 7 }).replace(/stroke-width="4"/g, 'stroke-width="2.4"').replace(/stroke-width="3"/g, 'stroke-width="1.8"').replace(/stroke-width="2\.2"/g, 'stroke-width="1.4"') + '</g>';
+      '<g transform="translate(' + f1(gx) + ' ' + f1(gy) + ') scale(' + gs + ')" stroke-width="1">' + ghost({ up: true, mouth: true, seed: 7, socks: true, hem: 74 }).replace(/stroke-width="4"/g, 'stroke-width="2.4"').replace(/stroke-width="3"/g, 'stroke-width="1.8"').replace(/stroke-width="2\.2"/g, 'stroke-width="1.4"') + '</g>';
     // the banister climbing out of the dark on the left, a picture frame askew, a skirting line
     const bx0 = 40, by0 = fy + 30;
     let ban = '<path d="' + wob([[bx0 - 120, by0 + 60], [bx0 + 160, by0 - 150], [bx0 + 420, by0 - 320], [bx0 + 600, by0 - 420]], 51, 10, false) + '"' + S(13, INK) + '/>' +
       '<path d="' + wob([[bx0 - 120, by0 + 150], [bx0 + 160, by0 - 60], [bx0 + 420, by0 - 230], [bx0 + 600, by0 - 330]], 53, 10, false) + '"' + S(9, INK) + '/>';
     for (let i = 0; i < 9; i++) { const t = i / 8, x = bx0 - 60 + t * 640, y = by0 + 26 - t * 440; ban += '<path d="' + wob([[x, y], [x + 2, y + 50], [x, y + 90]], 60 + i, 5, false) + '"' + S(7, INK) + '/>'; }
     ban += '<circle cx="' + (bx0 + 606) + '" cy="' + (by0 - 430) + '" r="16" fill="' + INK + '"/>';
-    const frame = '<g transform="rotate(-7 270 230) translate(-290 -20)"><path d="' + wob([[470, 160], [650, 164], [648, 360], [472, 356]], 61, 6, true) + '" fill="' + WASH + '" stroke="' + INK + '" stroke-width="11" stroke-linejoin="round"/>' +
+    const frame = '<g transform="rotate(-7 270 230) translate(-290 -20)"><path d="' + wob([[470, 160], [650, 164], [648, 360], [472, 356]], 61, 6, true) + '" fill="' + PLUM2 + '" stroke="' + INK + '" stroke-width="11" stroke-linejoin="round"/>' +
       '<path d="' + wob([[560, 215], [596, 236], [598, 290], [560, 312], [524, 290], [526, 236]], 63, 4, true) + '" fill="none" stroke="' + INK + '" stroke-width="6"/>' +
       '<circle cx="548" cy="256" r="5" fill="' + INK + '"/><circle cx="574" cy="256" r="5" fill="' + INK + '"/></g>';
     const skirt = '<path d="' + wob([[-40, fy - 26], [500, fy - 22], [dx - 30, fy - 28]], 70, 4, false) + '"' + S(5, INK) + ' opacity=".7"/>' +
@@ -165,12 +171,17 @@
 
   /* ---------- the end vignette ---------- */
   function endArt(side) {
-    if (side === 'heroes') return '<svg class="wb-endart" viewBox="0 0 120 100" aria-hidden="true"><circle cx="60" cy="74" r="30" fill="' + CANDLE + '"/>' +
-      '<path d="M8 74 h104" stroke="' + INK + '" stroke-width="4" stroke-linecap="round"/><path d="M30 74 V 44 L 60 22 L 90 44 V 74" fill="' + CREAM + '" stroke="' + INK + '" stroke-width="4.5" stroke-linejoin="round"/>' +
-      '<path d="M52 74 v-16 h16 v16" fill="' + NIGHT + '" stroke="' + INK + '" stroke-width="3.4"/>' + [20, 100, 60].map((x, i) => '<path d="M' + x + ' ' + (i === 2 ? 10 : 30) + ' v-6" stroke="' + INK + '" stroke-width="3" stroke-linecap="round" class="wb-ray" style="animation-delay:' + (i * 160) + 'ms"/>').join('') + '</svg>';
+    // heroes: the sun comes up behind the roof (all of it inside the frame); ghost: the house at night, the ghost waving from the Turret window
+    if (side === 'heroes') return '<svg class="wb-endart" viewBox="0 0 120 100" aria-hidden="true"><rect width="120" height="100" rx="10" fill="' + CREAM + '"/>' +
+      [[60, 8], [26, 22], [94, 22]].map(([x, y], i) => '<path d="M' + x + ' ' + y + ' v-5" stroke="' + INK + '" stroke-width="3" stroke-linecap="round" class="wb-ray" style="animation-delay:' + (i * 160) + 'ms"/>').join('') +
+      '<circle cx="60" cy="48" r="26" fill="' + CANDLE + '" stroke="' + INK + '" stroke-width="3"/>' +
+      '<path d="M34 88 V 58 L 60 38 L 86 58 V 88 Z" fill="' + CREAM + '" stroke="' + INK + '" stroke-width="4.5" stroke-linejoin="round"/>' +
+      '<path d="M53 88 v-15 h14 v15" fill="' + NIGHT + '" stroke="' + INK + '" stroke-width="3.4" stroke-linejoin="round"/><path d="M10 88 h100" stroke="' + INK + '" stroke-width="4" stroke-linecap="round"/></svg>';
     return '<svg class="wb-endart" viewBox="0 0 120 100" aria-hidden="true"><rect width="120" height="100" rx="10" fill="' + NIGHT + '"/>' +
-      '<path d="M26 96 V 50 L 60 24 L 94 50 V 96" fill="' + WASH + '" stroke="' + INK + '" stroke-width="4" stroke-linejoin="round"/><rect x="50" y="56" width="20" height="24" fill="' + CANDLE + '" stroke="' + INK + '" stroke-width="3"/>' +
-      '<g class="wb-wave" transform="translate(64 2) scale(.4)">' + ghost({ up: true, fill: MINT, shoes: false, seed: 5 }) + '</g></svg>';
+      '<path d="M24 92 V 56 L 52 34 L 80 56 V 92 Z" fill="' + WASH + '" stroke="' + INK + '" stroke-width="4" stroke-linejoin="round"/>' +
+      '<path d="M80 92 V 40 H 104 V 92 Z M76 42 L 92 22 L 108 42 Z" fill="' + WASH + '" stroke="' + INK + '" stroke-width="4" stroke-linejoin="round"/>' +
+      '<rect x="44" y="62" width="16" height="18" fill="' + CANDLE + '" stroke="' + INK + '" stroke-width="3"/><rect x="84" y="46" width="16" height="22" fill="' + CANDLE + '" stroke="' + INK + '" stroke-width="3"/>' +
+      '<g class="wb-wave" transform="translate(83 44) scale(.18)">' + ghost({ up: true, fill: MINT, shoes: false, seed: 5 }) + '</g><path d="M10 92 h100" stroke="' + INK + '" stroke-width="4" stroke-linecap="round"/></svg>';
   }
 
   const api = { INK, NIGHT, WASH, CREAM, CANDLE, MINT, SHEET, sprite, icon, cover, endArt, SYM, wob };

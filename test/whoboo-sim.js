@@ -156,14 +156,14 @@ ok('the ghost out: a lone hero is scared (to the Hall), two heroes shoo it to th
 ok('the Camera: once, after midnight, someone in your room; it exposes the ghost (no BOO) or clears a hero in public');
 
 // the seance: two heroes who sat a round in the Attic put the cursed objects down; a hidden ghost doesn't count (the candles sputter)
-{ const s = room(4); haunt(s, 'D', 'seance'); place(s, { A: 'boxroom', B: 'attic', C: 'tower', D: 'attic' }); s.wb.hold.A = ['portrait', 'teeth']; s.wb.hold.D = ['musicbox'];
+{ const s = room(4); haunt(s, 'D', 'seance'); place(s, { A: 'boxroom', B: 'attic', C: 'tower', D: 'attic' }); s.wb.hold.A = ['portrait', 'teeth']; s.wb.hold.B = ['dummy']; s.wb.hold.D = ['musicbox'];
   go(s, 'A', 'attic'); stay(s, 'B'); stay(s, 'C'); stay(s, 'D'); run(s); assert.strictEqual(s.wb.placed.length, 0, 'A only just arrived'); run(s);
-  stay(s, 'A'); stay(s, 'B'); stay(s, 'C'); stay(s, 'D'); run(s); assert.deepStrictEqual(s.wb.placed.sort(), ['musicbox', 'portrait', 'teeth'], 'the circle pulls in every cursed object in the Attic, even a hidden ghost’s'); assert.deepStrictEqual(s.wb.hold.D, []);
+  stay(s, 'A'); stay(s, 'B'); stay(s, 'C'); stay(s, 'D'); run(s); assert.deepStrictEqual(s.wb.placed.sort(), ['dummy', 'musicbox', 'portrait', 'teeth'], 'the circle pulls in every cursed object in the Attic, even a hidden ghost’s'); assert.deepStrictEqual(s.wb.hold.D, []);
   run(s); assert.strictEqual(s.phase, 'over'); }
 { const s = room(4); haunt(s, 'D', 'seance'); place(s, { A: 'attic', B: 'hall', C: 'tower', D: 'attic' }); s.wb.hold.A = ['portrait'];
   stay(s, 'A'); stay(s, 'B'); stay(s, 'C'); stay(s, 'D'); run(s); assert.strictEqual(s.wb.placed.length, 0); assert(s.wb.show.beats.some(b => b.k === 'fizzle')); }
-{ const s = room(4); haunt(s, 'D', 'seance'); place(s, { A: 'attic', B: 'attic', C: 'hall', D: 'kitchen' }); s.wb.hold.A = ['portrait', 'teeth']; s.wb.hold.B = ['dummy'];
-  stay(s, 'A'); stay(s, 'B'); stay(s, 'C'); stay(s, 'D'); run(s); assert.strictEqual(s.wb.placed.length, 3); run(s); assert.strictEqual(s.phase, 'over'); assert.strictEqual(s.wb.side, 'heroes'); assert.strictEqual(s.wb.why, 'seance');
+{ const s = room(4); haunt(s, 'D', 'seance'); place(s, { A: 'attic', B: 'attic', C: 'hall', D: 'kitchen' }); s.wb.hold.A = ['portrait', 'teeth']; s.wb.hold.B = ['dummy', 'musicbox'];
+  stay(s, 'A'); stay(s, 'B'); stay(s, 'C'); stay(s, 'D'); run(s); assert.strictEqual(s.wb.placed.length, 4); run(s); assert.strictEqual(s.phase, 'over'); assert.strictEqual(s.wb.side, 'heroes'); assert.strictEqual(s.wb.why, 'seance');
   assert.deepStrictEqual(s.wb.winners.sort(), ['A', 'B', 'C']); }
 ok('the seance: cursed objects go down when two heroes sat a round in the Attic; a hidden ghost doesn\'t count (sputter); the need wins it');
 

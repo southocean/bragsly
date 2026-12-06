@@ -26,7 +26,14 @@
   const meOf = v => v.players.find(p => p.name === v.me);
   const who = (v, n, tv) => (n === v.me && !tv ? t('you') : esc(n));
   const andList = l => (l.length < 2 ? l.join('') : t('and', { a: l.slice(0, -1).join(', '), b: l[l.length - 1] }));
-  const av = (n, s) => K().av(n, s);
+  // avatars: the shell's one-letter face, or two letters when two players share an initial (Mateo, Maximilian: Ma, Mx)
+  let twoOf = {};
+  function setFaces(v) {
+    const by = {}; twoOf = {};
+    v.players.forEach(p => { const k = Array.from(p.name)[0].toUpperCase(); (by[k] = by[k] || []).push(p.name); });
+    Object.keys(by).forEach(k => { if (by[k].length < 2) return; by[k].forEach(n => { const ch = Array.from(n); const pick = ch.slice(1).find((c, i) => !by[k].some(m => m !== n && Array.from(m)[i + 1] === c)) || ch[1] || ''; twoOf[n] = ch[0].toUpperCase() + pick.toLowerCase(); }); });
+  }
+  const av = (n, s) => { const h = K().av(n, s); return twoOf[n] ? h.replace(/>[^<]*<\/span>$/, ' data-two="1">' + esc(twoOf[n]) + '</span>') : h; };
   const icon = (k, cls) => ART().icon(k, cls);
   const room = id => t('room.' + id);
   const ROOMS = () => (T() && T().ROOMS) || ['attic', 'boxroom', 'tower', 'nursery', 'landing', 'bathroom', 'library', 'hall', 'kitchen', 'wine', 'boiler', 'laundry'];
@@ -66,7 +73,7 @@
     // the scares goal shows once the ghost is out: before, only the ghost's strip would carry it (a tell)
     if (!H) {
       const left = Math.max(0, 12 - b.hour);
-      l = icon('clock', 'wb-ck') + '<span class="wb-sx"><b>' + (b.hour >= 12 ? t('clock.midnight') : t('clock.hour', { h: b.hour })) + '</b><small>' + (left ? t('clock.toMidnight', { n: left }) : '') + '</small></span>';
+      l = '<span class="wb-ckw" data-key="ck">' + icon('clock', 'wb-ck') + '<i class="wb-hand" style="transform:rotate(' + (Math.min(b.hour, 12) % 12) * 30 + 'deg)"></i></span>' + '<span class="wb-sx"><b>' + (b.hour >= 12 ? t('clock.midnight') : t('clock.hour', { h: b.hour })) + '</b><small>' + (left ? t('clock.toMidnight', { n: left }) : '') + '</small></span>';
     } else {
       const left = Math.max(0, v.dawn - b.night);
       l = icon(sc === 'hunt' ? 'ghostout' : 'candle', 'wb-ck') + '<span class="wb-sx"><b>' + t('haunt.' + sc) + '</b><small>' + t('clock.toDawn', { n: left }) + '</small></span>';
@@ -87,12 +94,13 @@
         if (p && p.act === 'move') return { a: t('st.to', { room: room(ROOMS()[p.to]) }), cls: 'me' };
         if (p && p.act === 'photo') return { a: t('pick.photo', { name: p.target }), cls: 'me' };
         if (v.revealed && v.ghost === v.me) return { a: t('st.outMe'), cls: 'me' };
+        if (v.revealed) return { a: t('st.outHero', { name: v.ghost }), cls: 'out' };
         return { a: haunted(v) && !v.revealed ? t('st.hidden') : t('st.exploreMe', { room: room(ROOMS()[mine]) }) };
       }
       if (v.revealed) return { a: t('st.out', { name: v.ghost }) };
       return { a: haunted(v) ? t('st.hidden') : t('st.explore') };
     }
-    if (st === 'haunt') return { a: t('st.haunt') };
+    if (st === 'haunt') return { a: tv ? t('tv.st.haunt') : t('st.haunt') };
     if (st === 'show') return { a: t('st.show') };
     return { a: '' };
   }
@@ -129,11 +137,11 @@
     const rooms = R.map((id, i) => {
       const lit = b.lit[i], fl = (b.floor[i] || []);
       const cls = (lit ? ' lit' : ' dark') + (reach.indexOf(i) >= 0 ? ' can' : '') + (pickable && i === mine ? ' here' : '') +
-        (wb.pick && wb.pick.act === 'move' && wb.pick.to === i && pickable ? ' picked' : '') + (v.myPick && v.myPick.act === 'move' && v.myPick.to === i && v.stage === 'move' ? ' picked' : '') +
-        (hotRoom === id ? ' hot' : '') + (i === 0 && v.scenario === 'seance' && haunted(v) ? ' circle' : '');
+        (wb.pick && wb.pick.act === 'move' && wb.pick.to === i && pickable ? ' picked' : '') + (!tv && v.myPick && v.stage === 'move' && (v.myPick.act === 'move' ? v.myPick.to : mine) === i ? ' picked' : '') +
+        (hotRoom === id ? ' hot' : '') + '';
       return '<div class="wb-room r' + i + cls + '" data-key="r' + i + '"' + (pickable && (reach.indexOf(i) >= 0 || i === mine) ? ' data-act="wb-room" data-i="' + i + '" role="button"' : '') + '>' +
-        icon(id, 'wb-furn') + '<span class="wb-rn">' + room(id) + '</span>' +
-        (fl.length ? '<span class="wb-fl">' + fl.map(k => icon(k)).join('') + '</span>' : '') +
+        (i === 0 && v.scenario === 'seance' && haunted(v) ? '<i class="wb-ring" aria-hidden="true"></i>' : '') + icon(id, 'wb-furn') + '<span class="wb-rn">' + room(id) + '</span>' +
+        (fl.length ? '<span class="wb-fl">' + fl.map(k => '<i>' + icon(k) + '</i>').join('') + '</span>' : '') +
         (i === 0 && v.scenario === 'seance' && haunted(v) && b.placed.length ? '<span class="wb-placed">' + b.placed.map(k => icon(k)).join('') + '</span>' : '') + '</div>';
     }).join('');
     return '<div class="wb-house' + (tv ? ' tv' : '') + (haunted(v) ? ' haunted' : '') + '"><div class="wb-roof" aria-hidden="true"></div><div class="wb-grid">' + rooms + tokens(v, b, tv) + '</div>' + capHTML(v, b, tv) + platesHTML(v, tv) + '</div>';
@@ -145,12 +153,12 @@
     const p = beat.p || {}, nm = n => n;   // names, not "You": the captions are about the house, and say "{name} opens"
     switch (beat.k) {
       case 'photo': return { i: 'camera', a: t('cap.photo', { name: p.by, target: p.target }), s: p.ghost ? t('cap.photoGhost', { target: p.target }) : t('cap.photoClear', { target: p.target }), cls: p.ghost ? 'boo' : '' };
-      case 'boo': return { i: 'boo', a: t('cap.boo', { name: p.by }), s: (p.scared || []).length ? t('cap.booScared', { n: p.scared.length }) : t('cap.booNone'), cls: 'boo' };
+      case 'boo': return { i: 'boo', a: t('cap.boo', { name: p.by }), s: (p.scared || []).length ? t('cap.booScared', { n: p.scared.length, names: andList(p.scared.map(esc)) }) : t('cap.booNone'), cls: 'boo' };
       case 'move': return { i: 'candle', a: t('cap.move') };
-      case 'found': return { i: p.thing, a: t('cap.found', { name: nm(p.name), room: room(p.room) }), s: '<b>' + t('thing.' + p.thing) + '</b> · ' + t('say.' + p.thing) + (p.clock ? ' · ' + t('omen.clock') : ''), cls: p.kind };
+      case 'found': return { i: p.thing, a: t('cap.found', { name: nm(p.name), room: room(p.room) }), s: t('cap.foundSub', { thing: '<b>' + t('thing.' + p.thing) + '</b>', say: t('say.' + p.thing) }) + (p.clock ? ' ' + t('omen.clock') : ''), cls: p.kind };
       case 'event': {
         const late = p.thing === 'flicker' && haunted(v);
-        return { i: p.thing, a: t('cap.found', { name: nm(p.name), room: room(p.room) }), s: '<b>' + t('thing.' + p.thing) + '</b> · ' + t('say.' + (late ? 'flickerLate' : p.thing), { name: p.name, room: p.to ? room(p.to) : '', other: p.with || '' }), cls: 'event' };
+        return { i: p.thing, a: t('cap.found', { name: nm(p.name), room: room(p.room) }), s: t('cap.foundSub', { thing: '<b>' + t('thing.' + p.thing) + '</b>', say: t('say.' + (late ? 'flickerLate' : p.thing), { name: p.name, room: p.to ? room(p.to) : '', other: p.with || '' }) }), cls: 'event' };
       }
       case 'pickup': return { i: p.things[0], a: t('cap.pickup', { name: nm(p.name), things: things(p.things) }) };
       case 'place': return { i: 'candle', a: t('cap.place', { name: nm(p.name), things: things(p.things), total: p.total, need: p.need, n: p.things.length }), cls: 'place' };
@@ -165,19 +173,22 @@
     }
     return null;
   }
+  // the middle of a room, as left/top inside the house (near enough for a burst)
+  function roomXY(id) { const i = Math.max(0, ROOMS().indexOf(id)), r = Math.floor(i / 3), c = i % 3; return 'left:' + Math.min(72, Math.max(28, (c + 0.5) / 3 * 100)).toFixed(1) + '%;top:' + (6 + (r + 0.5) / 4 * 92).toFixed(1) + '%'; }
   function capHTML(v, b, tv) {
     if (!b.beat) return '';
     const c = caption(v, b.beat, tv); if (!c) return '';
     const low = b.beat.p && b.beat.p.room && ROOMS().indexOf(b.beat.p.room) >= 6;   // the room is in the bottom half: the caption goes up top
     return '<div class="wb-cap ' + (c.cls || '') + (low ? ' top' : '') + '" data-key="cap' + v.round + '-' + b.bi + '">' + (c.i ? icon(c.i, 'wb-ci') : '') + '<p><span>' + c.a + '</span>' + (c.s ? '<small>' + c.s + '</small>' : '') + '</p></div>' +
-      (b.beat.k === 'boo' ? '<b class="wb-boo" data-key="boo' + v.round + '">' + t('btn.boo') + '</b>' : '') + (b.beat.k === 'photo' ? '<i class="wb-flash" data-key="fl' + v.round + '-' + b.bi + '"></i>' : '');
+      (b.beat.k === 'boo' ? '<b class="wb-boo" data-key="boo' + v.round + '" style="' + roomXY(b.beat.p.room) + '">' + t('btn.boo') + '</b>' : '') +
+      (b.beat.k === 'midnight' ? '<b class="wb-stamp" data-key="mn' + v.round + '">' + t('stamp.midnight') + '</b>' : '') + (b.beat.k === 'photo' ? '<i class="wb-flash" data-key="fl' + v.round + '-' + b.bi + '"></i>' : '');
   }
   // the haunt card plate: public (the haunt, the heroes' goal); my own card is the held one
   function platesHTML(v, tv) {
     if (v.stage !== 'haunt') return '';
     const sc = v.scenario;
     return '<div class="wb-plate">' + icon(v.midnightBy || 'clock', 'wb-pli') + '<h3>' + t('haunt.' + sc) + '</h3><p class="wb-pll">' + t('card.heroLine') + '</p>' +
-      '<p class="wb-plg"><small>' + t('end.role.hero') + '</small>' + t(v.heroGoal, { n: v.need }) + '</p><p class="wb-pld">' + t('card.dawn', { n: v.dawn }) + '</p></div>';
+      '<p class="wb-plg"><small>' + t('end.role.hero') + '</small>' + t(v.heroGoal, { n: v.need }) + '</p></div>';
   }
 
   /* ---------- the pockets: everyone's things (public), me first; my card after midnight ---------- */
@@ -201,8 +212,9 @@
   function cardFace(v) {
     const g = v.role === 'ghost', n = v.scenario === 'seance' ? v.need : v.scareGoal;
     // one size, one ink for both sides: from across the table an open card says nothing by its colour
-    return '<div class="wb-cf">' + icon(g ? 'ghost' : 'candle', 'wb-cfart') + '<h3>' + t(g ? 'card.ghost' : 'card.hero') + '</h3><p class="wb-cfl">' + t(g ? 'card.ghostLine' : 'card.heroLine') + '</p>' +
-      '<p class="wb-cfg"><small>' + t('goal.title') + ' · ' + t('haunt.' + v.scenario) + '</small>' + t(v.myGoal, { n }) + '</p>' + (g && !v.revealed ? '<p class="wb-cfb">' + t('card.boo') + '</p>' : '') +
+    // the same picture, the same lines and the same height for both: from across the table a held card says nothing
+    return '<div class="wb-cf">' + icon('clock', 'wb-cfart') + '<h3>' + t(g ? 'card.ghost' : 'card.hero') + '</h3><p class="wb-cfl">' + t(g ? 'card.ghostLine' : 'card.heroLine') + '</p>' +
+      '<p class="wb-cfg"><small>' + t('goal.title') + ' · ' + t('haunt.' + v.scenario) + '</small>' + t(v.myGoal, { n }) + '</p><p class="wb-cfb">' + t(g ? 'card.boo' : 'card.heroTip') + '</p>' +
       '<p class="wb-cfd">' + t('card.dawn', { n: Math.max(0, v.dawn - v.night) }) + '</p></div>';
   }
   const openCard = v => (wb.peek && v.role ? '<div class="wb-open" data-act="wb-peek">' + cardFace(v) + '</div>' : '');
@@ -235,7 +247,7 @@
 
   /* ---------- phone ---------- */
   function phone(v, ctx) {
-    sprite(); wb.ctx = ctx; wb.v = v;
+    sprite(); wb.ctx = ctx; wb.v = v; setFaces(v);
     const key = v.game + ':' + v.round + ':' + v.stage;
     if (wb.pickKey !== key) { wb.pickKey = key; wb.pick = null; wb.boo = 0; if (!holding) wb.peek = false; }
     if (v.phase === 'over') { wb.peek = false; return '<section class="pk-ph wb over">' + endHTML(v, false) + '<div class="pk-act"><div class="pk-turn wb-endbar">' + K().backBtn(v, v.receivedAt || Date.now(), true) + '</div></div></section>'; }
@@ -252,21 +264,39 @@
   function highlights(v, tv) {
     const st = v.stats || {}, names = v.players.map(p => p.name), out = [];
     const best = (key, min) => { let b = null, l = []; names.forEach(n => { const x = (st[n] || {})[key] || 0; if (x < (min || 1)) return; if (b == null || x > b) { b = x; l = [n]; } else if (x === b) l.push(n); }); return b != null && l.length <= 2 ? { l, n: b } : null; };
-    const nm = l => andList(l.map(n => (n === v.me && !tv ? t('you') : n)));
+    const nm = l => andList(l);
     [['placed', 'hl.placed', 1], ['opened', 'hl.opened', 2], ['omens', 'hl.omens', 2], ['scared', 'hl.scared', 2], ['photos', 'hl.photos', 1]].forEach(([k, s, m]) => { const a = best(k, m); if (a) out.push(t(s, { name: nm(a.l), n: a.n })); });
     return out.length ? '<ul class="wb-hl">' + out.slice(0, tv ? 4 : 3).map(x => '<li>' + x + '</li>').join('') + '</ul>' : '';
   }
+  // the night as a timeline: every cursed object found, midnight, the circle, BOO, the photo, scares and shoos, dawn
   function story(v, tv) {
-    const S = v.story || [], nm = n => n;
+    const S = v.story || [], th = k => '<b>' + t('thing.' + k) + '</b>', names = l => andList(l.map(esc));
+    const row = (e, ic, txt, cls) => '<li class="' + (cls || '') + '"><em>' + t('story.at', { n: e.round }) + '</em>' + icon(ic) + '<span>' + txt + '</span></li>';
     const rows = S.map(e => {
-      if (e.k === 'boo') return '<li class="boo">' + icon('boo') + '<span>' + t('story.booN', { name: nm(e.name), room: room(e.room), n: e.scared.length }) + '</span></li>';
-      if (e.k === 'exposed') return '<li class="boo">' + icon('camera') + '<span>' + t('story.exposed', { name: nm(e.name), ghost: nm(e.ghost) }) + '</span></li>';
-      if (e.k === 'scare') return '<li>' + icon('ghostout') + '<span>' + t('story.scare', { name: nm(e.name) }) + '</span></li>';
-      if (e.k === 'shoo') return '<li>' + icon('salt') + '<span>' + t('story.shoo', { names: andList(e.by.map(esc)) }) + '</span></li>';
+      switch (e.k) {
+        case 'omen': return row(e, e.thing, t('story.omen', { name: e.name, thing: th(e.thing), room: room(e.room) }));
+        case 'midnight': return row(e, 'clock', t('story.midnight', { thing: th(e.thing), haunt: '<b>' + t('haunt.' + e.scenario) + '</b>' }), 'mid');
+        case 'place': return row(e, 'candle', t('story.place', { name: e.name, things: e.things.map(th).join(', '), total: e.total, need: e.need, n: e.things.length }));
+        case 'fizzle': return row(e, 'flicker', t('story.fizzle', { names: names(e.names) }), 'boo');
+        case 'boo': return row(e, 'boo', e.scared.length ? t('story.booN', { name: e.name, room: room(e.room), n: e.scared.length, names: names(e.scared) }) : t('story.booNone', { name: e.name, room: room(e.room) }), 'boo');
+        case 'exposed': return row(e, 'camera', t('story.exposed', { name: e.name, ghost: e.ghost }), 'boo');
+        case 'clear': return row(e, 'camera', t('story.clear', { name: e.name, target: e.target }));
+        case 'scare': return row(e, 'ghostout', t('story.scare', { name: e.name }), 'boo');
+        case 'salt': return row(e, 'salt', t('story.salt', { name: e.name }));
+        case 'shoo': return row(e, 'salt', t('story.shoo', { names: names(e.by) }));
+        case 'dawn': return row(e, 'candle', t('story.dawn'), 'mid');
+      }
       return '';
-    });
-    if (!S.some(e => e.k === 'boo' || e.k === 'exposed') && v.ghost) rows.unshift('<li>' + icon('ghost') + '<span>' + t('story.never') + '</span></li>');
-    return rows.length ? '<ol class="wb-story">' + rows.slice(0, tv ? 8 : 5).join('') + '</ol>' : '';
+    }).filter(Boolean);
+    if (!S.some(e => e.k === 'boo' || e.k === 'exposed') && v.ghost) rows.push('<li class="never"><em></em>' + icon('ghost') + '<span>' + t('story.never') + '</span></li>');
+    const el = since(v, v.stageAgo);
+    return rows.length ? '<ol class="wb-story">' + rows.slice(-(tv ? 12 : 10)).map((r, i) => r.replace('<li class="', '<li style="animation-delay:' + Math.round(1600 + i * 160 - el) + 'ms" class="')).join('') + '</ol>' : '';
+  }
+  // tonight's tally: kept across Play again
+  function tally(v, tv) {
+    const T = v.tally; if (!T || !T.nights) return '';
+    const l = v.players.map(p => ({ n: p.name, x: T.pts[p.name] || 0 })).sort((a, b) => b.x - a.x);
+    return '<div class="wb-tally"><h4>' + t('tally.title', { n: T.nights }) + '</h4><ol>' + l.map(r => '<li class="' + (r.n === v.me && !tv ? 'me' : '') + '">' + av(r.n, 'xs') + '<b>' + esc(r.n) + '</b><i>' + r.x + '</i></li>').join('') + '</ol><small>' + t('tally.note') + '</small></div>';
   }
   function endHTML(v, tv) {
     const side = v.side, el = since(v, v.stageAgo), sc = v.scenario;
@@ -276,11 +306,11 @@
     const order = v.players.slice().sort((a, b) => (a.name === v.ghost) - (b.name === v.ghost) || a.seat - b.seat);
     const rows = '<ol class="wb-roles' + (order.length > 4 ? ' two' : '') + '">' + order.map((p, i) => { const g = p.name === v.ghost;
       return '<li class="' + (g ? 'ghost' : '') + (p.name === v.me && !tv ? ' me' : '') + '" style="animation-delay:' + Math.round(400 + i * 200 - el) + 'ms">' + av(p.name, tv ? 'md' : 'sm') +
-        '<b>' + who(v, p.name, tv) + '</b>' + (g ? '<i class="wb-rstamp">' + t('end.role.ghost') + '</i>' : '<i class="wb-rhero">' + t('end.role.hero') + '</i>') + '</li>'; }).join('') + '</ol>';
+        '<b>' + esc(p.name) + '</b>' + (g ? '<i class="wb-rstamp">' + t('end.role.ghost') + '</i>' : '<i class="wb-rhero">' + t('end.role.hero') + '</i>') + '</li>'; }).join('') + '</ol>';
     const art = side && ART() ? ART().endArt(side) : '';
     const head = '<div class="wb-endhead">' + art + '<div><h2 class="wb-endt">' + title + '</h2>' +
       (!tv && v.inGame && side ? '<p class="wb-res ' + (won ? 'won' : '') + '">' + t(won ? 'end.won' : 'end.lost') + '</p>' : '') + '</div></div>';
-    const tale = '<div class="wb-tale"><h4>' + t('end.night') + '</h4>' + story(v, tv) + highlights(v, tv) + '</div>';
+    const tale = '<div class="wb-tale"><h4>' + t('end.night') + '</h4>' + story(v, tv) + highlights(v, tv) + tally(v, tv) + '</div>';
     return '<div class="wb-end side-' + (side || 'none') + (tv ? ' tv' : '') + '" data-key="end' + v.game + (tv ? 't' : '') + '">' + head + ghostLine +
       (tv ? '<div class="wb-endcols"><div><h4>' + t('end.who') + '</h4>' + rows + '</div>' + tale + '</div>' : '<h4>' + t('end.who') + '</h4>' + rows + tale) + '</div>';
   }
@@ -288,7 +318,7 @@
   /* ---------- rules and lobby ---------- */
   function rules() {
     sprite();
-    return '<div class="pk-rules wb-rules"><img class="rules-cover" src="art/whoboo/cover.webp?v=1" alt="" onerror="this.remove()">' +
+    return '<div class="pk-rules wb-rules"><img class="rules-cover" src="art/whoboo/cover.webp?v=2" alt="" onerror="this.remove()">' +
       '<p>' + t('rules.1') + '</p><div class="wb-rex">' + ['portrait', 'musicbox', 'dummy', 'teeth'].map(k => '<span>' + icon(k) + '<small>' + t('thing.' + k) + '</small></span>').join('') + '</div>' +
       '<p>' + t('rules.2') + '</p><p class="wb-rrow">' + icon('boo') + '<span>' + t('rules.3') + '</span></p>' +
       '<p class="wb-rrow">' + icon('salt') + icon('camera') + '<span>' + t('rules.4') + '</span></p></div>';
@@ -310,6 +340,7 @@
   /* ---------- big screen ---------- */
   function tvHTML(v) {
     sprite();
+    setFaces(v);
     if (v.phase === 'over') return '<main class="wb-tv over">' + endHTML(v, true) + '</main>';
     if (wb.rerender) schedule(v, wb.rerender, true);
     const st = v.stage, s = status(v, true), b = board(v), end = (v.receivedAt || Date.now()) + (v.ms || 0), live = v.players.filter(p => !p.gone);
@@ -328,6 +359,13 @@
     const el = document.querySelector(sel); if (!el || !el.animate) return;
     if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     el.animate([0, 1, 2, 3, 4, 5].map(i => ({ transform: 'translate(' + ((i % 2 ? 1 : -1) * px * (1 - i / 6)).toFixed(1) + 'px,' + ((i % 3 - 1) * px * 0.4 * (1 - i / 6)).toFixed(1) + 'px)' })).concat([{ transform: 'none' }]), { duration: 420, easing: 'ease-out' });
+  }
+  // the red edge on the phone of whoever was scared (the shell's .ct-hit; the section itself never moves: the bar is pinned)
+  function hitMe() {
+    if (typeof document === 'undefined') return;
+    const d = document.createElement('div'); d.className = 'ct-hit me'; document.body.appendChild(d);
+    if (!d.animate) { setTimeout(() => d.remove(), 600); return; }
+    d.animate([{ opacity: 0 }, { opacity: 1, offset: 0.15 }, { opacity: 0 }], { duration: 800, easing: 'ease-out' }).onfinish = () => d.remove();
   }
   function events(evs, v, ctx, first, tv) {
     if (first) return;
@@ -351,12 +389,12 @@
             else if (bt.k === 'place') { if (loud) { A.sfx('chip', 0.5); later(300, () => A.sfx('gong', 0.35)); } }
             else if (bt.k === 'fizzle') { if (loud) A.sfx('fizz', 0.5); }
             else if (bt.k === 'photo') { if (loud || mine(p.by) || mine(p.target)) A.sfx('snap', 0.7); if (p.ghost) later(400, () => { if (loud) A.sfx('ghost', 0.6); jolt(base, tv ? 12 : 8); }); }
-            else if (bt.k === 'boo') { if (loud || (p.scared || []).indexOf(v.me) >= 0) { A.sfx('ghost', 0.8); later(150, () => A.sfx('shout', 0.6)); } jolt(base, tv ? 16 : 12); if (!tv && (p.scared || []).indexOf(v.me) >= 0) buzz([120, 40, 120]); }
-            else if (bt.k === 'scare') { if (loud || mine(p.name)) { A.sfx('ghost', 0.5); later(120, () => A.sfx('shout', 0.5)); } jolt(base, tv ? 10 : 8); if (mine(p.name)) buzz([100, 40, 100]); }
+            else if (bt.k === 'boo') { if (loud || (p.scared || []).indexOf(v.me) >= 0) { A.sfx('ghost', 0.8); later(150, () => A.sfx('shout', 0.6)); } jolt(base, tv ? 16 : 12); if (!tv && (p.scared || []).indexOf(v.me) >= 0) { buzz([120, 40, 120, 40, 240]); hitMe(); } }
+            else if (bt.k === 'scare') { if (loud || mine(p.name)) { A.sfx('ghost', 0.5); later(120, () => A.sfx('shout', 0.5)); } jolt(base, tv ? 10 : 8); if (mine(p.name)) { buzz([100, 40, 100, 40, 240]); hitMe(); } }
             else if (bt.k === 'salt') { if (loud) A.sfx('snap', 0.5); }
             else if (bt.k === 'shoo') { if (loud) A.sfx('boing', 0.5); }
             else if (bt.k === 'chime') { if (loud) A.sfx('gong', 0.4); }
-            else if (bt.k === 'midnight') { if (loud) { [0, 1, 2].forEach(i => later(i * 520, () => A.sfx('gong', 0.55))); later(1700, () => A.sfx('ghost', 0.5)); } buzz([60, 60, 60, 60, 200]); }
+            else if (bt.k === 'midnight') { jolt(base, tv ? 10 : 6); if (loud) { [0, 1, 2].forEach(i => later(i * 520, () => A.sfx('gong', 0.55))); later(1700, () => A.sfx('ghost', 0.5)); } buzz([60, 60, 60, 60, 200]); }
             else if (bt.k === 'dawn') { if (loud) A.sfx('win', 0.5); }
           });
           at += bt.ms;

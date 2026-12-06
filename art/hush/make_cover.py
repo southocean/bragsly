@@ -14,22 +14,23 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 EDGE = r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'
 W, H = 1536, 864
 INK, WASH, WASH2, PAPER, SAGE, SAGE2, RED = '#3A2A1E', '#8A7B69', '#BFB3A2', '#F2EBDD', '#A9B59A', '#7D8C6E', '#B4432B'
+GOOSEC, BILL = '#706253', '#D07A3A'   # a greylag: grey-brown head and neck, an orange bill (pass 2)
 
 # the game's own goose (games/hush/ui.js GOOSE), 120 x 64, flying right
-GOOSE = ('<path d="M68 30 C62 22 54 15 44 9 L40 7.5 L44 12 L39 12.5 L46 16 C52 22 57 27 60 31 Z" fill="{w2}"/>'
-         '<path d="M37 33.6 C32 32.6 27.5 34 25 36.4 C29 37.6 33.5 37.4 37.5 36.2 Z" fill="{ink}" opacity=".8"/>'
+GOOSE = ('<path d="M68 30 C62 22 54 15 44 9 L40 7.5 L44 12 L39 12.5 L46 16 C52 22 57 27 60 31 Z" fill="{w2}" transform="rotate({far} 62 30)"/>'
+         '<path d="M37 33.6 C32 32.6 27.5 34 25 36.4 C29 37.6 33.5 37.4 37.5 36.2 Z" fill="{g}"/>'
          '<path d="M34 35 C40 27 62 25.5 80 29.5 C84 31 84.5 34 80.5 36 C64 41.5 46 41.2 34 35 Z" fill="{w}"/>'
          '<ellipse cx="38.5" cy="36.4" rx="3.2" ry="1.7" fill="{paper}"/>'
-         '<path d="M79 31.2 C85 29.6 90 28 96 26.8" fill="none" stroke="{ink}" stroke-width="5.2" stroke-linecap="round" opacity=".82"/>'
-         '<ellipse cx="99" cy="26.2" rx="5" ry="3.7" fill="{ink}" opacity=".9"/>'
-         '<path d="M103 24.4 L112.5 26.4 L103.3 28.2 Z" fill="{w2}" stroke="{ink}" stroke-width=".8"/>'
+         '<path d="M79 31.2 C85 29.6 90 28 96 26.8" fill="none" stroke="{g}" stroke-width="5.2" stroke-linecap="round"/>'
+         '<ellipse cx="99" cy="26.2" rx="5" ry="3.7" fill="{g}"/>'
+         '<path d="M103 24.4 L112.5 26.4 L103.3 28.2 Z" fill="{bill}" stroke="{ink}" stroke-width=".6"/>'
          '<g transform="rotate({wing} 62 30)"><path d="M66 30 C58 24 46 18 28 13 L26 21 C36 25.5 46 30.5 52 35 Z" fill="{w}" opacity=".85"/>'
          '<path d="M29 13.2 L14 9.5 L22 14 L12.5 14.8 L21.5 17.6 L13.5 19.8 L22.5 21.2 L27 21.4 C28.5 18.6 29.6 15.8 29 13.2 Z" fill="{ink}" opacity=".88"/>'
          '<path d="M28 21.2 C37 25.5 46 30 52 34.6" fill="none" stroke="{ink}" stroke-width="1.5" opacity=".6" stroke-linecap="round"/></g>')
 
 
 def goose(wing):
-    return GOOSE.format(w=WASH, w2=WASH2, ink=INK, paper=PAPER, wing=wing)
+    return GOOSE.format(w=WASH, w2=WASH2, ink=INK, paper=PAPER, wing=wing, far=round(wing * .7), g=GOOSEC, bill=BILL)
 
 
 def cover():
@@ -82,9 +83,10 @@ def cover():
     for i in range(9):
         k = (i + 1) // 2; side = -1 if i % 2 else 1
         x = lx - k * 88 - rnd.uniform(-8, 8); y = ly + (side * k * 40 if i else 0) + k * 6 + rnd.uniform(-6, 6)
-        birds.append((x, y, rnd.choice([-14, 0, 12, 26])))
-    for x, y, wing in sorted(birds, key=lambda b: b[1]):
-        p.append('<g transform="translate(%.0f %.0f) rotate(-7) scale(%.2f) translate(-60 -32)" filter="url(#ink)">%s</g>' % (x, y, s, goose(wing)))
+        birds.append((x, y, [-14, 8, 26, 0, 18, -8, 12, 30, 4][i], s * [1, .93, 1.06, .97, 1.04, .9, 1.08, .95, 1.01][i], -7 + [0, -3, 2, 4, -2, 3, -4, 1, -1][i]))
+    # no two geese one copy: each its own wing phase, size and tilt
+    for x, y, wing, sc, rot in sorted(birds, key=lambda b: b[1]):
+        p.append('<g transform="translate(%.0f %.0f) rotate(%d) scale(%.2f) translate(-60 -32)" filter="url(#ink)">%s</g>' % (x, y, rot, sc, goose(wing)))
     return '<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d">%s</svg>' % (W, H, W, H, ''.join(p))
 
 

@@ -167,7 +167,7 @@ body.pk-on .pk-ph.md .pk-act > * { max-width: 536px; margin: 0 auto; }
 .md-cells.md-big .md-c { --w: 40px; --h: 50px; border-radius: 8px; }
 .md-me.st-fizz .md-cells .md-c:not(.dup):not(.hit) { filter: grayscale(.85); opacity: .5; }
 .md-me.freshfizz .md-cells { animation: mdFizz .5s ease-out; }
-.md-me .md-tag { left: auto; right: 14px; top: -12px; font-size: 18px; }
+.md-me .md-tag { left: 34%; top: -12px; font-size: 18px; }
 .md-mytrack { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: var(--md-mute); }
 .md-mytrack b { color: var(--md-ink); font-size: 15px; }
 .md-mytrack .md-track.big { position: relative; left: auto; right: auto; bottom: auto; flex: 1; height: 6px; border-radius: 3px; }

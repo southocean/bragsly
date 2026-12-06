@@ -14,6 +14,8 @@ import calledit_meta from '../../games/calledit/meta.js';
 import calledit_engine from '../../games/calledit/engine.js';
 import bigfib_meta from '../../games/bigfib/meta.js';
 import bigfib_engine from '../../games/bigfib/engine.js';
+import mine_meta from '../../games/mine/meta.js';
+import mine_engine from '../../games/mine/engine.js';
 export default [
   { meta: brew_meta },
   { meta: zingers_meta, engine: zingers_engine },
@@ -22,5 +24,6 @@ export default [
   { meta: surething_meta, engine: surething_engine },
   { meta: picnic_meta, engine: picnic_engine },
   { meta: calledit_meta, engine: calledit_engine },
-  { meta: bigfib_meta, engine: bigfib_engine }
+  { meta: bigfib_meta, engine: bigfib_engine },
+  { meta: mine_meta, engine: mine_engine }
 ];

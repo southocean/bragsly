@@ -72,16 +72,20 @@
       const q = cell(k, tv), gh = ghosts.filter(g => g.k === k);
       h += '<div class="so-st' + (k === 16 ? ' lettuce' : '') + (k === slimeAt ? ' slimed' : '') + '" data-st="' + k + '" style="left:' + q.x + '%;top:' + q.y + '%">' +
         (k === 16 ? ART().lettuce({ cls: 'so-let' }) : '<b class="so-no">' + k + '</b>') +
-        gh.map((g, i) => '<i class="so-gh c-' + g.c + '" style="--i:' + i + '"><b>' + g.n + '</b></i>').join('') + '</div>';
+        gh.map((g, i) => '<i class="so-gh c-' + g.c + '" style="--i:' + i + '"></i>').join('') + '</div>';
     }
     // the slug first (under the snails), then the snails in a fixed order (so morph never swaps them)
     if (v.slugOn && v.slug) { const q = cell(v.slug, tv); h += '<i class="so-slug' + (q.left ? ' rl' : '') + '" data-key="slug" style="left:' + q.x + '%;top:' + q.y + '%">' + ART().slug() + '</i>'; }
+    // the rank badges sit on their own snail's shell, drawn above every stack (so a badge never hides under a rider)
+    let badges = '';
     SN.forEach(c => {
       let k = 0, hh = 0; Object.keys(st).forEach(s2 => { const i = st[s2].indexOf(c); if (i >= 0) { k = +s2; hh = i; } });
       if (!k) return;
-      const q = cell(k, tv), rank = (v.order || []).indexOf(c) + 1, badge = ok && v.phase === 'play' && rank && rank <= 2 ? '<em class="so-rk r' + rank + '">' + rank + '</em>' : '';
-      h += '<i class="so-sn c-' + c + (q.left ? ' rl' : '') + '" data-key="sn-' + c + '" data-c="' + c + '" style="left:' + q.x + '%;top:' + q.y + '%;--h:' + hh + '">' + ART().snail(c) + badge + '</i>';
+      const q = cell(k, tv), rank = (v.order || []).indexOf(c) + 1, pos = 'left:' + q.x + '%;top:' + q.y + '%;--h:' + hh + ';--n:' + st[k].length;
+      h += '<i class="so-sn c-' + c + (q.left ? ' rl' : '') + '" data-key="sn-' + c + '" data-c="' + c + '" style="' + pos + '">' + ART().snail(c) + '</i>';
+      if (ok && v.phase === 'play' && rank && rank <= 2) badges += '<em class="so-rk r' + rank + (q.left ? ' rl' : '') + '" data-key="rk-' + c + '" style="' + pos + '">' + rank + '</em>';
     });
+    h += badges;
     return '<div class="so-path' + (tv ? ' tv' : '') + '"><i class="so-probe" aria-hidden="true"></i>' + h + '</div>';
   }
 
@@ -215,8 +219,8 @@
     const title = v.why === 'empty' ? t('end.empty') : v.why === 'host' ? t('end.host') :
       meWon ? t('end.youWin') : ws.length > 1 ? t('end.purse2', { name: ws[0], name2: ws[1] }) : ws.length ? t('end.purse1', { name: ws[0] }) : t('end.derby', { snail: nm(win) });
     const meP = (v.players || []).find(p => p.name === v.me);
-    const sub = race ? t('end.derby', { snail: nm(win) }) + (!tv && meP && !meWon && meP.place ? ' · ' + t('end.youPlace', { nth: ordinal(meP.place) }) : '') : '';
-    const art = win ? '<span class="so-ewin">' + snailSVG(win) + '</span>' : ws.length ? '<span class="so-ewav">' + av(ws[0], 'lg') + '</span>' : '';
+    const sub = race ? '<span class="so-esn">' + snailSVG(win, { shadow: false }) + '</span>' + t('end.derby', { snail: nm(win) }) + (!tv && meP && !meWon && meP.place ? ' · ' + t('end.youPlace', { nth: ordinal(meP.place) }) : '') : '';
+    const art = ws.length && v.why !== 'empty' ? '<span class="so-ewav">' + av(ws[0], 'lg') + '</span>' : win ? '<span class="so-ewin">' + snailSVG(win) + '</span>' : '';
     const head = '<div class="so-ehead' + (meWon ? ' won' : '') + '">' + art + '<div><h2 data-fit>' + title + '</h2>' + (sub ? '<p class="so-myres">' + sub + '</p>' : '') + '</div></div>';
     const fin = '<div class="so-ebox so-efin"><h4>' + t(race ? 'end.finish' : 'end.stand') + '</h4><ol>' + o.map((c, i) => '<li class="c-' + c + '" style="' + dl(200 + i * 160 - el) + '"><em>' + (i + 1) + '</em>' + snailSVG(c, { shadow: false }) + '<b>' + nm(c) + '</b></li>').join('') + '</ol></div>';
     // race bets: wrong cards first, then the right ones from the smallest to the biggest (§5c)
@@ -253,7 +257,7 @@
     const bl = best('bestLeg'); if (bl) out.push(t('hl.leg', { name: who(v, bl.name, tv), n: bl.n }));
     const sl = best('slug'); if (sl && sl.n >= 2) out.push(t('hl.slug', { name: who(v, sl.name, tv), n: sl.n }));
     if (!out.length) return '';
-    return '<div class="so-ebox so-ehl" style="' + dl(4000 - since(v)) + '"><h4>' + t('hl.title') + '</h4><ul>' + out.slice(0, tv ? 3 : 2).map(x => '<li>' + x + '</li>').join('') + '</ul></div>';
+    return '<div class="so-ebox so-ehl" style="' + dl(4000 - since(v)) + '"><h4>' + t('hl.title') + '</h4><ul>' + out.slice(0, tv ? ((v.players || []).length > 6 ? 2 : 3) : 2).map(x => '<li>' + x + '</li>').join('') + '</ul></div>';
   }
 
   /* ---------- rules and the lobby ---------- */
@@ -306,7 +310,7 @@
   function hop(root, el, stones, hOld, delay, per) {
     if (!el || calm() || !el.animate || !root) return;
     const path = root.querySelector('.so-path'), probe = path && path.querySelector('.so-probe'); if (!path) return;
-    const step = probe ? probe.getBoundingClientRect().height : 10, hNew = +el.style.getPropertyValue('--h') || 0;
+    const hNew = +el.style.getPropertyValue('--h') || 0, st0 = parseFloat(getComputedStyle(el).getPropertyValue('--stpx')) || 0, step = st0 || (probe ? probe.getBoundingClientRect().height : 10);
     const end = stones[stones.length - 1], cEnd = center(path.querySelector('[data-st="' + Math.min(16, end) + '"]'));
     const off = k => { const c = center(path.querySelector('[data-st="' + Math.min(16, Math.max(1, k)) + '"]')); return { x: c.x - cEnd.x, y: c.y - cEnd.y + (hNew - hOld) * step }; };
     const frames = [], n = stones.length - 1;

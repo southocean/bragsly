@@ -59,7 +59,7 @@ Game #15 on the roster (docs/ROSTER.md): **bet on a race**, lite. 2–8 players,
 ## Theme
 **A village fête snail derby in an English summer garden, billed like a 1930s Grand Prix.** The comic contrast is the joke: speed streaks, a chequered flag and a roaring crowd for creatures that move three stones a turn. Snail racing is a real village sport (the long-running championship at Congham, Norfolk) and needs no explaining anywhere. A garden path of paving stones, a flowerpot of dice, a lettuce leaf at the finish, a slug that goes the wrong way.
 
-**Vocabulary on screen:** **snail** (Ruby, Sky, Sunny, Moss, by shell colour), **the slug**, **the path**, **stone** (a space), **the lettuce** (the finish), **leg**, **the pot** (the dice), **Roll**, **ticket** (leg bet), **race bet** **to win** / **to lose** (to finish last), **piggyback** (a stack), **slimed** (the slug's slip), **coins**.
+**Vocabulary on screen:** **snail** (Ruby, Sky, Sunny, Moss, by shell colour), **the slug**, **the path**, **stone** (a space), **the lettuce** (the finish), **heat** (a round: Camel Up's "leg"; the engine's ids keep `leg`), **the pot** (the dice), **Roll**, **ticket** (heat bet), **race bet** **to win** / **to lose** (to finish last), **piggyback** (a stack), **slimed** (the slug's slip), **coins**.
 
 ## Our numbers ("Distance includes the numbers")
 
@@ -99,7 +99,7 @@ Tuned with the sim (see "Sim results").
 | turn | `turnSec` 20 / 30 / 45 / off | **Roll** (the default) on my turn; the wait slot otherwise | "Rolls for you" | "Linh · rolls for them at zero" |
 | pick | `PICK_SEC` 12 s (clock on) | the hint slot | "First die runs" | "Linh · first die runs at zero" |
 | run | `RUN_MS` + `HOP_MS` a stone | none (a moment to watch) | | |
-| leg | `LEG_MS` | none (the leg board plays, then the next turn) | | |
+| leg (heat) | `LEG_MS` | none (the heat board plays, then the next turn) | | |
 
 ## Strings (D13)
 `games/shellout/strings.js` holds every player-visible string; log lines are `{ k: 'shellout.log.<key>', p }`; snail names are keys (`snail.r` …). Plurals use `{ one, other }`.
@@ -135,8 +135,22 @@ Tuned with the sim (see "Sim results").
 - **Light:** flat poster light; every snail casts one hard-edged violet shadow. No glow, gloss or rim light.
 - **Empty space:** a lot. The cover is two-thirds plain violet; the phone's path sits on cream with wide gutters; the TV is a violet ground with one long cream path.
 - **Cover subject:** **one Ruby snail at a low angle, charging diagonally out of the lower right toward the viewer, its vermilion shell a spiral like a spinning racing wheel, eye stalks swept back by the wind, cream speed streaks trailing off to the left edge.** Nothing else: no crowd, no flag, no text. Off-centre, cropped by the frame.
-- **Pieces (all drawn in code, SVG):** the four snails (side view, facing right, the shell's spiral in the racer's colour, a cream body, two eye stalks), the slug (ink, facing left), the flowerpot, the dice (rounded squares in the snail's colour with the number as type, never pips), the leg tickets (cream tickets with a coloured band and the value as type), the race cards (a snail on a card; the back violet with a cream chequer), the lettuce, coins.
+- **Pieces (all drawn in code, SVG):** the four snails (side view, facing right, the shell's spiral in the racer's colour, a cream body, two eye stalks), the slug (ink, facing left), the flowerpot, the dice (rounded squares in the snail's colour with the number as type, never pips), the heat tickets (a stub in the snail's colour with the value as type), the race cards (a snail on a card; the back violet with a cream chequer), the lettuce, coins.
 - Numbers and names are always type (D13); no text inside drawings.
+
+## UI as built
+- **Phone (390 × 650 worst case, 8 players):** top strip (heat, the dice out this heat and the empty slots, Rules); status line; punters in one row (face, coins, this heat's tickets with their values, gold ring on whose turn); the path, four rows of four stones up and back with the lettuce top left; the **deck** (ticket stacks with the top value and dots for what's left, the two face-down race piles with a count, my four race cards); the button row.
+- **The path is never covered.** The pick (the two dice, each saying where its racer would land, with a dashed ring in the racer's colour on that stone) and the heat board (podium, then every ticket paid, losses first) both take the deck's place.
+- **Stacks:** a level climbs `--step` (0.4 of a snail); a stack of 3–4 squeezes its step so it never reaches the row above and fans forward along the stone, so every shell shows. Rank badges 1 and 2 sit on their own snail's shell, drawn above every stack, and wait for the landing.
+- **Buttons:** Roll is always slot 1 and wears the turn clock. Tapping a ticket stack or a race card (two-step) adds Take ticket, or To win / To lose, and Roll turns ghost. The wait slot says only what's new ("You're up in 2 turns", "Your roll pays +1", "On the move…").
+- **Moments:** snails hop stone by stone (WAAPI) from where they stood; Piggyback! / 3 high! / From the back! / Slimed! / Lettuce! stickers with boing, splat, shout, confetti; a jolt on the leap and the slime; tickets fly from the stack to the punter, race cards to their pile, coins from the heat board to the purse. A slimed stone keeps a slime mark.
+- **Big screen:** one long straight, 15 stones and the lettuce at the far right; a cream rail above (heat, dice, tickets, piles); the status big in the middle; the lower third swaps the punters, the pick and the heat board. Never shows which snail a race card backs until the end.
+- **End:** the purse winner's face and name as the headline ("Amara takes the purse"), the derby line under it ("Sky wins the derby · You finish 3rd"), the finish, race bets turning over (wrong first, then right from small to big), the purse, highlights; Back to room on 30 s and Play again.
+
+## QA passes (Nam Int)
+- **Pass 1** (admin/qa/shellout-pass1.md): culture clean, phone fits. Fixed: the pick and the heat board covered the path (moved into the deck); the TV was the phone board turned sideways (now a straight with a rail and a lower third); stacked shells hidden (taller step); "3th" (CLDR ordinals); TV end clipped; names said twice; "leg" was Camel Up's word (now "heat") and the engine header named Camel Up; payouts didn't move (flying tickets, cards, coins); the end celebrated the snail, not the purse winner; first-turn hint; Roll ghost on selection; darker stone numbers; ticket values at 8 players; a four-high scene.
+- **Pass 2** (admin/qa/shellout-pass2.md): 13 of 19 fixed. Fixed after it: TV snails wider than a stone merged stacks (a snail is now no wider than its stone and the badges sit on the shells); a four-high stack climbed into the row above on the phone (tall stacks squeeze and fan); the clock chip's seconds clipped (chip width); TV end highlights clipped; landing rings looked like rank badges (now dashed rings, no number); TV names cut short at 8; the end art (purse winner's face); row titles said "Leg".
+- **Open:** the cover is a strong tile but could push the low-angle poster perspective further (P2). Motion (hops, flights, stickers) was checked in code, not in a recording (test/record.mjs not run by instruction).
 
 ## Sources (research)
 - [Camel Up (BoardGameGeek)](https://boardgamegeek.com/boardgame/153938/camel-up) and the 2nd edition rulebook (2018): track, dice, tickets, payouts, crazy camels.

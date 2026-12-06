@@ -144,7 +144,8 @@
     el.style.setProperty('--ph', (-r(0, 0.3)).toFixed(2) + 's');
     // from the player when they are on screen (a seat, a name tile, a chip), else from the side (TV) or above the row (phone)
     const from = m.name && document.querySelector('[data-pname="' + CSS.escape(m.name) + '"]'), fr = from && from.getBoundingClientRect();
-    if (fr && fr.width && fr.bottom > 0 && fr.top < innerHeight) { el.style.left = Math.round(fr.left + fr.width / 2) + 'px'; el.style.right = 'auto'; el.style.bottom = Math.round(innerHeight - fr.top - fr.height / 2) + 'px'; el.classList.add('at'); }
+    // (a chip in a strip at the very top of a phone, like Boom Brew's turn strip, leaves no room to rise: use the row)
+    if (fr && fr.width && fr.bottom > 0 && fr.top < innerHeight && (big || fr.top > innerHeight * 0.35)) { el.style.left = Math.round(fr.left + fr.width / 2) + 'px'; el.style.right = 'auto'; el.style.bottom = Math.round(innerHeight - fr.top - fr.height / 2) + 'px'; el.classList.add('at'); }
     else if (big) el.style.setProperty('--x', (86 + Math.random() * 7).toFixed(1) + '%');
     else { const row = document.querySelector('.rx-btn'), rt = row && row.getBoundingClientRect().top, tray = document.querySelector('.react-tray'), tt = tray && tray.getBoundingClientRect().top;
       const top = tt || rt; if (top && top > innerHeight * 0.35) el.style.bottom = Math.round(innerHeight - top + 4) + 'px'; }
@@ -1783,7 +1784,7 @@
         }
         // the powers are in view from the first frame; who you are now and where you finished sit in a small header beside the frog
         return h + '<div class="ph-out compact"><div class="out-row">' + C.frog() + '<div><b>' + tb('out.title') + '</b><span>' + tb('out.sub', { nth: ordinal(mine.place || left + 1), n: v.players.length }) + '</span></div></div>' + gh + '</div>' +
-          '<div class="actionbar"><div class="ab-row rxr">' + rxBtn() + '</div></div>';
+          '<div class="actionbar"><div class="ab-row rxr">' + rxBtn() + (v.turn ? '<div class="pk-wait-row ab-wait"><span class="aw-t">' + t('wait.playing', { av: av(v.turn, 'sm'), name: v.turn }) + '</span></div>' : '') + '</div></div>';
       }
       if (v.blind) {
         const bk = v.game + ':' + (v.turn === me ? 'mine' : 'wait') + ':' + v.players.map(p => p.blind ? 1 : 0).join('');

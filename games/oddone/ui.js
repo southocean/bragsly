@@ -218,7 +218,7 @@
   }
   // the table: everyone on a rounded rectangle; the mic on the speaker, a tick on who has spoken, "Voted" stamps in the vote;
   // after the vote an arrow flies from every voter to their pick, and the one unmasked gets the red X
-  const seatXY = (i, n) => { const a = Math.PI / 2 + (i / n) * Math.PI * 2, se = (c, k) => Math.sign(c) * Math.pow(Math.abs(c), k); return { x: 50 + se(Math.cos(a), .55) * 45, y: 50 + se(Math.sin(a), .55) * 43 }; };
+  const seatXY = (i, n) => { const a = Math.PI / 2 + (i / n) * Math.PI * 2, se = (c, k) => Math.sign(c) * Math.pow(Math.abs(c), k); return { x: 50 + se(Math.cos(a), .55) * 45, y: 50 + se(Math.sin(a), .55) * (Math.sin(a) > 0 ? 35 : 43) }; }; // the lower arc ends above the TV clock plate (D12 slot)
   function ring(v) {
     const n = v.players.length, o = (v.stage === 'out' || v.stage === 'guess') && v.out ? v.out : null, cnt = {};
     if (o && o.board) Object.keys(o.board).forEach(t => { cnt[t] = o.board[t].length; });

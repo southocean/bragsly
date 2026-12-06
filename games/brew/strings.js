@@ -339,7 +339,7 @@ I18N.add('brew', {
       const o = Object.assign({}, names, p);
       if (p.c != null) o.c = label(p.c);
       if (p.cs != null) o.cs = I18N.has('brew.plural.' + p.cs) ? I18N.t('brew.plural.' + p.cs) : label(p.cs);
-      if (p.nth != null) { let f = 'other'; try { ordR = ordR || new Intl.PluralRules(I18N.lang, { type: 'ordinal' }); f = ordR.select(p.nth); } catch (e) { /* old browser */ } o.nth = I18N.t('ord.' + f, { n: p.nth }); }
+      if (typeof p.nth === 'number') { let f = 'other'; try { ordR = ordR || new Intl.PluralRules(I18N.lang, { type: 'ordinal' }); f = ordR.select(p.nth); } catch (e) { /* old browser */ } o.nth = I18N.t('ord.' + f, { n: p.nth }); }
       return o;
     } finally { busy = false; }
   });

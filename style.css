@@ -722,6 +722,12 @@ h1, h2, h3, h4, .pt-big, .fx-cap, .modal h3, .ph-turn, .fan-hint, figcaption { t
 .gp { position: relative; }
 .gp .secret { position: absolute; top: 4px; right: 6px; font-style: normal; font-size: .62em; background: #8ecae6; color: #12263a; border-radius: 99px; padding: 0 .45em; font-weight: 800; }
 .gp.claimed { opacity: .4; filter: grayscale(.6); }
+/* the frog's powers fit a 390×650 phone: 2×2 compact tiles, icon left and the words right (about 64px tall) */
+.ph-out .gp { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; align-items: center; align-content: center; justify-items: start;
+  column-gap: 8px; text-align: left; min-height: 64px; padding: 8px 10px !important; }
+.ph-out .gp .gp-i { grid-row: 1 / span 2; }
+.ph-out .gp b { line-height: 1.05; align-self: end; } .ph-out .gp small { line-height: 1.1; align-self: start; }
+.ph-out .gp .secret { top: -8px; right: 8px; }
 
 /* End of game: places + the highlight */
 .rank { list-style: none; padding: 0; margin: .4em auto; display: flex; flex-direction: column; gap: 6px; max-width: 22em; text-align: left; }
@@ -1945,8 +1951,8 @@ body.pk-on .pk-feed { margin-right: 54px; }
 .pr-cost { display: flex; flex-direction: column; line-height: 1.2; } .pr-cost b { color: var(--ink); } .pr-cost small { color: var(--muted); }
 .pk-side { font-size: 1.15vw; } .pk-side h3 { font-size: 1.3vw; } .pk-log { gap: .5vw; }
 .pk-tv { grid-template-columns: 1fr minmax(220px, 17vw); }
-.tv-wrap.mod-game:not(.phase-lobby) .tv-controls { position: fixed; right: 1vw; bottom: 1vh; z-index: 20; opacity: .55; transform-origin: right bottom; transform: scale(.8); transition: opacity .2s; }
-.tv-wrap.mod-game .tv-controls:hover { opacity: 1; }
+.tv-wrap:not(.phase-lobby) .tv-controls { position: fixed; right: 1vw; bottom: 1vh; z-index: 20; opacity: .55; transform-origin: right bottom; transform: scale(.8); transition: opacity .2s; }
+.tv-wrap:not(.phase-lobby) .tv-controls:hover { opacity: 1; }
 .pk-over h2 span { font-size: 1.1em; }
 
 /* House standard: the action block is pinned to the bottom, the clock bar always right above the bottom button row,
@@ -2236,9 +2242,9 @@ body.bp-on .ph-over.end, .tv-main.tv-over .tv-end { position: relative; z-index:
 /* N1: your own prompt: an empty slot the full width of the row */
 .ab-row .ab-slot.solo { flex: 1; }
 /* N8: the frog's powers grow into the room (the thumb zone is not left empty) */
-body.bp-on .ph-out .ghost-box { flex: 1 1 auto; display: flex; flex-direction: column; }
-body.bp-on .ph-out .gp-grid { flex: 1 1 auto; grid-auto-rows: 1fr; align-content: stretch; }
-body.bp-on .ph-out .gp { justify-content: center; }
+body.bp-on .ph-out .ghost-box { flex: none; display: flex; flex-direction: column; }
+body.bp-on .ph-out .gp-grid { flex: none; grid-auto-rows: auto; align-content: start; }
+body.bp-on .ph-out .gp { justify-content: start; }
 /* N9: the table box keeps one height whatever lands on it */
 body.bp-on .ph-turn.table-box .pt-table { height: 92px; min-height: 0; }
 @media (max-height: 700px) { body.bp-on .ph-turn.table-box .pt-table { height: 86px; } }
@@ -2386,6 +2392,7 @@ body.modal-open .react-tray { display: none; }
 .cchip.urgent { border-color: var(--red); animation: ccPop .25s cubic-bezier(.2, 1.6, .5, 1) 1; }
 .cchip.urgent .cc-pie { background: conic-gradient(var(--red) var(--p), rgba(232, 93, 117, .18) 0); }
 .cchip.urgent .cc-s { background: var(--red); color: #fff; border-radius: 9px; padding: 3px 5px; margin-right: -5px; }
+.cchip.urgent.pend { max-width: calc(100% - 20px); }
 .cchip.urgent.pend .cc-z { display: block; color: var(--red); } /* my action is still open: say what zero does ("Votes lock · 4s") */
 @keyframes ccPop { 50% { transform: scale(1.18); } }
 /* at zero: "0s" stays in red; a wait-slot chip fades out; a button the clock pressed plays its pressed animation */

@@ -82,8 +82,24 @@ body.pk-on .pk-ph.pc .pk-act, body.pk-on.myturn .pk-ph.pc .pk-act { padding: 12p
 .pc-pk { display: block; flex: 0 1 25px; min-width: 15px; width: 25px; height: 22px; padding: 1px; box-sizing: border-box; border-radius: 4px; background: var(--pc-cream); border: 1.5px solid var(--pc-ink); }
 
 /* ---------- my hand: two rows of cards ---------- */
-.pc-hand { --cw: calc((min(100vw, 560px) - 36px - (var(--cols) - 1) * 6px) / var(--cols)); flex: 1 1 auto; min-height: 0; max-height: calc(var(--cw) * 1.62 * 2 + 14px);
-  display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 6px; padding: 8px 0 2px; animation: pcHandR .35s cubic-bezier(.25, .9, .35, 1) both; }
+/* the hand grows into whatever height the table leaves (cards up to 1.85 × as tall as wide), so a short table never leaves an
+   empty band; a big hand (9–12 cards, 2–4 players) is two wide rows on a short phone and three rows of four when there is room */
+.pc-body { container: pcb / size; }
+.pc-hand { --cw: calc((min(100vw, 560px) - 36px - (var(--cols) - 1) * 6px) / var(--cols)); flex: 1 1 auto; min-height: 0; max-height: calc(var(--cw) * 1.85 * var(--rows) + (var(--rows) - 1) * 6px + 10px);
+  display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); grid-template-rows: repeat(var(--rows), minmax(0, 1fr)); gap: 6px; padding: 8px 0 2px; animation: pcHandR .35s cubic-bezier(.25, .9, .35, 1) both; }
+@container pcb (min-height: 440px) { .pc-body.n2 .pc-hand.big { --cols: 4 !important; --rows: 3 !important; } }
+@container pcb (min-height: 470px) { .pc-body.n3 .pc-hand.big { --cols: 4 !important; --rows: 3 !important; } }
+@container pcb (min-height: 500px) { .pc-body.n4 .pc-hand.big { --cols: 4 !important; --rows: 3 !important; } }
+.pc-hand.big .pc-band b { font-size: 11px; }
+.pc-hand.big .pc-band small { font-size: 9.5px; }
+@container pcb (min-height: 440px) { .pc-body.n2 .pc-hand.big .pc-band b { font-size: 12.5px; } .pc-body.n2 .pc-hand.big .pc-band small { font-size: 10.5px; } }
+@container pcb (min-height: 470px) { .pc-body.n3 .pc-hand.big .pc-band b { font-size: 12.5px; } .pc-body.n3 .pc-hand.big .pc-band small { font-size: 10.5px; } }
+@container pcb (min-height: 500px) { .pc-body.n4 .pc-hand.big .pc-band b { font-size: 12.5px; } .pc-body.n4 .pc-hand.big .pc-band small { font-size: 10.5px; } }
+/* 7–8 players on a short phone: a one-line scoring band gives the art the room (the gull keeps its two lines: its target) */
+@container pcb (max-height: 470px) {
+  .pc-body:is(.n7, .n8) .pc-band small { height: 1.25em; white-space: nowrap; display: block; text-overflow: ellipsis; }
+  .pc-body:is(.n7, .n8) .pc-card.k-gull .pc-band small { height: 2.2em; white-space: normal; display: flex; }
+}
 .pc-hand.from-l { animation-name: pcHandL; }
 .pc-card { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 0; margin: 0; border: 2px solid var(--pc-ink); border-radius: 9px; background: var(--pc-cream); color: var(--pc-ink);
   box-shadow: 3px 3px 0 rgba(0, 0, 0, .3); overflow: hidden; font: inherit; text-align: center; cursor: pointer; transition: transform .2s cubic-bezier(.25, .9, .35, 1); }
@@ -93,8 +109,6 @@ body.pk-on .pk-ph.pc .pk-act, body.pk-on.myturn .pk-ph.pc .pk-act { padding: 12p
 .pc-band { flex: none; display: block; padding: 2px 3px 3px; background: var(--fb, var(--pc-ink)); color: var(--ft, var(--pc-cream)); border-top: 2px solid var(--pc-ink); }
 .pc-band b { display: block; font-size: 12.5px; font-weight: 800; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -.01em; }
 .pc-band small { display: flex; align-items: center; justify-content: center; height: 2.2em; font-size: 10.5px; font-weight: 700; line-height: 1.1; opacity: .92; overflow: hidden; }
-.pc-hand.c5 .pc-band b { font-size: 11px; }
-.pc-hand.c5 .pc-band small { font-size: 9.5px; }
 .f-straw { --fb: var(--pc-red); } .f-bag { --fb: var(--pc-crust); --ft: var(--pc-ink); } .f-cheese { --fb: var(--pc-yel); --ft: var(--pc-ink); }
 .f-olive { --fb: var(--pc-olv); } .f-fish { --fb: var(--pc-blue); } .f-lemon { --fb: var(--pc-lime); --ft: var(--pc-ink); }
 .f-choc { --fb: var(--pc-choc); } .f-gull { --fb: var(--pc-sea); }
@@ -164,7 +178,7 @@ body.pk-on .pk-ph.pc .pk-act, body.pk-on.myturn .pk-ph.pc .pk-act { padding: 12p
 
 /* ---------- the end ---------- */
 .pk-ph.pc.over { gap: 0; }
-.pc-end { flex: 1 1 auto !important; min-height: 0; display: flex; flex-direction: column; justify-content: space-evenly; gap: 8px; padding: 8px 2px 4px; overflow: hidden; }
+.pc-end { flex: 1 1 auto !important; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 8px 2px 4px; overflow: hidden; }
 .pc-ehead { display: flex; align-items: center; gap: 10px; padding: 0 4px; }
 .pc-ebasket { width: 64px !important; height: 52px !important; flex: none; animation: pcPopIn .6s cubic-bezier(.2, 1.4, .5, 1) both; }
 .pc-ehead h2 { margin: 0; font-size: 23px; line-height: 1.1; color: var(--pc-cream); }
@@ -181,7 +195,10 @@ body.pk-on .pk-ph.pc .pk-act, body.pk-on.myturn .pk-ph.pc .pk-act { padding: 12p
 .pc-erank.n7 li, .pc-erank.n8 li { height: 26px; font-size: 14px; }
 .pc-erank li:last-child { border-bottom: 0; }
 .pc-erank li.win { font-weight: 800; }
-.pc-erank li.me .pc-rname { text-decoration: underline; text-decoration-color: var(--pc-red); text-underline-offset: 3px; }
+.pc-erank li.me { background: var(--pc-yel); margin: 0 -8px; padding: 0 8px; }
+.pc-erank li.win:not(.me) { background: rgba(242, 194, 48, .35); margin: 0 -8px; padding: 0 8px; }
+.pc-ewin { flex: none; margin-left: -2px; animation: pcSlam .5s cubic-bezier(.2, 1.6, .4, 1) both !important; }
+.pc-ehl li { animation: pcRowIn .4s cubic-bezier(.25, .9, .35, 1) both; }
 .pc-erank li.gone { opacity: .45; }
 .pc-erank .av.sm { width: 20px; height: 20px; font-size: 11px; margin: 0; box-shadow: 0 0 0 1.5px var(--pc-ink); }
 .pc-erank .pc-rname { flex: 0 1 30%; }
@@ -199,7 +216,7 @@ body.pk-on .pk-ph.pc .pk-act, body.pk-on.myturn .pk-ph.pc .pk-act { padding: 12p
 /* ---------- rules ---------- */
 .pc-modal { background: var(--pc-blue); border-color: var(--pc-ink); color: var(--pc-cream); }
 .pc-modal h3 { color: var(--pc-cream); }
-.pc-mscroll { overflow-y: auto; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+.pc-mscroll { overflow-y: auto; min-height: 0; display: flex; flex-direction: column; gap: 8px; padding-right: 10px; margin-right: -4px; scrollbar-gutter: stable; }
 .pc-rules { text-align: left; display: flex; flex-direction: column; gap: 9px; }
 .pc-rules p { margin: 0; line-height: 1.4; }
 .pc-rules h4 { margin: 4px 0 0; font-size: 15px; color: var(--pc-yel); }
@@ -321,6 +338,7 @@ body:has(.pc-tv) { background: #2F5D8C; }
 @keyframes pcPopIn { 0% { transform: scale(.3); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
 @keyframes pcOut { 0% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes pcFacePop { 0% { transform: rotateY(90deg) scale(1.6); opacity: 0; } 25% { transform: rotateY(0) scale(1.6); opacity: 1; } 70% { transform: scale(1.5); } 100% { transform: scale(1); opacity: 1; } }
+@keyframes pcSlam { 0% { transform: scale(3) rotate(-20deg); opacity: 0; } 60% { transform: scale(.9) rotate(4deg); opacity: 1; } 100% { transform: scale(1) rotate(0); opacity: 1; } }
 @keyframes pcFlipIn { 0% { transform: rotateY(90deg); opacity: 0; } 100% { transform: rotateY(0); opacity: 1; } }
 @keyframes pcFlipB { 0% { transform: rotateY(0); } 50%, 100% { transform: rotateY(90deg); opacity: 0; } }
 @keyframes pcFlipF { 0%, 50% { transform: rotateY(-90deg); opacity: 0; } 100% { transform: rotateY(0); opacity: 1; } }

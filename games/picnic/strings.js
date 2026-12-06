@@ -14,7 +14,7 @@ I18N.add('picnic', {
   'card.mackerel': 'Mackerel', 'how.mackerel': '2',
   'card.lobster': 'Lobster', 'how.lobster': '4',
   'card.lemon': 'Lemon', 'how.lemon': '+1 per fish',
-  'card.choc': 'Chocolate', 'how.choc': 'End: most +5 · least −5',
+  'card.choc': 'Chocolate', 'how.choc': 'Most +5 · least −5',
   'card.gull': 'Gull', 'how.gull': 'Snatch {name}’s pick',
   'how.gullAny': 'Snatch a pick',
   'olives': { one: '1 olive', other: '{n} olives' },

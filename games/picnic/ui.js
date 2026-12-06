@@ -152,10 +152,10 @@
   const markOf = v => (pc.mark && pc.mark.key === turnKey(v) ? pc.mark.id : v.mark);
   function handHTML(v) {
     const st = v.stage, can = st === 'pick' && !v.beat && v.inGame && v.hand.length > 1, mark = markOf(v);
-    const cols = v.turns > 8 ? 5 : 4;
+    const n = v.hand.length, big = n > 8, cols = big ? Math.ceil(n / 2) : 4;
     const hand = v.hand.slice().sort((a, b) => v.order.indexOf(a.k) - v.order.indexOf(b.k) || a.id - b.id);
     const key = 'hd' + turnKey(v) + (st === 'intro' ? 'i' : '');
-    return '<div class="pc-hand c' + cols + (v.dir > 0 ? ' from-r' : ' from-l') + (can ? '' : ' idle') + '" style="--cols:' + cols + '" data-key="' + key + '">' + hand.map(c =>
+    return '<div class="pc-hand c' + cols + (big ? ' big' : '') + (v.dir > 0 ? ' from-r' : ' from-l') + (can ? '' : ' idle') + '" style="--cols:' + cols + ';--rows:2" data-key="' + key + '">' + hand.map(c =>
       card(v, c, { act: can, up: can && c.id === mark, picked: st === 'pick' && c.id === v.pick, dim: !can && st !== 'intro', hint: OPT.hints && c.hint != null ? c.hint : null, target: v.down !== v.me ? v.down : null })).join('') + '</div>';
   }
 
@@ -201,7 +201,7 @@
     let body = '';
     if (st === 'tally' || st === 'final') body = '<div class="pc-top">' + table(v, false) + '</div>' + tallyHTML(v, false);
     else body = '<div class="pc-top">' + table(v, false) + (st === 'intro' ? banner(v) : '') + '</div>' + passLine(v) + handHTML(v);
-    return '<section class="pk-ph pc st-' + st + (v.beat ? ' beat' : '') + '">' + sprite() + status(v) + '<div class="pc-body">' + body + '</div><div class="pk-act">' + actions(v) + '</div></section>';
+    return '<section class="pk-ph pc st-' + st + (v.beat ? ' beat' : '') + '">' + sprite() + status(v) + '<div class="pc-body n' + v.players.length + '">' + body + '</div><div class="pk-act">' + actions(v) + '</div></section>';
   }
   function actions(v) {
     const A = K(), me = meOf(v);
@@ -247,6 +247,7 @@
       const neg = parts(p.name).reduce((a, x) => a + Math.min(0, x), 0);
       return '<li class="' + (W.indexOf(p.name) >= 0 ? 'win' : '') + (p.name === v.me ? ' me' : '') + (p.gone ? ' gone' : '') + '" style="' + dl(R0 + (ps.length - 1 - i) * RS - el) + '">' +
         '<span class="pc-rpos">' + (p.place <= 3 && !p.gone ? ['🥇', '🥈', '🥉'][p.place - 1] : p.place || '') + '</span>' + av(p.name, tv ? 'md' : 'sm') + '<b class="pc-rname">' + esc(p.name) + '</b>' +
+        (W.indexOf(p.name) >= 0 ? '<i class="pc-ribbon pc-ewin" style="' + dl(R0 + ps.length * RS - el) + '"></i>' : '') +
         '<span class="pc-ebar">' + segs + (neg ? '<em class="neg">−' + Math.abs(neg) + '</em>' : '') + '</span><em class="pc-escore">' + p.score + '</em></li>';
     }).join('') + '</ol>';
     const legend = '<div class="pc-elegend">' + hist.map((h, j) => '<span><i class="sg s' + j + '"></i>' + (h.final ? ico('choc') : t('end.r', { r: h.round })) + '</span>').join('') + '</div>';
@@ -261,7 +262,7 @@
     return '<div class="pc-end' + (tv ? ' tv' : '') + '" data-key="' + k + '" data-keep="' + k + '">' +
       '<div class="pc-ehead">' + ico('basket', 'pc-ebasket') + '<div><h2>' + title + '</h2>' + (sub ? '<p>' + sub + '</p>' : '') + '</div></div>' +
       '<div class="pc-ebox"><h4>' + t('end.chart') + '</h4>' + legend + rows + '</div>' +
-      (hl.length ? '<div class="pc-ebox pc-ehl" style="' + dl(after - el) + '"><h4>' + t('hl.title') + '</h4><ul>' + hl.join('') + '</ul></div>' : '') + '</div>';
+      (hl.length ? '<div class="pc-ebox pc-ehl" style="' + dl(after - el) + '"><h4>' + t('hl.title') + '</h4><ul>' + hl.map((h, i) => h.replace('<li>', '<li style="' + dl(after + 250 + i * 260 - el) + '">')).join('') + '</ul></div>' : '') + '</div>';
   }
 
   /* ---------- rules ---------- */
@@ -438,7 +439,8 @@
       else if (e.type === 'final') { if (loud) { A.sfx('chips', 0.5); at(900, () => A.sfx('chipsWin', 0.5)); } }
       else if (e.type === 'gameover') {
         const won = (e.winners || []).indexOf(v.me) >= 0;
-        at(900, () => { if (loud || won) A.sfx('win', 0.8); if (CT() && (tv || won)) CT().confetti(tv ? 110 : 70); if (won) buzz([100, 50, 100, 50, 300]); });
+        at(900, () => { if (loud || won) A.sfx('win', 0.8); if (CT() && (tv || won)) CT().confetti(tv ? 110 : 70); if (won) buzz([100, 50, 100, 50, 300]);
+          if (CT() && CT().slam) CT().slam(root + ' .pc-ehead h2', 2); });
       }
     });
   }

@@ -70,24 +70,31 @@
     return '<span class="hb-xs' + (big ? ' hb-big' : '') + '">' + out.join('') + '</span>';
   }
 
+  // Gold so far: the best banked dive this round (the round's target for everyone still climbing)
+  function goldNow(v) {
+    let best = 0, who = [];
+    v.players.forEach(p => { const r = p.row; if (p.gone || (r.st !== 'dove' && r.st !== 'top')) return; if (r.score > best) { best = r.score; who = [p.name]; } else if (r.score === best && best > 0) who.push(p.name); });
+    return best > 0 ? { best, who } : null;
+  }
+  const goldMark = () => '<i class="hb-goldnow">' + icon('gold') + '</i>';
   /* ---------- a tower (another player's ladder) ---------- */
-  function scoreLabel(r) {
+  function scoreLabel(r, gold) {
     if (r.st === 'flop') return '<b class="hb-sc flop">' + t('row.flop') + '</b>';
     if (r.st === 'out') return '<b class="hb-sc hb-out">' + t('row.left') + '</b>';
-    if (r.st === 'top') return '<b class="hb-sc hb-ontop">' + icon('star') + r.score + '</b>';
-    if (r.st === 'dove') return '<b class="hb-sc dove">' + (r.why === 'whistle' ? icon('whistle') : icon('drop')) + r.score + '</b>';
+    if (r.st === 'top') return '<b class="hb-sc hb-ontop">' + (gold ? goldMark() : icon('star')) + r.score + '</b>';
+    if (r.st === 'dove') return '<b class="hb-sc dove' + (gold ? ' hb-isgold' : '') + '">' + (gold ? goldMark() : r.why === 'whistle' ? icon('whistle') : icon('drop')) + r.score + '</b>';
     return '<b class="hb-sc in">' + (r.nums.length || r.bonus.length || r.dbl ? r.score : '') + '</b>';
   }
   function stackHTML(v, p, r, big) {
     const L = landed(v), N = C6(v), out = [];
     for (let i = 0; i < N; i++) {
       const val = r.nums[i];
+      if (val == null && r.st === 'flop' && r.flopV != null && i === r.nums.length) { out.push(card({ k: 'n', v: r.flopV }, { i: 9, cls: 'dup' })); continue; }
       if (val == null) { out.push('<span class="hb-slot' + (i === N - 1 ? ' topslot' : '') + '">' + (i === N - 1 && big ? '+' + v.consts.TOP_BONUS : '') + '</span>'); continue; }
       const fresh = L && L.who === p.name && L.c.k === 'n' && L.c.v === val && (L.res === 'add' || L.res === 'top');
       const hit = r.st === 'flop' && r.flopV === val, k = 'ld' + (L ? L.n : 0);
       out.push(card({ k: 'n', v: val }, { i, cls: (fresh ? 'hb-land' : '') + (hit ? ' hit' : ''), style: fresh ? 'animation-delay:-' + ago(k) + 'ms' : '' }));
     }
-    if (r.st === 'flop' && r.flopV != null) out.push(card({ k: 'n', v: r.flopV }, { i: 9, cls: 'dup' }));
     return '<span class="hb-stack">' + out.join('') + '</span>';
   }
   function towerHTML(v, p, o) {
@@ -95,9 +102,11 @@
     const pick = o.pick && o.pick.indexOf(p.name) >= 0, sel = pick && hb.sel === p.name;
     const L = landed(v), fresh = L && L.who === p.name && L.res === 'flop' ? ' freshflop' : '';
     const splashed = v.splash && v.splash.who === p.name ? ' splashed' : '';
-    return '<div class="hb-tw st-' + r.st + (turn ? ' hb-turn' : '') + (pick ? ' pickable' : '') + (sel ? ' hb-picked' : '') + (p.gone ? ' gone' : '') + fresh + splashed + '" data-key="tw-' + esc(p.name) + '"' +
+    const G = goldNow(v), isGold = !!(G && G.who.indexOf(p.name) >= 0 && v.stage !== 'result' && v.stage !== 'done');
+    const can = !pick && v.stage === 'target' && v.pick && v.pick.to.indexOf(p.name) >= 0 ? ' hb-canpick' : '';
+    return '<div class="hb-tw st-' + r.st + (turn ? ' hb-turn' : '') + (pick ? ' pickable' : '') + (sel ? ' hb-picked' : '') + (p.gone ? ' gone' : '') + fresh + splashed + can + '" data-key="tw-' + esc(p.name) + '"' +
       (pick ? ' data-act="hb-tap" data-n="' + esc(p.name) + '" role="button"' : '') + '>' +
-      (p.gone ? '<b class="hb-sc hb-out">' + t('row.left') + '</b>' : scoreLabel(r)) + stackHTML(v, p, r, o.tv) + extras(r, o.tv) +
+      (p.gone ? '<b class="hb-sc hb-out">' + t('row.left') + '</b>' : scoreLabel(r, isGold)) + stackHTML(v, p, r, o.tv) + extras(r, o.tv) +
       '<span class="hb-av">' + av(p.name, o.tv ? 'lg' : 'sm') + ((v.stage === 'result' || v.stage === 'done') && p.ready ? '<i class="hb-ok">✓</i>' : '') + '</span>' +
       '<b class="hb-nm">' + whoH(v, p.name, o.tv) + '</b><small class="hb-tot">' + p.total + '</small></div>';
   }
@@ -110,6 +119,8 @@
   /* ---------- the middle band: the deck, the moment, the odds ---------- */
   function momentHTML(v, tv) {
     const L = v.last, a = flipAgo(v);
+    if (v.stage === 'target' && v.pick) return '<div class="hb-moment" data-key="pk' + v.game + '-' + (L ? L.n : 0) + '"><span class="hb-fly hb-still">' + card({ k: v.pick.card }, { cls: 'hb-big' }) + '</span>' +
+      '<span class="hb-cap"><b>' + t('card.name.' + v.pick.card) + '</b><small>' + t('mid.help.' + v.pick.card) + '</small></span></div>';
     if (!L || a == null) return '<div class="hb-moment"></div>';
     const k = 'fl' + v.game + '-' + L.n;
     if (L.act === 'whistle') return '<div class="hb-moment" data-key="' + k + 'w"><span class="hb-cap hb-pop">' + icon('whistle', 'hb-capi') + '<b>' + t('mid.whistle') + '</b><small>' + t('mid.whistleOn', { name: who(v, L.tgt, tv) }) + '</small></span></div>';
@@ -132,7 +143,7 @@
     if (p.row.ring) return '<span class="hb-odds safe">' + icon('ring') + '<b>' + t('mid.safe') + '</b></span>';
     if (!p.row.nums.length || !v.odds) return '<span class="hb-odds none"></span>';
     const pc = Math.round(v.odds.p * 100), lvl = pc < 12 ? 0 : pc < 25 ? 1 : pc < 40 ? 2 : 3;
-    return '<span class="hb-odds l' + lvl + '" title="' + t('mid.oddsTitle', { dup: v.odds.dup, deck: v.deck }) + '">' + icon('splash') + '<b>' + t('mid.odds', { p: pc }) + '</b></span>';
+    return '<span class="hb-odds l' + lvl + '" title="' + t('mid.oddsTitle', { dup: v.odds.dup, deck: v.deck }) + '"><b>' + t('mid.odds', { p: pc }) + '</b></span>';
   }
   const deckHTML = v => '<span class="hb-deck">' + back('') + '<b>' + v.deck + '</b></span>';
   const midHTML = (v, tv) => '<div class="hb-midband">' + deckHTML(v) + momentHTML(v, tv) + oddsHTML(v, tv) + '</div>';
@@ -153,16 +164,24 @@
     const sc = r.st === 'flop' ? '<b class="hb-mysc flop">' + t('row.flop') + '</b>' : '<b class="hb-mysc' + (r.st === 'top' ? ' hb-ontop' : r.st === 'dove' ? ' dove' : '') + '">' + (r.nums.length || r.bonus.length || r.dbl ? r.score : 0) + '</b>';
     return '<div class="hb-me st-' + r.st + (turn ? ' hb-turn' : '') + (pick ? ' pickable' : '') + (sel ? ' hb-picked' : '') + fresh + (v.splash && v.splash.who === v.me ? ' splashed' : '') + '"' + (pick ? ' data-act="hb-tap" data-n="' + esc(v.me) + '" role="button"' : '') + '>' +
       '<div class="hb-stairs">' + steps.join('') + (r.st === 'flop' && r.flopV != null ? card({ k: 'n', v: r.flopV }, { cls: 'dup', style: 'left:calc(' + ((Math.max(0, r.nums.indexOf(r.flopV)) + 0.5) * 100 / N).toFixed(1) + '% - 17px);bottom:' + (Math.max(0, r.nums.indexOf(r.flopV)) * 10 + 40) + 'px' }) : '') + '</div>' +
-      '<div class="hb-myside">' + extras(r, true) + '<small>' + t('me.score') + '</small>' + sc + '<small class="hb-mytot">' + t('me.total') + ' <b>' + me.total + '</b> / ' + v.goal + '</small></div></div>';
+      '<div class="hb-myside">' + extras(r, true) + goldLine(v, r) + '<small>' + t('me.score') + '</small>' + sc + '<small class="hb-mytot">' + t('me.total') + ' <b>' + me.total + '</b> / ' + v.goal + '</small></div></div>';
   }
 
+  function goldLine(v, r) {
+    if (v.stage === 'result' || v.stage === 'done') return '';
+    const G = goldNow(v);
+    if (G && G.who.indexOf(v.me) >= 0) return '<small class="hb-gl hb-has">' + icon('gold') + t('me.goldHeld') + '</small>';
+    if (r.st !== 'in' || !G) return '';
+    return '<small class="hb-gl' + (r.score > G.best ? ' hb-has' : '') + '">' + icon('gold') + (r.score > G.best ? t('me.goldAhead') : t('me.toBeat', { n: G.best })) + '</small>';
+  }
   /* ---------- the status line ---------- */
   function status(v, tv) {
     const st = v.stage, me = !tv && v.me, L = v.last;
     if (st === 'result' || st === 'done') return { a: v.tie ? t('st.tie') : t('st.result', { n: v.round }) };
     if (st === 'target' && v.pick) { if (me && v.pick.who === v.me) return { a: t('st.pickMe.' + v.pick.card), cls: 'hb-mine' }; return { a: t('st.pick.' + v.pick.card, { name: (v.pick.who) }) }; }
-    if (st === 'flip' && v.splash) return v.splash.who === v.me && !tv ? { a: t('st.splashMe'), cls: 'hb-mine' } : { a: t('st.splash', { name: v.splash.who }) };
-    if (st === 'flip' && L && flipAgo(v) >= LAND && (L.res === 'flop' || L.res === 'top')) return { a: t(L.res === 'flop' ? 'st.flop' : 'st.top'), cls: L.res === 'top' ? 'hb-ontop' : 'flop' };
+    if (st === 'flip' && v.splash) return v.splash.who === v.me && !tv ? { a: t('st.splashMe'), cls: 'hb-mine' } : { a: t('st.splashBy', { by: who(v, v.splash.by, tv), name: who(v, v.splash.who, tv) }) };
+    if (st === 'flip' && L && L.act === 'whistle') return { a: t('st.whistleBlown', { name: who(v, L.who, tv) }) };
+    if (st === 'flip' && L && L.who === v.me && me) return { a: t('st.flipMe'), cls: 'hb-mine' };
     if (v.turn === v.me && me && (st === 'turn' || st === 'flip')) { const r = (meOf(v) || {}).row || {}; return { a: (r.nums || []).length || (r.bonus || []).length || r.dbl ? t('st.you') : t('st.first'), cls: 'hb-mine' }; }
     if (v.turn) return { a: t('st.climbing', { name: (v.turn) }) };
     return { a: '' };
@@ -181,7 +200,7 @@
       if (final) { let acc = 0; segs = H.map((x, j) => { const w = 100 * ((x.gain || {})[p.name] || 0) / max; const s = '<i class="hb-seg s' + (j % 2) + (j === H.length - 1 ? ' hb-last' : '') + '" style="left:' + acc.toFixed(1) + '%;width:' + w.toFixed(1) + '%"></i>'; acc += w; return s; }).join(''); }
       else segs = '<i class="hb-seg old" style="width:' + (100 * (p.total - g) / max).toFixed(1) + '%"></i><i class="hb-seg hb-new" style="left:' + (100 * (p.total - g) / max).toFixed(1) + '%;width:' + (100 * g / max).toFixed(1) + '%;' + dl(400 + i * 120 - el) + '"></i>';
       const medal = final && !p.gone && p.place && p.place <= 3 ? '<i class="hb-medal m' + p.place + '">' + p.place + '</i>' : '<i class="hb-medal">' + (i + 1) + '</i>';
-      const gainTxt = p.gone ? '<em class="hb-g hb-left">' + t('res.left') + '</em>' : flop ? '<em class="hb-g flop">' + t('res.flop') + '</em>' : '<em class="hb-g">+' + g + '</em>';
+      const gainTxt = final ? '' : p.gone ? '<em class="hb-g hb-left">' + t('res.left') + '</em>' : flop ? '<em class="hb-g flop">' + t('res.flop') + '</em>' : '<em class="hb-g">+' + g + '</em>';
       return '<li class="' + (p.name === v.me && !tv ? 'hb-mine' : '') + (gold ? ' gold' : '') + '" style="' + dl(150 + i * 90 - el) + '">' + medal + '<span class="hb-av">' + av(p.name, tv ? 'md' : 'sm') + (p.ready && !final ? '<i class="hb-ok">✓</i>' : '') + '</span>' +
         '<b class="hb-rn">' + whoH(v, p.name, tv) + '</b>' + (gold ? '<span class="hb-gold">' + icon('gold') + '</span>' : '<span class="hb-gold none"></span>') + gainTxt +
         '<span class="hb-bar">' + segs + '<i class="hb-goal"></i></span><b class="hb-rt">' + p.total + '</b></li>';
@@ -189,8 +208,11 @@
   }
   function resultHTML(v, tv) {
     const h = (v.hist || [])[v.hist.length - 1] || {};
-    const gold = (h.gold || []).length ? '<p class="hb-rgold">' + icon('gold') + t('mid.gold', { n: v.consts.GOLD }) + ' · ' + andList(h.gold.map(n => '<b>' + whoH(v, n, tv) + '</b>')) + '</p>' : '';
-    return '<div class="hb-res' + (tv ? ' hb-tvm' : '') + '"' + (tv ? '' : ' data-act="hb-tuck"') + '>' + (tv ? '<h3>' + t('res.title', { n: v.round }) + '</h3>' : '') + gold + resultRows(v, tv, false) + '</div>';
+    const names = l => andList(l.map(n => '<b>' + whoH(v, n, tv) + '</b>')), sc = h.scores || {}, story = [];
+    if ((h.top || []).length) story.push('<li>' + icon('star') + t('res.topLine', { names: names(h.top), n: v.consts.TOP_BONUS }) + '</li>');
+    if ((h.gold || []).length) story.push('<li>' + icon('gold') + t('res.goldLine', { names: names(h.gold), n: v.consts.GOLD, best: sc[h.gold[0]] || 0 }) + '</li>');
+    if ((h.flops || []).length) story.push('<li class="hb-sflop">' + icon('flop') + t('res.flopLine', { names: names(h.flops), n: h.flops.length }) + '</li>');
+    return '<div class="hb-res' + (tv ? ' hb-tvm' : '') + '"' + (tv ? '' : ' data-act="hb-tuck"') + '>' + resultRows(v, tv, false) + (story.length ? '<ul class="hb-story">' + story.join('') + '</ul>' : '') + '</div>';
   }
 
   /* ---------- the buttons ---------- */
@@ -205,8 +227,8 @@
     if (st === 'turn' || (st === 'flip' && v.turn === v.me && !v.splash)) {
       if (v.turn === v.me) {
         const off = st !== 'turn' ? ' disabled' : '';
-        return row('<button class="btn ghost hb-dive' + (has ? ' timed' : '') + '" data-act="hb-dive"' + (has ? off : ' disabled') + '>' + icon('drop', 'hb-bi') + '<span data-fit>' + t('btn.dive') + '</span></button>' +
-          '<button class="btn hb-climb' + (has ? '' : ' timed') + '" data-act="hb-climb"' + off + '>' + icon('top', 'hb-bi') + '<span data-fit>' + t('btn.climb') + '</span></button>', st === 'turn' ? t(has ? 'clock.dive' : 'clock.climb') : null);
+        return row('<button class="btn ghost hb-dive' + (has ? ' timed' : '') + '" data-act="hb-dive"' + (has ? off : ' disabled') + '>' + icon('dive', 'hb-bi') + '<span data-fit>' + t('btn.dive') + '</span></button>' +
+          '<button class="btn hb-climb' + (has ? '' : ' timed') + '" data-act="hb-climb"' + off + '>' + icon('ladder', 'hb-bi') + '<span data-fit>' + t('btn.climb') + '</span></button>', st === 'turn' ? t(has ? 'clock.dive' : 'clock.climb') : null);
       }
       if (r.st !== 'in') return wait(t('wait.out.' + (r.st === 'top' ? 'top' : r.st === 'flop' ? 'flop' : 'dove'), { n: r.score }), st === 'turn' ? t('clock.pass') : null);
       const nx = nextClimber(v);
@@ -215,7 +237,7 @@
     if (st === 'target' && v.pick) {
       if (v.pick.who === v.me) {
         const ok = hb.sel && v.pick.to.indexOf(hb.sel) >= 0;
-        const lab = !ok ? t('wait.pick') : v.pick.card === 'ring' ? t('btn.give') : t('card.name.' + v.pick.card);
+        const lab = v.pick.card === 'ring' ? t('btn.give') : t('card.name.' + v.pick.card);
         return row('<button class="btn timed hb-go" data-act="hb-pick"' + (ok ? '' : ' disabled') + '>' + icon(v.pick.card, 'hb-bi') + '<span data-fit>' + lab + '</span></button>', t('clock.pick'), 'cols1');
       }
       return wait(t('wait.picked', { name: (v.pick.who) }), t('clock.auto'));
@@ -253,9 +275,9 @@
     const pickList = v.stage === 'target' && v.pick && v.pick.who === v.me ? v.pick.to : null;
     const res = (v.stage === 'result' || v.stage === 'done') && !hb.tuck ? resultHTML(v, false) : '';
     return '<section class="pk-ph hb st-' + v.stage + '">' +
-      '<div class="hb-top"><span class="hb-round">' + t('top.round', { n: v.round }) + '</span><span class="hb-goalc">' + icon('gold') + t('top.goal', { n: v.goal }) + '</span>' +
+      '<div class="hb-top"><span class="hb-round">' + t('top.round', { n: v.round }) + '</span><span class="hb-goalc">' + t('top.goal', { n: v.goal }) + '</span>' +
       '<button class="pk-guide-btn" data-act="hb-guide">' + t('land.rules') + '</button></div>' +
-      '<div class="hb-st' + (s.cls ? ' ' + s.cls : '') + '"><b data-fit>' + s.a + '</b></div>' +
+      '<div class="hb-st' + (s.cls ? ' ' + s.cls : '') + '"><b data-fit>' + s.a + '</b>' + ((v.stage === 'result' || v.stage === 'done') && hb.tuck ? '<button class="hb-untuck" data-act="hb-tuck">' + t('res.show') + '</button>' : '') + '</div>' +
       '<div class="hb-play">' +
         '<div class="hb-towers n' + others.length + '">' + others.map(p => towerHTML(v, p, { pick: pickList })).join('') + '</div>' +
         midHTML(v, false) + meHTML(v, P, pickList) + res + '</div>' +
@@ -274,7 +296,7 @@
   function endHTML(v, tv) {
     const w = v.winners[0], won = w && w === v.me && !tv, k = 'end' + v.game + (tv ? 't' : ''), el = ago(k);
     const title = w ? (won ? t('end.youWon') : t('end.won', { name: (w) })) : v.why === 'empty' ? t('end.empty') : t('end.host');
-    const art = ART() ? ART().endArt(!!w) : '';
+    const art = ART() ? ART().endArt(tv ? !!w : won) : '';
     const head = '<div class="hb-endhead">' + art + '<div><h2 class="hb-endt" data-fit>' + title + '</h2><p class="hb-ends">' + t('end.final', { n: v.round }) + ' · ' + t('top.goal', { n: v.goal }) + '</p></div></div>';
     const body = '<div class="hb-endrows" style="' + dl(300 - el) + '">' + resultRows(v, tv, true) + '</div>';
     const hl = highlights(v, tv);
@@ -324,7 +346,7 @@
     }
     const res = st === 'result' || st === 'done' ? resultHTML(v, true) : '';
     return '<main class="hb-tv st-' + st + '">' + waterSVG() +
-      '<div class="hb-thead"><span class="hb-round">' + t('top.round', { n: v.round }) + '</span><span class="hb-goalc">' + icon('gold') + t('top.goal', { n: v.goal }) + '</span><div class="hb-tst' + (s.cls ? ' ' + s.cls : '') + '"><b data-fit>' + s.a + '</b></div></div>' +
+      '<div class="hb-thead"><span class="hb-round">' + t('top.round', { n: v.round }) + '</span><span class="hb-goalc">' + t('top.goal', { n: v.goal }) + '</span><div class="hb-tst' + (s.cls ? ' ' + s.cls : '') + '"><b data-fit>' + s.a + '</b></div></div>' +
       '<div class="hb-tbody"><div class="hb-towers hb-tvm n' + P.length + '">' + P.map(p => towerHTML(v, p, { tv: true })).join('') + '</div>' +
       '<aside class="hb-tside">' + midHTML(v, true) + '<h4>' + t('res.goal') + ' ' + v.goal + '</h4>' + standings(v) + '</aside></div>' + res + K().tvClock(clock) + '</main>';
   }

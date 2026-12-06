@@ -64,7 +64,9 @@ ok('turns go round from the seat after the dealer; climb first; a flip is a beat
 { const s = room(2); const g = s.hb;   // order B A
   rig(s, [C('n', 1), C('n', 12), C('n', 2), C('n', 11), C('n', 3), C('n', 10), C('n', 4), C('n', 9), C('n', 5), C('n', 8), C('n', 6)]);
   for (let i = 0; i < 5; i++) { act(s, 'B', { type: 'climb' }); pass(s); act(s, 'A', { type: 'climb' }); pass(s); }
-  act(s, 'B', { type: 'climb' }); assert.strictEqual(g.last.res, 'top'); assert.strictEqual(rowOf(s, 'B').st, 'top'); pass(s);
+  act(s, 'B', { type: 'climb' }); assert.strictEqual(g.last.res, 'top'); assert.strictEqual(rowOf(s, 'B').st, 'top');
+  // the view shows the top board's score during its own beat (not a stale 0)
+  assert.strictEqual(G.view(s, 'A').players.find(p => p.name === 'B').row.score, 21 + G.TOP_BONUS); pass(s);
   assert.strictEqual(g.stage, 'result'); assert.strictEqual(rowOf(s, 'A').st, 'dove');
   assert.strictEqual(rowOf(s, 'B').score, 1 + 2 + 3 + 4 + 5 + 6 + G.TOP_BONUS); assert.strictEqual(rowOf(s, 'A').score, 12 + 11 + 10 + 9 + 8);
   assert.deepStrictEqual(g.gold, ['A']);

@@ -31,6 +31,9 @@ I18N.add('highboard', {
   'st.pick.ring': '{name} gives a Ring away…',
   'st.splash': '{name} flips two',
   'st.splashMe': 'Splash! You flip two',
+  'st.splashBy': '{by} splashes {name}: two cards',
+  'st.whistleBlown': '{name} blew the Whistle',
+  'st.flipMe': 'Here comes your card…',
   'st.result': 'Round {n} scored',
   'st.tie': 'A tie at the top: one more round',
   'st.flop': 'Belly flop!',
@@ -62,8 +65,11 @@ I18N.add('highboard', {
   'mid.ring': 'A Ring for {name}',
   'mid.ringLost': 'Ring lost: nobody needs it',
   'mid.wait': 'It waits for the Splash',
+  'mid.help.whistle': 'One climber must dive now',
+  'mid.help.splash': 'One climber flips two',
+  'mid.help.ring': 'A spare: give it to a climber',
   'mid.dive': '{name} dives: {n}',
-  'mid.gold': 'Best dive: +{n}',
+  'mid.gold': 'Gold +{n}',
   'mid.reshuffle': 'Deck reshuffled',
 
   // my zone
@@ -71,6 +77,9 @@ I18N.add('highboard', {
   'me.score': 'This round',
   'me.total': 'Total',
   'me.ring': 'Ring',
+  'me.toBeat': 'Gold: beat {n}',
+  'me.goldAhead': 'Gold if you dive',
+  'me.goldHeld': 'Gold so far',
 
   // buttons and the clock (D12: the label is what happens at zero)
   'btn.climb': 'Climb',
@@ -89,11 +98,11 @@ I18N.add('highboard', {
   'tv.clock.next': 'Next round · {done}/{of} ready',
   'wait.turn': 'Wait for your turn',
   'wait.next': 'Up next: you',
-  'wait.out.dove': 'You dived: {n}',
+  'wait.out.dove': 'Banked. Watch the climb',
   'wait.out.flop': 'Belly flop. Watch the rest',
   'wait.out.top': 'Top board! Round over',
   'wait.pick': 'Tap a climber',
-  'wait.splashed': 'Two cards for you…',
+  'wait.splashed': 'No choice: both cards land',
   'wait.picked': 'Waiting for {name}',
   'wait.ready': { one: 'Waiting for {who}', other: 'Waiting for {n} more' },
   'wait.beat': 'Next round…',
@@ -105,6 +114,10 @@ I18N.add('highboard', {
   'res.flop': 'Flop',
   'res.left': 'Left',
   'res.goal': 'Goal',
+  'res.show': 'Scores',
+  'res.topLine': 'Top board: {=names}, +{n}',
+  'res.goldLine': 'Gold +{n}: {=names}, best dive {best}',
+  'res.flopLine': { one: 'Belly flop: {=names}', other: 'Belly flops: {=names}' },
 
   // the end
   'end.won': '{name} wins',
@@ -145,7 +158,7 @@ I18N.add('highboard', {
   'rules.1': 'On your turn, Climb (flip a card onto your ladder) or Dive (bank the rungs you have). You must climb at least once.',
   'rules.2': 'Belly flop: a rung you already hold. You score nothing this round.',
   'rules.3': 'Six different rungs: Top board, +{top}, and the round ends for everyone.',
-  'rules.4': 'Best dive of the round: Gold, +{gold}. First past {goal} wins.',
+  'rules.4': 'Best dive of the round: Gold, +{gold}. When someone reaches {goal}, the top total wins (a tie climbs again).',
   'rules.cards': 'Ring saves one flop. Whistle makes a climber dive. Splash makes a climber flip two. Twist doubles your rungs.',
   'rules.deck': 'Rungs 1 to 12: the higher, the more copies.'
 });

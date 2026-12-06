@@ -70,13 +70,12 @@
   }
   // the diver in a clean swan dive: head first, arms spread wide like wings (a 300 × 300 box, travelling down-right)
   function swan(col) {
+    // the classic entry: body arched, arms stretched past the head, hands together, feet pointed
     const p = [];
-    p.push(limb([[44, 52], [96, 98], [150, 146], [196, 190]], [22, 34, 44, 40], 21));    // legs to body
-    p.push(blobE(222, 214, 25, 23, 0, 22));                                              // the head
-    p.push(limb([[176, 164], [212, 126], [248, 98], [280, 82]], [22, 18, 15, 12], 23));  // an arm spread wide, up
-    p.push(limb([[166, 176], [128, 214], [98, 248], [80, 278]], [22, 18, 15, 12], 24));  // the other, down
-    p.push(blobE(288, 78, 14, 8, -30, 26)); p.push(blobE(76, 286, 14, 8, -60, 27));      // the hands
-    p.push(blobE(36, 42, 16, 9, 45, 25));                                                // the feet together
+    p.push(limb([[30, 34], [80, 70], [134, 116], [176, 160], [204, 196]], [20, 32, 46, 50, 42], 21));   // legs, hips, chest
+    p.push(blobE(214, 206, 22, 20, 40, 22));                                                          // the head
+    p.push(limb([[184, 168], [222, 214], [254, 252], [276, 280]], [28, 23, 19, 14], 23));              // the arms, together, past the head
+    p.push(blobE(24, 26, 15, 8, 40, 25));                                                             // the pointed feet
     return p.map(d => '<path d="' + d + '" fill="' + col + '"/>').join('');
   }
 
@@ -95,6 +94,8 @@
       '<path d="' + blobE(66, 60, 9, 9, 0, 41) + '" fill="' + PAPER + '"/><path d="' + closed([[54, 37], [66, 20], [78, 22], [70, 40]], 0.6) + '" fill="' + CORAL + '"/>',
     splash: [frond(50, 92, 70, 0, 51), frond(28, 94, 52, -0.5, 52), frond(72, 94, 52, 0.5, 53)].map(d => '<path d="' + d + '" fill="' + BLUE + '"/>').join(''),
     twist: '<path d="' + limb([[50, 52], [58, 46], [60, 36], [50, 28], [36, 32], [30, 48], [38, 64], [56, 70], [72, 62], [80, 44], [74, 24], [58, 12]], [8, 10, 11, 12, 13, 14, 15, 16, 16, 15, 13, 10], 61) + '" fill="' + INK + '"/>',
+    ladder: '<path d="' + closed([[22, 6], [32, 6], [34, 96], [20, 96]], 0.2) + ' ' + closed([[68, 6], [78, 6], [80, 96], [66, 96]], 0.2) + ' ' + [22, 44, 66, 88].map(y => closed([[30, y - 4], [70, y - 6], [70, y + 4], [30, y + 6]], 0.2)).join(' ') + '" fill="' + CORAL + '"/>',
+    dive: '<path d="' + closed([[50, 4], [66, 40], [74, 62], [68, 84], [50, 94], [32, 84], [26, 62], [34, 40]], 0.5) + '" fill="#9FB4FF"/>',
     star: '<path d="' + closed([[50, 6], [60, 34], [90, 26], [68, 50], [92, 74], [62, 68], [52, 96], [42, 68], [10, 76], [32, 52], [8, 28], [40, 34]], 0.35) + '" fill="' + LEMON + '"/>',
     gold: '<path d="' + closed([[30, 4], [44, 4], [52, 34], [44, 40]], 0.3) + ' ' + closed([[70, 4], [56, 4], [48, 34], [56, 40]], 0.3) + '" fill="' + CORAL + '"/><path d="' + blobE(50, 62, 30, 30, 0, 71, 0.06) + '" fill="' + LEMON + '"/>',
     top: '<path d="' + closed([[4, 62], [80, 56], [96, 58], [96, 70], [80, 72], [4, 76]], 0.25) + '" fill="' + CORAL + '"/><path d="' + closed([[20, 76], [30, 76], [32, 98], [18, 98]], 0.2) + '" fill="' + CORAL + '"/>' +

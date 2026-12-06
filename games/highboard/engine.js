@@ -130,7 +130,7 @@
           else { r.st = 'flop'; r.flopV = c.v; r.lost = scoreOf(Object.assign({}, r, { st: 'in' })); res = 'flop'; stat(s, who, 'flops'); statMax(s, who, 'bigFlop', r.lost); log(s, 'flop', { name: who, v: c.v, n: r.lost }); }
         } else {
           r.nums.push(c.v);
-          if (uniq(r) >= TOP_N) { r.st = 'top'; res = 'top'; stat(s, who, 'tops'); log(s, 'top', { name: who }); }
+          if (uniq(r) >= TOP_N) { r.st = 'top'; r.score = scoreOf(r); res = 'top'; stat(s, who, 'tops'); log(s, 'top', { name: who }); }
         }
       } else if (c.k === 'plus3' || c.k === 'plus5') r.bonus.push(c.k);
       else if (c.k === 'dbl') r.dbl = true;
@@ -369,7 +369,7 @@
           return { name: p.name, seat: i, gone: !!p.gone, alive: !p.gone, place: p.place, score: p.score, chips: p.chips,
             total: g.totals[p.name] || 0, dealer: s.hb ? s.players[g.dealer] && s.players[g.dealer].name === p.name : false,
             ready: st === 'result' || st === 'done' ? g.ready.indexOf(p.name) >= 0 : false,
-            row: { nums: r.nums.slice(), bonus: r.bonus.slice(), dbl: r.dbl, ring: r.ring, st: r.st, why: r.why, flopV: r.flopV, lost: r.lost || 0, score: r.st === 'in' ? scoreOf(r) : r.score } };
+            row: { nums: r.nums.slice(), bonus: r.bonus.slice(), dbl: r.dbl, ring: r.ring, st: r.st, why: r.why, flopV: r.flopV, lost: r.lost || 0, score: scoreOf(r) } };
         }),
         stage: st, round: g.round || 0, goal: g.goal || o.goal, turnSec: g.turnSec != null ? g.turnSec : o.turnSec, turn: g.turn || null,
         order: (g.order || []).slice(), dealer: s.hb && s.players[g.dealer] ? s.players[g.dealer].name : null,

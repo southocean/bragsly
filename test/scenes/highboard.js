@@ -110,6 +110,12 @@ window.MORE_SCENES.push(rig => {
     hbwhistle: () => { mid5(); turnTo(ME); onTop(C('whistle')); A(ME, { type: 'climb' }); tk(); A(ME, { type: 'target', to: 'Amara' }); holdFlip(600); done(); },
     // Mateo splashes me: two cards, the first a 3
     hbsplash: () => { mid5(); turnTo('Mateo'); onTop(C('splash'), C('n', 3), C('n', 12)); A('Mateo', { type: 'climb' }); tk(); A('Mateo', { type: 'target', to: ME }); holdFlip(1000); done(); },
+    // I hold a Ring and flip a second: give it to a climber
+    hbgive: () => { mid5(); lay('Amara', [12, 6]); lay(ME, [8, 11, 6], { ring: true }); turnTo(ME); onTop(C('ring')); A(ME, { type: 'climb' }); tk(); hold(13000); done(); },
+    // Mateo whistles me: I must dive
+    hbwhistled: () => { mid5(); turnTo('Mateo'); onTop(C('whistle')); A('Mateo', { type: 'climb' }); tk(); A('Mateo', { type: 'target', to: ME }); holdFlip(500); done(); },
+    // two players, round 2: Lukas dived for 31; my turn
+    hbturn2: () => { start(['Sofia', 'Lukas']); playTo(2); fresh(); lay('Lukas', [12, 9, 10], { st: 'dove' }); lay(ME, [5, 7]); turnTo(ME); done(); },
     // the round scored
     hbresult: () => { resultOf(mid5); hold(12000); ['Lukas', 'Erik'].forEach(n => A(n, { type: 'next' })); done(); },
     hbresult8: () => { resultOf(mid8); hold(12000); ['Lukas', 'Erik', 'Noah'].forEach(n => A(n, { type: 'next' })); done(); },

@@ -277,7 +277,7 @@ def cover():
     p.fill([(px - s / 2 - 4, py - s / 2 - 4), (px + s / 2 + 4, py - s / 2 - 4), (px + s / 2 + 4, py + s / 2 + 4), (px - s / 2 - 4, py + s / 2 + 4)], PAPER)
     swatch(p, px - s / 2, py - s / 2, s, board(round(pick[0] * (COLS - 1) / (cols - 1)), round(1 + pick[1] * (ROWS - 2) / (rows - 1))))
     p.shape(arc(px, py, 34, 31, a0=-80, a1=292, rot=-14), None, closed=False, lw=5.5)  # the picked colour: one hand-drawn loop
-    sc = 1.15; place(p, pawn_parts('beret', lw=7, seed=5), 250 - 128 * sc, 520 - 240 * sc, sc)  # the player, alone on the paper
+    sc = 1.6; place(p, pawn_parts("beret", lw=6, seed=5), 230 - 128 * sc, 560 - 240 * sc, sc)  # the player, alone on the paper
     return p.svg()
 
 

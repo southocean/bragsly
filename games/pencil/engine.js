@@ -308,7 +308,7 @@
       sh.top = most ? sh.steps.map((st, k) => (st.stars === most ? k : -1)).filter(k => k >= 0) : [];
       sh.closed = true;
       if (sh.full) sh.steps.forEach(st => { if (!st.auto) stat(s, st.by, 'full'); });
-      log(s, (sh.full ? '🔁 Full circle: ' : '📕 ') + sh.owner + '’s book');
+      log(s, sh.full ? { k: 'pencil.log.full', p: { name: sh.owner } } : '📕 ' + sh.owner + '’s book');
       ev(s, { type: 'book', ci: rv.ci, owner: sh.owner, full: !!sh.full, top: sh.top.slice() });
     }
     function finish(s, why) {
@@ -486,7 +486,8 @@
         ink: { grid: GRID, maxChars: MAX_CHARS, maxStrokes: MAX_STROKES, brush: BRUSH, colours: NCOL, tiny: TINY },
         maxLen: MAXLEN, winners: g.winners || [], why: g.why || null,
         inGame: !!me, canEnd: !!(me && (me.name === hostOf(s) || !s.players.some(q => q.name === hostOf(s)))),
-        log: s.log.slice(-30), events: s.events.slice(), winner: s.winner, notices: []
+        log: s.log.slice(-30).map(line => name && line && line.k === 'pencil.log.full' && line.p.name === name ? { k: 'pencil.log.fullMe' } : line),
+        events: s.events.slice(), winner: s.winner, notices: []
       };
     }
 

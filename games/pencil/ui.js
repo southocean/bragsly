@@ -381,7 +381,11 @@
     const card = (kind, x) => { if (!x) return ''; const b = A.find(bk => bk.j === x.j), pg = b && b.pages[x.k]; if (!pg) return '';
       return '<div class="pn-hl pn-k-' + pg.kind + '"><h4>' + icon('star') + t(kind === 'draw' ? 'end.bestDraw' : 'end.bestGuess') + '</h4>' + (pg.kind === 'draw' ? '<div class="pn-hlart">' + inkCv(pg.ink, '', el < REPLAY + 1200 ? (v.receivedAt || Date.now()) - el + 500 : 0) + (pg.dare ? stampHTML(pg.dare, { big: true, cls: 'pn-on-art', at: -2000 }) : '') + '</div>' : '<p data-fit>' + esc(pg.text) + '</p>') +
         '<small>' + av(pg.by, 'xs') + '<span>' + who(v, pg.by, tv) + ' · ' + t('rv.stars', { n: x.stars }) + '</span></small></div>'; };
-    const full = (aw.full || []).length ? '<p class="pn-fulls">' + icon('upside') + '<span>' + t('end.fullCircles', { n: aw.full.length, names: andList(aw.full.map(j => t('end.whose', { name: esc((A.find(b => b.j === j) || {}).owner || '') }))) }) + '</span></p>' : '';
+    const fullOwners = (aw.full || []).map(j => (A.find(b => b.j === j) || {}).owner || '');
+    const mine = !tv && v.me ? fullOwners.indexOf(v.me) : -1;
+    if (mine > 0) fullOwners.unshift(...fullOwners.splice(mine, 1));
+    const possessives = fullOwners.map((name, i) => mine >= 0 && i === 0 ? t('end.your') : t('end.whose', { name }));
+    const full = possessives.length ? '<p class="pn-fulls">' + icon('upside') + '<span>' + t('end.fullCircles', { n: possessives.length, names: andList(possessives) }) + '</span></p>' : '';
     const ranked = v.players.slice().sort((a, b) => (a.place || 99) - (b.place || 99) || b.score - a.score);
     const shown = tv || pn.rankAll ? ranked : ranked.filter((p, i) => i < 3 || p.name === v.me), more = ranked.length - shown.length;
     const rank = '<ol class="pn-rank">' + shown.map((p, i) => '<li class="' + (p.place === 1 && p.score ? 'pn-first' : '') + (p.name === v.me && !tv ? ' pn-me' : '') + '" style="' + dl(300 + i * 120 - el) + '">' + av(p.name, tv ? 'md' : 'xs') + '<b>' + who(v, p.name, tv) + '</b><em>' + icon('star') + p.score + '</em></li>').join('') + (more > 0 ? '<li class="pn-more"><button data-act="pn-rank">' + t('rv.more', { n: more }) + '</button></li>' : !tv && ranked.length > 3 ? '<li class="pn-more"><button data-act="pn-rank">' + t('rv.less') + '</button></li>' : '') + '</ol>';

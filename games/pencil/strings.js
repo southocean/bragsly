@@ -102,8 +102,9 @@ I18N.add('pencil', {
   'end.none': 'No stars tonight: the books speak for themselves',
   'end.bestDraw': 'Best drawing',
   'end.bestGuess': 'Best guess',
-  'end.fullCircles': { one: 'Full circle: {names} book', other: 'Full circle: {names} books' },
+  'end.fullCircles': { one: 'Full circle: {=names} book', other: 'Full circle: {=names} books' },
   'end.whose': '{name}’s',
+  'end.your': 'your',
   'end.album': 'The album',
   'end.early': 'The host ended the game early',
   'end.empty': 'Too few players left',
@@ -150,6 +151,7 @@ I18N.add('pencil', {
   'log.home': '📖 The books come home',
   'log.book': '📕 {name}’s book',
   'log.full': '🔁 Full circle: {name}’s book',
+  'log.fullMe': '🔁 Full circle: your book',
   'log.left': '🚪 {name} left',
   'log.win': '🏆 Most stars: {names}'
 });

@@ -226,6 +226,10 @@ double-ring office stamps, not square seals.
   sharpest agent, the burn, most generous).
 - **TV:** the two dossiers down the sides (stamp, drops left, handler, agents with their pinned word, the ring's clues),
   the status, the wire and the cards in the middle; the clock plate (D12). The key never shows on the TV before the end.
+- **Moments (after Nam Int pass 1):** every opened card gets a pill over it for 1.5 s (Drop! / Blank / Wrong ring! /
+  Burned! and who opened it) and keeps the opener's face in its corner; the burn throws a full-screen splash (scorch,
+  "Burned!", the ring) on phones and TV and the status turns to "Burned! Fox is blown"; on the TV the reveal lifts both
+  clues big over the dimmed table, 380 ms apart, then they settle into the wire. A player who leaves gets a toast.
 - **Shots:** `test/scenes/drop.js` (fixed rings, handlers and board) and `test/rows/drop.mjs` (phone, end, long locale,
   TV); all fit at 390 × 760 and 390 × 650 with no panel overflow.
 

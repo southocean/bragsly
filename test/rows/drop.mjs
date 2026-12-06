@@ -40,7 +40,7 @@ export default [
   // the big screen
   ['dd50-tv-brief', GT, 'The brief', '', 'ddbrief10', T, TV, []],
   ['dd51-tv-write', GT, 'The dispatch', '', 'ddwrite', T, TV, []],
-  ['dd52-tv-reveal', GT, 'The reveal', '', 'ddrevealhold', T, TV, []],
+  ['dd52-tv-reveal', GT, 'The reveal: both clues lifted over the table', '', 'ddrevealtv', T, TV, []],
   ['dd53-tv-guess', GT, 'Fox on turn, pins', '', 'ddguess', T, TV, []],
   ['dd54-tv-miss', GT, 'A blank', '', 'ddmiss', T, TV, ['WAIT:600']],
   ['dd55-tv-10', GT, 'Round 3, 10 players', '', 'dd10', T, TV, []],

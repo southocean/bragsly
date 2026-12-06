@@ -15,8 +15,9 @@
   // a fox, front on: tall ears, a narrow muzzle, pale cheeks cut out of the ink (cut-outs are holes: the paper shows through)
   const HEADS = {
     fox: { body: '<path d="M50 86 L33 64 L23 40 L19 12 L38 27 Q50 23 62 27 L81 12 L77 40 L67 64 Z"/>',
-      cut: '<path d="M26 20 L35 30 L28 36 Z M74 20 L65 30 L72 36 Z"/><path d="M27 49 L43 56 L48 70 L36 63 Z M73 49 L57 56 L52 70 L64 63 Z"/><path d="M36 46 L44 49 L37 51 Z M64 46 L56 49 L63 51 Z"/>',
-      back: '<circle cx="50" cy="82" r="3.6"/>' },
+      // inner ears and slanted almond eyes cut out of a solid head: the silhouette carries the fox
+      cut: '<path d="M26 20 L35 30 L28 36 Z M74 20 L65 30 L72 36 Z"/><path d="M34 44 Q40 41 45 46 Q39 49 34 44 Z M66 44 Q60 41 55 46 Q61 49 66 44 Z"/>',
+      back: '' },
     // an owl, front on: ear tufts, two big eyes, a small beak
     owl: { body: '<path d="M30 30 L23 11 L41 23 Q50 20 59 23 L77 11 L70 30 Q81 47 74 66 Q65 86 50 87 Q35 86 26 66 Q19 47 30 30 Z"/>',
       cut: '<circle cx="39" cy="46" r="11.5"/><circle cx="61" cy="46" r="11.5"/><path d="M50 54 L45.5 62 L50 67 L54.5 62 Z"/>',
@@ -38,8 +39,9 @@
     return '<defs><mask id="' + id + '"><rect width="100" height="100" fill="#fff"/><g fill="#000">' + specks(seed, 60, 1.1, 50, 50, 48) + '</g></mask></defs>' +
       '<g mask="url(#' + id + ')"><circle cx="50" cy="50" r="45" fill="none" stroke="currentColor" stroke-width="5.5"/>' +
       '<circle cx="50" cy="50" r="37.5" fill="none" stroke="currentColor" stroke-width="1.6"/>' +
-      '<circle cx="51.2" cy="49.2" r="45" fill="none" stroke="currentColor" stroke-width="1" opacity=".35"/>' +
-      '<g transform="translate(50 52) scale(.68) translate(-50 -50)">' + head(team, id + 'h') + '</g></g>';
+      '<circle cx="51.2" cy="49.2" r="45" fill="none" stroke="currentColor" stroke-width="1" opacity=".35"/></g>' +
+      // the head stays clean: wear specks inside it read as extra eyes
+      '<g transform="translate(50 52) scale(.68) translate(-50 -50)">' + head(team, id + 'h') + '</g>';
   }
   // the burn: a scorched hole, ragged, with a brown scorch round it (no glow: flat rings of colour)
   function burnBody(seed) {
@@ -72,10 +74,12 @@
   function cover() {
     const W = 1536, H = 864, r = rng(21);
     let s = '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '">';
-    s += '<rect width="' + W + '" height="' + H + '" fill="' + MANILA + '"/>';
+    // the desk (kraft), the folder lying on it (manila), its tab top left
+    s += '<rect width="' + W + '" height="' + H + '" fill="' + KRAFT + '"/>';
+    s += '<path d="M0 64 H340 L372 104 H1440 V864 H0 Z" fill="' + INK + '" opacity=".12" transform="translate(10 8)"/>';
+    s += '<path d="M0 40 H350 L384 88 H1430 V864 H0 Z" fill="' + MANILA + '"/>';
     // the folder: a darker kraft back edge along the bottom, the tab top left, a crease
-    s += '<path d="M0 760 H' + W + ' V' + H + ' H0 Z" fill="' + KRAFT + '" opacity=".55"/><path d="M0 0 H360 L392 46 H0 Z" fill="' + KRAFT + '" opacity=".7"/>';
-    s += '<path d="M0 742 H' + W + '" stroke="' + INK + '" stroke-opacity=".12" stroke-width="3"/>';
+    s += '<path d="M0 772 H1430" stroke="' + INK + '" stroke-opacity=".12" stroke-width="3"/>';
     // the index card: tilted, off-centre, a hard shadow
     s += '<g transform="translate(560 170) rotate(-6)">';
     s += '<rect x="14" y="16" width="820" height="520" fill="' + INK + '" opacity=".14"/><rect width="820" height="520" fill="' + CARD + '"/>';
@@ -84,11 +88,12 @@
     // the typed lines, all blacked out: marker bars of different lengths, a little crooked
     [[54, 52, 470], [62, 140, 640], [60, 192, 560], [66, 244, 700], [58, 296, 380], [64, 348, 600], [60, 400, 480]].forEach(([x, y, w], i) => {
       const t = (r() - 0.5) * 1.4;
-      s += '<g transform="translate(' + x + ' ' + (y - 22) + ') rotate(' + f1(t) + ')"><svg width="' + w + '" height="' + (i ? 34 : 40) + '" viewBox="0 0 100 20" preserveAspectRatio="none">' + BAR + '</svg></g>';
+      const fl = i % 2 ? ' translate(' + w + ' 0) scale(-1 1)' : '', h = (i ? 32 : 40) + Math.round(r() * 6);
+      s += '<g transform="translate(' + x + ' ' + (y - 22) + ') rotate(' + f1(t) + ')' + fl + '"><svg width="' + w + '" height="' + h + '" viewBox="0 0 100 20" preserveAspectRatio="none">' + BAR + '</svg></g>';
     });
     s += '</g>';
     // the paperclip biting the card's top edge
-    s += '<g transform="translate(700 92) rotate(-6) scale(1.9)">' + CLIP + '</g>';
+    s += '<g transform="translate(706 48) rotate(-6) scale(1.9)"><g transform="translate(2 3)" opacity=".18">' + CLIP.replace('#7C7A73', INK) + '</g>' + CLIP + '</g>';
     // the fox stamp, struck hard across the lower right corner of the card, amber
     s += '<g transform="translate(1046 452) rotate(14)" color="' + FOX + '"><svg x="-170" y="-170" width="340" height="340" viewBox="0 0 100 100">' + stampBody('fox', 7) + '</svg></g>';
     return s + '</svg>';

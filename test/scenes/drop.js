@@ -71,6 +71,7 @@ window.MORE_SCENES.push(rig => {
     ddwritesent: () => { toWrite(N8, { lead: true }); clue('fox', 'OCEAN', 3); hold(40000); done(); },
     // the reveal: both clues turn over
     ddreveal: () => { toWrite(); clue('fox', 'OCEAN', 3); clue('owl', 'ORCHESTRA', 2); tk(); hold(); g().stageAt = now() - 400; done(); },
+    ddrevealtv: () => { toWrite(); clue('fox', 'OCEAN', 3); clue('owl', 'ORCHESTRA', 2); tk(); hold(); g().stageAt = now() + 1200; done(); },
     ddrevealhold: () => { toWrite(); clue('fox', 'OCEAN', 3); clue('owl', 'ORCHESTRA', 2); tk(); hold(); g().stageAt = now() - 2600; done(); },
     // Fox on turn: ANCHOR open, Noah and Mateo pin WHALE and SHELL (Sofia is an agent)
     ddguess: () => { toWrite(); round(['OCEAN', 3], ['ORCHESTRA', 2]);

@@ -36,10 +36,9 @@
 
   /* ---------- the top strip: drops left per ring ---------- */
   function ringChip(v, r, tv) {
-    const found = (v.drops || 7) - (v.left ? v.left[r] : 7), mine = !tv && v.myTeam === r;
-    const pips = Array.from({ length: v.drops || 7 }, (x, i) => '<i class="' + (i < found ? 'on' : '') + '"></i>').join('');
+    const mine = !tv && v.myTeam === r;
     return '<span class="dd-rc ' + r + (mine ? ' mine' : '') + (v.turn === r && v.stage === 'guess' ? ' turn' : '') + '" title="' + t('ring.' + r) + '">' + icon(r, 'dd-rs') +
-      '<b class="dd-left">' + (v.left ? v.left[r] : 7) + '</b><span class="dd-pips">' + pips + '</span></span>';
+      '<b class="dd-left">' + (v.left ? v.left[r] : 7) + '</b></span>';
   }
   function top(v) {
     return '<div class="dd-top">' + ringChip(v, 'fox') + ringChip(v, 'owl') +
@@ -51,12 +50,13 @@
     const st = v.stage, me = !tv && v.me && v.myTeam;
     if (st === 'brief') return { a: t('st.brief') };
     if (st === 'write') {
-      if (me && v.iLead) return { a: v.sent[v.myTeam] ? t('st.writeSent') : t('st.writeMe'), cls: v.sent[v.myTeam] ? '' : 'me' };
+      if (me && v.iLead) return { a: v.sent[v.myTeam] ? t('st.writeSent') : t('st.writeMe'), cls: v.sent[v.myTeam] ? '' : 'me ' + v.myTeam };
       return { a: t('st.write') };
     }
     if (st === 'reveal') return { a: t('st.reveal') };
     if (st === 'guess') {
-      if (me && v.turn === v.myTeam) return { a: v.iLead && !v.canOpen ? t('st.guessLead') : t('st.guessMe'), cls: 'me ' + v.turn };
+      if (v.beat && v.beatThen === 'end' && v.beatSide) return v.beatWhy === 'burn' ? { a: t('st.burned', { ring: ringName(other(v.beatSide)) }), cls: other(v.beatSide) } : { a: t('st.allSeven', { ring: ringName(v.beatSide) }), cls: v.beatSide };
+      if (me && v.turn === v.myTeam) return { a: v.iLead && !v.canOpen ? t('st.guessLead') : v.canOpen && !v.beat && myPick(v) == null ? t('pick.hint') : t('st.guessMe'), cls: 'me ' + v.turn };
       return { a: t('st.guessOther', { ring: ringName(v.turn) }), cls: v.turn };
     }
     return { a: '' };
@@ -79,7 +79,7 @@
     } else body = '<span class="dd-wl"></span>';
     return '<div class="dd-half ' + r + cls + '" data-key="w' + r + v.round + st + '">' + head + body + '</div>';
   }
-  const wire = (v, tv) => '<div class="dd-wire st-' + v.stage + (tv ? ' tv' : '') + '">' + clueHalf(v, 'fox', tv) + clueHalf(v, 'owl', tv) + '</div>';
+  const wire = (v, tv) => v.stage === 'brief' ? '' : '<div class="dd-wire st-' + v.stage + (tv ? ' tv' : '') + '">' + clueHalf(v, 'fox', tv) + clueHalf(v, 'owl', tv) + '</div>';
 
   /* ---------- the table: 4 × 5 typed cards ---------- */
   const myPick = v => {
@@ -100,6 +100,7 @@
       else if (o === 'blank') over = '<span class="dd-bar' + b + '">' + icon('bar') + '</span>';
       else over = '<span class="dd-scorch' + b + '">' + icon('burn') + '</span>';
     }
+    if (o && v.by && v.by[i] && v.by[i].name && !v.over) over += '<span class="dd-by">' + av(v.by[i].name, 'xs') + '</span>';
     const cls = 'dd-card' + (k && !o ? ' key k-' + k : '') + (o ? ' o-' + o : '') + (mp === i ? ' mp' : '') + (can ? ' can' : '') + (v.over && k && !o ? ' late' : '');
     const inner = '<span class="dd-w" data-fit>' + esc(w) + '</span>' + over +
       (pins.length ? '<span class="dd-pins">' + pins.slice(0, 3).map(n => av(n, 'xs')).join('') + (pins.length > 3 ? '<i>+' + (pins.length - 3) + '</i>' : '') + '</span>' : '');
@@ -125,24 +126,31 @@
   }
 
   /* ---------- the clue log: a column per ring, newest first ---------- */
-  function logCol(v, r, max) {
-    const H = (v.hist || []).filter(h => h.team === r).slice().reverse();
+  const onWire = (v, h) => (v.stage === 'reveal' || v.stage === 'guess') && h.round === v.round;
+  function logCol(v, r, max, tv) {
+    const H = (v.hist || []).filter(h => h.team === r && (tv || !onWire(v, h))).slice().reverse();
     const rows = H.slice(0, max).map(h => '<li><b>' + esc(h.word) + '</b><i class="dd-ln">' + h.n + '</i><span class="dd-lk">' +
       h.opened.map(k => '<i class="k-' + (v.open[k] === r ? 'own' : v.open[k]) + '"></i>').join('') + '</span></li>').join('');
-    const more = H.length > max ? '<li class="more">+' + (H.length - max) + '</li>' : '';
+    const more = tv && H.length > max ? '<li class="more">+' + (H.length - max) + '</li>' : '';
     return '<ol class="dd-lc ' + r + '">' + (rows || '<li class="none">' + t('tv.noClues') + '</li>') + more + '</ol>';
   }
-  const logHTML = (v, max) => '<div class="dd-log">' + logCol(v, 'fox', max) + logCol(v, 'owl', max) + '</div>';
+  const logHTML = (v, max) => ((v.hist || []).some(h => !onWire(v, h)) ? '<div class="dd-log">' + logCol(v, 'fox', max) + logCol(v, 'owl', max) + '</div>' : '');
 
   /* ---------- my zone: the handler's number while writing ---------- */
   function writeKey(v) { const k = v.game + ':' + v.round; if (dd.wordKey !== k) { dd.wordKey = k; dd.word = ''; dd.n = null; } }
   const clueErr = v => { const E = T(); return E ? E.clueError(v.words, v.open, dd.word, dd.n == null ? 1 : dd.n) : null; };
+  // a refused word that is near (not equal to) a card on the table says which card
+  function errText(v, err) {
+    if (err !== 'board') return t('err.' + err);
+    const E = T(), w = dd.word.trim().toUpperCase(), near = v.words.find((x, i) => !v.open[i] && E && E.clueError([x], [false], w, 1) === 'board');
+    return near && near !== w ? t('err.close', { word: esc(near) }) : t('err.board');
+  }
   function mineHTML(v) {
     if (!(v.stage === 'write' && v.iLead && !v.sent[v.myTeam] && !v.beat)) return '';
     writeKey(v);
     const err = dd.word.trim() ? clueErr(v) : null;
     const nums = [1, 2, 3, 4].map(n => '<button class="dd-num' + (dd.n === n ? ' on' : '') + '" data-act="dd-n" data-n="' + n + '">' + n + '</button>').join('');
-    return '<div class="dd-mine"><span class="dd-nl' + (err ? ' err' : '') + '" data-fit>' + (err ? t('err.' + err) : t('in.n')) + '</span><span class="dd-nums">' + nums + '</span></div>';
+    return '<div class="dd-mine"><span class="dd-nl' + (err ? ' err' : '') + '" data-fit>' + (err ? errText(v, err) : t('in.n')) + '</span><span class="dd-nums">' + nums + '</span></div>';
   }
 
   /* ---------- the buttons ---------- */
@@ -182,7 +190,7 @@
         return two('<button class="btn dd-open" data-act="dd-open"' + (p == null ? ' disabled' : '') + '><span data-fit>' + t('btn.open') + '</span></button>',
           '<button class="btn ghost timed dd-stop" data-act="dd-stop"' + (v.opened ? '' : ' disabled') + '><span data-fit>' + t('btn.stop') + '</span></button>', t('clock.guess'));
       }
-      return wait(v.turn === v.myTeam ? t('wait.leadGuess') : t('wait.other', { ring: ringName(v.turn) }), t('clock.guess'));
+      return wait(v.turn === v.myTeam ? t('wait.leadGuess') : v.turn === v.order[0] ? t('wait.other') : t('wait.thenWrite'), t('clock.guess'));
     }
     return '';
   }
@@ -206,9 +214,9 @@
     const nm = l => andList(l.map(n => who(v, n, tv)));
     const hist = v.hist || [], hits = h => h.opened.filter(k => v.open[k] === h.team).length;
     const bc = hist.slice().sort((a, b) => hits(b) - hits(a))[0];
-    if (bc && hits(bc) >= 2) out.push(t('hl.best', { clue: '<b class="dd-hw ' + bc.team + '">' + esc(bc.word) + '</b>', name: bc.by === v.me && !tv ? t('you') : bc.by, n: hits(bc) }));
+    if (bc && hits(bc) >= 2) out.push(t('hl.best', { clue: '<b class="dd-hw ' + bc.team + '">' + esc(bc.word) + '</b>', name: bc.by === v.me && !tv ? t('you.lc') : bc.by, n: hits(bc) }));
     const a = best('right', 2); if (a) out.push(t('hl.sharp', { name: nm(a.l), n: a.n }));
-    if (v.burnBy) { const i = v.open.findIndex(o => o === 'burn'); out.push(t('hl.burn', { name: v.burnBy === v.me && !tv ? t('you') : v.burnBy, word: v.words[i] })); }
+    if (v.burnBy && v.why !== 'burn') { const i = v.open.findIndex(o => o === 'burn'); out.push(t('hl.burn', { name: v.burnBy === v.me && !tv ? t('you.lc') : esc(v.burnBy), word: v.words[i] })); }
     const g = best('gift', 2); if (g && out.length < 3) out.push(t('hl.gift', { name: nm(g.l), n: g.n }));
     return out.length ? '<ul class="dd-hl">' + out.slice(0, tv ? 4 : 3).map(x => '<li>' + x + '</li>').join('') + '</ul>' : '';
   }
@@ -217,7 +225,7 @@
     const H = v.hist || [];
     if (!H.length) return '<p class="dd-none">' + t('end.noClue') + '</p>';
     const max = tv ? 12 : 6, list = H.length > max ? H.slice(-max) : H;
-    return '<ol class="dd-story' + (tv ? ' tv' : '') + '">' + (H.length > max ? '<li class="more">+' + (H.length - max) + '</li>' : '') + list.map((h, i) =>
+    return '<ol class="dd-story' + (tv ? ' tv' : '') + '">' + (H.length > max ? '<li class="more">' + t('end.more', { n: H.length - max }) + '</li>' : '') + list.map((h, i) =>
       '<li class="' + h.team + '" style="' + dl(t0 + i * 160 - el) + '">' + icon(h.team, 'dd-ss') + av(h.by, 'xs') + '<b>' + esc(h.word) + '</b><i class="dd-ln">' + h.n + '</i><span class="dd-lk">' +
       h.opened.map(k => '<i class="k-' + (v.open[k] === h.team ? 'own' : v.open[k]) + '" title="' + esc(v.words[k]) + '"></i><em>' + esc(v.words[k]) + '</em>').join('') + '</span></li>').join('') + '</ol>';
   }
@@ -236,7 +244,7 @@
   /* ---------- rules and lobby ---------- */
   function rules() {
     sprite();
-    const ex = (w, cls, over) => '<span class="dd-card ' + cls + '"><span class="dd-w">' + w + '</span>' + over + '</span>';
+    const ex = (w, cls, over) => '<span class="dd-rx"><span class="dd-card ' + cls + '"><span class="dd-w">' + w + '</span>' + over + '</span><small>' + t('kind.' + cls.slice(2)) + '</small></span>';
     return '<div class="pk-rules dd-rules"><img class="rules-cover" src="art/drop/cover.webp?v=1" alt="" onerror="this.remove()">' +
       '<p>' + t('rules.1') + '</p>' +
       '<div class="dd-rex">' + ex('ANCHOR', 'o-fox', '<span class="dd-stamp fox landed">' + icon('fox') + '</span>') + ex('PIANO', 'o-owl', '<span class="dd-stamp owl landed">' + icon('owl') + '</span>') +
@@ -264,7 +272,7 @@
     const people = '<ul class="dd-dp">' + '<li class="lead">' + av(lead, 'md') + '<b>' + esc(lead) + '</b><em>' + t('role.lead') + '</em></li>' +
       ag.map(n => { const p = v.players.find(x => x.name === n) || {}; return '<li class="' + (p.gone ? 'gone' : '') + '">' + av(n, 'md') + '<b>' + esc(n) + '</b>' + (v.stage === 'brief' && p.ready ? '<i class="dd-ok">✓</i>' : pinOf(n) != null ? '<em class="pin">' + esc(v.words[pinOf(n)]) + '</em>' : '') + '</li>'; }).join('') + '</ul>';
     return '<aside class="dd-dos ' + r + (v.turn === r && v.stage === 'guess' ? ' turn' : '') + '"><div class="dd-dh">' + icon(r, 'dd-ds') + '<div><h3>' + t('ring.' + r) + '</h3><span class="dd-dl"><b>' + v.left[r] + '</b></span></div></div>' +
-      people + '<h4>' + t('tv.clues') + '</h4>' + logCol(v, r, 6) + '</aside>';
+      people + '<h4>' + t('tv.clues') + '</h4>' + logCol(v, r, 6, true) + '</aside>';
   }
   function tvHTML(v) {
     sprite();
@@ -276,7 +284,10 @@
       else if (st === 'write') clock = { end, total: v.msTotal, zero: t('tv.clock.write', { done: RINGS.filter(r => v.sent[r]).length }), scope: 'round' };
       else if (st === 'guess') clock = { end, total: v.msTotal, zero: t('tv.clock.guess', { ring: t('team.' + v.turn) }), scope: 'round' };
     }
-    return '<main class="dd-tv st-' + st + '">' + dossier(v, 'fox') +
+    const el = since(v, v.stageAgo);
+    const plate = (r, k) => { const c = v.clues[r]; return c ? '<div class="dd-rvp ' + r + '" style="' + dl(k * 380 - el) + '">' + icon(r, 'dd-rvs') + '<b>' + esc(c.word) + '</b><i class="dd-cn">' + c.n + '</i></div>' : ''; };
+    const rv = st === 'reveal' && !v.beat ? '<div class="dd-rv" data-key="rv' + v.game + '-' + v.round + '" style="' + dl(-el) + '">' + plate(v.order[0], 0) + plate(v.order[1], 1) + '</div>' : '';
+    return '<main class="dd-tv st-' + st + '">' + rv + dossier(v, 'fox') +
       '<section class="dd-tc"><div class="dd-tst' + (s.cls ? ' ' + s.cls : '') + '"><b data-fit>' + s.a + '</b></div>' + wire(v, true) + grid(v, true) + '</section>' +
       dossier(v, 'owl') + K().tvClock(clock) + '</main>';
   }
@@ -290,6 +301,26 @@
   function edge() {
     if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const fx = document.getElementById('fx') || document.body, d = document.createElement('div'); d.className = 'dd-edge'; fx.appendChild(d); setTimeout(() => d.remove(), 1200);
+  }
+  // a pill over the card that was just opened: what it was and who opened it (fixed layer, so a re-render can't drop it)
+  function pop(base, e) {
+    if (typeof document === 'undefined') return;
+    setTimeout(() => {
+      const c = document.querySelector(base + ' [data-key="c' + e.i + '"]'); if (!c) return;
+      const r = c.getBoundingClientRect(), fx = document.getElementById('fx') || document.body, d = document.createElement('div');
+      const k = e.kind === e.team ? 'own' : e.kind === 'blank' ? 'blank' : e.kind === 'burn' ? 'burn' : 'gift';
+      d.className = 'dd-pop k-' + k + ' t-' + e.team + (base === '.dd-tv' ? ' tv' : '');
+      d.innerHTML = '<b>' + t('open.' + k) + '</b>' + (e.by ? '<small>' + esc(e.by) + '</small>' : '');
+      d.style.left = (r.left + r.width / 2) + 'px'; d.style.top = (r.top + r.height * 0.42) + 'px';
+      fx.appendChild(d); setTimeout(() => d.remove(), 1500);
+    }, 40);
+  }
+  function splash(tv, team) {
+    if (typeof document === 'undefined') return;
+    const fx = document.getElementById('fx') || document.body, d = document.createElement('div');
+    d.className = 'dd-splash' + (tv ? ' tv' : '');
+    d.innerHTML = '<div>' + icon('burn', 'dd-spi') + '<b>' + t('open.burn') + '</b><small>' + t('ring.' + team) + '</small></div>';
+    fx.appendChild(d); setTimeout(() => d.remove(), 2100);
   }
   function events(evs, v, ctx, first, tv) {
     if (first) { dd.armed = true; return; }
@@ -306,8 +337,11 @@
       else if (e.type === 'reveal') { if (loud) { A.sfx('flip', 0.6); later(380, () => A.sfx('flip', 0.6)); } }
       else if (e.type === 'turn') { if (!tv && e.team === v.myTeam && !v.iLead) { A.sfx('yourturn', 0.6); buzz([40, 30, 40]); } else if (loud) A.sfx('blip', 0.4); }
       else if (e.type === 'pick') { if (tv) A.sfx('tick', 0.4); }
+      else if (e.type === 'left') { if (A.toast) A.toast(t('log.left', { name: esc(e.who) })); }
       else if (e.type === 'open') {
         const mine = !tv && e.team === v.myTeam;
+        pop(base, e);
+        if (e.kind === 'burn') splash(tv, e.team);
         if (e.kind === e.team) { if (loud || mine) A.sfx('knock', 0.6); }
         else if (e.kind === 'blank') { if (loud || mine) A.sfx('flick', 0.6); later(200, () => { if (loud || mine) A.sfx('miss', 0.4); }); }
         else if (e.kind === 'burn') { if (loud || mine) { A.sfx('megaBoom', 0.7); } jolt(base + (tv ? ' .dd-grid' : ' .dd-mid'), tv ? 16 : 14); if (mine) { edge(); buzz([300, 100, 300]); } }

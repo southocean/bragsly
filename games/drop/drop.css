@@ -38,8 +38,8 @@ body.pk-on .pk-ph.dd .pk-act > * { max-width: 536px; margin: 0 auto; }
 @keyframes ddNo { 15%, 55% { transform: translateX(-7px); } 35%, 75% { transform: translateX(7px); } }
 
 /* the handler's input row: the word, then Send */
-.pk-ph.dd .pk-btns.dd-in { grid-template-columns: 1fr minmax(96px, max-content); column-gap: 14px; }
-.dd-in input { min-width: 0; height: 64px; box-sizing: border-box; border-radius: 16px; border: 2px solid var(--line, rgba(255, 201, 74, .25)); background: var(--dd-card); color: var(--dd-ink); font-family: var(--dd-type); font-size: 22px; font-weight: 700; text-transform: uppercase; padding: 0 14px; letter-spacing: .04em; }
+.pk-ph.dd .pk-btns.dd-in { grid-template-columns: 1fr minmax(128px, max-content); column-gap: 14px; }
+.dd-in input { min-width: 0; height: 64px; box-sizing: border-box; border-radius: 16px; border: 2px solid var(--line, rgba(255, 201, 74, .25)); background: var(--dd-card); color: var(--dd-ink); font-family: var(--dd-type); font-size: 20px; font-weight: 700; text-transform: uppercase; padding: 0 10px; letter-spacing: .04em; }
 .dd-in input::placeholder { text-transform: none; font-family: inherit; color: rgba(35, 33, 29, .45); letter-spacing: 0; }
 .dd-in input:focus { outline: none; border-color: var(--gold, #ffc94a); }
 
@@ -58,9 +58,9 @@ body.pk-on .pk-ph.dd .pk-act > * { max-width: 536px; margin: 0 auto; }
 /* ---------- the status line ---------- */
 .dd-st { height: 28px; flex: none; display: flex; align-items: center; justify-content: center; text-align: center; }
 .dd-st b { font-size: 19px; font-weight: 800; white-space: nowrap; overflow: hidden; max-width: 100%; }
-.dd-st.me b { text-decoration: underline 3px var(--dd-ink); text-underline-offset: 4px; }
-.dd-st.me.fox b { text-decoration-color: var(--dd-fox); }
-.dd-st.me.owl b { text-decoration-color: var(--dd-owl); }
+.dd-st.fox b { color: var(--dd-fox); }
+.dd-st.owl b { color: var(--dd-owl); }
+.dd-st b .dd-rn { color: inherit; }
 
 /* ---------- the wire: the two clues ---------- */
 .dd-wire { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; height: 48px; }
@@ -86,14 +86,14 @@ body.pk-on .pk-ph.dd .pk-act > * { max-width: 536px; margin: 0 auto; }
 .dd-cn { font-style: normal; font-weight: 800; font-size: 13px; flex: none; min-width: 18px; height: 18px; border-radius: 50%; display: inline-grid; place-items: center; background: var(--dd-ink); color: var(--dd-card); align-self: center; }
 .dd-auto { font-style: normal; font-size: 11px; flex: none; align-self: center; }
 .dd-wo { position: absolute; right: 6px; top: -7px; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; padding: 0 5px; border-radius: 4px; background: var(--dd-manila); }
-.dd-wp { position: absolute; left: 42px; right: 8px; bottom: 3px; display: flex; gap: 3px; }
+.dd-wp { position: absolute; left: 50px; right: 8px; bottom: 3px; display: flex; gap: 3px; }
 .dd-wp i { width: 7px; height: 7px; border-radius: 2px; border: 1.5px solid rgba(35, 33, 29, .45); box-sizing: border-box; }
 .dd-wp i.bonus { border-style: dotted; }
 .dd-wp i.k-own { border: 0; }
 .dd-half.fox .dd-wp i.k-own { background: var(--dd-fox); }
 .dd-half.owl .dd-wp i.k-own { background: var(--dd-owl); }
 .dd-wp i.k-blank { background: var(--dd-ink); border: 0; }
-.dd-wp i.k-burn { background: var(--dd-burn); border: 0; }
+.dd-wp i.k-burn { background: var(--dd-burn); border: 0; border-radius: 50%; }
 .dd-half.fox .dd-wp i.k-owl { background: var(--dd-owl); border: 0; }
 .dd-half.owl .dd-wp i.k-fox { background: var(--dd-fox); border: 0; }
 .dd-wl.clue { padding-bottom: 8px; align-items: center; }
@@ -123,8 +123,8 @@ button.dd-card:active { transform: translateY(1px); }
 .dd-card.o-burn { background: #CDB394; }
 .dd-card.o-fox, .dd-card.o-owl, .dd-card.o-blank, .dd-card.o-burn { align-items: flex-start; }
 .dd-card.o-fox::before, .dd-card.o-owl::before, .dd-card.o-blank::before, .dd-card.o-burn::before { display: none; }
-.dd-card.o-fox .dd-w, .dd-card.o-owl .dd-w, .dd-card.o-blank .dd-w, .dd-card.o-burn .dd-w { font-size: 10px; margin-top: 3px; }
-.dd-stamp { position: absolute; z-index: 2; left: 50%; bottom: 3%; height: 70%; aspect-ratio: 1; transform: translateX(-50%) rotate(-12deg); opacity: .85; mix-blend-mode: multiply; pointer-events: none; animation: ddStamp .45s cubic-bezier(.3, 1.6, .5, 1) both; }
+.dd-card.o-fox .dd-w, .dd-card.o-owl .dd-w, .dd-card.o-blank .dd-w, .dd-card.o-burn .dd-w { font-size: 12px; margin-top: 3px; }
+.dd-stamp { position: absolute; z-index: 2; left: 50%; bottom: 3%; height: 62%; aspect-ratio: 1; transform: translateX(-50%) rotate(-12deg); opacity: .85; mix-blend-mode: multiply; pointer-events: none; animation: ddStamp .45s cubic-bezier(.3, 1.6, .5, 1) both; }
 .dd-stamp .dd-i { width: 100%; height: 100%; }
 .dd-stamp.landed, .dd-bar.landed, .dd-scorch.landed { animation: none; }
 @keyframes ddStamp { from { transform: translateX(-50%) rotate(-12deg) scale(2.2); opacity: 0; } 60% { opacity: .95; } to { transform: translateX(-50%) rotate(-12deg); opacity: .85; } }
@@ -184,7 +184,7 @@ button.dd-card:active { transform: translateY(1px); }
 .dd-lc.fox .dd-lk i.k-own, .dd-story li.fox .dd-lk i.k-own, .dd-lk i.k-fox { background: var(--dd-fox); }
 .dd-lc.owl .dd-lk i.k-own, .dd-story li.owl .dd-lk i.k-own, .dd-lk i.k-owl { background: var(--dd-owl); }
 .dd-lk i.k-blank { background: var(--dd-ink); }
-.dd-lk i.k-burn { background: var(--dd-burn); box-shadow: 0 0 0 1.5px var(--dd-ink); }
+.dd-lk i.k-burn { background: var(--dd-burn); border-radius: 50%; box-shadow: 0 0 0 1.5px var(--dd-kraft); }
 
 /* ---------- my zone: the handler's number ---------- */
 .dd-mine { display: flex; align-items: center; gap: 8px; height: 40px; }
@@ -256,14 +256,15 @@ button.dd-card:active { transform: translateY(1px); }
 .dd-mscroll { overflow: auto; display: flex; flex-direction: column; gap: 10px; padding-right: 8px; overflow-wrap: anywhere; }
 .dd-modal > .btn.ghost { color: var(--dd-ink); border: 2.5px solid var(--dd-ink); background: transparent; box-shadow: none; }
 .dd-rules { color: var(--dd-ink); }
-.dd-rex { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-.dd-rex .dd-card { height: 52px; }
-.dd-rex .dd-w { font-size: 12px; }
+.dd-rex { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+.dd-rx { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; }
+.dd-rx .dd-card { height: 56px; width: 100%; box-sizing: border-box; }
+.dd-rx small { font-size: 11px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.dd-rex .dd-card[class*=" o-"] .dd-w { font-size: 10px; }
 .dd-endbtn { margin-top: 4px; }
 
 /* ---------- big screen ---------- */
 .dd-tv { position: relative; flex: 1; min-height: 0; display: grid; grid-template-columns: 22vw 1fr 22vw; gap: 1.6vw; color: var(--dd-ink); background: var(--dd-manila); padding: 1.6vh 1.6vw 9vh; border-radius: 2.4vh; box-sizing: border-box; overflow: hidden; }
-.dd-tv > .tv-clock { position: absolute; left: 0; right: 0; bottom: 1.2vh; }
 .dd-tc { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 1.4vh; }
 .dd-tst { text-align: center; min-height: 5.4vh; display: flex; align-items: center; justify-content: center; }
 .dd-tst b { font-size: 4.4vh; font-weight: 800; white-space: nowrap; overflow: hidden; max-width: 100%; }
@@ -339,4 +340,40 @@ button.dd-card:active { transform: translateY(1px); }
 .dd-story.tv .dd-lk i { width: 1.8vh; height: 1.8vh; }
 .dd-story.tv .dd-lk em { display: inline; font-family: var(--dd-type); font-size: 1.9vh; opacity: .7; margin-right: .4vw; }
 .dd-end.tv .dd-hl { font-size: 2.4vh; gap: 1vh; margin-top: 2vh; }
-@media (prefers-reduced-motion: reduce) { .dd-stamp, .dd-bar, .dd-scorch, .dd-cw, .dd-endstamp, .dd-storybox, .dd-story li, .dd-wl.writing .dd-wi { animation: none !important; } }
+/* the opener's face on an opened card */
+.dd-by { position: absolute; z-index: 3; right: 2px; bottom: 2px; display: flex; }
+.dd-by .av { width: 15px; height: 15px; font-size: 8px; margin: 0; box-shadow: 0 0 0 1.5px var(--dd-card); }
+.dd-grid.tv .dd-by .av { width: 2.8vh; height: 2.8vh; font-size: 1.4vh; }
+/* the pill over a card just opened */
+.dd-pop { position: fixed; z-index: 70; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; padding: 4px 12px; border-radius: 12px; background: #23211D; color: #F4EEDD; pointer-events: none; white-space: nowrap; animation: ddPop 1.5s ease-out both; box-shadow: 2px 3px 0 rgba(0, 0, 0, .25); }
+.dd-pop b { font-size: 17px; font-weight: 800; line-height: 1.1; }
+.dd-pop small { font-size: 11px; font-weight: 700; opacity: .75; }
+.dd-pop.k-own.t-fox b { color: #F0A46A; }
+.dd-pop.k-own.t-owl b { color: #7CC3CC; }
+.dd-pop.k-burn { background: #4A2A1A; }
+.dd-pop.tv { padding: .8vh 1.6vw; border-radius: 1.6vh; }
+.dd-pop.tv b { font-size: 3.6vh; }
+.dd-pop.tv small { font-size: 2vh; }
+@keyframes ddPop { 0% { opacity: 0; transform: translate(-50%, -20%) scale(.6); } 14% { opacity: 1; transform: translate(-50%, -50%) scale(1.08); } 22% { transform: translate(-50%, -50%) scale(1); } 80% { opacity: 1; transform: translate(-50%, -70%); } 100% { opacity: 0; transform: translate(-50%, -90%); } }
+/* the burn: a big splash over everything */
+.dd-splash { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; pointer-events: none; background: rgba(74, 42, 26, .35); animation: ddSplashBg 2.1s ease-out both; }
+.dd-splash > div { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 18px 30px; border-radius: 22px; background: #F4EEDD; color: #4A2A1A; box-shadow: 4px 6px 0 rgba(0, 0, 0, .3); animation: ddSplash 2.1s cubic-bezier(.3, 1.5, .5, 1) both; }
+.dd-splash .dd-spi { width: 96px; height: 96px; }
+.dd-splash b { font-size: 34px; font-weight: 800; line-height: 1; }
+.dd-splash small { font-size: 15px; font-weight: 800; opacity: .7; }
+.dd-splash.tv .dd-spi { width: 22vh; height: 22vh; }
+.dd-splash.tv b { font-size: 9vh; }
+.dd-splash.tv small { font-size: 3vh; }
+@keyframes ddSplashBg { 0% { opacity: 0; } 10%, 75% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes ddSplash { 0% { transform: scale(2) rotate(-8deg); opacity: 0; } 14% { transform: scale(1) rotate(-3deg); opacity: 1; } 75% { transform: scale(1) rotate(-3deg); opacity: 1; } 100% { transform: scale(.9) rotate(-3deg); opacity: 0; } }
+/* the TV reveal: both clues lifted big over the table, then back into the wire */
+.dd-rv { position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3vh; background: rgba(230, 214, 168, .82); pointer-events: none; animation: ddRvBg 3.3s ease-in-out both; }
+.dd-rvp { display: flex; align-items: center; gap: 2vw; padding: 2vh 3vw; border-radius: 2.4vh; background: #F4EEDD; border: .6vh solid; box-shadow: .5vh .7vh 0 rgba(35, 33, 29, .25); animation: ddRvP 3.3s cubic-bezier(.3, 1.4, .5, 1) both; }
+.dd-rvp.fox { border-color: var(--dd-fox); }
+.dd-rvp.owl { border-color: var(--dd-owl); }
+.dd-rvs { width: 14vh; height: 14vh; }
+.dd-rvp b { font-family: var(--dd-type); font-size: 10vh; font-weight: 700; letter-spacing: .03em; }
+.dd-rvp .dd-cn { min-width: 8vh; height: 8vh; font-size: 5vh; }
+@keyframes ddRvBg { 0% { opacity: 0; } 8%, 82% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes ddRvP { 0% { opacity: 0; transform: rotateX(90deg) scale(.7); } 12% { opacity: 1; transform: none; } 80% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-20vh) scale(.4); } }
+@media (prefers-reduced-motion: reduce) { .dd-stamp, .dd-bar, .dd-scorch, .dd-cw, .dd-endstamp, .dd-storybox, .dd-story li, .dd-wl.writing .dd-wi, .dd-pop, .dd-splash, .dd-splash > div, .dd-rv, .dd-rvp { animation: none !important; } }

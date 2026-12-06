@@ -332,7 +332,7 @@
     function kick(s, name) {
       const g = s.dd, p = byName(s, name);
       if (s.phase !== 'play' || !p || !g || p.gone) return 'Cannot remove';
-      p.gone = true; log(s, 'left', { name });
+      p.gone = true; log(s, 'left', { name }); ev(s, { type: 'left', who: name });
       if (live(s).length < 2) { finish(s, null, 'empty'); return null; }
       const t = teamOf(s, name);
       if (!g.teams[t].some(n => isLive(s, n))) { beat(s, Date.now(), 300, 'end', { side: other(t), why: 'gone' }); return null; }
@@ -372,7 +372,7 @@
         left: s.dd ? { fox: left(s, 'fox'), owl: left(s, 'owl') } : { fox: 0, owl: 0 }, drops: DROPS, cols: COLS, rows: ROWS, nmax: NMAX, bonus: BONUS,
         sent: Object.assign({}, g.sent), clues, picks: st === 'guess' ? Object.assign({}, g.picks) : {}, opened: g.opened || 0,
         hist: (g.hist || []).map(pub),
-        beat: !!g.beat, beatAgo: g.beat ? now - g.beat.at : null, beatThen: g.beat ? g.beat.then : null,
+        beat: !!g.beat, beatAgo: g.beat ? now - g.beat.at : null, beatThen: g.beat ? g.beat.then : null, beatSide: g.beat ? g.beat.side || null : null, beatWhy: g.beat ? g.beat.why || null : null,
         ms: g.deadline ? Math.max(0, g.deadline - now) : null, msTotal: g.beat ? g.beat.until - g.beat.at : total, stageAgo: g.stageAt ? now - g.stageAt : 0,
         side: g.side || null, why: g.why || null, winners: g.winners || [], burnBy: over ? g.burnBy || null : null,
         stats: over ? JSON.parse(JSON.stringify(g.stats)) : {},

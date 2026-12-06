@@ -51,6 +51,17 @@ sim `test/zingers-sim.js`, scenes `test/scenes/zingers.js` (recording scene `cgr
   lines, since 🎲 hands those lines to players. UK-only references kept to a couple (Westlife). Pass 2 cut the remaining repeats (no answer appears twice, soup/landlord/ex/ironing/bingo down to two or three mentions each) and varied the openers: headlines come from the front page, the science pages, the local paper, a push alert, the village newsletter, the news ticker; only two prompts still open with "Finish this:".
 - **Demo seats:** Sofia (the phone), Lukas, Erik, Amara, Mateo, Chloé; at 10 also Jonas, Priya, Luca, Ingrid.
 
+## Art direction
+*(6 Dec 2026, replaces the glossy chibi set.)*
+- **Mood:** cheeky, showy, a night out.
+- **Style reference:** 1890s Paris cabaret lithograph posters (the Belle Époque poster tradition): big flat ink areas, bold black silhouettes, a few overprinted inks, a little spatter (crachis) texture, diagonal poster compositions.
+- **Palette (4 inks on paper):** ink black, warm cream paper, vermilion red, mustard yellow. A dull olive green only for leaves and stems.
+- **Light:** no modelling. A footlight is told by flat shapes: a yellow spotlight disc, a black shadow shape. No glow, no gradients.
+- **Empty space:** at least half of every frame is one flat colour field; the stage backgrounds keep a calm empty centre for the UI.
+- **The host:** one recognisable character: tall and lanky (not chubby), a tall black top hat, a huge curled black moustache, long black tailcoat, a vermilion cravat, a thin cane. Read as a silhouette first; the face is a few ink strokes.
+- **Cover's single subject:** the host mid-bow, a black silhouette with his top hat raised, inside a big mustard spotlight disc on a vermilion field, off-centre to the left; a single rose arcing in from the right.
+- **Pieces:** transparent stickers (host x4, rose, tomato, trophy, fx-vs) have no cream sticker outline and no gold trim; they are flat lithograph shapes with an ink line.
+
 ## Art
 - New (5 Dec 2026): `cover.webp` (the host alone in a spotlight: the front page), `scene.webp` (the busy crowd cabaret:
   the rules sheet picture), `bg.webp` (TV stage), `bg-ph.webp` (phone stage), `host-talk/laugh/shock/crown.webp`

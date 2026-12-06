@@ -1,10 +1,12 @@
 # Zingers art wishlist
 
-All drawn (5 Dec 2026). Every switch in `ARTON` at the top of `games/zingers/ui.js` is on.
+Restyled 6 Dec 2026 as 1890s cabaret lithograph posters (art direction: docs/games/zingers.md "## Art direction";
+prompts: PROMPTS.md; cutter: cut_zingers.py). Every file kept its name and pixel size.
 
-- Done: `cover.webp` (16:9, the host on stage, clashing bubbles, rose and tomato from a cabaret crowd).
-- Done: `bg.webp` (16:9 TV stage) and `bg-ph.webp` (9:16 phone crop).
-- Done: `host-talk/laugh/shock/crown.webp` (the moustachioed host; sources in `src/`).
-- Kept from the old set (neutral): `vote-rose.webp`, `vote-tomato.webp`, `trophy.webp`, `fx-vs.webp`.
+- `cover.webp`: the lanky host bowing in a mustard spotlight on a vermilion field, audience silhouettes below.
+- `scene.webp`: two comedians face off at microphones, rose and tomato flying, the host as referee.
+- `bg.webp` / `bg-ph.webp`: an empty stage, flat vermilion curtains, dark empty middle.
+- `host-talk/laugh/shock/crown.webp`: the same lanky host, full length, with a thin paper edge.
+- `vote-rose`, `vote-tomato`, `trophy` (stage microphone with a bow), `fx-vs` (crashing speech bubbles).
 
-Style for any future picture: European late-night cabaret, warm painterly cartoon, no text in images, no East-Asian motifs.
+Style for any future picture: same four inks (ink black, cream, vermilion, mustard), flat, spatter texture, no gloss, no text.

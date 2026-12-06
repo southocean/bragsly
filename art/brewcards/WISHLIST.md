@@ -1,11 +1,12 @@
 # Boom Brew card art: wishlist
 
-Style: European fairy-tale alchemy, chibi-painterly stickers with a thin cream outline, transparent background,
-no text in the picture. Files go to `art/brewcards/new/<key>.webp` (longest side 440) and are switched on by listing
+Style (6 Dec 2026 restyle): a 1950s-60s limited-animation cartoon: flat angular shapes, thick brushy ink lines, five flat
+colours (bottle green, cream, copper, poison lime, black ink), transparent background, no outline, no gloss, no text in the
+picture. Art direction: docs/games/brew.md "## Art direction". Files go to `art/brewcards/new/<key>.webp` (longest side 440) and are switched on by listing
 the key in `NEW_ART` in `games/brew/cards.js`. A key that is not listed shows the placeholder face (the card's emoji
 in a tinted glass flask).
 
-Status 5 Dec 2026: **every piece below is painted and switched on** (prompts and cutter: `new/PROMPTS.md`, `new/cut_new.py`).
+Status 6 Dec 2026: **every piece below was redrawn in the new style** at its old name and pixel size (prompts and cutter: `new/PROMPTS.md`, `new/cut_new.py`).
 
 ## Cards
 
@@ -39,7 +40,7 @@ Status 5 Dec 2026: **every piece below is painted and switched on** (prompts and
 | catomic | Boil Over | a cauldron boiling over with stars and potions rising out of it |
 | mark | Snitch | a magpie flying off with a key |
 | blind | Blindfold | a crystal ball wearing a green blindfold |
-| back | (card back) | round emblem: a copper cauldron in a vine frame on a teal disc, centred on the CSS card back |
+| back | (card back) | round 1950s badge: a copper cauldron and three lime bubbles on a bottle-green disc, centred on the CSS card back |
 
 ## Not cards
 
@@ -53,4 +54,6 @@ Status 5 Dec 2026: **every piece below is painted and switched on** (prompts and
 | cauldron | the big screen's boom-odds meter | a big copper cauldron, front view, over a fire |
 | boom | the boom effect | a green smoke explosion burst |
 
-Cover: `art/brew/cover.webp` (16:9, four apprentices around an exploding cauldron, a frog on the rim).
+Cover: `art/brew/cover.webp` (16:9, a panicked potion flask erupting, cork flying, a grumpy frog in the corner, flat bottle green).
+Scene: `art/brew/scene.webp` (the tutorial picture: a cauldron blows, one apprentice is now a frog, two leap back).
+TV meter levels: `art/brew/cauldron-brew-1..4.webp` and `cauldron-over-3/4.webp`, re-cut from `new/cauldron.webp` by `new/cut_new.py`.

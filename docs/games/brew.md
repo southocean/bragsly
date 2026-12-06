@@ -78,6 +78,17 @@ Packs: Big Cauldron Pack (was the expansion), Charms & Curses (was the charm pac
 All player-visible names come from one table, `LABEL` in `games/brew/engine.js`; `cards.js`, the tutorial, the
 phone and TV all read it.
 
+## Art direction
+*(6 Dec 2026, replaces the glossy chibi sticker set.)*
+- **Mood:** silly, risky, bubbling.
+- **Style reference:** a 1950s–60s limited-animation cartoon (the UPA tradition and Hanna-Barbera backgrounds): flat stylised shapes, thick brushy black ink lines of slightly uneven weight, fills a little off-register, angular simplified forms, big exaggerated faces. Funny from exaggeration, never from clutter.
+- **Palette (5 flat colours):** bottle green (#2f5d46), cream (#f1e6c8), copper (#c46a32), poison lime (#b6d437), black ink. No purple, pink or violet (they key out with the magenta), no gold trim.
+- **Light:** none. Flat colour; at most one hard-edged flat shadow shape. No gloss, no highlights, no sparkles, no glow, no stars.
+- **Empty space:** one object per card on a transparent ground (the card face colour is CSS). Cover and scene keep at least half the frame as one flat colour field.
+- **Characters:** the frog (the player who blew up) is the recurring face: a squat, grumpy cartoon frog with half-lidded eyes and a floppy pointed hat, drawn the same way every time.
+- **Cover's single subject:** one round potion flask with a panicked cartoon face, its cork rocketing off and lime foam erupting, off-centre on a flat bottle-green field.
+- **Pieces:** transparent stickers with no cream outline; the TV cauldron's brew levels (`art/brew/cauldron-brew-*`, `cauldron-over-*`) are re-cut from the new `cauldron.webp` by `art/brewcards/new/cut_new.py`.
+
 ## Art
 
 All 28 card faces, the card back emblem, the frog and six extra pieces are painted (art/brewcards/new/, listed in

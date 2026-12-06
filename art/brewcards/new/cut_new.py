@@ -1,144 +1,91 @@
-"""Boom Brew card art: cut the magenta ChatGPT sheets in src/ into art/brewcards/new/<card>.webp.
-Same size rule as art/cut.py (tight crop, longest side 440). Cards not listed here use the shared art in art/cards/.
-Run: python art/cards/intl/cut_intl.py   (add 'preview' to write src/_preview.png, pieces on green)
+"""Boom Brew art (6 Dec 2026 restyle: 1950s-60s limited-animation cartoon).
+Cuts the magenta sheets src/brewR_sheet*.png into art/brewcards/new/<key>.webp, each at its old exact pixel size
+(fit_exact), cuts the cover and scene into art/brew/, and re-cuts the TV cauldron's brew levels
+(art/brew/cauldron-brew-1..4.webp, cauldron-over-3/4.webp) from the new cauldron so they line up with it.
+Run: python art/brewcards/new/cut_new.py [preview]
+The 5 Dec chibi sheets (src/brew_sheet*.png) are kept as history only.
 """
-import os, sys
-import numpy as np
-from PIL import Image
-from scipy import ndimage as ndi
-
+import colorsys, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
+ART = os.path.dirname(os.path.dirname(HERE))
+sys.path.insert(0, ART)
+from magenta import *
+from PIL import ImageDraw
 
-
-# ---- copied from art/typhu/cut_typhu.py (the shared magenta cutter; importing it would run its whole script) ----
-def is_mag(a):
-    r, g, b = a[..., 0].astype(int), a[..., 1].astype(int), a[..., 2].astype(int)
-    return (r > 170) & (b > 170) & (g < 110) & (np.abs(r - b) < 90)
-
-
-def bands(frac, thr=0.04, min_len=24):
-    on = frac > thr; out = []; i = 0; n = len(on)
-    while i < n:
-        if on[i]:
-            j = i
-            while j < n and on[j]: j += 1
-            if j - i >= min_len: out.append((i, j))
-            i = j
-        else: i += 1
-    return out
-
-
-def split_sheet(path, expect=None, cols=None):
-    """Rows = bands where >4% of a row is non-magenta; inside each row, columns the same way (or an even split)."""
-    im = Image.open(path).convert('RGB'); a = np.asarray(im); fg = ~is_mag(a)
-    pieces = []
-    rows = fg.mean(axis=1)
-    for y0, y1 in bands(rows):
-        # grow the band while rows still hold a few piece pixels (thin tips: finials, sparkles, horns fall under the 4% test)
-        while y0 > 0 and rows[y0 - 1] > 0.001: y0 -= 1
-        while y1 < len(rows) and rows[y1] > 0.001: y1 += 1
-        sub = fg[y0:y1]
-        if cols:
-            xs = np.where(sub.mean(axis=0) > 0.04)[0]; x0, x1 = xs.min(), xs.max() + 1
-            cb = [(round(x0 + (x1 - x0) * k / cols), round(x0 + (x1 - x0) * (k + 1) / cols)) for k in range(cols)]
-        else:
-            cb = bands(sub.mean(axis=0), thr=0.02, min_len=16)
-        for x0, x1 in cb:
-            # tighten vertically to this cell
-            ys = np.where(fg[y0:y1, x0:x1].mean(axis=1) > 0.002)[0]  # 0.002, not 0.01: keeps thin tips
-            cy0, cy1 = y0 + ys.min(), y0 + ys.max() + 1
-            m = 8
-            pieces.append(im.crop((max(0, x0 - m), max(0, cy0 - m), min(im.width, x1 + m), min(im.height, cy1 + m))))
-    if expect and len(pieces) != expect:
-        raise SystemExit(f'{os.path.basename(path)}: found {len(pieces)} pieces, expected {expect}')
-    return pieces
-
-
-def key_alpha(cell, keep='all', pockets=True, min_part=40):
-    """Magenta -> transparent: flood from the border through magenta-ish pixels, drop closed pure-magenta pockets,
-    unmix the pink fringe on the edge, drop specks. keep='largest' keeps only the main component."""
-    a = np.asarray(cell.convert('RGB')).astype(np.float32)
-    r, g, b = a[..., 0], a[..., 1], a[..., 2]
-    loose = (r > 150) & (b > 150) & (g < 130)
-    lab, n = ndi.label(loose)
-    border = np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))
-    bg = np.isin(lab, border[border > 0])
-    if pockets:
-        pure = (r > 215) & (b > 215) & (g < 60)
-        pl, pn = ndi.label(pure)
-        if pn:
-            sizes = ndi.sum(pure, pl, range(1, pn + 1))
-            big = np.where(sizes >= 60)[0] + 1
-            bg |= np.isin(pl, big)
-    alpha = np.where(bg, 0.0, 1.0)
-    # fringe: pixels near the background that still carry magenta get unmixed
-    near = ndi.maximum_filter(bg.astype(np.uint8), size=5).astype(bool) & ~bg
-    spill = np.clip(np.minimum(r, b) - g, 0, None)  # how much magenta is mixed in
-    k = np.clip(spill / 200.0, 0, 1)
-    alpha = np.where(near, alpha * (1 - k), alpha)
-    out = a.copy()
-    sub = np.where(near, spill * 0.9, 0)
-    out[..., 0] = np.clip(r - sub, 0, 255); out[..., 2] = np.clip(b - sub, 0, 255)
-    # specks / largest
-    solid = alpha > 0.5
-    lab, n = ndi.label(solid)
-    if n:
-        sizes = ndi.sum(solid, lab, range(1, n + 1))
-        if keep == 'largest':
-            good = [int(np.argmax(sizes)) + 1]
-        else:
-            good = list(np.where(sizes >= min_part)[0] + 1)
-        keepm = ndi.binary_dilation(np.isin(lab, good), iterations=2)
-        alpha = np.where(keepm, alpha, 0)
-    rgba = np.dstack([out, alpha * 255]).astype(np.uint8)
-    im = Image.fromarray(rgba, 'RGBA')
-    bb = im.getchannel('A').point(lambda v: 255 if v > 8 else 0).getbbox()
-    return im.crop(bb) if bb else im
-
-
-def unpink(im):
-    """Pale lavender left in thin wisps (thin steam picks up the magenta): turn it into warm white."""
-    a = np.asarray(im).astype(np.float32); r, g, b = a[..., 0], a[..., 1], a[..., 2]
-    m = (np.minimum(r, b) - g > 20) & (r > 150) & (b > 150)
-    lum = np.clip(0.5 * r + 0.3 * g + 0.2 * b + 30, 0, 255)
-    for i, k in enumerate((1.0, 0.98, 0.94)): a[..., i] = np.where(m, lum * k, a[..., i])
-    return Image.fromarray(a.astype(np.uint8), 'RGBA')
-
-
-
-def split_by_parts(path, cols=3, rows=2):
-    """Each connected blob of art goes to the grid cell its centre falls in (no slivers of a neighbour, nothing clipped)."""
-    im = Image.open(path).convert('RGB'); a = np.asarray(im); fg = ~is_mag(a)
-    fg = ndi.binary_opening(fg, iterations=1)
-    lab, n = ndi.label(fg)
-    if not n: return []
-    idx = list(range(1, n + 1))
-    sizes = ndi.sum(fg, lab, idx); cents = ndi.center_of_mass(fg, lab, idx)
-    H, W = fg.shape; cells = {}
-    for i, sz, (cy, cx) in zip(idx, sizes, cents):
-        if sz < 30: continue
-        k = min(rows - 1, int(cy / H * rows)) * cols + min(cols - 1, int(cx / W * cols))
-        cells.setdefault(k, []).append(i)
-    out = []
-    for k in range(cols * rows):
-        m = np.isin(lab, cells.get(k, []))
-        ys, xs = np.where(m); pad = 10
-        y0, y1, x0, x1 = max(0, ys.min() - pad), min(H, ys.max() + 1 + pad), max(0, xs.min() - pad), min(W, xs.max() + 1 + pad)
-        crop = a[y0:y1, x0:x1].copy(); mm = ndi.binary_dilation(m[y0:y1, x0:x1], iterations=4)
-        crop[~mm] = (255, 0, 255)  # anything that isn't this cell's art becomes background
-        out.append(Image.fromarray(crop))
-    return out
-
+SIZE = {'alter': (440, 433), 'alter5': (440, 432), 'attack': (440, 397), 'back': (440, 439), 'batwing': (440, 332), 'blind': (440, 439),
+        'bomb': (386, 440), 'boom': (431, 440), 'bottom': (440, 423), 'catomic': (381, 440), 'cauldron': (426, 440), 'charm': (352, 440),
+        'cheese': (372, 440), 'defuse': (362, 440), 'favor': (403, 440), 'frog': (416, 440), 'frogpeek': (407, 440), 'frogstir': (350, 440),
+        'frogtrap': (440, 369), 'future': (371, 440), 'future5': (350, 440), 'garbage': (433, 440), 'garlic': (440, 431), 'gift': (410, 440),
+        'mandrake': (395, 440), 'mark': (440, 415), 'mega': (401, 440), 'nope': (323, 440), 'pepper': (440, 404), 'reverse': (440, 409),
+        'shuffle': (402, 440), 'skip': (440, 417), 'superskip': (365, 440), 'swap': (395, 440), 'targeted': (440, 396), 'toad': (440, 424)}
 
 SHEETS = {
-    'brew_sheet1.png': ['bomb', 'defuse', 'nope', 'attack', 'skip', 'future'],
-    'brew_sheet2.png': ['favor', 'shuffle', 'toad', 'mandrake', 'batwing', 'garlic'],
-    'brew_sheet3.png': ['cheese', 'frog', 'back', 'mega', 'reverse', 'bottom'],
-    'brew_sheet4.png': ['pepper', 'alter', 'targeted', 'charm', 'superskip', 'future5'],
-    'brew_sheet5.png': ['alter5', 'swap', 'garbage', 'catomic', 'mark', 'blind'],
-    'brew_sheet6.png': ['frogtrap', 'gift', 'frogpeek', 'frogstir', 'cauldron', 'boom'],
+    'brewR_sheet1.png': ['frog', 'frogpeek', 'frogstir', 'cauldron', 'bomb', 'boom'],
+    'brewR_sheet2.png': ['defuse', 'nope', 'attack', 'skip', 'future', 'favor'],
+    'brewR_sheet3.png': ['shuffle', 'toad', 'mandrake', 'batwing', 'garlic', 'cheese'],
+    'brewR_sheet4.png': ['back', 'mega', 'reverse', 'bottom', 'pepper', 'alter'],
+    'brewR_sheet5.png': ['targeted', 'charm', 'superskip', 'future5', 'alter5', 'swap'],
+    'brewR_sheet6.png': ['garbage', 'catomic', 'mark', 'blind', 'frogtrap', 'gift'],
 }
-MAX = 440
+FULL = {'brewR_cover.png': ('cover', (1280, 720)), 'brewR_scene.png': ('scene', (1536, 864))}
+
+# the TV meter's brew levels: hue (degrees) per level; level 0 is the cauldron picture itself (poison lime)
+LEVEL_HUE = {1: 58, 2: 42, 3: 26, 4: 6}
+
+
+def brew_mask(im):
+    """The poison-lime brew (and its bubbles) in the top part of the cauldron."""
+    a = np.asarray(im.convert('RGBA')).astype(np.float32) / 255
+    r, g, b, al = a[..., 0], a[..., 1], a[..., 2], a[..., 3]
+    mx, mn = np.maximum(np.maximum(r, g), b), np.minimum(np.minimum(r, g), b)
+    lime = (al > .5) & (g >= r * .9) & (g > b + .25) & (mx > .5) & ((mx - mn) / (mx + 1e-6) > .45)
+    H = lime.shape[0]; lime[int(H * .55):] = False  # the fire under the pot is lime too: keep only the brew
+    lab, n = ndi.label(lime)
+    if n:
+        sizes = ndi.sum(lime, lab, range(1, n + 1)); lime = np.isin(lab, np.where(sizes >= 30)[0] + 1)
+    return lime
+
+
+def shift(im, mask, hue):
+    """Recolour the masked pixels to `hue`, keeping each pixel's own saturation and value (a true HSV shift)."""
+    a = np.asarray(im.convert('RGBA')).copy(); out = np.zeros_like(a)
+    for y, x in zip(*np.where(mask)):
+        h, s, v = colorsys.rgb_to_hsv(*(a[y, x, :3] / 255.0))
+        rr, gg, bb = colorsys.hsv_to_rgb(hue / 360, min(1, s * 1.05), v * (0.98 if hue > 30 else 0.9))
+        out[y, x] = (int(rr * 255), int(gg * 255), int(bb * 255), a[y, x, 3])
+    return Image.fromarray(out, 'RGBA')
+
+
+def drips(size, mask, col, n, seed):
+    """Boil-over: flat drips in the level's brew colour with an ink outline, running from the brew's front edge
+    over the copper lip and down the pot."""
+    W, H = size; S = 4; rnd = np.random.default_rng(seed)
+    ys, xs = np.where(mask); x0, x1 = xs.min(), xs.max()
+    base = Image.new('RGBA', (W * S, H * S), (0, 0, 0, 0)); d = ImageDraw.Draw(base)
+    spots = np.linspace(x0 + (x1 - x0) * .1, x1 - (x1 - x0) * .1, n) + rnd.uniform(-8, 8, n)
+    shapes = []
+    for i, x in enumerate(spots):
+        col_ys = ys[np.abs(xs - x) < 3]
+        if not len(col_ys): continue
+        top = col_ys.max() - 6  # start inside the brew so the drip joins it
+        L = rnd.uniform(58, 92) if i % 2 == 0 else rnd.uniform(36, 56); w = rnd.uniform(16, 22)
+        shapes.append((x, top, L, w))
+    for pad, c in ((5, (24, 20, 16, 255)), (0, tuple(col) + (255,))):  # ink first, colour on top
+        for x, top, L, w in shapes:
+            t = top + (6 if pad else 0)  # no ink across the brew itself
+            d.rounded_rectangle([(x - w / 2 - pad) * S, (t - pad) * S, (x + w / 2 + pad) * S, (top + L + pad) * S], radius=int((w / 2 + pad) * S), fill=c)
+            d.ellipse([(x - w * .64 - pad) * S, (top + L - w * .6 - pad) * S, (x + w * .64 + pad) * S, (top + L + w * .55 + pad) * S], fill=c)
+    return base.resize((W, H), Image.LANCZOS)
+
+
+def levels(cauldron_path):
+    im = Image.open(cauldron_path).convert('RGBA'); m = brew_mask(im)
+    if m.sum() < 500: print('cauldron: brew not found, levels skipped'); return
+    for lv, hue in LEVEL_HUE.items():
+        save_webp(shift(im, m, hue), os.path.join(ART, 'brew', 'cauldron-brew-%d.webp' % lv), 86); print('cauldron-brew-%d' % lv)
+    for lv in (3, 4):
+        lay = np.asarray(shift(im, m, LEVEL_HUE[lv])); col = np.median(lay[m][:, :3], axis=0).astype(int)
+        save_webp(drips(im.size, m, col, 4 if lv == 3 else 6, lv), os.path.join(ART, 'brew', 'cauldron-over-%d.webp' % lv), 86); print('cauldron-over-%d' % lv)
 
 
 def main():
@@ -147,11 +94,13 @@ def main():
         path = os.path.join(HERE, 'src', sheet)
         if not os.path.exists(path): continue
         for name, cell in zip(names, split_by_parts(path)):
+            if not name: continue
             im = unpink(key_alpha(cell))
-            f = MAX / max(im.size)
-            im = im.resize((round(im.width * f), round(im.height * f)), Image.LANCZOS)
-            im.save(os.path.join(HERE, name + '.webp'), 'WEBP', quality=84, method=6); print(name, im.size)
-            done.append(name)
+            save_webp(fit_exact(im, SIZE[name]), os.path.join(HERE, name + '.webp')); print(name); done.append(name)
+    if 'cauldron' in done: levels(os.path.join(HERE, 'cauldron.webp'))
+    for f, (name, size) in FULL.items():
+        p = os.path.join(HERE, 'src', f)
+        if os.path.exists(p): save_webp(cover_exact(Image.open(p), size), os.path.join(ART, 'brew', name + '.webp'), 84); print(name)
     if 'preview' in sys.argv:
         cols, cell = 6, 220; rows = (len(done) + cols - 1) // cols
         sheet = Image.new('RGBA', (cols * cell, rows * cell), (40, 170, 60, 255))

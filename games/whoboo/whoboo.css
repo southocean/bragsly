@@ -85,7 +85,7 @@ body.pk-on .pk-ph.wb .pk-act > * { max-width: 536px; margin: 0 auto; }
 .wb-tok.gone { opacity: .45; }
 .wb-tok.snap { pointer-events: auto; cursor: pointer; }
 .wb-tok.snap .av { box-shadow: 0 0 0 2px var(--wb-ink), 0 0 0 4.5px var(--wb-cream); }
-.wb-tok.pick .av { box-shadow: 0 0 0 2px var(--wb-ink), 0 0 0 5px var(--wb-red); }
+.wb-tok.pick .av { box-shadow: 0 0 0 2px var(--wb-ink), 0 0 0 6px var(--wb-cream); }
 .wb-tok.clear::after { content: '✓'; position: absolute; left: -6px; top: -6px; width: 14px; height: 14px; border-radius: 50%; background: var(--wb-mint); color: var(--wb-ink); font-size: 9px; font-weight: 900; display: grid; place-items: center; box-shadow: 0 0 0 1.5px var(--wb-ink); }
 .wb-tok.ghost { z-index: 3; }
 .wb-tok.ghost .wb-gt { width: 36px; height: 36px; }
@@ -112,7 +112,7 @@ body.pk-on .pk-ph.wb .pk-act > * { max-width: 536px; margin: 0 auto; }
 .wb-cap.won.heroes { background: var(--wb-candle); }
 .wb-th { display: inline-flex; align-items: center; gap: 2px; white-space: nowrap; vertical-align: middle; line-height: 1; }
 .wb-th .wb-i { width: 18px; height: 18px; }
-.wb-boo { position: absolute; left: 50%; top: 40%; z-index: 6; font-size: 64px; font-weight: 900; color: var(--wb-mint); -webkit-text-stroke: 3px var(--wb-ink); paint-order: stroke; pointer-events: none; animation: wbBoo 2.6s cubic-bezier(.2, 1.5, .4, 1) both; }
+.wb-boo { position: absolute; left: 50%; top: 40%; z-index: 6; font-size: 54px; font-weight: 900; color: var(--wb-mint); -webkit-text-stroke: 3px var(--wb-ink); paint-order: stroke; pointer-events: none; animation: wbBoo 2.6s cubic-bezier(.2, 1.5, .4, 1) both; }
 @keyframes wbBoo { 0% { transform: translate(-50%, -50%) scale(.2) rotate(-10deg); opacity: 0; } 25% { transform: translate(-50%, -50%) scale(1.15) rotate(-6deg); opacity: 1; } 88% { transform: translate(-50%, -50%) scale(1) rotate(-4deg); opacity: 1; } 100% { transform: translate(-50%, -60%) scale(1); opacity: 0; } }
 .wb-flash { position: absolute; inset: 0; z-index: 7; background: #fff; pointer-events: none; animation: wbFlash .5s ease-out both; }
 @keyframes wbFlash { from { opacity: .9; } to { opacity: 0; } }
@@ -312,3 +312,5 @@ body.pk-on .pk-ph.wb .pk-act > * { max-width: 536px; margin: 0 auto; }
 .wb-tside .wb-cap p > span { font-size: 3vh; }
 .wb-tside .wb-cap small { font-size: 2.3vh; -webkit-line-clamp: 3; line-clamp: 3; }
 .wb-house.plated .wb-rn { visibility: hidden; }
+/* pass 3: the story shows up to 8 moments; on a short phone the oldest go first */
+@media (max-height: 700px) { .pk-ph.wb.over .wb-story li:nth-last-child(n+6) { display: none; } }

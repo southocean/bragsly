@@ -24,7 +24,7 @@ I18N.add('whoboo', {
   'thing.musicbox': 'The Lullaby Box',
   'thing.dummy': 'The Dummy',
   'thing.teeth': 'The Teeth',
-  'thing.key': 'Skeleton Key',
+  'thing.key': 'Master Key',
   'thing.salt': 'Salt',
   'thing.camera': 'Camera',
   'thing.bats': 'Bats!',
@@ -53,7 +53,7 @@ I18N.add('whoboo', {
   'say.sleep': '{name} wakes up where {other} was, and the other way round.',
   'say.biscuits': 'A plate of biscuits. Nothing happens. Lovely.',
   'omen.clock': 'The clock moves an hour.',
-  'cap.foundSub': '{=thing}: {=say}',
+  'cap.foundSub': '{=thing}. {=say}',
 
   // the haunt
   'haunt.seance': 'The Séance',
@@ -61,12 +61,12 @@ I18N.add('whoboo', {
   'card.ghost': 'You are possessed!',
   'card.heroLine': 'One of you is possessed. Nobody knows who.',
   'card.ghostLine': 'Nobody knows. Play along, and shout BOO when it suits you.',
-  'card.hero': 'You are a hero',
+  'card.hero': 'You are a guest',
   'card.heroTip': 'If someone shouts BOO, run. Two of you together can shoo the ghost; alone, it scares you.',
-  'goal.hero.seance': { one: 'Put {n} cursed object in the Attic before dawn. Two of you sit there a round: what you carry goes down, or the circle calls one from a pocket.', other: 'Put {n} cursed objects in the Attic before dawn. Two of you sit there a round: what you carry goes down, or the circle calls one from a pocket.' },
+  'goal.hero.seance': { one: 'Get {n} cursed object into the Attic circle before dawn: two of you sit there a round.', other: 'Get {n} cursed objects into the Attic circle before dawn: two of you sit there a round.' },
   'goal.ghost.seance': 'Keep the séance from happening until dawn.',
   'goal.hero.hunt': 'Last until dawn. Don’t get scared.',
-  'goal.ghost.hunt': { one: 'Scare {n} hero before dawn.', other: 'Scare {n} heroes before dawn.' },
+  'goal.ghost.hunt': { one: 'Scare {n} guest before dawn.', other: 'Scare {n} guests before dawn.' },
   'goal.title': 'Your goal',
   'card.boo': 'BOO scares everyone in your room. After it you fly two rooms a round, through walls.',
   'card.dawn': { one: 'Dawn in {n} round', other: 'Dawn in {n} rounds' },
@@ -80,7 +80,7 @@ I18N.add('whoboo', {
   'st.hidden': 'One of you is possessed',
   'st.out': '{name} is the ghost!',
   'st.outMe': 'You are out: go scare someone',
-  'st.show': '',
+  'st.show': 'Watch the house',
   'st.outHero': '{name} is the ghost! Stick in pairs',
   'tv.st.haunt': 'Midnight! Everyone reads their card',
 
@@ -121,7 +121,7 @@ I18N.add('whoboo', {
   'cap.midnight': 'Midnight! The house wakes',
   'stamp.midnight': 'Midnight!',
   'cap.dawn': 'The sun comes up',
-  'cap.won.heroes': 'The heroes win!',
+  'cap.won.heroes': 'The guests win!',
   'cap.won.ghost': 'The ghost wins!',
 
   // the wait slot
@@ -148,7 +148,7 @@ I18N.add('whoboo', {
   // the end
   'end.heroes.seance': 'The séance worked! The house sleeps',
   'end.ghost.seance': 'Dawn, and the circle never sat. The ghost wins',
-  'end.heroes.hunt': 'Dawn! The heroes made it through the night',
+  'end.heroes.hunt': 'Dawn! The guests made it through the night',
   'end.ghost.hunt': 'Scared silly! The ghost wins',
   'end.host': 'The night was called off',
   'end.empty': 'Everyone else went home',
@@ -159,7 +159,7 @@ I18N.add('whoboo', {
   'end.night': 'The night',
   'end.who': 'Who was who',
   'end.role.ghost': 'Ghost',
-  'end.role.hero': 'Hero',
+  'end.role.hero': 'Guests',
   'story.boo': '{name} shouted BOO in the {room}',
   'story.booN': { one: '{name} shouted BOO in the {room}: {=names} ran', other: '{name} shouted BOO in the {room}: {=names} ran' },
   'story.booNone': '{name} shouted BOO in the {room}, to nobody',
@@ -172,7 +172,7 @@ I18N.add('whoboo', {
   'story.salt': '{name} threw Salt at the ghost',
   'story.dawn': 'Dawn',
   'tally.title': { one: 'points after 1 night', other: 'points after {n} nights' },
-  'tally.note': 'A ghost’s win scores 2, each winning hero 1',
+  'tally.note': 'A ghost’s win scores 2, each winning guest 1',
   'story.exposed': '{name} caught {ghost} on film',
   'story.scare': '{name} was scared',
   'story.shoo': '{=names} shooed the ghost',
@@ -201,7 +201,7 @@ I18N.add('whoboo', {
   'log.placed': { one: '🕯️ {name} puts 1 object in the circle ({total})', other: '🕯️ {name} puts {n} objects in the circle ({total})' },
   'log.timeup': { one: '⏰ Time’s up: 1 player stays put', other: '⏰ Time’s up: {n} players stay put' },
   'log.left': '🚪 {name} went home (the bots play their seat)',
-  'log.win.heroes': '🏆 The heroes win',
+  'log.win.heroes': '🏆 The guests win',
   'log.win.ghost': '👻 The ghost wins',
   'log.ended': '🛑 The night was called off',
 
@@ -213,6 +213,7 @@ I18N.add('whoboo', {
   // rules sheet
   'rules.1': 'Explore the old house together. Each round everyone picks a room next door at once and taps Go. A dark room lights up and gives the first one in what hides there: a cursed object, something useful, or a surprise.',
   'rules.2': 'Each cursed object moves the clock an hour. At midnight one of you is secretly possessed (whoever holds cursed objects is likelier). The last one found decides what wakes, and each side gets its own goal.',
-  'rules.3': 'The ghost plays along until it shouts BOO: everyone in its room is scared and runs to the Hall. Then it flies two rooms a round. It scares a hero it finds alone; two heroes together shoo it away.',
+  'rules.3': 'The ghost plays along until it shouts BOO: everyone in its room is scared and runs to the Hall. Then it flies two rooms a round. It scares a guest it finds alone; two guests together shoo it away.',
+  'rules.5': 'Play again keeps tonight’s points: a ghost’s win scores 2, each winning guest 1.',
   'rules.4': 'Salt saves you from one scare. The Camera photographs someone in your room: the ghost is exposed, anyone else is cleared.'
 });

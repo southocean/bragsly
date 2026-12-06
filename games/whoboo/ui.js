@@ -109,7 +109,7 @@
   // where a token stands: its room's cell, then a slot among whoever else is there (up to four a row, bottom row first)
   function slotXY(i, k, n) {
     const r = Math.floor(i / 3), c = i % 3, cols = Math.min(n, 4), row = Math.floor(k / 4), col = k % 4;
-    const inRow = row < Math.floor((n - 1) / 4) ? 4 : n - row * 4, cnt = row === 0 && n > 4 ? 4 : inRow, x = 0.5 + (col - (cnt - 1) / 2) * (cnt <= 3 ? 0.285 : 0.235);
+    const inRow = row < Math.floor((n - 1) / 4) ? 4 : n - row * 4, cnt = row === 0 && n > 4 ? 4 : inRow, x = 0.5 + (col - (cnt - 1) / 2) * (cnt <= 3 ? 0.31 : 0.235);
     const y = n > 4 ? (row ? 0.4 : 0.73) : 0.62;
     return { x: (c + x) / 3 * 100, y: (r + y) / 4 * 100 };
   }
@@ -148,7 +148,7 @@
   }
 
   /* ---------- the caption: what this beat did ---------- */
-  const things = l => l.map(k => '<span class="wb-th">' + icon(k) + '<b>' + t('thing.' + k) + '</b></span>').join(' ');
+  const things = l => l.map(k => '<span class="wb-th">' + icon(k) + '<b>' + t((['portrait', 'musicbox', 'dummy', 'teeth'].indexOf(k) >= 0 ? 'thingIn.' : 'thing.') + k) + '</b></span>').join(' ');
   function caption(v, beat, tv) {
     const p = beat.p || {}, nm = n => n;   // names, not "You": the captions are about the house, and say "{name} opens"
     switch (beat.k) {
@@ -181,7 +181,9 @@
   function capBox(v, b, tv) {
     if (!b.beat || (!tv && b.beat.k === 'move')) return '';
     const c = caption(v, b.beat, tv); if (!c) return '';
-    const low = !tv && b.beat.p && b.beat.p.room && ROOMS().indexOf(b.beat.p.room) >= 6;
+    // a room: the caption goes to the other half; no room (midnight, dawn…): to the half with fewer people in it
+    const ri = b.beat.p && b.beat.p.room ? ROOMS().indexOf(b.beat.p.room) : -1, ps = Object.values(b.pos || {});
+    const low = !tv && (ri >= 0 ? ri >= 6 : ps.filter(i => i >= 6).length > ps.filter(i => i < 6).length);
     return '<div class="wb-cap ' + (c.cls || '') + (low ? ' top' : '') + '" data-key="cap' + v.round + '-' + b.bi + '">' + (c.i ? icon(c.i, 'wb-ci') : '') + '<p><span>' + c.a + '</span>' + (c.s ? '<small>' + c.s + '</small>' : '') + '</p></div>';
   }
   function capHTML(v, b, tv) {
@@ -298,7 +300,7 @@
     }).filter(Boolean);
     if (!S.some(e => e.k === 'boo' || e.k === 'exposed') && v.ghost) rows.push('<li class="never"><em></em>' + icon('ghost') + '<span>' + t('story.never') + '</span></li>');
     const el = since(v, v.stageAgo);
-    return rows.length ? '<ol class="wb-story">' + rows.slice(-(tv ? 12 : 5)).map((r, i) => r.replace('<li class="', '<li style="animation-delay:' + Math.round(1600 + i * 160 - el) + 'ms" class="')).join('') + '</ol>' : '';
+    return rows.length ? '<ol class="wb-story">' + rows.slice(-(tv ? 12 : 8)).map((r, i) => r.replace('<li class="', '<li style="animation-delay:' + Math.round(1600 + i * 160 - el) + 'ms" class="')).join('') + '</ol>' : '';
   }
   function endHTML(v, tv) {
     const side = v.side, el = since(v, v.stageAgo), sc = v.scenario;
@@ -327,7 +329,7 @@
     return '<div class="pk-rules wb-rules"><img class="rules-cover" src="art/whoboo/cover.webp?v=2" alt="" onerror="this.remove()">' +
       '<p>' + t('rules.1') + '</p><div class="wb-rex">' + ['portrait', 'musicbox', 'dummy', 'teeth'].map(k => '<span>' + icon(k) + '<small>' + t('thing.' + k) + '</small></span>').join('') + '</div>' +
       '<p>' + t('rules.2') + '</p><p class="wb-rrow">' + icon('boo') + '<span>' + t('rules.3') + '</span></p>' +
-      '<p class="wb-rrow">' + icon('salt') + icon('camera') + '<span>' + t('rules.4') + '</span></p></div>';
+      '<p class="wb-rrow">' + icon('salt') + icon('camera') + '<span>' + t('rules.4') + '</span></p><p>' + t('rules.5') + '</p></div>';
   }
   function phoneModal(v) {
     if (!wb.guide) return '';

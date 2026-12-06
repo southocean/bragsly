@@ -1,5 +1,5 @@
 """Going Gone placeholder cover, drawn in code (no image generation): art deco marquetry (docs/games/going.md, Art direction).
-One absurd lot on a stepped plinth: a taxidermy walrus bust in a bowler hat, three-quarter view, cut flat at the chest and
+One absurd lot on a stepped plinth: a taxidermy gilded garden gnome, three-quarter view, cut flat at the chest and
 standing on the top step, off-centre right, with a blank brass lot tag on a string; a single brass coin beside it; a half-sunburst inlay rising from the lower-left corner in
 two wood tones; plain macassar above. Every piece is one flat veneer tone with a faint even grain, joined to its neighbours by
 thin ivory stringing. No text, no people, no gavel, no gradients, no glow, no gloss.
@@ -36,44 +36,47 @@ def cover():
     p.append('<rect x="860" y="736" width="720" height="140" fill="%s" %s/>' % (WOOD1, S))
     p.append('<rect x="918" y="684" width="660" height="52" fill="%s" %s/>' % (EBONY, S))
     p.append('<rect x="972" y="640" width="610" height="44" fill="%s" %s/>' % (SAGE, S))
-    # the lot: a walrus bust cut flat at the chest, standing on the top step on a low socle (the taxidermist's mount),
-    # three-quarter view to the left, wholly inside the frame
-    BX = 1235                                   # the bust's centre line
-    p.append('<rect x="%d" y="606" width="330" height="34" fill="%s" %s/>' % (BX - 165, WOOD1, S))
-    # the chest, cut flat along the socle
-    p.append('<path d="M%d 606 C%d 540 %d 470 %d 452 L%d 452 C%d 470 %d 540 %d 606 Z" fill="%s" %s/>' % (
-        BX - 150, BX - 150, BX - 120, BX - 70, BX + 80, BX + 130, BX + 150, BX + 150, WOOD2, S))
-    # the head
-    p.append('<path d="M%d 330 C%d 228 %d 175 %d 178 C%d 182 %d 245 %d 330 C%d 398 %d 440 %d 452 L%d 452 C%d 440 %d 398 %d 330 Z" fill="%s" %s/>' % (
-        BX - 140, BX - 140, BX - 60, BX + 20, BX + 110, BX + 160, BX + 155, BX + 150, BX + 105, BX + 40, BX - 80, BX - 120, BX - 140, BX - 140, WOOD2, S))
-    # the muzzle: two lobes in a lighter veneer, whisker pits as ebony dots in rows
-    L1, L2 = (BX - 70, 382), (BX + 42, 388)
-    p.append('<circle cx="%d" cy="%d" r="66" fill="%s" %s/>' % (L1[0], L1[1], WOOD3, S))
-    p.append('<circle cx="%d" cy="%d" r="70" fill="%s" %s/>' % (L2[0], L2[1], WOOD3, S))
-    for (mx, my) in (L1, L2):
-        for r_, k in ((30, 5), (48, 6)):
-            for j in range(k):
-                a_ = math.radians(200 + j * (140 / (k - 1)))
-                p.append('<circle cx="%.1f" cy="%.1f" r="3.6" fill="%s"/>' % (mx + r_ * math.cos(a_) * 0.9, my - r_ * math.sin(a_) * 0.55 + 16, EBONY))
-    p.append('<ellipse cx="%d" cy="326" rx="30" ry="14" fill="%s"/>' % (BX - 14, EBONY))
-    # the tusks: ivory, straight down over the chest, ending above the socle (the near one a little longer)
-    p.append('<path d="M%d 436 L%d 436 L%d 568 Z" fill="%s" stroke="%s" stroke-width="3" stroke-linejoin="round"/>' % (BX - 88, BX - 56, BX - 72, IVORY, EBONY))
-    p.append('<path d="M%d 444 L%d 444 L%d 590 Z" fill="%s" stroke="%s" stroke-width="3" stroke-linejoin="round"/>' % (BX + 22, BX + 60, BX + 44, IVORY, EBONY))
-    # the eyes, deadpan: small and half-lidded, the far one smaller
-    for (ex, ey, er) in ((BX - 82, 262, 11), (BX + 64, 256, 9)):
+    # the lot: a gilded garden gnome on a low socle on the top step, deadpan, a little too proud of himself;
+    # the blank brass lot tag hangs from the tip of his hat (no ivory, no taxidermy: a harmless absurd lot)
+    BX = 1235                                   # the gnome's centre line
+    p.append('<rect x="%d" y="606" width="300" height="34" fill="%s" %s/>' % (BX - 150, WOOD1, S))
+    # boots, peeping out under the coat
+    for bx in (BX - 50, BX + 50):
+        p.append('<ellipse cx="%d" cy="600" rx="44" ry="14" fill="%s" stroke="%s" stroke-width="3"/>' % (bx, EBONY, IVORY))
+    # the coat: a gilded bell, flat facets in two golds
+    p.append('<path d="M%d 596 C%d 540 %d 480 %d 452 L%d 452 C%d 480 %d 540 %d 596 Z" fill="%s" %s/>' % (
+        BX - 118, BX - 116, BX - 92, BX - 70, BX + 70, BX + 92, BX + 116, BX + 118, BRASS2, S))
+    p.append('<path d="M%d 596 L%d 470 L%d 470 L%d 596 Z" fill="%s"/>' % (BX - 30, BX - 12, BX + 12, BX + 30, BRASS))
+    # the belt and its buckle
+    p.append('<path d="M%d 540 L%d 540 L%d 562 L%d 562 Z" fill="%s" %s/>' % (BX - 104, BX + 104, BX + 110, BX - 110, EBONY, S))
+    p.append('<rect x="%d" y="537" width="34" height="28" fill="none" stroke="%s" stroke-width="5"/>' % (BX - 17, BRASS))
+    # arms folded on the belly, mittens meeting
+    p.append('<path d="M%d 478 C%d 500 %d 520 %d 524" fill="none" stroke="%s" stroke-width="26" stroke-linecap="round"/>' % (BX - 84, BX - 70, BX - 40, BX - 14, BRASS))
+    p.append('<path d="M%d 478 C%d 500 %d 520 %d 524" fill="none" stroke="%s" stroke-width="26" stroke-linecap="round"/>' % (BX + 84, BX + 70, BX + 40, BX + 14, BRASS))
+    p.append('<circle cx="%d" cy="522" r="17" fill="%s" %s/>' % (BX, BRASS2, S))
+    # the beard: a big gilded spade over the chest, combed in straight grooves
+    p.append('<path d="M%d 380 C%d 450 %d 500 %d 520 C%d 500 %d 450 %d 380 Z" fill="%s" %s/>' % (
+        BX - 72, BX - 74, BX - 30, BX, BX + 30, BX + 74, BX + 72, BRASS, S))
+    for gx in (-40, -14, 14, 40):
+        p.append('<path d="M%d 418 L%d %d" stroke="%s" stroke-width="3" stroke-linecap="round"/>' % (BX + gx, BX + gx * 0.55, 486 - abs(gx) * 0.6, BRASS2))
+    # the face: a round gilded face, cheeks, a big nose, deadpan half-lidded eyes
+    p.append('<circle cx="%d" cy="372" r="56" fill="%s" %s/>' % (BX, BRASS, S))
+    for (ex, ey, er) in ((BX - 24, 362, 9), (BX + 24, 362, 9)):
         p.append('<circle cx="%d" cy="%d" r="%d" fill="%s"/>' % (ex, ey, er, EBONY))
-        p.append('<rect x="%d" y="%d" width="%d" height="%d" fill="%s"/>' % (ex - er - 2, ey - er - 2, 2 * er + 4, er + 1, WOOD2))
+        p.append('<rect x="%d" y="%d" width="%d" height="%d" fill="%s"/>' % (ex - er - 2, ey - er - 2, 2 * er + 4, er + 1, BRASS))
         p.append('<path d="M%d %d H%d" stroke="%s" stroke-width="4" stroke-linecap="round"/>' % (ex - er - 3, ey - 1, ex + er + 3, EBONY))
-    # the bowler hat, small, perched and tipped forward: ebony dome and brim, a brass band
-    p.append('<g transform="rotate(-9 %d 178)">' % (BX + 8))
-    p.append('<ellipse cx="%d" cy="186" rx="104" ry="18" fill="%s" stroke="%s" stroke-width="3"/>' % (BX + 8, EBONY, IVORY))
-    p.append('<path d="M%d 182 C%d 100 %d 100 %d 182 Z" fill="%s" stroke="%s" stroke-width="3" stroke-linejoin="round"/>' % (BX - 66, BX - 66, BX + 82, BX + 82, EBONY, IVORY))
-    p.append('<path d="M%d 162 L%d 162 L%d 179 L%d 179 Z" fill="%s"/>' % (BX - 64, BX + 80, BX + 82, BX - 66, BRASS))
-    p.append('</g>')
-    # the lot tag: a blank brass tag on a string round the neck (the one auction cue that reads small; no number, no text)
-    TX, TY = BX + 92, 500
-    p.append('<path d="M%d 452 Q%d 470 %d %d" fill="none" stroke="%s" stroke-width="3"/>' % (BX + 70, BX + 100, TX + 4, TY + 2, IVORY))
-    p.append('<g transform="rotate(10 %d %d)">' % (TX + 30, TY + 24))
+    p.append('<ellipse cx="%d" cy="392" rx="20" ry="17" fill="%s" %s/>' % (BX, BRASS2, S))
+    # the moustache, a flat deco double wave over the beard
+    p.append('<path d="M%d 410 C%d 398 %d 398 %d 414 C%d 398 %d 398 %d 410 C%d 424 %d 426 %d 418 C%d 426 %d 424 %d 410 Z" fill="%s" %s/>' % (
+        BX - 50, BX - 30, BX - 10, BX, BX + 10, BX + 30, BX + 50, BX + 34, BX + 14, BX, BX - 14, BX - 34, BX - 50, BRASS2, S))
+    # the hat: a tall ebony cone, tip flopping to the right, a brass band
+    p.append('<path d="M%d 332 C%d 260 %d 200 %d 168 C%d 182 %d 196 %d 214 C%d 250 %d 290 %d 332 Z" fill="%s" stroke="%s" stroke-width="3" stroke-linejoin="round"/>' % (
+        BX - 82, BX - 60, BX - 4, BX + 64, BX + 98, BX + 118, BX + 128, BX + 60, BX + 74, BX + 82, EBONY, IVORY))
+    p.append('<path d="M%d 318 L%d 318 L%d 336 L%d 336 Z" fill="%s"/>' % (BX - 78, BX + 78, BX + 84, BX - 84, BRASS))
+    # the lot tag: a blank brass tag on a thin ebony string from the hat's tip (no number, no text)
+    TX, TY = BX + 112, 262
+    p.append('<path d="M%d 214 Q%d 236 %d %d" fill="none" stroke="%s" stroke-width="3.5" stroke-linecap="round"/>' % (BX + 126, BX + 132, TX + 9, TY + 23, EBONY))
+    p.append('<g transform="rotate(80 %d %d)">' % (TX + 9, TY + 23))
     p.append('<path d="M%d %d L%d %d L%d %d L%d %d L%d %d Z" fill="%s" stroke="%s" stroke-width="3" stroke-linejoin="round"/>' % (
         TX, TY + 12, TX + 14, TY, TX + 64, TY, TX + 64, TY + 46, TX + 14, TY + 46, BRASS, EBONY))
     p.append('<rect x="%d" y="%d" width="40" height="34" fill="none" stroke="%s" stroke-width="2.5"/>' % (TX + 18, TY + 6, BRASS2))

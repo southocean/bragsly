@@ -52,7 +52,7 @@ body.pk-on .pk-ph.ggp .pk-act, body.pk-on.myturn .pk-ph.ggp .pk-act { padding: 1
 /* Compliments: the sage card with its brass fan, the icon over a small label (one line, it fits by data-fit) */
 .pk-ph.ggp .btn.gg-gift { flex-direction: column; gap: 1px; background: var(--gg-sage); color: var(--gg-ebony); border: 2px solid var(--gg-brass); box-shadow: 0 0 0 1.5px var(--gg-ebony); padding: 4px 6px; }
 .pk-ph.ggp .btn.gg-gift .gg-fan { width: 30px; height: 18px; }
-.pk-ph.ggp .btn.gg-gift .gg-gl { font-size: 13px; font-weight: 800; line-height: 1.1; max-width: 100%; overflow: hidden; }
+.pk-ph.ggp .btn.gg-gift .gg-gl { font-size: 12.5px; padding: 0 2px; box-sizing: border-box; font-weight: 800; line-height: 1.1; max-width: 100%; overflow: hidden; }
 .pk-ph.ggp .btn.gg-send { flex-direction: row; background: var(--gg-sage); color: var(--gg-ebony); border: 2px solid var(--gg-brass); box-shadow: 0 0 0 1.5px var(--gg-ebony); }
 .pk-ph.ggp .btn.gg-send .gg-fan { width: 30px; height: 18px; }
 .pk-ph.ggp .btn.gg-send:disabled { opacity: .45; }
@@ -88,11 +88,16 @@ body.pk-on .pk-ph.ggp .pk-act, body.pk-on.myturn .pk-ph.ggp .pk-act { padding: 1
 .gg-strip.end { height: auto; gap: 2px; grid-template-columns: repeat(15, minmax(0, 1fr)); grid-auto-rows: 21px; }
 .gg-strip.end .gg-k { font-size: 11.5px; }
 .gg-strip.end.tv { grid-template-columns: repeat(var(--nk), minmax(0, 1fr)); grid-auto-rows: auto; }
-.gg-strip.end .gg-k.out { background: var(--gg-ebony); }
+.gg-strip.end .gg-k.out { background: var(--gg-ebony); color: rgba(237, 227, 204, .62); }
 .gg-strip.end.tv { height: 4.6vh; margin: 0; gap: .3vh; } .gg-strip.end.tv .gg-k { font-size: 2.3vh; }
 .gg-end.tv > .gg-eout { grid-column: 1 / -1; }
 /* 6-7 players: the strip moves to the side column, in two rows of 15, so the rows keep the height */
-.gg-end.tv .gg-eside .gg-strip.end.tv { height: auto; grid-template-columns: repeat(15, minmax(0, 1fr)); grid-auto-rows: 3.8vh; }
+/* 6-7 players on the big screen: the bill rows tighten so the full-width strip fits under them */
+.gg-end.tv.n6 .gg-ehead h2, .gg-end.tv.n7 .gg-ehead h2 { font-size: 4.2vh; }
+.gg-end.tv.n6 .gg-ehead .gg-gavel, .gg-end.tv.n7 .gg-ehead .gg-gavel { width: 7vh; height: 6vh; }
+.gg-end.tv.n6 .gg-story, .gg-end.tv.n7 .gg-story { font-size: 2.6vh; }
+.gg-end.tv.n6 .gg-ebox, .gg-end.tv.n7 .gg-ebox { padding-top: .8vh; padding-bottom: 1vh; }
+.gg-end.tv.n6, .gg-end.tv.n7 { row-gap: 1vh; }
 
 /* ---------- the table: the others ---------- */
 .gg-table { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
@@ -104,25 +109,32 @@ body.pk-on .pk-ph.ggp .pk-act, body.pk-on.myturn .pk-ph.ggp .pk-act { padding: 1
 .gg-seat.gone { opacity: .42; }
 .gg-sh { display: flex; align-items: center; gap: 5px; min-width: 0; height: 19px; }
 .gg-sh .av.sm { width: 19px; height: 19px; font-size: 10px; margin: 0; flex: none; box-shadow: 0 0 0 1.5px var(--gg-ebony); }
-.gg-sh b { flex: 1; min-width: 0; font-size: 14px; font-weight: 800; line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gg-sh b { flex: 1 1 0; min-width: min(6.4ch, 45%); font-size: 14px; font-weight: 800; line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .gg-sh b.long { font-size: 12px; }
 .gg-hold { flex: none; display: inline-flex; }
 .gg-hold .gg-fan { width: 24px; height: 14px; }
 .gg-sl { display: flex; align-items: center; gap: 6px; min-height: 29px; }
 .gg-sets { flex: 1; min-width: 0; display: flex; align-items: center; gap: 5px; overflow: visible; }
+/* a seat's sets never run over its score: they clip inside a 7px margin (room for the ring) and step down by set count */
+.gg-seat .gg-sl > .gg-sets { overflow: hidden; padding: 7px; margin: -7px; }
 .gg-seat .gg-c { --cw: 22px; }
 .gg-table.c2 .gg-seat .gg-sets { gap: 4px; }
 .gg-table.c2 .gg-seat .gg-c { --cw: 21px; }
-.gg-pts { flex: none; margin-left: auto; padding-left: 3px; font-style: normal; font-weight: 800; font-size: 15px; color: var(--gg-ivory); font-variant-numeric: tabular-nums; }
+.gg-seat .gg-sets[style] .gg-c { --cw: inherit; } /* the stepped-down size from seatHTML wins over the seat default */
+.gg-seat .gg-sets[style] .gg-c.t { margin-left: calc(var(--cw) * -.36); } .gg-seat .gg-sets[style] .gg-c.t b { font-size: 10px; right: 1px; letter-spacing: -.08em; } /* stepped-down seats show more of each tucked card so its number stays whole */
+.gg-pts { flex: none; margin-left: auto; padding-left: 7px; font-style: normal; font-weight: 800; font-size: 15px; color: var(--gg-ivory); font-variant-numeric: tabular-nums; }
 .gg-pts::before { content: '= '; opacity: .55; font-weight: 700; }
 .gg-none { height: 26px; }
 /* picking a seat for Compliments: every seat you can send to is a big target with what the lot would do to them */
 .gg-table.picking .gg-seat.pick { cursor: pointer; border-style: dashed; border-color: var(--gg-sage); }
 .gg-table.picking .gg-seat.sel { border-style: solid; border-color: var(--gg-sage); box-shadow: 0 0 0 3px var(--gg-sage), 0 0 0 4.5px var(--gg-ebony); background: rgba(157, 170, 140, .28); }
 .gg-table.picking .gg-seat.nopick { opacity: .4; }
-.gg-leftp { flex: none; font-style: normal; font-size: 10.5px; font-weight: 800; padding: 1px 6px; border-radius: 99px; background: var(--gg-ebony); color: var(--gg-ivory); white-space: nowrap; }
+.gg-leftp { flex: 0 1 auto; min-width: 0; overflow: hidden; margin-left: auto; font-style: normal; font-size: 10px; font-weight: 800; letter-spacing: -.02em; padding: 1px 4px; border-radius: 99px; background: var(--gg-ebony); color: var(--gg-ivory); white-space: nowrap; }
+.gg-leftp > span { display: block; min-width: 0; overflow: hidden; white-space: nowrap; }
+.gg-sh:has(.gg-leftp) { gap: 4px; }
 .gg-seat.gone:has(.gg-leftp) { opacity: .62; }
-.gg-adds { flex: 0 1 auto; min-width: 0; overflow: hidden; padding: 0 7px; height: 17px; display: inline-flex; align-items: center; border-radius: 99px; font-style: normal;
+.gg-adds > span { display: block; min-width: 0; overflow: hidden; white-space: nowrap; }
+.gg-adds { flex: 0 1 auto; min-width: 0; overflow: hidden; padding: 0 7px; margin-left: auto; height: 17px; display: inline-flex; align-items: center; border-radius: 99px; font-style: normal;
   font-size: 11.5px; font-weight: 800; background: var(--gg-ivory); color: var(--gg-red); border: 1.5px solid var(--gg-ebony); white-space: nowrap; }
 .gg-adds.free { color: var(--gg-green); }
 
@@ -222,12 +234,12 @@ body.pk-on .pk-ph.ggp .pk-act, body.pk-on.myturn .pk-ph.ggp .pk-act { padding: 1
 .gg-ehead p { margin: 2px 0 0; font-size: 14px; opacity: .85; }
 .gg-ebox { padding: 5px 9px 7px; border-radius: 12px; background: var(--gg-grain-l), var(--gg-ivory); color: var(--gg-ebony); border: 2px solid var(--gg-ebony);
   box-shadow: inset 0 0 0 2px var(--gg-ivory), inset 0 0 0 3px var(--gg-brass); animation: ggRiseIn .4s cubic-bezier(.25, .9, .35, 1) both; }
-.gg-ebox h4 { margin: 0 0 3px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; opacity: .65; }
-.pk-ph.ggp .gg-erk { flex: 0 0 auto; display: flex; flex-direction: column; }
+.gg-ebox h4 { margin: 0 0 3px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; opacity: .65; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: none; }
+.pk-ph.ggp .gg-erk { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
 .gg-story { margin: 0 4px; font-size: 15px; font-weight: 800; font-style: italic; line-height: 1.25; color: var(--gg-brass); animation: ggRiseIn .4s cubic-bezier(.25, .9, .35, 1) both; }
 .gg-erank { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
-.pk-ph.ggp .gg-erank { flex: 1 0 auto; justify-content: center; }
-.gg-erank li { display: flex; align-items: center; gap: 6px; min-height: 36px; flex: 0 0 auto; padding-top: 2px !important; padding-bottom: 2px !important; border-left: 4px solid var(--sc, transparent); font-size: 15px; font-weight: 800; border-radius: 8px; padding: 0 4px; animation: ggRiseIn .35s cubic-bezier(.25, .9, .35, 1) both; }
+.pk-ph.ggp .gg-erank { flex: 1 1 auto; justify-content: space-between; }
+.gg-erank li { display: flex; align-items: center; gap: 6px; min-height: 36px; flex: 1 1 auto; max-height: 62px; padding-top: 2px !important; padding-bottom: 2px !important; border-left: 4px solid var(--sc, transparent); font-size: 15px; font-weight: 800; border-radius: 8px; padding: 0 4px; animation: ggRiseIn .35s cubic-bezier(.25, .9, .35, 1) both; }
 .gg-erank li.win { background: var(--gg-sage); }
 .gg-erank li.gone { opacity: .5; }
 .gg-erank .av.sm { width: 21px; height: 21px; font-size: 11px; margin: 0; box-shadow: 0 0 0 1.5px var(--gg-ebony); }
@@ -235,7 +247,9 @@ body.pk-on .pk-ph.ggp .pk-act, body.pk-on.myturn .pk-ph.ggp .pk-act { padding: 1
 .gg-rname { flex: none; width: 62px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* the sets column is measured (container query): the widest row fits; under the floor its sets wrap to a second line */
 .gg-erank .gg-sets { flex: 1; min-width: 0; container-type: inline-size; flex-wrap: wrap; gap: 2px 3px; }
-.gg-erank .gg-sets > .gg-set { --cw: clamp(15px, calc((100cqi - var(--gs, 0px)) / var(--u, 4) - .5px), 24px); }
+.gg-erank .gg-sets > .gg-set { --cw: clamp(18px, calc((100cqi - var(--gs, 0px)) / var(--u, 4) - .5px), 26px); }
+.gg-erank .gg-set .gg-c.t { margin-left: calc(var(--cw) * -.28); }
+.gg-erank .gg-set .gg-c.t b { font-size: calc(var(--cw) * .56); top: 50%; right: calc(var(--cw) * .07); transform: translateY(-50%); letter-spacing: -.03em; }
 .gg-erank .gg-sets .gg-c { --cw: inherit; }
 .gg-erank.n6 li, .gg-erank.n7 li { min-height: 28px; }
 .gg-rpts { flex: none; font-style: normal; font-size: 13px; opacity: .7; min-width: 22px; text-align: right; }
@@ -277,6 +291,7 @@ body:has(.gg-tv) { background: var(--gg-wall2); }
 .gg-trow .gg-sh { height: 4vh; gap: 1vh; }
 .gg-trow .gg-sh .av.md { width: 3.8vh; height: 3.8vh; font-size: 1.9vh; margin: 0; box-shadow: 0 0 0 .2vh var(--gg-ebony); }
 .gg-trow .gg-sh b { font-size: 2.6vh; }
+.gg-trow .gg-leftp { font-size: 2.2vh; padding: .3vh 1.2vh; }
 .gg-trow .gg-hold .gg-fan { width: 4.4vh; height: 2.6vh; }
 .gg-trow .gg-sl { min-height: 5.6vh; gap: 1vh; }
 .gg-trow .gg-sets { gap: .9vh; }
@@ -355,7 +370,7 @@ body:has(.gg-tv) { background: var(--gg-wall2); }
 @media (prefers-reduced-motion: reduce) { .gg-c.new, .gg-lot.rise, .gg-pc, .gg-stamp, .gg-gwho, .gg-story, .gg-sticker, .gg-ebox, .gg-erank li, .gg-rcoin, .gg-rbill { animation: none; } .gg-lot.sold { animation: none; opacity: 0; } }
 /* a full table on the big screen: smaller lot cards and rows, so seven rows and the catalogue strip fit */
 .gg-end.tv.n6 .gg-erank .gg-sets > .gg-set, .gg-end.tv.n7 .gg-erank .gg-sets > .gg-set { --cw: clamp(2.4vh, calc((100cqi - var(--gs, 0px)) / var(--u, 4) - .1vh), 3.3vh); }
-.gg-end.tv.n6 .gg-erank li, .gg-end.tv.n7 .gg-erank li { min-height: 4.4vh; font-size: 2.7vh; }
+.gg-end.tv.n6 .gg-erank li, .gg-end.tv.n7 .gg-erank li { min-height: 4.4vh; max-height: 5.2vh; flex: 0 0 auto; font-size: 2.7vh; }
 .gg-end.tv.n6 .gg-erank, .gg-end.tv.n7 .gg-erank { gap: .3vh; }
 /* a short phone (390 x 650): the end folds tighter; at 6-7 players the highlights give way to the rows */
 @media (max-height: 700px) {

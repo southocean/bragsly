@@ -6,7 +6,6 @@ I18N.add('going', {
   desc: 'A grand auction of lots nobody wants. Take the lot and its coins, or drop a coin and say No bid. Lowest bill wins.',
 
   // the pieces
-  'lot': 'Lot {lot}',
   'lot.pot': { one: '1 coin on it', other: '{n} coins on it', '=0': 'No coins on it' },
   'purse': { one: 'Your purse: 1 coin', other: 'Your purse: {n} coins', '=0': 'Your purse is empty' },
   'purse.only': 'only you',
@@ -21,6 +20,7 @@ I18N.add('going', {
   'compliments.used': 'Sent',
   'seat.left': 'Left · house bids',
   'you': 'You',
+  'you.low': 'you',
 
   // the peek (lobby option `hints`): what taking the lot does to my bill now (pot included)
   'cost.up': 'Take it: +{n}',
@@ -81,10 +81,12 @@ I18N.add('going', {
   'end.and': '{a} and {b}',
   'end.host': 'The host ended the sale early',
   'end.empty': 'Everyone else left',
-  'end.out': 'Withdrawn lots',
+  'end.out': 'The catalogue · withdrawn struck out',
   'hl.title': 'Highlights',
   'story.ouch': { one: '{name}’s lot {lot} came with 1 coin: +{d}', other: '{name}’s lot {lot} came with {n} coins: +{d}', '=0': '{name} took lot {lot} with nothing on it: +{d}' },
   'story.giftWon': '{by} sent {to} lot {lot} with compliments, and {to} still won',
+  'story.ouchYou': { one: 'Your lot {lot} came with 1 coin: +{d}', other: 'Your lot {lot} came with {n} coins: +{d}', '=0': 'You took lot {lot} with nothing on it: +{d}' },
+  'story.bridgeYou': 'Your lot {lot} joined two sets: −{d}',
   'story.gift': '{by} sent {to} lot {lot} with compliments: +{d}',
   'story.bridge': '{name}’s lot {lot} joined two sets: −{d}',
   'story.close': { one: 'Won by 1 point', other: 'Won by {n} points' },

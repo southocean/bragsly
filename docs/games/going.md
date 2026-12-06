@@ -2,7 +2,7 @@
 
 Game #13 on the roster (docs/ROSTER.md): **bid on hidden value**. 3–7 players, about 10–15 minutes, starts in under a minute. Phase 1 (6 Dec 2026): research, this doc, `games/going/engine.js`, `games/going/strings.js` and `test/going-sim.js` (all green). Phase 2 (7 Dec 2026): our own numbers, the phone and TV UI (`ui.js`, `going.css`), `meta.js`, the placeholder cover (`art/going/`), scenes and shot rows (`test/scenes/going.js`, `test/rows/going.mjs`).
 
-**Pitch:** a grand 1920s auction house is selling off lots nobody wants: a stuffed walrus, a tuba with a dent, a portrait of somebody's aunt. The auctioneer won't take silence for an answer. On your turn, drop a coin on the lot and say **No bid**, or **Take it** with every coin piled on it. Lots in a row (one estate's set) cost only the cheapest. Your purse is private. And once a game you can send a lot to a rival **with your compliments**.
+**Pitch:** a grand 1920s auction house is selling off lots nobody wants: a gilded garden gnome, a tuba with a dent, a portrait of somebody's aunt. The auctioneer won't take silence for an answer. On your turn, drop a coin on the lot and say **No bid**, or **Take it** with every coin piled on it. Lots in a row (one estate's set) cost only the cheapest. Your purse is private. And once a game you can send a lot to a rival **with your compliments**.
 
 **Brag hook:** "I sent Greta lot 34 with my compliments, and she still had no coins left to pass."
 
@@ -117,26 +117,26 @@ Our vocabulary on screen: **lot** (card), **coins** and **purse** (chips), **No 
   - Lot numbers are always ebony on ivory; the peek's cost uses the shell's green and `--red`, never the card. No pinks, purples or reds as a field (magenta keying; and the set already has tomato red in three games). The brown-dominant palette is this game's signature on the front page: every other cover is paper, ink or a bright field.
 - **Light:** none modelled. Each veneer piece is flat; at most a faint, even grain texture inside a shape. Depth only as stepped flat shapes (a plinth in three tones). No glow, gloss, spotlights, rim light or varnish shine.
 - **Empty space:** a lot. The salon wall is one plain macassar field with a single thin ivory stringing line framing it; at least half of the cover and of the TV is plain veneer. On the phone the table is the macassar field with the lot card big in the middle.
-- **Cover subject:** **one absurd lot on a stepped plinth: a taxidermy walrus bust in a bowler hat**, three-quarters view, off-centre to the right and cropped by the frame's edge; a single brass coin lying on the plinth's top step. Behind, one half-sunburst inlay rising from the lower-left corner, in two wood tones. Plain macassar above. No text, no people, no hands, no gavel (the walrus is the gag: grand presentation, terrible object).
-- **Drawn in code (SVG/CSS), not painted:** this is a graphic style (ROSTER step 5). The lot cards (ivory card, ebony number in a deco face, a thin brass stringing frame), coins (a brass disc with a stepped rim), the plinth (three flat steps), the sunburst inlay, the catalogue strip, the compliments card (sage with a brass edge and a simple fan motif), the gavel icon. Optionally, small flat silhouettes of the absurd lots (walrus, tuba, aunt's portrait, urn, moose head, lamp…) as SVG decorations on the card corners, one per number band; never required to read the card.
-- **Painted (ChatGPT, one sheet):** the cover, and a TV salon background if the flat field reads too plain. STYLE block: "Art deco marquetry panel, 1925 Paris: flat geometric shapes cut from wood veneers (macassar brown, maple ivory, sage shagreen, ebony, brass inlay), each shape one flat tone with a faint wood grain, fine ivory stringing lines between pieces, stepped plinth and half-sunburst inlay, crafted and dry. A taxidermy walrus bust in a small bowler hat on a stepped plinth, three-quarters view, off-centre right and cropped by the edge; one brass coin on the top step." + RESTRAINT + WACKY-lite (the walrus's dignified, deadpan expression; no cartoon outlines) + MAGENTA for any piece sheet. No text in images.
+- **Cover subject:** **one absurd lot on a stepped plinth: a gilded garden gnome (no ivory or taxidermy: an ivory lot at auction reads as the ivory trade)**, three-quarters view, off-centre to the right and cropped by the frame's edge; a single brass coin lying on the plinth's top step. Behind, one half-sunburst inlay rising from the lower-left corner, in two wood tones. Plain macassar above. No text, no people, no hands, no gavel (the gnome is the gag: grand presentation, terrible object).
+- **Drawn in code (SVG/CSS), not painted:** this is a graphic style (ROSTER step 5). The lot cards (ivory card, ebony number in a deco face, a thin brass stringing frame), coins (a brass disc with a stepped rim), the plinth (three flat steps), the sunburst inlay, the catalogue strip, the compliments card (sage with a brass edge and a simple fan motif), the gavel icon. Optionally, small flat silhouettes of the absurd lots (gnome, tuba, aunt's portrait, urn, moose head, lamp…) as SVG decorations on the card corners, one per number band; never required to read the card.
+- **Painted (ChatGPT, one sheet):** the cover, and a TV salon background if the flat field reads too plain. STYLE block: "Art deco marquetry panel, 1925 Paris: flat geometric shapes cut from wood veneers (macassar brown, maple ivory, sage shagreen, ebony, brass inlay), each shape one flat tone with a faint wood grain, fine ivory stringing lines between pieces, stepped plinth and half-sunburst inlay, crafted and dry. A taxidermy gilded garden gnome in a tall ebony hat on a stepped plinth, three-quarters view, off-centre right and cropped by the edge; one brass coin on the top step." + RESTRAINT + WACKY-lite (the gnome's dignified, deadpan expression; no cartoon outlines) + MAGENTA for any piece sheet. No text in images.
 - **AI-tells to watch:** shiny varnish on the "wood" (ask for matte veneer), symmetrical dead-centre sunbursts (crop it to a corner), ornament that means nothing (count the sunburst rays: even, clean), a melted hat brim or tusks (zoom in), gold glow on the brass.
-- **Distance from the set:** Picnic (cream, four inks, sunny poster), Pencil (paper and ballpoint), Sure Thing (teal and tangerine cut paper), Big Fib (riso blue night), Mutiny (bone paper wood engraving), Mine (saffron Isotype), Called It (navy mid-century cards), Odd One Out (black/teal/gold masks). Going Gone is the only warm-wood, inlay-built, brown-field cover. Judge it with the others on the front page.
+- **Distance from the set:** Picnic (cream, four inks, sunny poster), Pencil (paper and ballpoint), Sure Thing (teal and tangerine cut paper), Lids Up (riso blue night), Mutiny (bone paper wood engraving), Mine (saffron Isotype), Called It (navy mid-century cards), Odd One Out (black/teal/gold masks). Going Gone is the only warm-wood, inlay-built, brown-field cover. Judge it with the others on the front page.
 
 ## Screens (D11 skeleton, for the UI phase)
 
 **Phone, a turn (390 × 650 worst case)**
 1. **Header** (shell).
-2. **Status line:** "Greta to bid" / "Take it, or No bid?" / "Your purse is empty: you must take it"; a thin catalogue strip under it (30 tick marks, shown lots in owner colours).
+2. **Status line:** "Lot 17 · 3 coins on it" (another seat bids) / "Your bid · lot 17" (mine); the empty-purse case says "you must take it" on the take button; a thin catalogue strip under it (30 tick marks, shown lots in owner colours).
 3. **The table:** the others in turn order from the player after me (2 a row, like Thôi Khỏi), each with avatar, name, public lot points, their sets drawn folded (scoring lot in front), and a small compliments card if still held. A set the lot would extend wears a sage ring. In the middle, the **lot** big on its plinth with the **pot** of brass coins on it; "12 lots left · 8 withdrawn".
 4. **My zone:** my sets big, my **purse** (a coin stack with the count; "Only you see your coins" on first view), my bill, my compliments card. The **peek** sits on the lot card's bottom edge on my turn: "Take it: +27" / "free" / "−4".
 5. **Button row:** [💬] [**No bid**] [**Take it**] and, while I hold it, a third, smaller-text slot **Compliments** (D11 allows the secondary). The clock ring goes on whatever `auto` says (No bid, or Take it when I'm broke or it's free). Compliments opens an inline seat picker over the table (each seat shows "Adds 31"), with [Back] [Send to Greta] (§5a two steps: a mis-tap here hurts). Not my turn: [💬] [wait slot: "Greta is thinking"] with the chip.
 
 **Moments:** a No bid drops a coin from the passer's seat onto the lot (small clink; level 0); the pot going round the room shows "Going… going…" once per lap; a take flies the lot and coins to the taker with "Gone!" and the bill change on their seat (green for a fit, red for a big buy); **Compliments** is level-2 juice: the lot slides across the table to the target with a brass ribbon, a thump, a red flash on the victim's phone, "With compliments!" on every screen (GIFT_MS 2 s beat).
 
-**Phone, end:** "The final bill": rows from last place up; each row's lots fold into sets, then the **purse opens** (the first time anyone sees it) and the coins come off; the total pops; the winner's stamp. Then the withdrawn lots, then highlights from `stats` (fattest pot, worst buy, longest set, tightest purse, kindest compliments).
+**Phone, end:** "The final bill": rows from last place up; each row's lots fold into sets, then the **purse opens** (the first time anyone sees it) and the coins come off; the total pops; the winner's stamp. Then the catalogue (withdrawn lots struck out), then highlights from `stats` (fattest pot, worst buy, longest set, tightest purse, kindest compliments).
 
-**TV:** the salon: a macassar wall, the plinth centre with the lot and its pot big, seats along the top and bottom in table order with their sets and public lot points and the compliments cards still held, the catalogue strip along the bottom, the clock plate bottom centre ("Greta · No bid at zero"), the play-by-play at the side. **Never a coin count** until the end. Compliments plays as the room's big moment.
+**TV:** the salon: a macassar wall, the plinth centre with the lot and its pot big, seats along the top and bottom in table order with their sets and public lot points and the compliments cards still held, the catalogue strip along the bottom, the clock plate bottom centre ("Greta · the clock decides at zero"), the play-by-play at the side. **Never a coin count** until the end. Compliments plays as the room's big moment.
 
 **Rules sheet:** the four rule lines (`rules.1`–`rules.4`), with a worked example in real pieces: lots 20 21 22 folded into one set that costs 20, and a lot 21 that would bridge 20 and 22 ("saves 22").
 
@@ -144,7 +144,7 @@ Our vocabulary on screen: **lot** (card), **coins** and **purse** (chips), **No 
 | Stage | Engine | Phone chip on | Label at zero | TV plate |
 |---|---|---|---|---|
 | deal | `DEAL_MS` 1.2 s | none (the first lot comes up) | | "Lot 17 is up" |
-| turn | `turnSec` 10 / 15 / 25 / off (lobby; default 15) | the button `auto` names (ring), my turn; the wait slot otherwise | "No bid" / "Takes it" (`clock.pass` / `clock.take`) | "Greta · No bid at zero" |
+| turn | `turnSec` 10 / 15 / 25 / off (lobby; default 15) | the button `auto` names (ring), my turn; the wait slot otherwise | "No bid" / "Takes it" (`clock.pass` / `clock.take`) | "Greta · the clock decides at zero" |
 | took | `TAKE_MS` 1.3 s after a take; `GIFT_MS` 2 s after compliments | none (a moment to watch) | | |
 | fin | `FIN_MS` 1.8 s after the last lot | none | | |
 
@@ -188,14 +188,14 @@ Every choice below is a switch or a constant, easy to change. The switches are `
 - **Public lot points on seats:** yes ("= 38"), knowing they're not the real bill; my zone shows lots − purse = **Bill**.
 - **No "broke" marker.** For the same privacy reason the clock label for other players is neutral ("the clock decides at zero"): "takes it at zero" would tell the room their purse is empty.
 - **Unused compliments are worth nothing.**
-- **No lot silhouettes:** cards are number and frame only (cleaner at 9–18px; the walrus lives on the cover).
+- **No lot silhouettes:** cards are number and frame only (cleaner at 9–18px; the gnome lives on the cover).
 - **TV log:** the game draws its own play-by-play with `t()` from the `{ k, p }` log entries ("The sale so far"), so no shell change is needed.
 
 **Layout.** Phone: status + Rules, the strip, the others (two per row; full width at 3 players), the block (the lot on a stepped plinth, the coin heap and its count, the peek), my zone (sets folded, purse coin "only you", Bill plate, my compliments fan), the button row [💬] [No bid] [Take it] [Compliments]. The lot and heap size to the space left (container query), so 7 players fit 390 × 650 with no scrolling. TV: the salon (macassar wall, sunburst inlay), seats top and bottom in table order, the lot big in the middle, the strip, the log at the side, the clock plate. End (phone and TV): the final bill rows from last place up (sets fold, then the purse opens "−n", then the bill), the withdrawn lots, highlights.
 
 **Moments.** A No bid flies a coin from the passer's seat to the heap (a "Going… going…" sticker on a lap); a take flies the lot and coins to the taker with the "Gone!" stamp and a bill-change sticker; compliments: the sage "With compliments!" stamp, a thump and gong, the lot flies to the receiver, whose phone gets a red edge and a buzz; my turn chimes; confetti at the end.
 
-**Art.** Art deco marquetry in SVG/CSS: walnut, ebony, sage, ivory and brass veneers with ivory stringing and a faint grain; no gradients or glow. Placeholder cover `art/going/cover.webp`, drawn in code by `art/going/make_cover.py` (the walrus bust in a bowler hat on a stepped plinth, a half-sunburst inlay, one brass coin).
+**Art.** Art deco marquetry in SVG/CSS: walnut, ebony, sage, ivory and brass veneers with ivory stringing and a faint grain; no gradients or glow. Placeholder cover `art/going/cover.webp`, drawn in code by `art/going/make_cover.py` (a gilded garden gnome with the lot tag on his hat tip, on a stepped plinth, a half-sunburst inlay, one brass coin).
 
 **Harness.** Scenes in `test/scenes/going.js` (recording scene `goingrec`); rows `gg01`–`gg20` (phone), `gg30`–`gg38` (3 to 7 players), `gg50`–`gg62` (TV) in `test/rows/going.mjs`.
 
@@ -212,7 +212,7 @@ Every choice below is a switch or a constant, easy to change. The switches are `
 - **Cover (#19):** the bust is cut flat at the chest and stands on the top step on a socle, with a blank brass lot tag on a string and the coin beside it.
 
 ## Open (for Nam)
-- Pick the name (Going Gone / Hammer Price; check Going, Going, GONE! on BGG) and approve the deco auction house, the walrus, Compliments, our numbers and the UI choices above.
+- Pick the name (Going Gone / Hammer Price; check Going, Going, GONE! on BGG) and approve the deco auction house, the gnome, Compliments, our numbers and the UI choices above.
 - A −3 bonus for unused compliments (hold-or-use tension) stays an idea; not built.
 - Registry: `going` joins `games/registry.js` LIST when the lead registers it (it loads with zero console errors); the recording (`goingrec`) hasn't been made.
 - Small type: the strip's numbers (9px) and tucked numbers on seats are small at 390px; readable, but worth a look on a real phone.

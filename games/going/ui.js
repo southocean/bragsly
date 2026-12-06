@@ -42,7 +42,9 @@
   const minus = n => (n < 0 ? '−' + (-n) : String(n));
   // how wide a row of folded sets is, in card widths (a tucked lot shows a little over half a card)
   const TUCK = 0.56;
-  const unitsOf = ss => ss.reduce((a, x) => a + 1 + (x.length - 1) * TUCK, 0);
+  const unitsOf = (ss, k) => ss.reduce((a, x) => a + 1 + (x.length - 1) * (k || TUCK), 0);
+  // on the end rows a tucked card shows more of itself, so its number is as big as the front one (going.css .gg-erank)
+  const TUCK_END = 0.72;
   const names2 = l => l.length === 2 ? t('end.and', { a: l[0], b: l[1] }) : l.join(', ');
   const who = (v, n) => (n === v.me ? t('you') : n);
   const inPlay = v => v.phase === 'play';
@@ -137,12 +139,16 @@
     const pk = !tv && picking(v), can = pk && !p.gone && p.name !== v.me, sel = pk && gg.to === p.name;
     const cls = (p.turn ? ' turn' : '') + (p.gone ? ' gone' : '') + (can ? ' pick' : '') + (sel ? ' sel' : '') + (pk && !can ? ' nopick' : '');
     // the picker's tag sits in the seat's header (where the fan was), never on the border
-    const tag = can ? (() => { const n = giftNet(v, p); return '<i class="gg-adds' + (n <= 0 ? ' free' : '') + '">' + (n <= 0 ? t('gift.free') : t('gift.adds', { n })) + '</i>'; })() : '';
+    const tag = can ? (() => { const n = giftNet(v, p); return '<i class="gg-adds' + (n <= 0 ? ' free' : '') + '"><span data-fit>' + (n <= 0 ? t('gift.free') : t('gift.adds', { n })) + '</span></i>'; })() : '';
     // a long row of sets shrinks its cards to fit the seat (phone: about 128px beside the points in two columns)
     let sz = '';
-    if (!tv) { const ss = setsOf(p.lots || []), u = unitsOf(ss), W = v.players.length - 1 <= 2 ? 290 : 128; if (u) { const c = Math.floor((W - 4 * (ss.length - 1)) / u); if (c < 21) sz = ' style="--cw:' + Math.max(15, c) + 'px"'; } }
+    if (!tv) {
+      const ss = setsOf(p.lots || []), u = unitsOf(ss, 0.64), W = v.players.length - 1 <= 2 ? 270 : 104;
+      const cap = ss.length >= 5 ? 17 : ss.length >= 4 ? 18 : 21;
+      if (u) { const c = Math.min(cap, Math.floor((W - 4 * (ss.length - 1)) / u)); if (c < 21) sz = ' style="--cw:' + Math.max(14, c) + 'px"'; }
+    }
     const lots = '<span class="gg-sets"' + sz + '>' + lotsHTML(v, p, { rings: OPT.rings }) + '</span>';
-    const side = tag || (p.gone ? '<i class="gg-leftp">' + t('seat.left') + '</i>' : p.gift ? '<span class="gg-hold" title="' + t('compliments.held') + '">' + FAN + '</span>' : '');
+    const side = tag || (p.gone ? '<i class="gg-leftp"><span data-fit>' + t('seat.left') + '</span></i>' : p.gift ? '<span class="gg-hold" title="' + t('compliments.held') + '">' + FAN + '</span>' : '');
     return '<div class="gg-seat' + cls + '" style="--sc:' + seatCol(v, p.name) + '" data-gg-seat="' + esc(p.name) + '"' + (can ? ' data-act="gg-to" data-to="' + esc(p.name) + '" role="button"' : '') + '>' +
       '<div class="gg-sh">' + sav(v, p.name, tv ? 'md' : 'sm') + '<b class="' + (p.name.length > 8 ? 'long' : '') + '">' + esc(p.name) + '</b>' + side + '</div>' +
       '<div class="gg-sl">' + lots + '<em class="gg-pts" aria-label="' + t('pts', { n: p.points }) + '">' + p.points + '</em></div></div>';
@@ -258,7 +264,7 @@
     const R0 = 500, RS = tv ? 420 : 300;
     // the lot cards size to the measured sets column (container query): the widest row (in card widths, see unitsOf) fits;
     // under the floor size a row's sets wrap to a second line instead of clipping
-    const U = Math.max(1, ...ps.map(p => unitsOf(setsOf(p.lots || [])))), NS = Math.max(1, ...ps.map(p => setsOf(p.lots || []).length));
+    const U = Math.max(1, ...ps.map(p => unitsOf(setsOf(p.lots || []), TUCK_END))), NS = Math.max(1, ...ps.map(p => setsOf(p.lots || []).length));
     const fitSets = '--u:' + U.toFixed(2) + ';--gs:' + (NS - 1) * (tv ? 0.7 : 3) + (tv ? 'vh' : 'px');
     const rows = '<ol class="gg-erank n' + n + '">' + ps.map((p, i) => {
       const at = R0 + (n - 1 - i) * RS;
@@ -282,7 +288,7 @@
     const hls = hl.length ? '<div class="gg-ebox gg-ehl" style="' + dl(after + 250 - el) + '"><h4>' + t('hl.title') + '</h4><ul>' + hl.slice(0, cap).join('') + '</ul></div>' : '';
     return '<div class="gg-end' + (tv ? ' tv' : '') + ' n' + n + '" data-key="' + k + '" data-keep="' + k + '">' +
       '<div class="gg-ehead">' + GAVEL + '<div><h2>' + title + '</h2><p>' + sub + '</p></div></div>' + storyHTML(v, ps, W, tv, R0 + n * RS - el) +
-      '<div class="gg-ebox gg-erk"><h4>' + t('end.title') + '</h4>' + rows + '</div><div class="gg-eside">' + (tv && n < 6 ? '' : out) + hls + '</div>' + (tv && n < 6 ? out : '') + '</div>';
+      '<div class="gg-ebox gg-erk"><h4>' + t('end.title') + '</h4>' + rows + '</div><div class="gg-eside">' + (tv ? '' : out) + hls + '</div>' + (tv ? out : '') + '</div>';
   }
 
   // the one line that decided the game: compliments to the winner that didn't stop them, a loser's worst buy, a winning
@@ -293,9 +299,12 @@
     const gw = H.filter(h => h.how === 'gift' && W.indexOf(h.to) >= 0).sort((a, b) => (b.delta - b.pot) - (a.delta - a.pot))[0];
     const bad = H.filter(h => W.indexOf(h.to) < 0 && h.delta - h.pot >= 10).sort((a, b) => (b.delta - b.pot) - (a.delta - a.pot))[0];
     const br = H.filter(h => h.to === win && h.delta < -1).sort((a, b) => a.delta - b.delta)[0];
-    if (gw) line = t('story.giftWon', { by: gw.by, to: gw.to, lot: gw.lot });
-    else if (bad) line = bad.how === 'gift' ? t('story.gift', { by: bad.by, to: bad.to, lot: bad.lot, d: bad.delta - bad.pot }) : t('story.ouch', { name: bad.to, lot: bad.lot, n: bad.pot, d: bad.delta - bad.pot });
-    else if (br) line = t('story.bridge', { name: br.to, lot: br.lot, d: -br.delta });
+    const mine = n => !tv && n === v.me;
+    const nm = (n, cap) => (mine(n) ? (cap ? t('you') : t('you.low')) : n);
+    if (gw) line = t('story.giftWon', { by: nm(gw.by, true), to: nm(gw.to), lot: gw.lot });
+    else if (bad) line = bad.how === 'gift' ? t('story.gift', { by: nm(bad.by, true), to: nm(bad.to), lot: bad.lot, d: bad.delta - bad.pot })
+      : t(mine(bad.to) ? 'story.ouchYou' : 'story.ouch', { name: bad.to, lot: bad.lot, n: bad.pot, d: bad.delta - bad.pot });
+    else if (br) line = t(mine(br.to) ? 'story.bridgeYou' : 'story.bridge', { name: br.to, lot: br.lot, d: -br.delta });
     else if (live.length > 1 && W.length === 1 && live[1].score != null && live[0].score != null && live[1].score > live[0].score) line = t('story.close', { n: live[1].score - live[0].score });
     return line ? '<p class="gg-story" style="' + dl(d) + '">' + line + '</p>' : '';
   }

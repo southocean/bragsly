@@ -283,7 +283,7 @@
       optsRow(attr, 'hands', t('opt.hands'), [[1, '1'], [2, '2'], [3, '3']], o) +
       optsRow(attr, 'turnSec', t('opt.turnSec'), [[15, t('opt.sec', { n: 15 })], [20, t('opt.sec', { n: 20 })], [30, t('opt.sec', { n: 30 })], [0, t('opt.off')]], o) +
       optsRow(attr, 'pileOn', t('opt.pileOn'), [[1, t('opt.on')], [0, t('opt.off')]], o) +
-      '<p class="hint sc-min">' + t('minutes', { n: minutes(o.hands, (v.claims || []).length || 4) }) + '</p></div>';
+      '<p class="hint sc-min">' + t('minutes', { n: minutes((v.claims || []).length >= 7 ? Math.min(o.hands, 2) : o.hands, (v.claims || []).length || 4) }) + '</p></div>';
   }
 
   /* ---------- big screen ---------- */

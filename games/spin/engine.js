@@ -42,7 +42,8 @@
     const live = s => s.players.filter(p => !p.gone);
     function log(s, k, p) { s.log.push({ k: 'spin.log.' + k, p: p || {} }); if (s.log.length > 60) s.log.shift(); }
     function ev(s, e) { e.seq = ++s.seq; s.events.push(e); if (s.events.length > 40) s.events.shift(); }
-    const opts = s => Object.assign({}, DEFAULTS, s.scOpts || {});
+    const CAP7 = 2;               // 7–8 players play at most 2 hands: every lobby promise stays under 15 minutes
+    const opts = s => { const o = Object.assign({}, DEFAULTS, s.scOpts || {}); if ((s.players || []).length >= 7 && o.hands > CAP7) o.hands = CAP7; return o; };
     const hostOf = s => (s.host && s.claims && s.claims[s.host] ? s.host : (E.seatOrder(s)[0] || null));
     const stat = (s, n, k, v) => { const st = s.sc.stats[n] || (s.sc.stats[n] = {}); st[k] = (st[k] || 0) + (v == null ? 1 : v); };
     const statMax = (s, n, k, v) => { const st = s.sc.stats[n] || (s.sc.stats[n] = {}); if (!(st[k] >= v)) st[k] = v; };
@@ -444,7 +445,7 @@
       };
     }
 
-    return { DEFAULTS, OPTS_OK, MIN, MAX, HAND, LOADS, KINDS, ACTIONS, WILDS, COPIES, PEN, DREW_SEC, PASS_SEC, PASS_OFF_SEC, MAX_TURNS, DONE_MS, TUMBLE_MS, OUT_MS, BOARD_MS,
+    return { DEFAULTS, OPTS_OK, MIN, MAX, HAND, LOADS, KINDS, ACTIONS, WILDS, COPIES, PEN, DREW_SEC, PASS_SEC, PASS_OFF_SEC, CAP7, MAX_TURNS, DONE_MS, TUMBLE_MS, OUT_MS, BOARD_MS,
       newDeck, loadOf, kindOf, isWild, isPen, isGarment, sortHand, canPlay, fits, botPick, worth,
       start, again, act, tick, due, needed, botMove, kick, view };
   }

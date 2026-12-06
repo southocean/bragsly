@@ -79,8 +79,10 @@ body.pk-on .pk-ph.pc .pk-act, body.pk-on.myturn .pk-ph.pc .pk-act { padding: 12p
 .pc-pass.gull { background: rgba(244, 234, 213, .14); border-radius: 99px; padding: 0 6px 0 4px; }
 .pc-pgull { width: 34px; height: 28px; flex: none; }
 .pc-pass.gull:has(.pc-pks) > span:not(.pc-pks) { flex: none; max-width: 48%; }
-.pc-pks { display: flex; gap: 3px; flex: 0 1 auto; min-width: 0; overflow: visible !important; }
-.pc-pk { display: block; flex: 0 1 25px; min-width: 15px; width: 25px; height: 22px; padding: 1px; box-sizing: border-box; border-radius: 4px; background: var(--pc-cream); border: 1.5px solid var(--pc-ink); }
+.pc-pks { display: flex; gap: 3px; flex: 0 1 auto; min-width: 0; overflow: hidden; padding-right: 2px; }
+.pc-pk { display: flex; align-items: center; flex: 0 1 auto; min-width: 0; height: 22px; padding: 1px; box-sizing: border-box; border-radius: 4px; background: var(--pc-cream); border: 1.5px solid var(--pc-ink); color: var(--pc-ink); font-style: normal; }
+.pc-pk .pc-ico { flex: 0 1 21px; min-width: 14px; width: 21px; height: 17px; }
+.pc-pk b { flex: none; font-size: 11px; font-weight: 800; line-height: 1; padding: 0 2px 0 0; letter-spacing: -.02em; }
 
 /* ---------- my hand: two rows of cards ---------- */
 /* the hand grows into whatever height the table leaves (cards up to 1.85 × as tall as wide), so a short table never leaves an
@@ -88,14 +90,13 @@ body.pk-on .pk-ph.pc .pk-act, body.pk-on.myturn .pk-ph.pc .pk-act { padding: 12p
 .pc-body { container: pcb / size; }
 .pc-hand { --cw: calc((min(100vw, 560px) - 36px - (var(--cols) - 1) * 6px) / var(--cols)); flex: 1 1 auto; min-height: 0; max-height: calc(var(--cw) * 1.85 * var(--rows) + (var(--rows) - 1) * 6px + 10px);
   display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); grid-template-rows: repeat(var(--rows), minmax(0, 1fr)); gap: 6px; padding: 8px 0 2px; animation: pcHandR .35s cubic-bezier(.25, .9, .35, 1) both; }
-@container pcb (min-height: 440px) { .pc-body.n2 .pc-hand.big { --cols: 4 !important; --rows: 3 !important; } }
-@container pcb (min-height: 470px) { .pc-body.n3 .pc-hand.big { --cols: 4 !important; --rows: 3 !important; } }
-@container pcb (min-height: 500px) { .pc-body.n4 .pc-hand.big { --cols: 4 !important; --rows: 3 !important; } }
-.pc-hand.big .pc-band b { font-size: 11px; }
-.pc-hand.big .pc-band small { font-size: 9.5px; }
-@container pcb (min-height: 440px) { .pc-body.n2 .pc-hand.big .pc-band b { font-size: 12.5px; } .pc-body.n2 .pc-hand.big .pc-band small { font-size: 10.5px; } }
-@container pcb (min-height: 470px) { .pc-body.n3 .pc-hand.big .pc-band b { font-size: 12.5px; } .pc-body.n3 .pc-hand.big .pc-band small { font-size: 10.5px; } }
-@container pcb (min-height: 500px) { .pc-body.n4 .pc-hand.big .pc-band b { font-size: 12.5px; } .pc-body.n4 .pc-hand.big .pc-band small { font-size: 10.5px; } }
+/* a big hand on a short phone (three rows of four in ~400 px): a tighter band and badge so the art keeps its room */
+@container pcb (max-height: 500px) {
+  .pc-hand.big .pc-band { padding: 1px 2px 2px; }
+  .pc-hand.big .pc-band b { font-size: 12px; }
+  .pc-hand.big .pc-band small { height: 2.1em; font-size: 9.5px; }
+  .pc-hand.big .pc-hint { top: 2px; left: 2px; min-width: 20px; height: 18px; line-height: 18px; font-size: 11.5px; }
+}
 /* 7–8 players on a short phone: a one-line scoring band gives the art the room (the gull keeps its two lines: its target) */
 @container pcb (max-height: 470px) {
   .pc-body:is(.n7, .n8) .pc-band small { height: 1.25em; white-space: nowrap; display: block; text-overflow: ellipsis; }

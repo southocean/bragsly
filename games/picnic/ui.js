@@ -156,8 +156,10 @@
     const gull = st === 'pick' && !v.beat && v.hand.some(c => c.k === 'gull') && v.hand.length > 1;
     const showPassed = v.passed && v.passed.length && st === 'pick' && !v.beat && (OPT.passed === 'always' || gull);
     if (showPassed) {
-      const ks = v.passed.slice().sort((a, b) => v.order.indexOf(a) - v.order.indexOf(b));
-      return '<div class="pc-pass gull">' + (gull ? ico('gull', 'pc-pgull') : '') + '<span>' + t('picksFrom', { name: v.down }) + '</span><span class="pc-pks">' + ks.map(k => '<i class="pc-pk f-' + famOf(v, k) + '">' + ico(k) + '</i>').join('') + '</span></div>';
+      // duplicates grouped (a lobster, strawberries ×3, …): at most ten kinds, so the strip always fits the line
+      const cnt = {}; v.passed.forEach(k => { cnt[k] = (cnt[k] || 0) + 1; });
+      const ks = Object.keys(cnt).sort((a, b) => v.order.indexOf(a) - v.order.indexOf(b));
+      return '<div class="pc-pass gull">' + (gull ? ico('gull', 'pc-pgull') : '') + '<span>' + t('picksFrom', { name: v.down }) + '</span><span class="pc-pks">' + ks.map(k => '<i class="pc-pk f-' + famOf(v, k) + '">' + ico(k) + (cnt[k] > 1 ? '<b>×' + cnt[k] + '</b>' : '') + '</i>').join('') + '</span></div>';
     }
     if (gull) return '<div class="pc-pass gull">' + ico('gull', 'pc-pgull') + '<span>' + t('gullOn', { name: v.down }) + '</span></div>';
     return '<div class="pc-pass"><i class="pc-arrow">' + (v.dir > 0 ? '→' : '←') + '</i><span>' + t('passTo', { name: v.down }) + '</span></div>';
@@ -167,10 +169,10 @@
   const markOf = v => (pc.mark && pc.mark.key === turnKey(v) ? pc.mark.id : v.mark);
   function handHTML(v) {
     const st = v.stage, can = st === 'pick' && !v.beat && v.inGame && v.hand.length > 1, mark = markOf(v);
-    const n = v.hand.length, big = n > 8, cols = big ? Math.ceil(n / 2) : 4;
+    const n = v.hand.length, big = n > 8, cols = 4, rows = big ? 3 : 2;     // 9–12 cards: three rows of four at every height (names never truncate)
     const hand = v.hand.slice().sort((a, b) => v.order.indexOf(a.k) - v.order.indexOf(b.k) || a.id - b.id);
     const key = 'hd' + turnKey(v) + (st === 'intro' ? 'i' : '');
-    return '<div class="pc-hand c' + cols + (big ? ' big' : '') + (v.dir > 0 ? ' from-r' : ' from-l') + (can ? '' : ' idle') + '" style="--cols:' + cols + ';--rows:2" data-key="' + key + '">' + hand.map(c =>
+    return '<div class="pc-hand c' + cols + (big ? ' big' : '') + (v.dir > 0 ? ' from-r' : ' from-l') + (can ? '' : ' idle') + '" style="--cols:' + cols + ';--rows:' + rows + '" data-key="' + key + '">' + hand.map(c =>
       card(v, c, { act: can, up: can && c.id === mark, picked: st === 'pick' && c.id === v.pick, dim: !can && st !== 'intro', hint: OPT.hints && c.hint != null ? c.hint : null, target: v.down !== v.me ? v.down : null })).join('') + '</div>';
   }
 

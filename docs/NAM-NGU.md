@@ -407,6 +407,12 @@ Colour has meaning, and the meaning stays fixed. Gold means you or a win; red me
 
 **Shell language:** host controls, the TV head and the waiting room are English by design; everything inside a Vietnamese game is Vietnamese.
 
+## D10. Art direction (Nam, 6 Dec 2026)
+- **Style follows the game.** There is no house illustration style: chibi is one option, not the brand. Pick the style that best represents the game's gameplay, vibe and mood: loud and cartoony, dark and elegant, or minimal like the Mộng Nam writing studio. The shell (logo, type, buttons) holds the site together.
+- **Keep the AI look down.** The biggest tell is filling every empty space. The others are even detail everywhere, plastic gloss, glow and haze, over-saturated colour, dead-centre symmetry, the generic blended look, mush on close inspection, and making everything epic. Use generous empty space, one focal subject, matte colour, a named technique and a limited palette, then edit by removing things.
+- **Workflow:** before any prompt, write the game's art direction into `docs/games/<id>.md`. After generating, run the AI-tells check. The full table, prompt blocks and steps are in `docs/ART-RECIPE.md`.
+- **Covers are judged as a set** on the front page; every game needs its own signature (see `.claude/agents/nam-int.md`).
+
 ## D9. Known drift (flagged 5 Dec 2026, not yet fixed)
 
 *Fix these when the game is next touched, then delete the line.*

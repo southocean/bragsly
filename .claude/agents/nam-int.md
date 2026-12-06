@@ -32,6 +32,11 @@ A thumbnail's job is to help a player pick the game that fits the vibe they want
 - **Rich art still has a home.** A beautiful painted scene that doesn't work as a thumbnail goes inside the game: rules, tutorial, lobby. The box cover is the signature; the scene is the world inside.
 Flag a tile that blends in, or a set that has become one formula, as a P1, with the side-by-side sheet as evidence.
 
+## Art: style fit and AI tells (Nam, 6 Dec 2026; full list in docs/ART-RECIPE.md)
+- **Style fit:** does the art style match this game's mood (silly, tense, sneaky, calm)? Chibi everywhere is not a rule. Flag art whose style fights the gameplay.
+- **AI tells, on every piece at full size:** every space filled; even detail with no focal point; plastic gloss; glow, haze or particles; over-saturated colour; dead-centre symmetry; the generic blended look; mush or garbled bits on close inspection; epic mood for a simple thing.
+- One strong tell is a P1. Mush, wrong hands or garbled letters are a P0 if a player can see them.
+
 ## How to play from the seat
 - Preview: `python test/serve.py <port> C:/projects/work/bragsly` (the lead gives you a port; start it in the background if `curl -s localhost:<port>` fails).
 - Screenshots: `SHOTS_PORT=<devtools port> ONLY='<regex>' node test/shots.mjs <outdir>` (scenes in `test/shots.html` + `test/scenes/<id>.js`, rows in `test/shots.mjs` + `test/rows/<id>.mjs`). Outdir in your scratchpad, never in the repo. Re-run flaky rows (blank shot, "X undefined").

@@ -11,8 +11,57 @@ How the house art is made, for the international edition. Claude does all of it;
 - Free plan: few generations a day. Pack 6–12 pieces a sheet; every prompt starts "Generate the image now, no questions." and carries the full style; never a style-only message. If ChatGPT says the limit is reached, stop and resume later.
 - Sizes: 1536×1024 landscape sheets; covers 16:9 (1536×864); backgrounds 1920×1080 + portrait 1080×1920 (no magenta).
 
+## The workflow: decide the style first, check for AI tells last
+1. **Read this file and `docs/NAM-NGU.md` D10 before any prompt.**
+2. **Write the game's art direction** into `docs/games/<id>.md` under "## Art direction" before generating anything:
+   - the mood in three words;
+   - one named style reference (a movement, technique or era);
+   - the palette (3–5 named colours);
+   - the light;
+   - how much empty space;
+   - what the cover's single subject is.
+3. **Generate**, using the STYLE block written for that game, plus the RESTRAINT block below.
+4. **Before wiring anything in,** run the AI-tells check below on every piece, at full size and at phone size, and reject or edit what fails.
+5. **Judge the covers as a set** on the front page (see `.claude/agents/nam-int.md`).
+
+## Style follows the game (Nam, 6 Dec 2026)
+There is **no house style**. Chibi is one option, not the brand. Each game's art comes from its own gameplay, vibe and mood:
+- A silly, chaotic game can be loud and cartoony.
+- A tense bluffing game can be dark and elegant.
+- A calm or clever game can be minimal: paper, ink and a lot of white, like the Mộng Nam writing studio (made under Scrivener's influence).
+
+What holds the site together is the shell (logo, type, buttons, spacing), not one illustration style.
+
+Starting points for the opening four (decide properly in each game's doc before the next art pass):
+
+| Game | Mood | A style that would fit |
+|---|---|---|
+| Boom Brew | silly, risky, bubbling | Cartoony storybook (the current art fits) |
+| Zingers | cheeky, showy, a night out | Belle Époque cabaret posters: flat colour, bold shapes, a few inks |
+| Odd One Out | sneaky, elegant, suspicious | Venetian masquerade: black, deep teal and gold leaf, dramatic but sparse |
+| Palette | calm, clever, artistic | Minimal studio: off-white paper, the colours themselves are the art, lots of space |
+
+## Keep the AI look down (Nam, 6 Dec 2026)
+Nam can feel "AI art" without naming it. These are its tells, from research (designers, Berkeley's Hany Farid, an aesthetics paper) plus our own rejections, with what to do instead.
+
+| The tell | What it looks like | Do instead |
+|---|---|---|
+| **Horror vacui** (fear of empty space) | Every corner filled with props, sparkles, swirls and background detail; no place for the eye to rest | Ask for a lot of negative space ("at least half the frame empty, plain background"). One subject. Then crop and cut. |
+| **Even detail everywhere** | The same high detail and finish on the subject, the edges and the background, so nothing leads the eye | One focal point in full detail; let edges and background go simple, loose or flat |
+| **Plastic polish** | Glossy, airbrushed skin and surfaces; a specular shine on everything; looks 3D-rendered even when "painted" | Ask for matte, flat colour, and a real technique: gouache, linocut, screen print, ink and wash, risograph. Allow grain and uneven edges. |
+| **Glow and haze** | Rim light on every edge, god rays, bloom, bokeh, floating particles, magic dust | Ban them by name: "no glow, no haze, no particles, no sparkles, no lens effects". Ask for one plain light, or flat light. |
+| **Over-saturated colour** | Everything vivid and high-contrast; teal-and-orange or purple-and-gold grading | Name a limited palette of 3–5 colours. Lower the saturation in editing. |
+| **Dead-centre and symmetric** | Subject in the exact middle, posed head-on like a hero shot; faces perfectly symmetric | Ask for an off-centre, cropped or unexpected angle. Real faces are a little uneven. |
+| **The generic house look** | A blend of every artist at once with no point of view: big glossy eyes, the same smile, the same "epic" mood | Give a specific style reference and mood in words. Different games get different references. |
+| **Mush on close inspection** | Objects melting into each other, ornaments that mean nothing, garbled letters, wrong hands and counts (dice pips, fingers) | Zoom in on every piece. No text in images. Redraw or reject anything that doesn't hold up. |
+| **Everything is epic** | Dramatic stakes and a cinematic mood for a simple thing | Match the energy to the game: a calm game gets calm art |
+
+What to ask for:
+- **The RESTRAINT block** (paste into every prompt): "Restrained and deliberate, like a human illustrator with a clear point of view. Generous empty space. One focal subject. Matte, flat colour, visible technique. No glow, haze, rim light, sparkles, particles, lens effects or glossy shine. Limited palette."
+- **After generation, edit like a designer:** crop, remove elements, mute colour. Doing less is the fix more often than regenerating.
+
 ## Prompt blocks (pasted into every sheet; real examples in art/lathinh/PROMPTS.md, art/typhu/PROMPTS.md)
-- **STYLE** (VN version; for international swap "Vietnamese" for universal motifs, keep the rendering words): "the same chibi-painterly … game-art style as the earlier Bubble Arena game art in this chat: rich painterly storybook rendering with soft textured brushwork, cute rounded chibi proportions, bold clean shapes with confident warm dark-brown outlines, warm rich colours (lacquer red, saffron gold, jade green, indigo, warm cream) with small gold accents, soft top-left light. Every piece must read instantly at phone size: one bold simple silhouette, no clutter."
+- **STYLE:** written per game from its art direction (above). The old Bubble Arena block is one example, not the default: "chibi-painterly storybook rendering with soft textured brushwork, cute rounded chibi proportions, bold clean shapes with warm dark-brown outlines, warm rich colours, soft top-left light. Every piece must read instantly at phone size: one bold simple silhouette, no clutter."
 - **MAGENTA**: "Background: a perfectly flat, plain solid magenta #FF00FF everywhere around the pieces, no shadows, gradients, glow, texture or vignette. WIDE magenta gutters between pieces (at least 10% of the image width), every piece centred in its own invisible cell, nothing touching the cell edges or another piece, no magenta inside the pieces. Absolutely no text, letters, numbers, labels, borders, frames or grid lines."
 - Card faces add: "a bold sticker-like illustration with a thin warm cream outline around the whole object; each object a clearly different main colour and silhouette". Characters add "natural hands with five fingers" and describe each person per cell (age, hair, outfit, colour).
 - Grids: 3×2 (cards, characters), 4×2, 4×3 (icons/props), 6×4 (small icons). Name every cell "Top row, left to right: 1) … Bottom row: …".

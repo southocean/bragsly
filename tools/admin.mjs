@@ -1,106 +1,140 @@
-// Builds admin/index.html (git-ignored): one tab per opening game with its status, brief, shots and Nam Int passes.
-// Inputs (all optional):
-//   admin/status.json                    { "<id>": { "status": "...", "notes": "..." } }
-//   admin/shots/<id>/index.json + *.png  written by: node test/shots.mjs admin/shots/<id>
-//   admin/qa/<id>-pass<n>.md             Nam Int reports
-//   docs/games/<id>.md                   the game doc (first section shown as the brief)
+// Builds the admin page: one tab per game, just its videos and screenshots; tap a shot to enlarge it.
+// Inputs:
+//   admin/shots/all/index.json + *.png   written by: node test/shots.mjs admin/shots/all <base>
+//   admin/video/<id>-tv.mp4, <id>-phone.mp4   written by test/record.mjs (optional)
+// Outputs:
+//   admin/index.html        local, full-size PNGs (git-ignored)
+//   admin/pub/              publishable copy: index.html + small JPEGs + videos (needs Python + Pillow)
 // Usage: node tools/admin.mjs
-import { readFileSync, writeFileSync, existsSync, readdirSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, readdirSync, mkdirSync, copyFileSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { spawnSync } from 'node:child_process';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ADMIN = join(ROOT, 'admin');
-mkdirSync(ADMIN, { recursive: true });
-const GAMES = [
-  { id: 'brew', name: 'Boom Brew', theme: 'Alchemist tower, push-your-luck' },
-  { id: 'zingers', name: 'Zingers', theme: 'European cabaret, prompt-and-vote comedy' },
-  { id: 'oddone', name: 'Odd One Out', theme: 'Venetian masquerade, word impostor' },
-  { id: 'palette', name: 'Palette', theme: 'Montmartre studio, colour clue game' },
+const SHOTS = join(ADMIN, 'shots', 'all');
+const VIDEO = join(ADMIN, 'video');
+const TABS = [
+  { id: 'brew', name: 'Boom Brew', match: /^boom brew/i },
+  { id: 'zingers', name: 'Zingers', match: /^zingers/i },
+  { id: 'oddone', name: 'Odd One Out', match: /^odd one out/i },
+  { id: 'palette', name: 'Palette', match: /^palette/i },
+  { id: 'shared', name: 'Shared screens', match: /./ },
 ];
-const read = p => (existsSync(p) ? readFileSync(p, 'utf8') : '');
-const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const status = (() => { try { return JSON.parse(read(join(ADMIN, 'status.json')) || '{}'); } catch { return {}; } })();
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-// tiny markdown: headings, lists, tables, bold, code, paragraphs
-function md(src) {
-  const out = []; let list = null, table = null;
-  const inline = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>');
-  const flush = () => { if (list) { out.push(`<${list.t}>${list.items.map(i => `<li>${inline(i)}</li>`).join('')}</${list.t}>`); list = null; }
-    if (table) { out.push('<table>' + table.map((r, i) => '<tr>' + r.map(c => `<${i ? 'td' : 'th'}>${inline(c)}</${i ? 'td' : 'th'}>`).join('') + '</tr>').join('') + '</table>'); table = null; } };
-  for (const raw of src.split(/\r?\n/)) {
-    const l = raw.trimEnd();
-    let m;
-    if (/^\|/.test(l)) { if (/^\|[\s:|-]+\|$/.test(l)) continue; if (list) flush(); (table = table || []).push(l.slice(1, -1).split('|').map(c => c.trim())); continue; }
-    if (table) flush();
-    if ((m = l.match(/^(#{1,4})\s+(.*)/))) { flush(); out.push(`<h${m[1].length + 2}>${inline(m[2])}</h${m[1].length + 2}>`); continue; }
-    if ((m = l.match(/^\s*(?:[-*]|(\d+)\.)\s+(.*)/))) { const t = m[1] ? 'ol' : 'ul'; if (!list || list.t !== t) { flush(); list = { t, items: [] }; } list.items.push(m[2]); continue; }
-    if (!l.trim()) { flush(); continue; }
-    if (list && /^\s+/.test(raw)) { list.items[list.items.length - 1] += ' ' + l.trim(); continue; }
-    flush(); out.push(`<p>${inline(l)}</p>`);
+let idx = [];
+try { idx = JSON.parse(readFileSync(join(SHOTS, 'index.json'), 'utf8')); } catch { console.error('no admin/shots/all/index.json: run node test/shots.mjs admin/shots/all first'); process.exit(1); }
+idx = idx.filter(s => existsSync(join(SHOTS, s.file + (s.file.endsWith('.png') ? '' : '.png'))));
+const fileOf = s => s.file.endsWith('.png') ? s.file : s.file + '.png';
+const SHARED = /^(start|picking a game)$/i; // shell rows; every other row inline in test/shots.mjs is Boom Brew's
+const tabOf = s => { const g = s.group || ''; const t = TABS.slice(1, 4).find(t => t.match.test(g)); return t ? t.id : SHARED.test(g) ? 'shared' : 'brew'; };
+const head = g => { const h = g.replace(/^[^—]*—\s*/, '') || g; return h[0].toUpperCase() + h.slice(1); };
+
+// the Game motifs tab: docs/GAME-MOTIFS.md (paragraphs and one table)
+function motifs() {
+  const src = existsSync(join(ROOT, 'docs', 'GAME-MOTIFS.md')) ? readFileSync(join(ROOT, 'docs', 'GAME-MOTIFS.md'), 'utf8') : '';
+  if (!src) return '';
+  const out = []; let rows = [];
+  const flush = () => { if (rows.length) { out.push('<div class="tw"><table>' + rows.map((r, i) => '<tr>' + r.map(c => `<${i ? 'td' : 'th'}>${esc(c)}</${i ? 'td' : 'th'}>`).join('') + '</tr>').join('') + '</table></div>'); rows = []; } };
+  for (const l of src.split(/\r?\n/)) {
+    if (/^\|/.test(l)) { if (!/^\|[\s:|-]+\|$/.test(l)) rows.push(l.slice(1, -1).split('|').map(c => c.trim())); continue; }
+    flush();
+    if (/^# /.test(l)) continue;
+    if (l.trim()) out.push(`<p class="intro">${esc(l)}</p>`);
   }
   flush();
   return out.join('\n');
 }
 
-function shots(id) {
-  const dir = join(ADMIN, 'shots', id);
-  let idx = [];
-  try { idx = JSON.parse(read(join(dir, 'index.json')) || '[]'); } catch {}
-  if (!idx.length && existsSync(dir)) idx = readdirSync(dir).filter(f => f.endsWith('.png')).sort().map(f => ({ file: f, title: f.replace('.png', '') }));
-  if (!idx.length) return '<p class="muted">No shots yet.</p>';
-  return '<div class="shots">' + idx.map(s => `<figure class="${s.device === 'tv' ? 'tv' : 'ph'}"><a href="shots/${id}/${s.file}" target="_blank"><img loading="lazy" src="shots/${id}/${s.file}"></a><figcaption>${esc(s.title || s.file)}${s.note ? `<small>${esc(s.note)}</small>` : ''}</figcaption></figure>`).join('') + '</div>';
-}
-
-function qa(id) {
-  const dir = join(ADMIN, 'qa');
-  const files = existsSync(dir) ? readdirSync(dir).filter(f => f.startsWith(id + '-pass') && f.endsWith('.md')).sort() : [];
-  if (!files.length) return '<p class="muted">Nam Int passes not run yet.</p>';
-  return files.map((f, i) => `<details${i === files.length - 1 ? ' open' : ''}><summary>${esc(f.replace('.md', '').replace(id + '-', '').replace('pass', 'Pass '))}</summary><div class="md">${md(read(join(dir, f)))}</div></details>`).join('');
-}
-
-function brief(id) {
-  const doc = read(join(ROOT, 'docs', 'games', id + '.md'));
-  return doc ? `<details><summary>Game doc (docs/games/${id}.md)</summary><div class="md">${md(doc)}</div></details>` : '';
-}
-
-const stamp = new Date().toISOString().slice(0, 16).replace('T', ' ');
-const tabs = GAMES.map((g, i) => `<button class="tab${i ? '' : ' on'}" data-t="${g.id}">${esc(g.name)}<span class="pill">${esc((status[g.id] || {}).status || 'porting')}</span></button>`).join('');
-const panes = GAMES.map((g, i) => {
-  const st = status[g.id] || {};
-  return `<section class="pane${i ? '' : ' on'}" id="p-${g.id}">
-<header><h2>${esc(g.name)}</h2><p class="muted">${esc(g.theme)} · id <code>${g.id}</code></p>
-<p><b>Status:</b> ${esc(st.status || 'porting')}${st.notes ? ' · ' + esc(st.notes) : ''}</p></header>
-<h3>Nam Int passes</h3>${qa(g.id)}
-<h3>Shots</h3>${shots(g.id)}
-${brief(g.id)}
-</section>`;
-}).join('\n');
-
-writeFileSync(join(ADMIN, 'index.html'), `<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Bragsly admin: opening four</title>
+function page(pub) {
+  const img = s => pub ? 'shots/' + fileOf(s).replace(/\.png$/, '.jpg') : 'shots/all/' + fileOf(s);
+  const vids = id => ['tv', 'phone'].map(k => ({ k, f: `${id}-${k}.mp4` })).filter(v => existsSync(join(VIDEO, v.f)));
+  const tabs = TABS.map((t, i) => {
+    const n = idx.filter(s => tabOf(s) === t.id).length;
+    return n ? `<button role="tab" aria-selected="${i ? 'false' : 'true'}" data-t="${t.id}">${esc(t.name)}<span class="cnt">${n}</span></button>` : '';
+  }).join('') + '<button role="tab" aria-selected="false" data-t="motifs">Game motifs</button>';
+  const panes = TABS.map((t, i) => {
+    const shots = idx.filter(s => tabOf(s) === t.id);
+    if (!shots.length) return '';
+    const groups = [...new Set(shots.map(s => s.group))];
+    const v = vids(t.id);
+    return `<div class="pane" id="p-${t.id}"${i ? ' hidden' : ''}>
+${v.length ? `<section><h2>Videos</h2><div class="vids">${v.map(x => `<figure class="vid ${x.k}"><video controls preload="metadata" playsinline src="video/${x.f}"></video><figcaption><b>${x.k === 'tv' ? 'Big screen' : 'Phone'}: a whole game, bots playing</b></figcaption></figure>`).join('')}</div></section>` : ''}
+${groups.map(g => `<section><h2>${esc(head(g))}</h2><div class="grid">${shots.filter(s => s.group === g).map(s => `<figure class="shot ${s.device === 'tv' ? 'tv' : ''}"><button class="frame" aria-label="Enlarge ${esc(s.title)}"><img loading="lazy" src="${img(s)}" alt="${esc(s.title)}"></button><figcaption><span class="num">${esc(fileOf(s).replace('.png', ''))}</span><b>${esc(s.title)}</b></figcaption></figure>`).join('')}</div></section>`).join('\n')}
+</div>`;
+  }).join('\n') + `<div class="pane" id="p-motifs" hidden><section>${motifs()}</section></div>`;
+  return `<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Bragsly: every screen</title>
 <style>
-:root{--bg:#14121c;--card:#1f1c2b;--ink:#efe9dc;--mut:#9c94a8;--acc:#e8b04a}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
-.top{padding:16px 20px 0}.top h1{margin:0;font-size:20px}.muted{color:var(--mut)}
-nav{display:flex;gap:6px;flex-wrap:wrap;padding:12px 20px;position:sticky;top:0;background:var(--bg);z-index:2;border-bottom:1px solid #2c2838}
-.tab{background:var(--card);color:var(--ink);border:1px solid #2c2838;border-radius:10px;padding:8px 14px;font:inherit;cursor:pointer}
-.tab.on{border-color:var(--acc);color:var(--acc)}.pill{margin-left:8px;font-size:12px;background:#2c2838;color:var(--mut);border-radius:8px;padding:1px 7px}
-.pane{display:none;padding:8px 20px 40px;max-width:1300px}.pane.on{display:block}
-h2{margin:8px 0 0}h3{margin:24px 0 8px;color:var(--acc)}
-details{background:var(--card);border-radius:10px;margin:8px 0;padding:8px 14px}summary{cursor:pointer;font-weight:600}
-.md table{border-collapse:collapse;margin:8px 0}.md td,.md th{border:1px solid #2c2838;padding:4px 8px;vertical-align:top}
-code{background:#2c2838;border-radius:4px;padding:0 4px}
-.shots{display:flex;flex-wrap:wrap;gap:12px}figure{margin:0;background:var(--card);border-radius:10px;padding:6px}
-figure.ph img{width:180px}figure.tv img{width:400px}figure img{display:block;border-radius:6px}
-figcaption{font-size:12px;max-width:400px;padding-top:4px}figcaption small{display:block;color:var(--mut)}
-</style></head><body>
-<div class="top"><h1>Bragsly admin: opening four</h1><p class="muted">Generated ${stamp} by tools/admin.mjs</p></div>
-<nav>${tabs}</nav>
+:root{--bg:#14121c;--ink:#efe9dc;--mut:#9c94a8;--gold:#e8b04a;--line:rgba(232,176,74,.25);color-scheme:dark}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+.wrap{max-width:1400px;margin:0 auto;padding:20px 16px 64px}
+h1{margin:0;font-size:clamp(1.6rem,4vw,2.4rem);color:var(--gold)}
+.tabs{position:sticky;top:0;z-index:10;display:flex;flex-wrap:wrap;gap:6px;padding:12px 0 10px;margin-top:10px;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabs button{all:unset;cursor:pointer;padding:8px 16px;border-radius:12px;border:1px solid var(--line);font-weight:700}
+.tabs button .cnt{font-weight:500;font-size:.8rem;color:var(--mut);margin-left:6px}
+.tabs button[aria-selected=true]{background:var(--gold);color:#1a1206;border-color:var(--gold)}
+.tabs button[aria-selected=true] .cnt{color:#5a4210}
+section{margin-top:26px}
+h2{font-size:1.3rem;color:var(--gold);margin:0 0 12px;border-bottom:1px solid var(--line);padding-bottom:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:18px;align-items:start}
+.shot.tv{grid-column:span 2}
+@media (max-width:520px){.grid{grid-template-columns:1fr 1fr;gap:12px}.shot.tv{grid-column:1/-1}}
+figure{margin:0;min-width:0}
+.frame{all:unset;display:block;cursor:zoom-in;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#000}
+.frame img{display:block;width:100%;height:auto}
+figcaption{padding:6px 2px 0;display:flex;flex-direction:column;gap:1px}
+.num{font-size:.75rem;color:var(--gold);letter-spacing:.03em}
+figcaption b{font-size:.95rem;line-height:1.25}
+.vids{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:18px;align-items:start}
+@media (max-width:720px){.vids{grid-template-columns:1fr}}
+.vid video{display:block;width:100%;border-radius:12px;border:1px solid var(--line);background:#000}
+.intro{color:var(--mut);max-width:90ch}
+.tw{overflow-x:auto;margin-top:16px}
+table{border-collapse:collapse;min-width:900px}th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top;font-size:.92rem}
+th{color:var(--gold);position:sticky;top:0;background:var(--bg)}td:first-child{font-weight:700;color:var(--gold);min-width:140px}td:last-child{white-space:nowrap}
+.lb{position:fixed;inset:0;background:rgba(8,6,12,.94);display:grid;place-items:center;padding:16px;z-index:20;cursor:zoom-out}
+.lb img{max-width:100%;max-height:100%;border-radius:10px}
+</style></head><body><div class="wrap">
+<h1>Bragsly: every screen</h1>
+<nav class="tabs" role="tablist">${tabs}</nav>
 ${panes}
+</div>
+<div class="lb" hidden><img alt=""></div>
 <script>
-document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab,.pane').forEach(e=>e.classList.remove('on'));b.classList.add('on');document.getElementById('p-'+b.dataset.t).classList.add('on');location.hash=b.dataset.t;});
-const h=location.hash.slice(1);if(h){const b=document.querySelector('.tab[data-t="'+h+'"]');if(b)b.click();}
-</script></body></html>`);
-console.log('admin/index.html written');
+const tabs=[...document.querySelectorAll('.tabs button')];
+function show(id){tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.t===id));document.querySelectorAll('.pane').forEach(p=>p.hidden=p.id!=='p-'+id);history.replaceState(null,'','#'+id);}
+tabs.forEach(b=>b.onclick=()=>show(b.dataset.t));
+if(location.hash&&document.getElementById('p-'+location.hash.slice(1)))show(location.hash.slice(1));
+const lb=document.querySelector('.lb'),li=lb.querySelector('img');
+document.addEventListener('click',e=>{const f=e.target.closest('.frame');if(f){li.src=f.querySelector('img').src;lb.hidden=false;}});
+lb.onclick=()=>{lb.hidden=true;li.removeAttribute('src');};
+addEventListener('keydown',e=>{if(e.key==='Escape')lb.onclick();});
+</script></body></html>`;
+}
+
+writeFileSync(join(ADMIN, 'index.html'), page(false));
+console.log('admin/index.html written:', idx.length, 'shots');
+
+// the publishable copy: small JPEGs (full detail is kept at 1600 px wide for TV, 780 px for phone) and the videos
+const PUB = join(ADMIN, 'pub');
+rmSync(PUB, { recursive: true, force: true });
+mkdirSync(join(PUB, 'shots'), { recursive: true });
+const py = `import sys,os
+from PIL import Image
+src,dst=sys.argv[1],sys.argv[2]
+for f in os.listdir(src):
+    if not f.endswith('.png'): continue
+    im=Image.open(os.path.join(src,f)).convert('RGB')
+    w=1600 if im.width>im.height else 780
+    if im.width>w: im=im.resize((w,round(im.height*w/im.width)),Image.LANCZOS)
+    im.save(os.path.join(dst,f[:-4]+'.jpg'),quality=80,optimize=True)`;
+const r = spawnSync('python', ['-c', py, SHOTS, join(PUB, 'shots')], { stdio: 'inherit' });
+if (r.status) { console.error('JPEG conversion failed'); process.exit(1); }
+if (existsSync(VIDEO)) { mkdirSync(join(PUB, 'video'), { recursive: true }); for (const f of readdirSync(VIDEO)) if (f.endsWith('.mp4')) copyFileSync(join(VIDEO, f), join(PUB, 'video', f)); }
+writeFileSync(join(PUB, 'index.html'), page(true));
+console.log('admin/pub written');

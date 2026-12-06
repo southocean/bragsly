@@ -4,6 +4,7 @@
 - **Mobile first.** Every player plays on a phone layout, also on a laptop: there the phone layout sits centred in a column. We don't build desktop play. Players who want a desktop board game already have BGA; a phone in every hand is what sets us apart.
 - **Screens.** A room has players (phones) and optional *screens*: any device that opens the room as "the big screen" gets the TV layout, a spectator show of the shared table. Layout follows the role (player or screen), not the device. Hidden rooms, streamer view and audience mode come later.
 - **Lite versions are welcome.** A party game must start in under a minute and play in about 15. Where a hit is too heavy for a party (Three Kingdoms, Betrayal, trick-taking with bidding), we ship a lite version: fewer rules, fewer phases, the same fun. "Like the hit, but easy to play tonight" is part of what we offer.
+- **Distance includes the numbers** (Nam Int, Picnic pass 1): a card set whose values, counts and hand sizes match the original 1:1 is a reskin, not "mechanics only". Keep the shape of a rule, but choose our own numbers and tune them with the sim. Check this in the design doc before the UI is built.
 - **Only mechanics are copied.** Names, text, theme and art are always ours. Each game gets its own theme and art style, chosen to put that game in its best light (docs/ART-RECIPE.md), and ideally one twist that makes it ours.
 
 ## The workflow for every new game

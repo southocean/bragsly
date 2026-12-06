@@ -3,7 +3,7 @@
 Game #14 on the roster (docs/ROSTER.md): **shed your hand first**. Match the card on top by its load or its garment, pile the
 washing on your neighbour, and be the first with an empty basket. Built from the mechanics of the colour-matching shedding
 family (Crazy Eights, 1930s; its best-known commercial descendant, 1971); every name, number, picture and word is ours.
-2–8 players, about 8 minutes at the default settings, explained in one sentence.
+2–8 players, about 6–12 minutes at the default settings (2 hands), explained in one sentence.
 
 Built 6–7 Dec 2026 in one go: research, this doc, `games/spin/engine.js`, `strings.js`, `art.js`, `ui.js`, `spin.css`,
 `meta.js`, `test/spin-sim.js` (all green), harness scenes `test/scenes/spin.js` (recording scene `spinrec`), shot rows
@@ -35,7 +35,7 @@ What makes it work (from reviews, rule-variant forums and family-game write-ups)
 
 Complaints we design against:
 - **Too long**: official play goes to 500 points over many hands; a single hand of 4 can drag past 15 minutes with a
-  108-card deck and 7 cards each. → Smaller deck (85), smaller hand (6), a fixed number of hands (1/3/5), score = cards
+  108-card deck and 7 cards each. → Smaller deck (85), smaller hand (6), a fixed number of hands (1/2/3), score = cards
   left (no face-value maths).
 - **The "call it" rule**: forgetting to shout at one card is a penalty game between friends; on phones it is a button race
   that punishes the slow and the deaf. → Cut. A basket on its last card shows **Last card!** on its seat for everyone.
@@ -59,7 +59,7 @@ Complaints we design against:
 | Hand | 7 | **6** |
 | Stacking | not allowed | **Pile on**, a lobby option, on by default: any Heap or Overflow on any pending pile |
 | Call at one card | yes, with a penalty | **none**: the seat shows Last card! |
-| Scoring | face values, to 500 | **1 point a card left** in the other baskets; 1, 3 or 5 hands |
+| Scoring | face values, to 500 | **1 point a card left** in the other baskets; 1, 2 or 3 hands (default 2) |
 | Look | ovals on four flat colours, numbers | pop-art laundry: garments, patterns, Ben-Day dots |
 
 ## Rules as built
@@ -89,8 +89,10 @@ and it can break someone's perfect basket. The clock (15 s) passes your least us
 
 ## Lite version (about 15 minutes at most)
 
-The default (3 hands, 20 s turns, Pile on) runs 6–13 minutes from 2 to 8 players in the sim; 5 hands at 8 players is the
-longest table at about 20 minutes, 1 hand at any size is under 5. Cut from the full game: the call at one card, face-value
+The default (2 hands, 20 s turns, Pile on) runs about 4–9 minutes from 2 to 8 players at the sim's bot pace, and
+about 6–12 at a real table; 3 hands at 8 players is the longest table at about 19 minutes. The hands option was 1/3/5 in the
+first build; the shots showed the lobby promising 31 minutes for 8 players at 5 hands, so it became 1/2/3 with 2 as the
+default. Cut from the full game: the call at one card, face-value
 scoring, draw-until-you-can, playing a drawn card that doesn't fit, challenge on the +4, jump-ins, seven-swap / zero-rotate.
 The lobby minutes line is hands × (2.6 + 0.45 × players).
 

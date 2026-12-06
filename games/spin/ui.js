@@ -39,8 +39,10 @@
   // the others on an arc over the door: from my left, over the top, round to my right
   function arcXY(i, k) {
     if (k === 1) return { x: 50, y: 11 };
-    const a = Math.PI - (i + 0.5) / k * Math.PI;   // π (left) … 0 (right)
-    return { x: 50 + Math.cos(a) * 41, y: 52 - Math.sin(a) * 41 };
+    if (k < 5) { const a = Math.PI - (i + 0.5) / k * Math.PI; return { x: 50 + Math.cos(a) * 41, y: 52 - Math.sin(a) * 41 }; }   // π (left) … 0 (right)
+    // 5–7 others: the arc runs past level, down the sides beside the door, so the seats don't bunch on top
+    const d = 0.5, a = Math.PI + d - (i + 0.5) / k * (Math.PI + 2 * d);
+    return { x: 50 + Math.cos(a) * 42, y: 50 - Math.sin(a) * 40 };
   }
   // the big screen: everyone round an oval, the first seat at the bottom
   function ovalXY(i, n) {
@@ -179,13 +181,13 @@
     const W = r.winner;
     const head = '<div class="sc-bhead">' + av(W, tv ? 'xl' : 'lg') + '<div><h3 data-fit>' + (W === v.me && !tv ? t('board.wonMe') : t('board.won', { name: W })) + '</h3>' +
       '<b class="sc-bgain">' + t('board.gain', { n: r.gain }) + '</b></div></div>';
-    const list = '<ol class="sc-brows' + (rows.length > 5 ? ' dense' : '') + '">' + rows.map((p, i) => {
+    const list = '<div class="sc-brows' + (rows.length > 5 ? ' dense' : '') + '">' + rows.map((p, i) => {
       const left = leftOf(p.name), won = p.name === W;
       const cards = won ? '<em class="sc-bempty">' + t('board.empty') + '</em>' : '<span class="sc-bcards">' + left.slice(0, tv ? 16 : 9).map(c => ART().card(c, { cls: 'xs' })).join('') + (left.length > (tv ? 16 : 9) ? '<i class="sc-more">+' + (left.length - (tv ? 16 : 9)) + '</i>' : '') + '</span>';
-      return '<li class="' + (won ? 'won' : '') + (p.name === v.me && !tv ? ' me' : '') + '" style="' + 'animation-delay:' + Math.round(250 + i * 120 - el) + 'ms">' +
+      return '<div class="sc-brow' + (won ? ' won' : '') + (p.name === v.me && !tv ? ' me' : '') + '" style="' + 'animation-delay:' + Math.round(250 + i * 120 - el) + 'ms">' +
         '<span class="sc-bav">' + av(p.name, 'sm') + ((v.ready || []).indexOf(p.name) >= 0 ? '<i class="sc-ok">✓</i>' : '') + '</span><b class="sc-bnm">' + who(v, p.name, tv) + '</b>' + cards +
-        '<b class="sc-btot">' + p.score + '</b></li>';
-    }).join('') + '</ol>';
+        '<b class="sc-btot">' + p.score + '</b></div>';
+    }).join('') + '</div>';
     return '<div class="sc-board' + (tv ? ' tv' : '') + '" data-key="board-' + v.game + '-' + v.handNo + '">' + head + '<h4>' + t('board.totals') + '</h4>' + list + '</div>';
   }
 
@@ -249,7 +251,7 @@
   /* ---------- rules and lobby ---------- */
   function rules(v) {
     sprite();
-    const ex = (c, mark) => '<span class="sc-rx' + (mark ? ' ' + mark : '') + '">' + ART().card(c, { cls: 'rs' }) + (mark ? '<i>' + (mark === 'yes' ? '✓' : '✗') + '</i>' : '') + '</span>';
+    const ex = (c, mark) => '<span class="sc-rx' + (mark ? ' ' + mark : '') + '">' + ART().card(c, { cls: 'rs' }) + (mark === 'yes' || mark === 'no' ? '<b class="sc-rk">' + (mark === 'yes' ? '✓' : '✗') + '</b>' : '') + '</span>';
     const off = v && v.scOpts && !v.scOpts.pileOn;
     return '<div class="pk-rules sc-rules"><img class="rules-cover" src="art/spin/cover.webp?v=1" alt="" onerror="this.remove()">' +
       '<p>' + t('rules.1') + '</p><div class="sc-rrow">' + ex('o-sock-1', 'top') + '<span class="sc-rarr">→</span>' + ex('o-tee-1', 'yes') + ex('t-sock-1', 'yes') + ex('x-bleach-1', 'yes') + ex('v-jeans-1', 'no') + '</div>' +
@@ -268,10 +270,10 @@
   // minutes for the lobby, from the sim (docs/games/spin.md): a hand runs about 2.6 min plus 0.45 a player at a real table
   const minutes = (hands, n) => Math.max(3, Math.round(hands * (2.6 + 0.45 * Math.max(2, n))));
   function lobbyOptsHTML(v, attr) {
-    const E = T(), o = Object.assign({}, E ? E.DEFAULTS : { hands: 3, turnSec: 20, pileOn: 1 }, v.scOpts || {});
+    const E = T(), o = Object.assign({}, E ? E.DEFAULTS : { hands: 2, turnSec: 20, pileOn: 1 }, v.scOpts || {});
     o.pileOn = o.pileOn ? 1 : 0;
     return '<div class="pk-opts">' +
-      optsRow(attr, 'hands', t('opt.hands'), [[1, '1'], [3, '3'], [5, '5']], o) +
+      optsRow(attr, 'hands', t('opt.hands'), [[1, '1'], [2, '2'], [3, '3']], o) +
       optsRow(attr, 'turnSec', t('opt.turnSec'), [[15, t('opt.sec', { n: 15 })], [20, t('opt.sec', { n: 20 })], [30, t('opt.sec', { n: 30 })], [0, t('opt.off')]], o) +
       optsRow(attr, 'pileOn', t('opt.pileOn'), [[1, t('opt.on')], [0, t('opt.off')]], o) +
       '<p class="hint sc-min">' + t('minutes', { n: minutes(o.hands, (v.claims || []).length || 4) }) + '</p></div>';
@@ -280,7 +282,7 @@
   /* ---------- big screen ---------- */
   function logRow(v, e) {
     const x = e.p || {};
-    return '<li>' + (x.name ? av(x.name, 'sm') : '') + '<span>' + I18N.msg(e) + '</span>' + (x.card ? ART().card(x.card, { cls: 'xs' }) : '') + '</li>';
+    return '<li>' + (x.name ? av(x.name, 'sm') : '') + '<span class="sc-lt">' + I18N.msg(e) + '</span>' + (x.card ? ART().card(x.card, { cls: 'xs' }) : '') + '</li>';
   }
   function tvHTML(v) {
     sprite();

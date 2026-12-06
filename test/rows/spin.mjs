@@ -6,7 +6,7 @@ const opts = `document.querySelector('.pk-opts') && document.querySelector('.pk-
 const card = c => click(`[data-act=sc-card][data-c="${c}"]`);
 export default [
   ['sc01-lobby', G, 'Waiting room set to Spin Cycle', 'Hands, the turn clock and Pile on; the minutes line follows the options.', 'sclobby', P, ME, [opts]],
-  ['sc02-lobby-8', G, 'Waiting room: 8 players, 5 hands, pile on off', '', 'sclobby8', P, ME, [opts]],
+  ['sc02-lobby-8', G, 'Waiting room: 8 players, 3 hands, pile on off', '', 'sclobby8', P, ME, [opts]],
   ['sc03-rules', G, 'Rules', 'The rules sheet from the Rules pill, with real cards on their own rows.', 'scturn', P, ME, [click('[data-act=sc-guide]'), 'WAIT:300']],
   ['sc04-turn', G, 'My turn (5 players)', 'Orange sock on top: the orange cards, the other sock and the Bleach fit, the rest dim. The clock rides on Draw (D12).', 'scturn', P, ME, []],
   ['sc05-turn-sel', G, 'My turn: a card lifted', 'Tapped the orange hoodie: it lifts, Put down wakes up.', 'scturn', P, ME, [card('o-hoodie-1'), 'WAIT:300']],
@@ -30,7 +30,7 @@ export default [
   ['sc23-board-wait', G, 'Hand done: waiting for the others', '', 'scboardwait', P, ME, []],
   ['sc24-board-8', G, 'Hand done: 8 players', '', 'scboard8', P, ME, ['WAIT:900']],
   ['sc25-end', G, 'The end', 'Winner, the story line, the chart by hand and highlights.', 'scend', P, ME, ['WAIT:300']],
-  ['sc26-end-8', G, 'The end: 8 players, 5 hands', '', 'scend8', P, ME, ['WAIT:300']],
+  ['sc26-end-8', G, 'The end: 8 players, 3 hands', '', 'scend8', P, ME, ['WAIT:300']],
   ['sc27-end-2', G, 'The end: 2 players', '', 'scend2', P, ME, ['WAIT:300']],
   // the long locale (every string about 40 % longer)
   ['sc30-long-lobby', G, 'Long locale: waiting room', '', 'sclobby', P, ME + LONG, [opts]],

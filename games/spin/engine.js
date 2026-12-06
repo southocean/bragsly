@@ -12,14 +12,14 @@
    THE SPIN (our twist): a Spin turns the direction round, then the drum spins: everyone at once picks one card from their
      basket, and every picked card tumbles to the next player in the new direction. Counts never change; who holds what does.
    No last-card call (lite cut): a basket down to one card shows on its seat. The first to empty their basket wins the hand and
-     scores a point for every card left in the other baskets. A fixed number of hands (1 / 3 / 5); most points wins.
+     scores a point for every card left in the other baskets. A fixed number of hands (1 / 2 / 3, default 2: a lite game of about 15 minutes at most); most points wins.
    No player-visible text here: log lines are { k, p } (keys in games/spin/strings.js) and the UI draws them with t(). */
 (function (root) {
   'use strict';
 
   function make(E) {
-    const DEFAULTS = { hands: 3, turnSec: 20, pileOn: 1 };
-    const OPTS_OK = { hands: [1, 3, 5], turnSec: [15, 20, 30, 0], pileOn: [1, 0] };
+    const DEFAULTS = { hands: 2, turnSec: 20, pileOn: 1 };
+    const OPTS_OK = { hands: [1, 2, 3], turnSec: [15, 20, 30, 0], pileOn: [1, 0] };
     const MIN = 2, MAX = 8, HAND = 6;
     const LOADS = ['w', 'o', 't', 'v', 'k'];                       // whites, orange (stripes), teal (checks), violet (zigzags), darks
     const KINDS = ['sock', 'undies', 'tee', 'jeans', 'dress', 'hoodie'];

@@ -19,7 +19,7 @@ window.MORE_SCENES.push(rig => {
   function start(names, o) {
     o = o || {}; names = names || N5; Math.random = seeded(o.seed || 21); S.gameId = 'spin';
     if (claimed !== names.join()) { claimAll(names); claimed = names.join(); }
-    S.phase = 'lobby'; S.scOpts = Object.assign({ hands: 3, turnSec: 20, pileOn: 1 }, o.opts || {}); Gm.start(S);
+    S.phase = 'lobby'; S.scOpts = Object.assign({ hands: 2, turnSec: 20, pileOn: 1 }, o.opts || {}); Gm.start(S);
   }
   // the table in a known spot: the top card (and a few under it), the load, and some baskets; everyone else keeps a dealt basket
   function table(topCards, hands, o) {
@@ -55,7 +55,7 @@ window.MORE_SCENES.push(rig => {
   }
   return {
     sclobby: () => { S.gameId = 'spin'; claimAll(N5); claimed = ''; done(); },
-    sclobby8: () => { S.gameId = 'spin'; claimAll(N8); claimed = ''; S.scOpts = { hands: 5, turnSec: 15, pileOn: 0 }; done(); },
+    sclobby8: () => { S.gameId = 'spin'; claimAll(N8); claimed = ''; S.scOpts = { hands: 3, turnSec: 15, pileOn: 0 }; done(); },
     // my turn: four cards fit (orange, sock, the Bleach), the rest dim; the clock on Draw
     scturn: () => { start(); table(UNDER.concat(['o-sock-1']), { [ME]: MYHAND }); turnOf(ME); done(); },
     scturn2: () => { start(N2); table(UNDER.concat(['o-sock-1']), { [ME]: MYHAND, Lukas: null }); turnOf(ME); done(); },
@@ -93,7 +93,7 @@ window.MORE_SCENES.push(rig => {
     scboardwait: () => { toHandEnd(); g().deadline = now(); Gm.tick(S, now()); [ME, 'Erik'].forEach(n => A(n, { type: 'ready' })); hold(14000); g().stageAt = now() - 3000; done(); },
     // the end of a whole game played by bots
     scend: () => botGame(N5, { seed: 4 }),
-    scend8: () => botGame(N8, { seed: 9, opts: { hands: 5 } }),
+    scend8: () => botGame(N8, { seed: 9, opts: { hands: 3 } }),
     scend2: () => botGame(N2, { seed: 3 }),
     // the recording: a fresh 4-seat game, Sofia and three bots (record.mjs plays everyone through the real engine)
     spinrec: () => { start(['Sofia', 'Lukas', 'Amara', 'Erik'], { seed: 5, opts: { hands: 1, turnSec: 20 } }); }

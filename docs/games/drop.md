@@ -203,6 +203,32 @@ double-ring office stamps, not square seals.
   `opened`, `hist` (every clue: word, n, auto, by, team, round, opened, end), timing fields, and at the end `side`, `why`,
   `winners`, `burnBy`, `stats` (per player: `opens`, `right`, `blank`, `gift`).
 
+## UI as built
+- **Phone (D11 zones, 390 × 650 is the budget):** the top strip (each ring's stamp, drops left, seven pips; Rules) · the
+  status line · **the wire** (two halves, Fox left, Owl right, all game: the handler's face on the ring stamp, then
+  "writing" with a pen, "sealed" with an envelope, or the clue in typewriter caps + its number; FIRST / NEXT tags; under
+  each clue, number + 1 slots that fill in the colour of each card it opened) · **the table** (4 × 5 index cards that fill
+  the space left) · the clue log (a column per ring, two newest) · my zone (the handler's 1–4 while writing) · the
+  button row.
+- **Brief:** the two rings as panels (who, ✓ ready, HANDLER); tap your own row to take the handler seat; Got it (wears the
+  clock) + Switch ring (off when the ring has two).
+- **Write:** the handler sees the key as corner tabs (ring ink, hatched for a blank, umber and an umber frame for the burn)
+  and types in the button row: the input, then Send (wears the clock). The number chips sit just above. A refused word
+  says why in that line and Send stays off. Agents wait (the chip says "Clues lock"). At 650 px high the log hides while
+  the handler writes, so the cards keep their size.
+- **Guess:** agents tap a card to pin it (their face on it, for everyone, the TV too), then Open (pick, then confirm, §5a);
+  Stop wears the clock and wakes after the first card. An opened card keeps its word, small at the top; under it the
+  ring's stamp slams on, a marker bar swipes across a blank, the burn scorches a hole. The handler and the other ring wait.
+- **Beats (§5b):** after a miss or the deciding card the table holds (MISS 1.7 s / END 2.2 s) with "Turn over" / "That
+  decides it" in the wait slot. The burn jolts the table and edges the guilty ring's phones in umber (no red).
+- **The end:** the winning ring's stamp, why, won/lost; the key on every card (unopened ones show their tab and tint);
+  every clue in order (stamp, handler, word, number, coloured squares; TV adds the words); highlights (best clue,
+  sharpest agent, the burn, most generous).
+- **TV:** the two dossiers down the sides (stamp, drops left, handler, agents with their pinned word, the ring's clues),
+  the status, the wire and the cards in the middle; the clock plate (D12). The key never shows on the TV before the end.
+- **Shots:** `test/scenes/drop.js` (fixed rings, handlers and board) and `test/rows/drop.mjs` (phone, end, long locale,
+  TV); all fit at 390 × 760 and 390 × 650 with no panel overflow.
+
 ## Sources (research)
 - [GamesRadar+ review](https://gamesradar.com/tabletop-gaming/codenames-review), [Roll to Review](https://rolltoreview.com/?p=22188),
   [board-game.co.uk](https://board-game.co.uk/codenames-review), [Meeple Like Us](https://meeplelikeus.co.uk/codenames-2015/):

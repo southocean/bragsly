@@ -17,13 +17,15 @@
   const RINGS = ['fox', 'owl'];
   const other = r => (r === 'fox' ? 'owl' : 'fox');
 
-  const dd = { guide: false, endAsk: 0, seen: 0, ctx: null, v: null, word: '', n: null, wordKey: '', pick: null, pickKey: '', born: {}, armed: false, logOpen: false };
+  const dd = { story: false, storyKey: '', guide: false, endAsk: 0, seen: 0, ctx: null, v: null, word: '', n: null, wordKey: '', pick: null, pickKey: '', born: {}, armed: false, logOpen: false };
   const since = (v, ago) => (ago || 0) + (Date.now() - (v.receivedAt || Date.now()));
   const dl = ms => 'animation-delay:' + Math.round(ms) + 'ms';
   const meOf = v => v.players.find(p => p.name === v.me);
   const who = (v, n, tv) => (n === v.me && !tv ? t('you') : esc(n));
   const andList = l => (l.length < 2 ? l.join('') : t('and', { a: l.slice(0, -1).join(', '), b: l[l.length - 1] }));
   const av = (n, s) => K().av(n, s);
+  // a face, faded when that player has left
+  const face = (v, n, s) => { const p = v.players.find(x => x.name === n); return p && p.gone ? '<span class="dd-gone">' + av(n, s) + '</span>' : av(n, s); };
   const icon = (k, cls) => ART().icon(k, cls);
   function sprite() { if (typeof document === 'undefined' || document.getElementById('dd-sprite') || !ART()) return; const d = document.createElement('div'); d.innerHTML = ART().sprite(); document.body.appendChild(d.firstChild); }
   const ringName = r => '<b class="dd-rn ' + r + '">' + t('team.' + r) + '</b>';
@@ -65,7 +67,7 @@
   /* ---------- the wire: the two clues, Fox left, Owl right ---------- */
   function clueHalf(v, r, tv) {
     const c = v.clues && v.clues[r], st = v.stage, lead = v.lead[r];
-    const head = '<span class="dd-wh">' + icon(r, 'dd-ws') + av(lead, tv ? 'md' : 'sm') + '</span>';
+    const head = '<span class="dd-wh">' + icon(r, 'dd-ws') + face(v, lead, tv ? 'md' : 'sm') + '</span>';
     let body = '', cls = '';
     if (st === 'brief') body = '<span class="dd-wl"><small>' + t('brief.handler') + '</small><b>' + who(v, lead, tv) + '</b></span>';
     else if (st === 'write' && !(c && v.iLead && v.myTeam === r)) {
@@ -100,10 +102,10 @@
       else if (o === 'blank') over = '<span class="dd-bar' + b + '">' + icon('bar') + '</span>';
       else over = '<span class="dd-scorch' + b + '">' + icon('burn') + '</span>';
     }
-    if (o && v.by && v.by[i] && v.by[i].name && !v.over) over += '<span class="dd-by">' + av(v.by[i].name, 'xs') + '</span>';
+    if (o && v.by && v.by[i] && v.by[i].name && !v.over) over += '<span class="dd-by">' + face(v, v.by[i].name, 'xs') + '</span>';
     const cls = 'dd-card' + (k && !o ? ' key k-' + k : '') + (o ? ' o-' + o : '') + (mp === i ? ' mp' : '') + (can ? ' can' : '') + (v.over && k && !o ? ' late' : '');
     const inner = '<span class="dd-w" data-fit>' + esc(w) + '</span>' + over +
-      (pins.length ? '<span class="dd-pins">' + pins.slice(0, 3).map(n => av(n, 'xs')).join('') + (pins.length > 3 ? '<i>+' + (pins.length - 3) + '</i>' : '') + '</span>' : '');
+      (pins.length ? '<span class="dd-pins">' + pins.slice(0, 3).map(n => face(v, n, 'xs')).join('') + (pins.length > 3 ? '<i>+' + (pins.length - 3) + '</i>' : '') + '</span>' : '');
     return can ? '<button class="' + cls + '" data-act="dd-card" data-i="' + i + '" data-key="c' + i + '">' + inner + '</button>' : '<div class="' + cls + '" data-key="c' + i + '">' + inner + '</div>';
   }
   function grid(v, tv) {
@@ -221,11 +223,19 @@
     return out.length ? '<ul class="dd-hl">' + out.slice(0, tv ? 4 : 3).map(x => '<li>' + x + '</li>').join('') + '</ul>' : '';
   }
   // every clue in order: the ring's stamp, the handler, the clue, the cards it opened (coloured squares)
+  const bestClue = v => { const hits = h => h.opened.filter(k => v.open[k] === h.team).length; const H = v.hist || []; let b = -1; H.forEach((h, i) => { if (hits(h) >= 2 && (b < 0 || hits(h) > hits(H[b]))) b = i; }); return b; };
   function story(v, tv, el, t0) {
     const H = v.hist || [];
     if (!H.length) return '<p class="dd-none">' + t('end.noClue') + '</p>';
-    const max = tv ? 12 : 6, list = H.length > max ? H.slice(-max) : H;
-    return '<ol class="dd-story' + (tv ? ' tv' : '') + '">' + (H.length > max ? '<li class="more">' + t('end.more', { n: H.length - max }) + '</li>' : '') + list.map((h, i) =>
+    const key = v.game + ':' + H.length; if (dd.storyKey !== key) { dd.storyKey = key; dd.story = false; }
+    const max = tv ? 12 : 6, open = !tv && dd.story, bi = bestClue(v);
+    let idx = H.map((h, i) => i);
+    if (!open && H.length > max) { idx = idx.slice(-max); if (bi >= 0 && idx.indexOf(bi) < 0) idx = [bi].concat(idx.slice(1)); }
+    const hidden = H.length - idx.length;
+    const tog = tv ? (hidden ? '<li class="more">' + t('end.more', { n: hidden }) + '</li>' : '') :
+      H.length > max ? '<li class="more tog" data-act="dd-story" role="button">' + (open ? '▴ ' + t('end.fewer') : '▾ ' + t('end.more', { n: hidden })) + '</li>' : '';
+    const list = idx.map(i => H[i]);
+    return '<ol class="dd-story' + (tv ? ' tv' : '') + (open ? ' open' : '') + '">' + tog + list.map((h, i) =>
       '<li class="' + h.team + '" style="' + dl(t0 + i * 160 - el) + '">' + icon(h.team, 'dd-ss') + av(h.by, 'xs') + '<b>' + esc(h.word) + '</b><i class="dd-ln">' + h.n + '</i><span class="dd-lk">' +
       h.opened.map(k => '<i class="k-' + (v.open[k] === h.team ? 'own' : v.open[k]) + '" title="' + esc(v.words[k]) + '"></i><em>' + esc(v.words[k]) + '</em>').join('') + '</span></li>').join('') + '</ol>';
   }
@@ -359,6 +369,7 @@
   function onAct(a, el, ctx) {
     const v = ctx.view;
     if (a === 'dd-guide') { dd.guide = !dd.guide; ctx.render(); return; }
+    if (a === 'dd-story') { dd.story = !dd.story; K().sfx('flick', 0.3); ctx.render(); return; }
     if (a === 'dd-endgame') { if (!dd.endAsk) { dd.endAsk = 1; ctx.render(); setTimeout(() => { dd.endAsk = 0; ctx.render(); }, 4000); } else { dd.guide = false; ctx.send({ type: 'endgame' }); } return; }
     if (!v || v.phase !== 'play' || v.beat) return;
     if (a === 'dd-ready') { K().sfx('flip', 0.4); ctx.send({ type: 'ready' }); return; }

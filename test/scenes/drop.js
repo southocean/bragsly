@@ -93,7 +93,7 @@ window.MORE_SCENES.push(rig => {
     dd10: () => { toWrite(N10); round1(); round2(); round(['WAVES', 2], ['MELODY', 1]); open('Maximilian', 'SHELL');
       pick('Noah', 'CRAB'); pick('Mateo', 'CRAB'); pick('Maximilian', 'OVEN'); hold(38000); done(); },
     // a player left: Noah's row struck
-    ddleft: () => { toWrite(); round1(); round2(); round(['WAVES', 2], ['MELODY', 1]); Gm.kick(S, 'Noah'); pick('Mateo', 'SHELL'); hold(38000); done(); },
+    ddleft: () => { toWrite(); round1(); round2(); round(['WAVES', 2], ['MELODY', 1]); pick('Noah', 'CRAB'); Gm.kick(S, 'Noah'); pick('Mateo', 'SHELL'); hold(38000); done(); },
     // the ends: Fox finds all seven; Owl wins on Fox's burn; a long game (12 clues) won by Owl
     ddendfox: () => { toWrite(); round1(); round2(); round(['WAVES', 3], ['MELODY', 1]); open('Mateo', 'SHELL'); open('Noah', 'CRAB'); open('Sofia', 'OVEN'); tk();
       g().stageAt = now() - 12000; F.lobbyIn = 24000; done(); },

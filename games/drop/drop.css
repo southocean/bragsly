@@ -340,6 +340,11 @@ button.dd-card:active { transform: translateY(1px); }
 .dd-story.tv .dd-lk i { width: 1.8vh; height: 1.8vh; }
 .dd-story.tv .dd-lk em { display: inline; font-family: var(--dd-type); font-size: 1.9vh; opacity: .7; margin-right: .4vw; }
 .dd-end.tv .dd-hl { font-size: 2.4vh; gap: 1vh; margin-top: 2vh; }
+/* a player who left: faded face */
+.dd-gone { display: inline-flex; opacity: .4; filter: grayscale(1); }
+/* the story's toggle row, and the opened story scrolling in its own box */
+.dd-story li.tog { cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; opacity: .75; }
+.pk-ph.dd .dd-storybox:has(.dd-story.open) { flex: 0 1 auto; min-height: 0; overflow: auto; max-height: 46%; }
 /* the opener's face on an opened card */
 .dd-by { position: absolute; z-index: 3; right: 2px; bottom: 2px; display: flex; }
 .dd-by .av { width: 15px; height: 15px; font-size: 8px; margin: 0; box-shadow: 0 0 0 1.5px var(--dd-card); }

@@ -30,7 +30,8 @@ export default [
   ['dd23-left', G, 'A player left', '', 'ddleft', P, ME, []],
   ['dd40-end-fox', GE, 'Fox finds all seven', 'The stamp, the key on the cards nobody opened, every clue, the highlights.', 'ddendfox', P, ME, ['WAIT:2400']],
   ['dd41-end-burn', GE, 'Owl wins on the burn', '', 'ddendburn', P, ME, ['WAIT:2400']],
-  ['dd42-end-long', GE, 'A long game, 10 players', '', 'ddendlong', P, ME, ['WAIT:2400']],
+  ['dd42-end-long', GE, 'A long game, 10 players', 'The best clue stays in the list; the toggle row opens the rest.', 'ddendlong', P, ME, ['WAIT:2400']],
+  ['dd43-end-long-open', GE, 'A long game: every clue', '', 'ddendlong', P, ME, ['WAIT:2400', click('[data-act=dd-story]'), 'WAIT:300']],
   // the long locale
   ['dd60-long-brief', GL, 'Brief', '', 'ddbrief', P, LONG, []],
   ['dd61-long-write-me', GL, 'Handler writing', '', 'ddwriteme', P, LONG, [type('ocean'), click('[data-act=dd-n][data-n="3"]'), 'WAIT:200']],

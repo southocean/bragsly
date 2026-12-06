@@ -108,6 +108,7 @@ I18N.add('drop', {
   'end.story': 'Every clue',
   'end.noClue': 'No clue was sent',
   'end.more': { one: '1 earlier clue', other: '{n} earlier clues' },
+  'end.fewer': 'Fewer clues',
   'hl.best': { one: 'Best clue: {=clue} by {name} (1 drop)', other: 'Best clue: {=clue} by {name} ({n} drops)' },
   'hl.sharp': { one: 'Sharpest agent: {name} (1 drop)', other: 'Sharpest agent: {name} ({n} drops)' },
   'hl.gift': { one: 'Most generous: {name} (1 drop for the other ring)', other: 'Most generous: {name} ({n} drops for the other ring)' },

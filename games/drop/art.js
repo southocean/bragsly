@@ -80,6 +80,9 @@
     s += '<path d="M0 40 H350 L384 88 H1430 V864 H0 Z" fill="' + MANILA + '"/>';
     // the folder: a darker kraft back edge along the bottom, the tab top left, a crease
     s += '<path d="M0 772 H1430" stroke="' + INK + '" stroke-opacity=".12" stroke-width="3"/>';
+    // the paperclip's outer leg, under the card (drawn first, so the card hides where it goes under)
+    const clipAt = '<g transform="translate(706 48) rotate(-6) scale(1.9)">', wire = d => '<path d="' + d + '" fill="none" stroke="#7C7A73" stroke-width="5" stroke-linecap="round"/>';
+    s += clipAt + wire('M38 92 V22 Q38 8 50 8 Q62 8 62 22 V40') + '</g>';
     // the index card: tilted, off-centre, a hard shadow
     s += '<g transform="translate(560 170) rotate(-6)">';
     s += '<rect x="14" y="16" width="820" height="520" fill="' + INK + '" opacity=".14"/><rect width="820" height="520" fill="' + CARD + '"/>';
@@ -93,7 +96,9 @@
     });
     s += '</g>';
     // the paperclip biting the card's top edge
-    s += '<g transform="translate(706 48) rotate(-6) scale(1.9)"><g transform="translate(2 3)" opacity=".18">' + CLIP.replace('#7C7A73', INK) + '</g>' + CLIP + '</g>';
+    // ...and its inner loop on top of the card, with a hairline shadow: the clip bites the top edge
+    const front = 'M62 34 V80 Q62 88 54 88 Q46 88 46 80 V30';
+    s += clipAt + '<g transform="translate(1.5 2)" opacity=".2">' + wire(front).replace('#7C7A73', INK) + '</g>' + wire(front) + '</g>';
     // the fox stamp, struck hard across the lower right corner of the card, amber
     s += '<g transform="translate(1046 452) rotate(14)" color="' + FOX + '"><svg x="-170" y="-170" width="340" height="340" viewBox="0 0 100 100">' + stampBody('fox', 7) + '</svg></g>';
     return s + '</svg>';

@@ -38,7 +38,13 @@
   // the starburst (the period's motif): 4 long rays, 4 short, a round heart
   const BURST = Array.from({ length: 16 }, (_, i) => { const a = i * Math.PI / 8, r = i % 2 ? 13 : i % 4 ? 32 : 49; return (50 + r * Math.sin(a)).toFixed(1) + ',' + (50 - r * Math.cos(a)).toFixed(1); }).join(' ');
   const star = cls => '<svg class="ci-star' + (cls ? ' ' + cls : '') + '" viewBox="0 0 100 100" aria-hidden="true"><polygon points="' + BURST + '"/></svg>';
-  const stars = n => !n ? '' : '<span class="ci-stars">' + Array.from({ length: n > 3 ? 1 : n }, () => star()).join('') + (n > 3 ? '<em>×' + n + '</em>' : '') + '</span>';
+  // the hot-streak badge: one fat starburst with the count inside, mustard, tomato from ×3 (the table's target)
+  const BADGE = Array.from({ length: 24 }, (_, i) => { const a = i * Math.PI / 12, r = i % 2 ? 39 : 50; return (50 + r * Math.sin(a)).toFixed(1) + ',' + (50 - r * Math.cos(a)).toFixed(1); }).join(' ');
+  const stars = n => !n ? '' : '<span class="ci-heat' + (n >= 3 ? ' hot' : '') + '"><svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="' + BADGE + '"/></svg><b>×' + n + '</b></span>';
+  // the snapped streak: the same badge split down a jagged crack, the halves knocked apart
+  const CRACK = '0 0,53% 0,45% 28%,59% 50%,47% 74%,55% 100%,0 100%', CRACKR = '53% 0,100% 0,100% 100%,55% 100%,47% 74%,59% 50%,45% 28%';
+  const cracked = () => '<svg class="ci-crack" viewBox="-14 -6 128 112" aria-hidden="true"><g style="clip-path:polygon(' + CRACK + ')" transform="translate(-7 3) rotate(-10 50 50)"><polygon points="' + BADGE + '"/></g>' +
+    '<g style="clip-path:polygon(' + CRACKR + ')" transform="translate(7 -3) rotate(9 50 50)"><polygon points="' + BADGE + '"/></g></svg>';
 
   /* ---------- small helpers ---------- */
   const meOf = v => v.players.find(p => p.name === v.me);
@@ -102,9 +108,9 @@
   function seatHTML(v, p, xy, tv) {
     const cls = (v.turn === p.name ? ' turn' : '') + (p.name === v.me && !tv ? ' me' : '') + (p.gone || !p.dealt ? ' gone' : '') + (xy ? '' : ' mybar');
     return '<div class="ci-seat' + cls + '" data-seat="' + esc(p.name) + '"' + (xy ? ' style="--x:' + xy[0].toFixed(3) + ';--y:' + xy[1].toFixed(3) + '"' : '') + '>' +
-      '<span class="ci-sav">' + K().av(p.name, tv ? 'lg' : 'md') + '</span>' +
+      '<span class="ci-sav">' + K().av(p.name, tv ? 'lg' : 'md') + stars(p.streak) + '</span>' +
       '<b class="ci-sn">' + (p.name === v.me && !tv ? t('you') : esc(p.name)) + '</b>' +
-      '<span class="ci-srow">' + pill(v, p, tv) + stars(p.streak) + '</span>' +
+      '<span class="ci-srow">' + pill(v, p, tv) + '</span>' +
       (tv ? '<em class="ci-stot">' + p.score + '</em>' : '') + '</div>';
   }
   // the trick: each card on the line between its player and the centre, the winning one ringed; flies in from the seat;
@@ -196,13 +202,15 @@
     return '<div class="ci-board' + (tv ? ' tv' : '') + '" data-key="' + k + '" data-keep="' + k + '" style="--n:' + rows.length + '">' +
       '<h3>' + t('st.score', { r: v.round }) + ' <small>' + t('round.cards', { n: v.n }) + '</small></h3><ol>' + now.map((r, i) => {
         const o = old.indexOf(r), at = 500 + o * 260, pos = now.findIndex(q => q.p.score === r.p.score) + 1;
-        const stamp = r.hit ? '<b class="ci-stamp" style="' + dl(at - el) + '">' + t('hit') + '</b>' : '<b class="ci-missed" style="' + dl(at - el) + '">' + t('miss') + '</b>';
-        const snap = r.snapped >= 2 ? '<em class="ci-snap" style="' + dl(at + 150 - el) + '">' + star('cracked') + t('res.snap', { n: r.snapped }) + '</em>' : stars(r.streak);
+        const snapped = !r.hit && r.snapped >= 2;
+        const stamp = r.hit ? '<b class="ci-stamp" style="' + dl(at - el) + '">' + t('hit') + '</b>' : snapped ? '<b class="ci-stamp snap" style="' + dl(at - el) + '">' + t('stamp.snap') + '</b>' :
+          '<b class="ci-missed" style="' + dl(at - el) + '">' + t(r.won > r.bid ? 'res.over' : 'res.short') + '</b>';
+        const snap = snapped ? '<em class="ci-snap" style="' + dl(at + 150 - el) + '">' + cracked() + t('res.snap', { n: r.snapped }) + '</em>' : stars(r.streak);
         return '<li class="' + (r.name === v.me ? 'me' : '') + (r.hit ? ' hit' : '') + '" style="--i:' + i + ';--dy:' + (o - i) + ';' + dl(SLIDE - el) + '">' +
           '<span class="ci-bpos">' + pos + '</span>' + K().av(r.name, tv ? 'md' : 'sm') +
           '<span class="ci-bwho"><b>' + (r.name === v.me ? t('you') : esc(r.name)) + '</b>' + snap + '</span>' +
           '<span class="ci-bcall">' + r.won + '<small>/' + r.bid + '</small></span>' + stamp +
-          '<span class="ci-bpts" style="' + dl(at + 250 - el) + '">' + (r.pts ? t('pts.hit', { pts: r.pts }) : '0') + (r.bonus ? '<small>' + t('pts.bonus', { n: r.bonus }) + '</small>' : '') + '</span>' +
+          '<span class="ci-bpts' + (r.pts ? '' : ' zero') + '" style="' + dl(at + 250 - el) + '">' + (r.pts ? t('pts.hit', { pts: r.pts }) : '0') + (r.bonus ? '<small>' + t('pts.bonus', { n: r.bonus }) + '</small>' : '') + '</span>' +
           '<em class="ci-btot"><span class="o" style="' + dl(SLIDE - 600 - el) + '">' + r.p.before + '</span><span class="n" style="' + dl(SLIDE - 600 - el) + '">' + r.p.score + '</span></em></li>';
       }).join('') + '</ol></div>';
   }
@@ -379,7 +387,7 @@
         (e.rows || []).forEach((r, i) => {
           const at = 500 + i * 260, mine = r.name === v.me;
           if (r.hit) setTimeout(() => { if (loud || mine) A.sfx(mine ? 'win' : 'chip', mine ? 0.7 : 0.5); if (mine) buzz([60, 30, 90]); }, at);
-          if (r.snapped >= 3) setTimeout(() => { if (loud || mine) A.sfx('miss', 0.7); if (CT && (tv || mine || !quiet)) CT.shake(mine ? 2 : 1, mine); if (mine) buzz([300, 100, 300]); }, at + 150);
+          if (!r.hit && r.snapped >= 2) setTimeout(() => { const big = r.snapped >= 3; if (loud || mine) A.sfx('miss', big ? 0.7 : 0.45); if (big && CT && (tv || mine || !quiet)) CT.shake(mine ? 2 : 1, mine); if (mine) buzz(big ? [300, 100, 300] : [200]); }, at + 150);
         });
         const n = e.rows.length - 1, big = (e.rows || []).some(r => r.hit && ((r.bid === 0 && v.n >= 3) || (r.bid === v.n && v.n >= 2)));
         if (big) setTimeout(() => { if (loud) A.sfx('poppers', 0.6); if (CT && (tv || !quiet)) CT.confetti(50); }, 600 + n * 260);

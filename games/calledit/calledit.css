@@ -69,7 +69,7 @@ body.pk-on .pk-ph.ci .pk-act > * { max-width: 536px; margin: 0 auto; }
 .ci-seat { position: absolute; z-index: 3; left: calc(var(--px) + (100% - 2 * var(--px)) * var(--x)); top: calc(var(--py) + (100% - var(--py) - var(--pyb)) * var(--y)); transform: translate(-50%, -50%);
   width: 76px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 4px 4px 5px; border-radius: 13px;
   background: rgba(12, 19, 32, .82); border: 2px solid transparent; }
-.pk-ph.ci .ci-seat { width: 92px; display: grid; grid-template-columns: 26px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 5px; row-gap: 1px; align-items: center; padding: 4px 6px 4px 4px; }
+.pk-ph.ci .ci-seat { width: 92px; display: grid; grid-template-columns: 26px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 5px; row-gap: 1px; align-items: center; padding: 4px 6px 6px 7px; }
 .pk-ph.ci .ci-sav { grid-row: 1 / span 2; }
 .pk-ph.ci .ci-sn { text-align: left; }
 .pk-ph.ci .ci-srow { justify-content: flex-start; }
@@ -99,10 +99,14 @@ body.pk-on .pk-ph.ci .pk-act > * { max-width: 536px; margin: 0 auto; }
 .ci-rpills .ci-pill { height: 24px; }
 .ci-pill.flip { animation: ciFlip .5s cubic-bezier(.2, 1.4, .5, 1) both; }
 @keyframes ciFlip { 0% { transform: rotateY(90deg); } 100% { transform: none; } }
-.ci-stars { display: inline-flex; align-items: center; gap: 0; }
-.ci-star { width: 15px; height: 15px; fill: var(--ci-mustard); margin-left: -3px; }
-.ci-stars .ci-star:first-child { margin-left: 0; }
-.ci-stars em { font-style: normal; font-size: 11px; font-weight: 800; color: var(--ci-mustard); margin-left: 1px; }
+.ci-star { width: 15px; height: 15px; fill: var(--ci-mustard); }
+/* the hot-streak badge on the avatar's corner: the count inside a fat starburst, tomato from ×3 */
+.ci-sav { position: relative; display: block; }
+.ci-heat { position: absolute; left: -6px; bottom: -9px; width: 22px; height: 22px; display: grid; place-items: center; pointer-events: none; }
+.ci-heat svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: var(--ci-mustard); filter: drop-shadow(1px 1px 0 rgba(0, 0, 0, .45)); }
+.ci-heat b { position: relative; font-size: 9.5px; font-weight: 900; line-height: 1; letter-spacing: -.05em; color: var(--ci-ink); }
+.ci-heat.hot svg { fill: var(--ci-tomato); }
+.ci-heat.hot b { color: #fff; }
 
 /* the trick: each card on the line to its player; flies in from the seat, sweeps to the winner */
 .ci-tc { --rx: .34; --ry: .5; --cx: calc(.5 + (var(--sx) - .5) * var(--rx)); --cy: calc(.5 + (var(--sy) - .5) * var(--ry));
@@ -163,15 +167,18 @@ body.pk-on .pk-ph.ci .pk-act > * { max-width: 536px; margin: 0 auto; }
 .ci-bwho { min-width: 0; display: flex; flex-direction: column; line-height: 1.1; }
 .ci-bwho em { overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .ci-bwho b { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ci-bwho .ci-stars { margin-top: 1px; }
 .ci-bcall { font-size: 17px; font-weight: 800; text-align: center; } .ci-bcall small { font-size: 12px; color: var(--ci-dim); }
 .ci-stamp, .ci-missed { justify-self: center; max-width: 100%; box-sizing: border-box; overflow: hidden; text-overflow: ellipsis; font-size: 12.5px; font-weight: 800; letter-spacing: .02em; white-space: nowrap; padding: 3px 7px; border-radius: 6px; text-transform: uppercase; }
 .ci-stamp { color: var(--ci-tomato); background: var(--ci-cream); border: 2px solid var(--ci-tomato); transform: rotate(-6deg); animation: ciStamp .45s cubic-bezier(.3, 1.6, .5, 1) both; }
 @keyframes ciStamp { from { transform: rotate(-6deg) scale(2.2); opacity: 0; } }
-.ci-missed { color: var(--ci-dim); animation: ciFade .4s both; }
+.ci-missed { color: #ff9b85; border: 1.5px solid rgba(217, 80, 47, .55); font-size: 11.5px; padding: 2px 7px; animation: ciFade .4s both; }
+.ci-bpts.zero { color: var(--ci-dim); }
 @keyframes ciFade { from { opacity: 0; } }
-.ci-snap { display: inline-flex; align-items: center; gap: 2px; font-style: normal; font-size: 11px; font-weight: 800; color: #ff9b85; white-space: nowrap; animation: ciFade .4s both; }
-.ci-star.cracked { width: 13px; height: 13px; fill: rgba(243, 235, 216, .35); clip-path: polygon(0 0, 55% 0, 42% 45%, 60% 55%, 48% 100%, 0 100%); }
+.ci-bwho .ci-heat { position: relative; left: auto; bottom: auto; margin-top: 2px; width: 20px; height: 20px; }
+.ci-snap { display: inline-flex; align-items: center; gap: 3px; margin-top: 1px; font-style: normal; font-size: 12px; font-weight: 800; color: #ff9b85; white-space: nowrap; animation: ciFade .4s both; }
+.ci-crack { width: 24px; height: 21px; flex: none; fill: var(--ci-tomato); overflow: visible; }
+.ci-stamp.snap { transform: rotate(5deg); animation-name: ciStampS; }
+@keyframes ciStampS { from { transform: rotate(5deg) scale(2.2); opacity: 0; } }
 .ci-bpts { display: flex; flex-direction: column; align-items: flex-end; font-weight: 800; font-size: 16px; color: var(--ci-mustard); line-height: 1.05; animation: ciFade .3s both; }
 .ci-bpts small { font-size: 10.5px; color: var(--ci-dim); white-space: nowrap; }
 .ci-btot { position: relative; font-style: normal; font-weight: 800; font-size: 17px; text-align: right; height: 22px; }
@@ -247,8 +254,8 @@ body.pk-on .pk-ph.ci .pk-act > * { max-width: 536px; margin: 0 auto; }
 .ci-table.tv .ci-pill { height: 3.6vh; min-width: 4.6vh; font-size: 2.6vh; line-height: 3.6vh; padding: 0 1.2vh; }
 .ci-table.tv .ci-pill small { font-size: 2vh; }
 .ci-table.tv .ci-pill.num b { font-size: 3vh; } .ci-table.tv .ci-dots { gap: .4vh; } .ci-table.tv .ci-dots i { width: 1.4vh; height: 1.4vh; border-width: .3vh; }
-.ci-table.tv .ci-star { width: 2.8vh; height: 2.8vh; }
-.ci-table.tv .ci-stars em { font-size: 2vh; }
+.ci-table.tv .ci-heat { width: 4.6vh; height: 4.6vh; left: auto; right: -2vh; bottom: -1vh; }
+.ci-table.tv .ci-heat b { font-size: 2vh; }
 .ci-stot { font-style: normal; font-size: 2.2vh; font-weight: 800; color: var(--ci-mustard); }
 .ci-table.tv .ci-tc .ci-card { --cw: 9vh; }
 .ci-table.tv .ci-reveal { padding: 1.6vh 3vh; border-radius: 2vh; max-width: 40%; }
@@ -269,7 +276,8 @@ body.pk-on .pk-ph.ci .pk-act > * { max-width: 536px; margin: 0 auto; }
 .ci-board.tv .ci-bpos { font-size: 2.4vh; } .ci-board.tv .ci-bwho b { font-size: 3vh; } .ci-board.tv .ci-bcall { font-size: 3.4vh; } .ci-board.tv .ci-bcall small { font-size: 2.2vh; }
 .ci-board.tv .ci-stamp, .ci-board.tv .ci-missed { font-size: 2.3vh; padding: .5vh 1.2vh; border-radius: 1vh; }
 .ci-board.tv .ci-bpts { font-size: 3vh; } .ci-board.tv .ci-bpts small { font-size: 1.8vh; } .ci-board.tv .ci-btot { font-size: 3.4vh; height: 4vh; }
-.ci-board.tv .ci-star { width: 2.4vh; height: 2.4vh; } .ci-board.tv .ci-snap { font-size: 1.9vh; }
+.ci-board.tv .ci-heat { width: 3.6vh; height: 3.6vh; } .ci-board.tv .ci-heat b { font-size: 1.6vh; }
+.ci-board.tv .ci-snap { font-size: 2.2vh; gap: .6vh; } .ci-board.tv .ci-crack { width: 4vh; height: 3.5vh; }
 .ci-tv.over { padding: 3vh 3vw 11vh; }
 .ci-end.tv { flex-direction: row; gap: 4vw; align-items: stretch; }
 .ci-end.tv .ci-endl, .ci-end.tv .ci-endr { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1.6vh; }

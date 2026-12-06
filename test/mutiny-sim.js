@@ -139,8 +139,8 @@ function toSail(s, team) { if (s.mu.stage === 'deal') allSeen(s); propose(s, tea
   assert(s.log.some(l => l.k === 'mutiny.log.lost' && l.p.n === 1 && l.p.leg === 1));
 }
 { // cuts go last, except now and then one hold after the first cut; never a cut first when there are holds before it
-  let late = 0; for (let i = 0; i < 200; i++) { const s = room(8); rig(s, ['A', 'B', 'C']); toSail(s, ['A', 'D', 'F']); sailAll(s, n => n === 'A'); run(s);
-    const o = s.mu.flip.order; assert.strictEqual(o.filter(x => x === 'cut').length, 1); assert.notStrictEqual(o[0], 'cut'); if (o[2] === 'hold') late++; }
+  let late = 0; for (let i = 0; i < 200; i++) { const s = room(8); rig(s, ['A', 'B']); toSail(s, ['A', 'D', 'F', 'H'].slice(0, G.SIZES[8][0])); sailAll(s, n => n === 'A'); run(s);
+    const o = s.mu.flip.order; assert.strictEqual(o.filter(x => x === 'cut').length, 1); assert.notStrictEqual(o[0], 'cut'); if (o[o.length - 1] === 'hold') late++; }
   assert(late > 30 && late < 110, 'a hold after the cut now and then: ' + late);
 }
 { // 7 players, leg 4: one cut is not enough
@@ -271,7 +271,10 @@ ok('every log key (' + logKeys.size + ' seen) is in strings.js (' + Object.keys(
   lines.forEach(l => console.log(l));
 }
 // game length: a 7-player game where every choice takes its full clock would be the slowest; a quick table
-{ const s = room(7, { talkSec: 90 }); let t = Date.now(); const t0 = t;
-  while (s.phase === 'play') { const need = G.needed(s); if (need.length) { const think = s.mu.stage === 'pick' ? 45000 : s.mu.stage === 'deal' ? 10000 : 6000; t += think; need.forEach(n => { const m = G.botMove(s, n); if (m) assert.ifError(G.act(s, n, m, t)); }); continue; } t = Math.max(t, G.due(s)[0]); G.tick(s, t); }
-  ok('a 7-player game with 45 s of talk per watch runs about ' + Math.round((t - t0) / 60000) + ' minutes'); }
+{ const mins = [];
+  for (let g = 0; g < 40; g++) { const s = room(7, { talkSec: 90 }); let t = Date.now(); const t0 = t;
+    while (s.phase === 'play') { const need = G.needed(s); if (need.length) { const think = s.mu.stage === 'pick' ? 45000 : s.mu.stage === 'deal' ? 10000 : 6000; t += think; need.forEach(n => { const m = G.botMove(s, n); if (m) assert.ifError(G.act(s, n, m, t)); }); continue; } t = Math.max(t, G.due(s)[0]); G.tick(s, t); }
+    mins.push((t - t0) / 60000); }
+  mins.sort((a, b) => a - b);
+  ok('a 7-player game with 45 s of talk per watch: median ' + Math.round(mins[20]) + ' minutes (40 games, ' + Math.round(mins[0]) + '–' + Math.round(mins[39]) + ')'); }
 console.log('ALL OK');

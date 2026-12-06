@@ -1,6 +1,6 @@
 # Mutiny (`mutiny`)
 
-Game #9 on the roster (docs/ROSTER.md): **hidden traitors, team missions**, lite. 5–10 players, about 10–15 minutes, under a minute to start. Phase 1 (6 Dec 2026): research, this doc, `games/mutiny/engine.js`, `games/mutiny/strings.js` and `test/mutiny-sim.js` (all green). No UI, registry entry, meta.js or art yet.
+Game #9 on the roster (docs/ROSTER.md): **hidden traitors, team missions**, lite. 5–10 players, about 10–15 minutes, under a minute to start. Phase 1 (6 Dec 2026): research, this doc, `games/mutiny/engine.js`, `games/mutiny/strings.js` and `test/mutiny-sim.js` (all green). Phase 2 (same day): the UI, art and cover (see "UI as built"). Nam Int pass 1 came back NOT YET; its whole backlog is fixed (see "Pass 1 fixes").
 
 **Pitch:** a merchant ship on a five-night crossing, and a few of the crew are mutineers. Each night the captain picks the watch, the whole ship says **Aye** or **Nay**, and the watch goes on deck, where each sailor secretly **holds** the rope or **cuts** it. Three good nights and the ship makes port; three cut ropes and the mutineers take her. Some of the crew have heard a **whisper**.
 
@@ -52,12 +52,12 @@ Id `mutiny` (state `s.mu`, options `s.muOpts`, prefix `mu`) works for all three.
 Kept from the genre: team sizes per table and leg, the two-cut leg at 7+ players, votes from everyone, strict majority sails, a tie is turned down, crew can only hold.
 
 ## The twist: the whisper
-**At the deal, a set number of the crew each hear a whisper: two names, and exactly one of them is a mutineer; the other is crew.** "One of Linh and Erik is a mutineer. The other is crew." The number of whispers aboard is public (it depends on the table size), so everyone knows how many true whispers exist.
+**At the deal, a set number of the crew each hear a whisper: two names, and exactly one of them is a mutineer; the other is crew.** "Linh or Erik is a mutineer. Not both." The number of whispers aboard is public (it depends on the table size), so everyone knows how many true whispers exist.
 - **It fixes the dead opening.** The first proposal now has something to argue about: "I heard Linh or Erik, so neither of them goes until we know."
 - **It gives quiet players something to say.** A whisper is a fact you hold, and sharing it (or keeping it) is a choice.
 - **It's a bluff, not a seer.** Mutineers can claim a whisper too. Each mutineer gets a ready-made **cover** on the deal card (two crew names to claim as a whisper), so a new player can bluff without inventing one. Because the number of whispers is public, **too many claims means someone is lying**: "There are two whispers aboard and three of you heard one." That is the table moment.
 - **It spreads the information.** Instead of one player who sees everything (and must hide it, then gets assassinated), a few people each hold one small, checkable fact. Nobody has to play half-blind.
-- **It's tuned per table size**, like team sizes: 2 / 1 / 4 / 5 / 4 / 1 whispers at 5 / 6 / 7 / 8 / 9 / 10 players. The sim shows whispers move the crew's win rate from 37–53% (off) to 48–55% (on).
+- **It's tuned per table size**, like team sizes: 3 / 1 / 4 / 1 / 4 / 1 whispers at 5 / 6 / 7 / 8 / 9 / 10 players. The sim shows whispers move the crew's win rate from 37–49% (off) to 48–55% (on).
 - **Theme:** voices below deck, a rumour passed in the galley.
 
 The whispers can be turned off in the lobby (classic play).
@@ -88,7 +88,7 @@ The sea and a ship are understood everywhere, a mutiny needs no explaining, and 
 - Generation follows docs/ART-RECIPE.md: a STYLE block from this section + RESTRAINT + MAGENTA (no WACKY: this is a quiet game). AI-tells check at phone size, especially the rope strands (no melted twists) and the knife (one blade, one edge).
 
 ## Rules as built
-1. **Seats and sides.** 5–10 players. Mutineers 2 / 2 / 3 / 3 / 3 / 3 at 5 / 6 / 7 / 8 / 9 / 10 players; the rest are crew. Mutineers know each other.
+1. **Seats and sides.** 5–10 players. Mutineers 2 / 2 / 3 / 2 / 3 / 3 at 5 / 6 / 7 / 8 / 9 / 10 players; the rest are crew. Mutineers know each other.
 2. **The deal.** Everyone looks at their card: side, plus fellow mutineers (mutineers), a whisper (some crew; see the twist), or a cover (mutineers, when whispers are on). Got it from everyone (a beat), or the clock (25 s).
 3. **Pick.** The captain (first one random; the hat moves one seat after every proposal; players who left are skipped) taps faces for the watch: exactly the leg's size. Taps are **marks**, shown to everyone as they happen (the table argues over the live draft), then **Send the watch**. Talk clock at zero: marks kept, the rest filled for them, flagged "picked for you".
 4. **Vote.** Everyone votes **Aye** or **Nay** at once, final once cast; a ✓ shows who has voted. At zero, a missing vote is Aye. Then a beat, and the votes turn over on every face. **More Ayes than Nays: the watch sails.** Otherwise (ties too) the hat moves and the next captain picks.
@@ -99,13 +99,29 @@ The sea and a ship are understood everywhere, a mutiny needs no explaining, and 
 
 | Players | 5 | 6 | 7 | 8 | 9 | 10 |
 |---|---|---|---|---|---|---|
-| Mutineers | 2 | 2 | 3 | 3 | 3 | 3 |
-| Whispers | 2 | 1 | 4 | 5 | 4 | 1 |
-| Watch size, legs 1–5 | 2 3 2 3 3 | 2 3 4 4 4 | 2 2 3 3\* 4 | 3 3 4 4\* 5 | 3 4 4 5\* 5 | 3 4 4 5\* 5 |
+| Mutineers | 2 | 2 | 3 | 2 | 3 | 3 |
+| Whispers | 3 | 1 | 4 | 1 | 4 | 1 |
+| Watch size, legs 1–5 | 2 3 3 2 3 | 2 3 4 4 4 | 2 2 3 3\* 4 | 4 4 5 6\* 6 | 3 4 4 4\* 5 | 3 4 5 5\* 5 |
 
 \* needs two cuts to lose.
 
-**Where we differ from the published numbers** (mechanics only; all tuned with the sim, so both sides win about half the time with bots on both sides): 3 mutineers at 10 (not 4: four was 28% crew even with every crew member whispered); smaller watches at 6 (leg 4: 4), 7 (legs 2–4: 2 3 3) and 8 (leg 2: 3). These are numbers in a table, so they cost nothing to explain.
+**Where we differ from the published numbers** (The Resistance's table, checked row by row in Nam Int pass 1; ours are tuned with the sim so both sides win about half the time with bots on both sides, inside the 40–62% band the test asserts). The shape of the rule is the same (five legs, first to three, a two-cut leg 4 at 7+); the numbers are ours at every size:
+
+| Players | 5 | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|---|
+| Resistance spies | 2 | 2 | 3 | 3 | 3 | 4 |
+| Our mutineers | 2 | 2 | 3 | **2** | 3 | **3** |
+| Resistance teams | 2 3 2 3 3 | 2 3 4 3 4 | 2 3 3 4\* 4 | 3 4 4 5\* 5 | 3 4 4 5\* 5 | 3 4 4 5\* 5 |
+| Our watches | **2 3 3 2 3** | 2 3 4 **4** 4 | 2 **2** 3 **3**\* 4 | **4 4 5 6\* 6** | 3 4 4 **4\*** 5 | 3 4 **5** 5\* 5 |
+| Our whispers (the second knob) | 3 | 1 | 4 | 1 | 4 | 1 |
+
+- **5:** the short watch moves to leg 4 (2 3 3 2 3), so the middle of the game is the hard part; three whispers keep the crew level (52%).
+- **8:** two mutineers, not three, on big watches (4 4 5 6\* 6): a mutineer is on almost every watch, and the two-cut leg 4 needs both of them aboard. One whisper (53%).
+- **9:** a gentler leg 4 (4\*, not 5\*): the two-cut leg is easier to get both cuts onto, which balances the extra seat (48%).
+- **10:** three mutineers, not four (four was 28% crew even with every crew member whispered), and the long run of five-seat watches starts at leg 3 (51%).
+- **6, 7:** smaller watches than the published ones (6: leg 4 is 4; 7: legs 2 and 4 are 2 and 3\*), as in phase 1.
+
+These are numbers in a table, so they cost nothing to explain; the lobby shows only the count of mutineers and whispers.
 
 ## Clocks (D12)
 | Stage | Engine | Phone chip on | Label at zero | TV plate |
@@ -137,19 +153,19 @@ With the talk clock off, nothing is timed except the shows (votes reveal, flip);
 - **Role privacy in `view()`** at deal, pick, vote, votes, sail and flip: for each crew member, swapping the roles of two other players (one crew, one mutineer) leaves their view byte-identical. Votes and cards of others are not in the view until they're public; the flip shows card kinds, never owners; spectators see nothing private; roles and whispers turn over only at the end.
 - Every phase: deal (one ✓ each, the beat, the clock), pick (captain only, exact size, marks public, the hat moving one seat each proposal), vote (final, tie turned down, reveal, history), the third call, sail (members only, crew can only hold, hidden cards), flip (cuts last, the occasional hold after a cut, leg 4 needing two at 7+), all three endings.
 - Timeouts (marks kept and filled, Aye, Hold), no-clock games, leavers (hat skips, bots act, leavers never win, one left ends it), host end, reserved message types.
-- **1200 mixed bot games** (5–10 players, every clock option, a leaver in one game of seven, lazy players timing out): all end. Per game: 4.1 legs, 7.4 proposals, 3.4 turned down, 0.9 third calls.
+- **1200 mixed bot games** (5–10 players, every clock option, a leaver in one game of seven, lazy players timing out): all end. Per game: 4.0 legs, 6.9 proposals, 2.9 turned down, 0.7 third calls.
 - **Fairness (2000 bot games per table size, whispers on; the test asserts 40–62%):**
 
 | Players | Crew | Mutineers | Crew, whispers off |
 |---|---|---|---|
-| 5 | 51% | 49% | 37% |
-| 6 | 54% | 46% | 51% |
-| 7 | 51% | 49% | 43% |
-| 8 | 48% | 52% | 42% |
-| 9 | 48% | 52% | 44% |
-| 10 | 55% | 45% | 53% |
+| 5 | 52% | 48% | 37% |
+| 6 | 55% | 45% | 49% |
+| 7 | 52% | 48% | 44% |
+| 8 | 53% | 47% | 49% |
+| 9 | 48% | 52% | 45% |
+| 10 | 51% | 49% | 46% |
 
-- **Length:** a 7-player game with 45 s of talk per watch is about 13 minutes of engine clock.
+- **Length** (the sim now takes the median of 40 games; the old "about 13 minutes" was one random game, not a typical one): a 7-player game where each captain talks 45 s runs **9 minutes** at the median (4–12); if every captain uses the whole 90 s default, about **16 minutes** (6–25). Real tables fall between, so the pitch's 10–15 minutes holds.
 - Caveat: bots don't talk, so they can't share or fake whispers. Human tables will use whispers more (shared claims help the crew; fake claims help the mutineers). Watch the first real games: if the crew wins too easily, drop a whisper at that size.
 
 ## Engine interface (for the UI phase)
@@ -183,15 +199,22 @@ Each one is a flag in `MutinyUI.CHOICE` or one small block in `ui.js`, so any ca
 1. **Name:** Mutiny kept. Bewick wood engraving: ink + one oxblood spot (slate for the crew's knot, brass for the third call) on bone paper.
 2. **The cover:** shown to mutineers on the deal card (`CHOICE.cover`).
 3. **Counts:** knife (mutineers) and lantern (whispers) counts always in the track (`CHOICE.countsInTrack`), and spelled out on the deal plate and the held card.
-4. **The deal card:** the held card (`CHOICE.holdToSee`): press and hold the bar at the bottom (tap to toggle on desktop); closed, it shows only a neutral engraving, never a side colour. "Got it" wears the deal clock.
+4. **The deal card:** the held card (`CHOICE.holdToSee`): press and hold the bar at the bottom; on a laptop a click opens it for 4 s (and any stage change closes it). Closed, it's a plain engraved card back. Open, both sides are the same size and the same ink (grey art, ink title; the whisper shows its two faces the way a mutineer's card shows the mates), so nothing reads across the table.
 5. **Seats at 10 on 390×650:** fit without scroll (rounded-oval seats, smaller faces at 9–10).
-6. **History:** leg dots under each name (`CHOICE.legDots`: hollow = not aboard, slate = aboard a made leg, oxblood diamond = aboard a lost leg) plus a log of the last calls (`CHOICE.logRows` 3, 2 on short phones): leg·call, captain, watch, sailed / turned down / no vote, and the Nay faces. The full crossing is on the end screen; the TV log shows every call.
-7. **Third call:** brass status line ("Third call: this watch sails, no vote"), brass third pip; the captain's plate says it once more; the vote stage is skipped.
-8. **Cut for crew:** both cards on every phone; a crew Cut shakes with no words (`CHOICE.showCut`).
+6. **History:** leg dots under each name (`CHOICE.legDots`: hollow = not aboard, slate = aboard a made leg, oxblood diamond = aboard a lost leg) plus the log (`CHOICE.logSailed`): one row per sailed leg, kept all game, plus the latest turned-down call of the leg in hand. A row is the leg medallion with the call as pips, the captain, the watch, ✓ / ✗ / 3 (no vote), and the Nay faces. Tap the log for every call over the table. The TV log shows every call; the end screen shows who voted each leg through.
+7. **Third call:** the status line underlined in brass ("Third call: this watch sails, no vote"; not a pill, which read as a button); the captain's plate says it once more; the vote stage is skipped. The call count lives in the plate only ("Call 2 of 3"); the track has no pips.
+8. **Cut for crew:** both cards on every phone; a crew Cut shakes with no words (`CHOICE.showCut`). During the sail nobody sees who has played: no ✓, no names or count in the wait slot ("The cards go in face down" / "Card played"), no x/y on the TV plate, no tick per card; every card back on the plate looks the same.
 9. **Juice:** new leg gong, hat knock, forced thump + slam, each flip card a flip sound, a cut a snap + thump + jolt of the table, made leg a chip, end a win or attack/shout. Phones stay quiet when a TV is in the room (`CHOICE.quietPhones`). The flip is staged (holds first, cuts last, then the stamp); the track and leg dots don't spoil it.
-10. **End:** heading vignette (home port or the flag), roles turn over crew first, mutineers last with a stamp; each whisper on its row ("heard Erik or Lukas"); the crossing (each leg's result and who sailed); highlights from `stats`.
+10. **End:** home port's lights come on one by one (a soft chime each), or the flag runs up the mast; roles turn over crew first, mutineers last with a stamp; each whisper on its row ("heard Erik or You"); the crossing, one row per leg: the captain, the watch and who said Aye, mutineers ringed in oxblood; the deciding line ("Decided on leg 4: 8 Ayes put Yusuf, Chloé on the watch"); highlights from `stats` (2 on a short phone).
 11. **Sounds:** only the existing kit (no `app.js` edits); the rope/bell/knife sounds are a later job.
 12. **TV log:** drawn by the UI from `hist` (faces, not the shell's text log).
+
+## Pass 1 fixes (Nam Int, 6 Dec 2026)
+- **A (privacy and the record):** #1 no per-seat ✓, names or count during the sail; #2 the open card is one size and one ink for both sides; #3 the log keeps every sailed leg (tap for all calls); #4 8–10 seats sit on a rectangle's edge on the phone (even spacing), 30 px faces at 9–10 on a short phone; #5 log rows can't overflow (✓ / ✗ icons, overlapping faces, the Nay label capped); #6 the rules' Close is ink on bone, the text clear of the scrollbar, long words wrap.
+- **B:** #7 our own numbers (table above).
+- **C (the show):** #8 the end's vote story, deciding line, lights and flag; #9 TV flip cards about 30 vh with the stamp across the plate, the log at 2.6 vh text and 4 vh faces in a wider column, leg dots 1.8 vh; #10 the cover redrawn (a broad sheath knife with a riveted wooden grip, its edge in the rope; four thick oxblood strands springing from each cut end; a black night sea in white-line engraving fading into the paper).
+- **D (polish):** #11 the log's height is reserved from the deal and the status line has one height; #12 the newest call joins the log after the tally lands; #13 "You said Nay · 4 to go", "Card played", "Leg 4 next"; #14 the tally plain with a stamp, the result as an icon, the pips gone from the track; #15 brass underline instead of a pill; #16 a leg medallion with call pips instead of "3·1", the hat inside the row; #17 46 px faces at 5–7; #18 "You" in whisper text, overlapping faces on the crossing; #20 the laptop peek closes after 4 s and on any stage change; #21 a knitted watch cap, a plain card back; #22 unused strings deleted (`card.crewOnly` among them), a left seat says "left"; #23 the English lines applied, Mutiny kept; #24 the length figure (above).
+- **Not done:** #19 (TV end: Back to room beside the plate) is the shell's own TV end bar (`style.css` `.tv-end-bar`: "the button to its left"), shared by every game; left for the shell.
 
 ## Sources (research)
 - [The Resistance (Wikipedia)](https://en.wikipedia.org/wiki/The_Resistance_(game)): rules, team sizes, the five-reject rule.

@@ -23,9 +23,9 @@
     const DEFAULTS = { talkSec: 90, whispers: 1 };
     const OPTS_OK = { talkSec: [60, 90, 120, 0], whispers: [1, 0] };   // talkSec 0 = no clock anywhere; whispers 1/0 (numbers: the lobby's setOpts only takes numbers or strings)
     const MIN = 5, MAX = 10, LEGS = 5, WIN = 3, TRIES = 3;
-    const MUT = { 5: 2, 6: 2, 7: 3, 8: 3, 9: 3, 10: 3 };
-    const WHISPERS = { 5: 2, 6: 1, 7: 4, 8: 5, 9: 4, 10: 1 };   // how many crew hear a whisper (public; tuned by the sim)
-    const SIZES = { 5: [2, 3, 2, 3, 3], 6: [2, 3, 4, 4, 4], 7: [2, 2, 3, 3, 4], 8: [3, 3, 4, 4, 5], 9: [3, 4, 4, 5, 5], 10: [3, 4, 4, 5, 5] };
+    const MUT = { 5: 2, 6: 2, 7: 3, 8: 2, 9: 3, 10: 3 };
+    const WHISPERS = { 5: 3, 6: 1, 7: 4, 8: 1, 9: 4, 10: 1 };   // how many crew hear a whisper (public; tuned by the sim)
+    const SIZES = { 5: [2, 3, 3, 2, 3], 6: [2, 3, 4, 4, 4], 7: [2, 2, 3, 3, 4], 8: [4, 4, 5, 6, 6], 9: [3, 4, 4, 4, 5], 10: [3, 4, 5, 5, 5] };
     const needOf = (n, leg) => (leg === 4 && n >= 7 ? 2 : 1);    // cuts that lose the leg
     const DEAL_SEC = 25, VOTE_SEC = 20, SAIL_SEC = 15;           // only when the table plays with a clock
     const DONE_MS = 900;             // the last ✓ shows before the next show (NAM-NGU §5b)

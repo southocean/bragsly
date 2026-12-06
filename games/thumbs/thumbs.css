@@ -406,3 +406,4 @@ body.pk-on .pk-ph.td .pk-act > * { max-width: 536px; margin: 0 auto; }
 .td-end.tv .td-ftally .td-i { width: 3.6vh; height: 3.6vh; }
 .td-end.tv .td-standing { font-size: 3vh; }
 .td-end.tv .td-hl { font-size: 2.8vh; gap: 1.4vh; }
+@media (min-height: 701px) { .pk-ph.td .td-falls { gap: 3px; } .pk-ph.td .td-roles { grid-auto-rows: 44px; } .pk-ph.td .td-roles.two { grid-template-rows: repeat(var(--rows), 44px); } }

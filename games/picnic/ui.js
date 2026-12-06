@@ -293,7 +293,7 @@
     const stacks = COLS.map((f, i) => {
       const x = c[f]; if (!x) return '';
       const n = Math.min(4, f === 'fish' || f === 'olive' ? Math.ceil(x / 2) : x), crown = (f === 'olive' || f === 'choc') && lead[f].indexOf(p.name) >= 0;
-      const pts = tr && !T.final && TFAMS.indexOf(f) >= 0 && tr[f] ? '<i class="pc-bpop" style="' + dl(300 + i * 380 - el) + '">+' + tr[f] + '</i>' : '';
+      const pts = tr && !T.final && TFAMS.indexOf(f) >= 0 && tr[f] ? '<em class="pc-bpop" style="' + dl(300 + i * 380 - el) + '">+' + tr[f] + '</em>' : '';
       return '<span class="pc-stk f-' + f + (crown ? ' crown' : '') + '" data-key="' + p.name + 'k' + f + x + '">' + Array.from({ length: n }, (_, j) => '<i style="--j:' + j + '">' + ico(COLICO[f]) + '</i>').join('') + '<b>' + x + '</b>' + pts + '</span>';
     }).join('');
     let tile = '';
@@ -375,12 +375,17 @@
     at((tv ? 2000 : 1600) * 0.47, () => { g.classList.add('has'); if (onHit) onHit(b); });
     anim.onfinish = () => g.remove();
   }
-  function sticker(el, text, cls) {
-    if (!el) return;
-    const r = el.getBoundingClientRect(); if (!r.width) return;
-    const s = document.createElement('div'); s.className = 'pc-sticker' + (cls ? ' ' + cls : ''); s.textContent = text;
-    s.style.left = (r.left + r.width / 2) + 'px'; s.style.top = (r.top + r.height / 2) + 'px';
-    document.body.appendChild(s); setTimeout(() => s.remove(), 1700);
+  // a sticker on a player's pick slot (phone) or tile (TV), clamped inside the table / cloth so it never hangs off an edge
+  function sticker(row, html, cls, tv) {
+    if (!row) return;
+    const el = row.querySelector(tv ? '.pc-tile' : '.pc-tp') || row, r = el.getBoundingClientRect(); if (!r.width) return;
+    const box = (row.closest(tv ? '.pc-cloth' : '.pc-table') || document.body).getBoundingClientRect();
+    const s = document.createElement('div'); s.className = 'pc-sticker' + (cls ? ' ' + cls : ''); s.innerHTML = html;
+    document.body.appendChild(s);
+    const w = s.offsetWidth, m = 6, x = Math.max(box.left + w / 2 + m, Math.min(box.right - w / 2 - m, r.left + r.width / 2));
+    const y = Math.max(box.top + s.offsetHeight * 1.3 + m, r.top + r.height / 2);       // it rises as it fades: keep it below the column icons
+    s.style.left = x + 'px'; s.style.top = y + 'px';
+    setTimeout(() => s.remove(), cls && cls.indexOf('long') >= 0 ? 2600 : 1700);
   }
   function jolt(el, n) { if (el && el.animate) el.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-' + n + 'px)' }, { transform: 'translateX(' + n + 'px)' }, { transform: 'translateX(0)' }], { duration: 300, iterations: 2 }); }
   function redEdge() { const d = document.createElement('div'); d.className = 'ct-hit me'; document.body.appendChild(d); d.animate([{ opacity: 0 }, { opacity: 1, offset: 0.15 }, { opacity: 0 }], { duration: 800, easing: 'ease-out' }).onfinish = () => d.remove(); }
@@ -401,19 +406,32 @@
           const r0 = old && old.getBoundingClientRect(), k = old && (old.className.match(/\bk-(\w+)/) || [])[1];
           if (r0 && k && k !== 'gull') at(30, () => { const row = seatEl(root, v.me); if (row) flyIcon(k, r0, row.querySelector('.pc-tp').getBoundingClientRect(), { size: 60, s0: 1.2, s1: 0.4, fade: true }); });
         }
+        const lc = k => esc(t('lc.' + k));
         (e.steals || []).forEach((x, i) => at(350 + i * 260, () => {
-          const mine = x.from === v.me, thief = x.by === v.me;
+          const mine = x.from === v.me, thief = x.by === v.me, run = tv ? 2000 : 1600;
           if (loud || mine || thief) A.sfx('steal', mine ? 0.9 : 0.6);
-          gullRun(root, x, tv, b => {
-            sticker(b, t('snatched'), 'hit');
+          gullRun(root, x, tv, () => {
+            const b = seatEl(root, x.from);
+            sticker(b, ico(x.k) + '<span>' + (mine ? t('robbed', { card: lc(x.k) }) : t('snatched')) + '</span>', 'hit' + (mine ? ' long' : ''), tv);
             if (mine) { redEdge(); buzz([300, 100, 300]); jolt(b, 6); } else if (tv) jolt(b, 10); else jolt(b, 3);
             if (loud || mine) A.sfx('thump', 0.6);
           });
+          // the thief's moment: the gull lands home with the card
+          at(run * 0.92, () => {
+            const a = seatEl(root, x.by);
+            sticker(a, ico(x.k) + '<span>' + (thief ? t('stoleMe', { name: x.from, card: lc(x.k) }) : t('gotIt')) + '</span>', 'win' + (thief ? ' long' : ''), tv);
+            if (thief) { A.sfx('chipsWin', 0.6); buzz([60, 40, 60]); if (CT() && CT().slam && a) CT().slam(a.querySelector('.pc-tp') || a); }
+            else if (loud) A.sfx('chip', 0.4);
+          });
         }));
+        // two gulls on one card: only the gull that came home empty squawks (the target's own gull may still have scored)
         (e.squawks || []).forEach((x, i) => at(400 + i * 200, () => {
-          if (loud || x.by === v.me || x.from === v.me) A.sfx('boing', 0.6);
-          sticker(seatEl(root, x.by), t('squawkShort'), 'sq'); sticker(seatEl(root, x.from), t('squawkShort'), 'sq');
+          if (loud || x.by === v.me) A.sfx('boing', 0.6);
+          sticker(seatEl(root, x.by), '<span>' + t('squawkShort') + '</span>', 'sq', tv);
         }));
+        // my clock ran out: say so on my row
+        const auto = !tv && v.me && v.reveal && v.reveal.picks.find(x => x.who === v.me && x.auto);
+        if (auto) at(250, () => sticker(seatEl(root, v.me), '<span>' + t('auto') + '</span>', 'sq long', false));
       }
       else if (e.type === 'tally') { if (loud) { A.sfx('chips', 0.5); TFAMS.forEach((f, i) => at(300 + i * 380, () => A.sfx('chip', 0.4))); } }
       else if (e.type === 'ready') { if (tv) A.sfx('tick', 0.3); }

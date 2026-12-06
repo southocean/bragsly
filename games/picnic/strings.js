@@ -63,9 +63,10 @@ I18N.add('picnic', {
   'tv.log': 'At the market',
 
   // the reveal
-  'steal': '{=gull} {by} snatched {name}’s {=card}!',
   'squawk': 'Squawk! Two gulls, no lunch',
   'robbed': 'The gull got your {=card}!',
+  'stoleMe': 'Your gull got {name}’s {=card}!',
+  'gotIt': 'Got it!',
   'snatched': 'Snatched!',
   'squawkShort': 'Squawk!',
   'auto': 'Picked for you',

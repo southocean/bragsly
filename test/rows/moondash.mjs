@@ -2,6 +2,7 @@
 const P = 'phone', T = 'tv', ME = '&room=DEMO&cid=c0', TV = '&host&code=DEMO';
 const G = 'Moon Dash — phone', GE = 'Moon Dash — the end', GT = 'Moon Dash — big screen';
 const click = sel => `(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) throw new Error('missing ${sel}'); e.click(); })()`;
+const splash = `window.MoonDashUI.tvEvents([{ type: 'flip', seq: 99999, count: 3, flips: [{ who: 'Amara', k: 'n', v: 6, res: 'fizz', forced: true, by: ['Erik'] }], coasts: [], jinx: { Erik: 'Amara' } }], { players: [] }, false)`;
 const opts = `document.querySelector('.pk-opts') && document.querySelector('.pk-opts').scrollIntoView({ block: 'center' })`;
 export default [
   ['md01-lobby', G, 'Waiting room set to Moon Dash', 'The Moon (250 / 400 / 550) and the count clock (6 / 10 / 15 s / off).', 'mdlobby', P, ME, [opts]],
@@ -50,5 +51,7 @@ export default [
   ['md58-tv-result', GT, 'Launch scored', '', 'mdresult', T, TV, ['WAIT:900']],
   ['md59-tv-result-8', GT, 'Launch scored, eight players', '', 'mdresult8', T, TV, ['WAIT:900']],
   ['md60-tv-end', GT, 'The end', '', 'mdend', T, TV, ['WAIT:600']],
-  ['md61-tv-end-8', GT, 'The end, eight players', '', 'mdend8', T, TV, ['WAIT:600']]
+  ['md61-tv-end-8', GT, 'The end, eight players', '', 'mdend8', T, TV, ['WAIT:600']],
+  // the Gotcha splash fires on a live event only: the step hands the TV a forced fizzle (Erik jinxed Amara) after the scene loads
+  ['md62-tv-splash', GT, 'The Gotcha splash', 'The rare brag moment: a splash over the whole screen, one line per victim.', 'mdreveal', T, TV, [splash, 'WAIT:900']]
 ];

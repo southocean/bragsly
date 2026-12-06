@@ -400,7 +400,7 @@ body.pk-on .pk-ph.md .pk-act > * { max-width: 536px; margin: 0 auto; }
 /* the race runs right up to the Moon (laid over the top of the tracks); the winner lands there */
 .md-race .md-tracks { position: absolute; inset: 0; z-index: 1; padding: 0 1vw; }
 .md-moonbig { z-index: 0; }
-.md-tk-line { top: 4vh; }
+.md-tk-line { top: 15vh; }
 .md-tk.won .md-tk-r::before { content: ''; position: absolute; left: 50%; top: 4.5vh; width: 12vh; height: 12vh; margin: -6vh 0 0 -6vh; border-radius: 50%; background: var(--md-sun); z-index: -1; animation: mdWon 1.6s ease-out infinite alternate; }
 @keyframes mdWon { from { transform: scale(.85); } to { transform: scale(1.05); } }
 @media (prefers-reduced-motion: reduce) { .md-tk.won .md-tk-r::before { animation: none; } }

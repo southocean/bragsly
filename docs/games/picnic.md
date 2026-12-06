@@ -194,7 +194,7 @@ wrong and is fixed above.
 - A meta.js for the registry (id `picnic`, global `Picnic`, prefix `pc`, state `pc`, opts `pcOpts`, players [2, 8], cap 8) comes with the UI.
 
 ## UI choices (phase 2, 6 Dec 2026; each one is a switch, easy to flip)
-- Hint badges (+N on each card in my hand) are always on: `OPT.hints` at the top of `games/picnic/ui.js`.
+- Card badges are always on (`OPT.hints` at the top of `games/picnic/ui.js`): `+N` where a card adds points now, `1/2` / `2/3` where it starts or grows a baguette pair or cheese triple, the olive or chocolate count it brings me to (a crown when it takes the olive lead), and the fish count on a lemon with no fish yet. Set progress lives only there (no pips in the table).
 - The hand I passed shows only while I hold a gull (it is what my gull's target picks from): `OPT.passed = 'gull'` (or `'always'`).
 - The gull's target stays automatic (the player you pass to). No second step after the reveal.
 - Tapping a card lifts it (a mark the clock honours); tapping the lifted card again, or Pick, picks it. Change after picking is the same two taps.

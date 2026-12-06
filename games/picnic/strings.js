@@ -75,7 +75,7 @@ I18N.add('picnic', {
   // tally and the chocolate count
   'tal.total': 'Round',
   'tal.most': 'Most chocolate',
-  'tal.fewest': 'Fewest chocolate',
+  'tal.fewest': 'Least chocolate',
   'tal.level': 'Everyone level: no chocolate prize',
 
   // lobby
@@ -93,11 +93,12 @@ I18N.add('picnic', {
   'end.empty': 'Everyone else went home',
   'end.chart': 'Round by round',
   'end.and': '{a} and {b}',
+  'end.plus': '{name} +{n}',
   'end.r': 'R{r}',
   'hl.title': 'Highlights',
   'hl.steals': { one: 'Gull boss: {name} (1 snatch)', other: 'Gull boss: {name} ({n} snatches)' },
   'hl.robbed': { one: 'Most robbed: {name} (1 card)', other: 'Most robbed: {name} ({n} cards)' },
-  'hl.lemon': 'Best squeeze: {name}, lemons worth {n}',
+  'hl.lemon': 'Best squeeze: {name}, lemons worth +{n}',
   'hl.round': 'Best round: {name}, {n} points',
 
   // the play-by-play (engine log keys)

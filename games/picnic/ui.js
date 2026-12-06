@@ -254,10 +254,12 @@
     const st = v.stats || {}, nm = Object.keys(st);
     const best = key => { let b = 0, who = []; nm.forEach(n => { const x = (st[n] || {})[key] || 0; if (x > b) { b = x; who = [n]; } else if (x === b && x > 0) who.push(n); }); return b ? { who, n: b } : null; };
     const hl = [], s1 = best('steals'), s2 = best('robbed'), s3 = best('bestLemon'), s4 = best('bestRound');
-    if (s1) hl.push('<li>' + ico('gull') + '<span>' + t('hl.steals', { name: names2(s1.who.slice(0, 2)), n: s1.n }) + '</span></li>');
-    if (s2) hl.push('<li>' + ico('mackerel') + '<span>' + t('hl.robbed', { name: names2(s2.who.slice(0, 2)), n: s2.n }) + '</span></li>');
-    if (s3) hl.push('<li>' + ico('lemon') + '<span>' + t('hl.lemon', { name: names2(s3.who.slice(0, 2)), n: s3.n }) + '</span></li>');
-    if (s4) hl.push('<li>' + ico('basket') + '<span>' + t('hl.round', { name: names2(s4.who.slice(0, 2)), n: s4.n }) + '</span></li>');
+    // a "best" names one player; a tie shows as "Erik +1"
+    const one = l => l.length > 1 ? t('end.plus', { name: l[0], n: l.length - 1 }) : l[0];
+    if (s1) hl.push('<li>' + ico('gull') + '<span>' + t('hl.steals', { name: one(s1.who), n: s1.n }) + '</span></li>');
+    if (s2) hl.push('<li>' + ico('mackerel') + '<span>' + t('hl.robbed', { name: one(s2.who), n: s2.n }) + '</span></li>');
+    if (s3) hl.push('<li>' + ico('lemon') + '<span>' + t('hl.lemon', { name: one(s3.who), n: s3.n }) + '</span></li>');
+    if (s4) hl.push('<li>' + ico('basket') + '<span>' + t('hl.round', { name: one(s4.who), n: s4.n }) + '</span></li>');
     const after = R0 + ps.length * RS + 200;
     return '<div class="pc-end' + (tv ? ' tv' : '') + '" data-key="' + k + '" data-keep="' + k + '">' +
       '<div class="pc-ehead">' + ico('basket', 'pc-ebasket') + '<div><h2>' + title + '</h2>' + (sub ? '<p>' + sub + '</p>' : '') + '</div></div>' +

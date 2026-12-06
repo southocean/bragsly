@@ -8,6 +8,8 @@
 - **Only mechanics are copied.** Names, text, theme and art are always ours. Each game gets its own theme and art style, chosen to put that game in its best light (docs/ART-RECIPE.md), and ideally one twist that makes it ours.
 
 ## The workflow for every new game
+Who does what, with which model, and the briefs to copy: **docs/BUILD-BRIEF.md**. What it may cost: **docs/COST.md**.
+
 1. **Research:** the original and its best descendants. What makes it fun? What do players complain about? (NAM-NGU §1)
 2. **Design doc** `docs/games/<id>.md`:
    - the rules as we build them, and the lite cuts;
@@ -18,12 +20,13 @@
 4. **UI on the shared game skeleton** (NAM-NGU D11): the standard timer (D12), every string in the game's string table (D13), and the reactions slot in the button row (D14). **Prefix every CSS class with the game's prefix** (`.sc-…`, never bare `.board`, `.spin`, `.mini`): the shell's style.css styles many short class names, and Spin Cycle's TV board went faded and its status shook because of them (6 Dec 2026).
 5. **Art** per its art direction. Graphic styles are drawn by hand in SVG/CSS. Painted pieces come from ChatGPT sheets, then the AI-tells check.
 6. **Shots and scenes** `test/scenes/<id>.js` and `test/rows/<id>.mjs`, at 390×760 and 390×650, plus the TV.
-7. **Nam Int pass 1, then fix the whole backlog in batches. Pass 2, fix. Pass 3, fix.** Reports go to `admin/qa/<id>-pass<n>.md`. Ship only on a pass-3 SHIP.
-8. **Register, build, smoke test, deploy.**
+7. **Nam Int pass 1 (Sonnet), fix the whole backlog, then the ship check (pass 2, Opus).** Pass 3 only if the ship check finds a P0 or P1, and it checks only those tickets. Reshoot only the rows a fix touched. Reports go to `admin/qa/<id>-pass<n>.md`. Ship on a SHIP verdict: no P0, no P1. (docs/COST.md, 6 Dec 2026: three full Opus passes per game used up the weekly limit.)
+8. **Register, build, smoke test, deploy, push:** `tools/ship.sh <id>` (the lead only).
 9. **The admin page:** when a game is done (and again after a restyle or a big fix), capture every screenshot and a recording of a whole game:
    - recordings: big screen and phone, `REC=<id>tv` and `REC=<id>phone`, into `admin/video/<id>-tv.mp4` and `<id>-phone.mp4`, compressed;
    - **only the lead records, one recording at a time** (6 Dec 2026: agents recording in parallel shared REC_PORT 9334 and the same Edge profile, and hung for over an hour under memory pressure);
    - then run `node tools/admin.mjs`. The game gets its own tab with its recordings and screenshots, and the published admin artifact is updated. (Nam, 6 Dec 2026)
+   - All of step 9 is one script: `FFMPEG=<ffmpeg> tools/admin-add.sh <id> <row prefix>`. It records, shoots this game's rows, rebuilds the admin page and the per-tab pages, and updates the local admin. Then publish the pages and the two videos.
 
 Restyling an existing game: steps 2 (art direction), 5, 6, then at least one Nam Int pass with its backlog fixed, then step 9.
 

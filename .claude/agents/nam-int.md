@@ -40,8 +40,9 @@ Flag a tile that blends in, or a set that has become one formula, as a P1, with 
 ## How to play from the seat
 - Preview: `python test/serve.py <port> C:/projects/work/bragsly` (the lead gives you a port; start it in the background if `curl -s localhost:<port>` fails).
 - Screenshots: `SHOTS_PORT=<devtools port> ONLY='<regex>' node test/shots.mjs <outdir>` (scenes in `test/shots.html` + `test/scenes/<id>.js`, rows in `test/shots.mjs` + `test/rows/<id>.mjs`). Outdir in your scratchpad, never in the repo. Re-run flaky rows (blank shot, "X undefined").
-- Shoot the phone rows twice: default 390×760 and the worst-case phone `PHW=390 PHH=650`, one run after the other.
-- LOOK at every shot with Read. Zoom by cropping with Python/Pillow into new files.
+- **Pass 1:** shoot everything: the phone rows at the default 390×760 and at the worst-case phone `PHW=390 PHH=650` (one run after the other), the TV, and the long locale.
+- **Later passes (the ship check, pass 3):** shoot only the rows the fixes touched (`ONLY='^<pre>(12|3[0-4])'`), the end screens, and the cover. Add 650 or the long locale only for tickets about fit or text length (docs/COST.md).
+- Look at shots at half size first (scale with Pillow), and zoom by cropping only where something looks wrong. Don't read every shot at full size.
 - Run the engine sim `node test/<id>-sim.js` if rules are in doubt. Don't run test/record.mjs unless asked.
 
 ## What to look for (Part 4's questions first)
@@ -50,6 +51,7 @@ Everything in Nam Ngu's checklist still applies: agency (nobody stuck without a 
 And as a newcomer: **can a group that has never seen the game start and enjoy it in under a minute?** Is the first laugh fast? Is the rules sheet short and clear in English?
 
 ## Report format
+Keep it under about 800 words: tickets, not prose.
 1. **Verdict per standard:** one line each for P1, P2, NAM-NGU §0, §0b, §1–8, D1–D8, Part 3, **Culture**, **Distance**, **English**: ✅ / ⚠️ / ❌ plus a few words.
 2. **Backlog:** numbered tickets, worst first: severity (P0 blocks play or shows Vietnamese/old-brand content / P1 a player would complain / P2 polish); screen(s) and shot file; the problem as a player sees it; what you expect instead (concrete; quote the rule); file/function hint. Group into fix batches.
 3. **What feels great:** keep these.

@@ -94,9 +94,9 @@ body.pk-on .pk-ph.so .pk-act > * { max-width: 536px; margin: 0 auto; }
 .so-sn svg, .so-slug svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .so-sn.rl svg, .so-slug.rl svg { transform: scaleX(-1); }
 .so-slug { height: calc(var(--sw) * .41); translate: -50% -38%; z-index: 2; }
-.so-rk { position: absolute; z-index: 20; --bg: 16px; translate: calc(-50% - var(--sw) * .094 + var(--off) * var(--fan)) calc(-50% - var(--sw) * .089 - (var(--n, 1) - 1) * var(--st) + (var(--n, 1) - 1 - var(--h, 0)) * max(var(--st), var(--bg))); width: 15px; height: 15px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 11px; font-weight: 900; background: var(--so-c); color: var(--so-v); box-shadow: 0 0 0 2px var(--so-v); animation: soPop .3s ease-out both; }
+.so-rk { position: absolute; z-index: 20; --bw: 16px; translate: calc(-50% - var(--sw) * .094 + var(--off) * var(--fan) + var(--bx, 0) * var(--bw)) calc(-50% - var(--sw) * .089 - var(--h, 0) * var(--st)); width: 15px; height: 15px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 11px; font-weight: 900; background: var(--so-c); color: var(--so-v); box-shadow: 0 0 0 2px var(--so-v); animation: soPop .3s ease-out both; }
 .so-rk.r1 { background: var(--so-gold); }
-.so-rk.rl { translate: calc(-50% + var(--sw) * .094 - var(--off) * var(--fan)) calc(-50% - var(--sw) * .089 - (var(--n, 1) - 1) * var(--st) + (var(--n, 1) - 1 - var(--h, 0)) * max(var(--st), var(--bg))); }
+.so-rk.rl { translate: calc(-50% + var(--sw) * .094 - var(--off) * var(--fan) - var(--bx, 0) * var(--bw)) calc(-50% - var(--sw) * .089 - var(--h, 0) * var(--st)); }
 @keyframes soPop { from { transform: scale(.2); opacity: 0; } to { transform: none; opacity: 1; } }
 
 /* the deck below the path: tickets and cards, or the two dice of a roll, or the heat board (the path is never covered) */
@@ -113,7 +113,7 @@ body.pk-on .pk-ph.so .pk-act > * { max-width: 536px; margin: 0 auto; }
 .so-pkt b { font-size: 15px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .so-pkt small { font-size: 12.5px; font-weight: 800; opacity: .75; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @keyframes soDie { from { transform: translateY(-24px) rotate(-14deg); opacity: 0; } to { transform: none; opacity: 1; } }
-.so-gh { position: absolute; inset: calc(-6px - var(--i) * 6px); border-radius: 50%; border: 3px dashed var(--so-k); z-index: 1; pointer-events: none; animation: soGh 1.2s ease-in-out infinite alternate; }
+.so-gh { position: absolute; inset: calc(-2px - var(--i) * 5px); border-radius: 50%; border: 3px dashed var(--so-k); z-index: 1; pointer-events: none; animation: soGh 1.2s ease-in-out infinite alternate; }
 @keyframes soGh { from { transform: scale(.9); } to { transform: scale(1.1); } }
 .so-st.slimed { box-shadow: 3px 3px 0 rgba(20, 12, 34, .55), inset 0 0 0 4px #9DAA7E; }
 .so-st.slimed::after { content: ""; position: absolute; left: 22%; right: 22%; top: 40%; height: 22%; border-radius: 99px; background: #9DAA7E; opacity: .8; }
@@ -177,7 +177,7 @@ body.pk-on .pk-ph.so .pk-act > * { max-width: 536px; margin: 0 auto; }
 .so-rc em { position: absolute; inset: auto 2px 2px; font-style: normal; font-size: 9.5px; font-weight: 900; text-transform: uppercase; color: var(--so-v); white-space: nowrap; overflow: hidden; }
 
 /* ---------- the stickers (the moment) ---------- */
-.so-sticker { position: fixed; z-index: 60; translate: -50% 0; pointer-events: none; font: 900 17px/1.1 system-ui, sans-serif; color: var(--so-v); background: var(--so-c); padding: 5px 11px; border-radius: 8px; box-shadow: 3px 3px 0 var(--so-v); white-space: nowrap; animation: soStick 1.7s ease-out both; }
+.so-sticker { position: fixed; z-index: 60; translate: -50% 0; pointer-events: none; font: 800 17px/1.1 'Baloo 2', system-ui, sans-serif; color: var(--so-v); background: var(--so-c); padding: 5px 11px; border-radius: 8px; box-shadow: 3px 3px 0 var(--so-v); white-space: nowrap; animation: soStick 1.7s ease-out both; }
 .so-sticker.gold { background: var(--so-gold); }
 .so-sticker.big { font-size: 24px; padding: 7px 15px; }
 .so-sticker.slime { background: var(--so-ink); color: var(--so-c); box-shadow: 3px 3px 0 var(--so-let); }
@@ -203,6 +203,8 @@ body.pk-on .pk-ph.so .pk-act > * { max-width: 536px; margin: 0 auto; }
 .so-ehead > div { min-width: 0; }
 .so-ehead h2 { margin: 0; font-size: 22px; line-height: 1.1; font-weight: 900; color: var(--so-v); }
 .so-myres { margin: 2px 0 0; font-size: 15px; font-weight: 800; }
+.so-nb { white-space: nowrap; }
+.so-mine { display: block; }
 .so-myres.won { text-decoration: underline 3px var(--so-gold); text-underline-offset: 3px; }
 .so-ebox { border-radius: 10px; background: var(--so-c2); padding: 6px 8px; animation: soFade .35s ease-out both; }
 @keyframes soFade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
@@ -246,6 +248,7 @@ body.pk-on .pk-ph.so .pk-act > * { max-width: 536px; margin: 0 auto; }
   .so-efin svg { width: 36px; height: 23px; }
   .so-ebox { padding: 4px 7px; }
   .pk-ph.so .so-ehl li:nth-child(n+2) { display: none; }
+  .pk-ph.so .so-end.many .so-ehl h4 { display: none; }
   .so-efin li b { font-size: 11px; }
   .so-ehead { padding: 0 2px; }
   .pk-ph.so .so-p .av { width: 24px; height: 24px; }
@@ -295,15 +298,16 @@ body.pk-on .pk-ph.so .pk-act > * { max-width: 536px; margin: 0 auto; }
 .so-tkrow.tv .so-pile small { font-size: 1.6vh; }
 .so-tst { text-align: center; font-size: 5.6vh; line-height: 1.1; font-weight: 900; color: var(--so-c); white-space: nowrap; overflow: hidden; }
 .so-tst.gold { color: var(--so-gold); }
-.so-path.tv { flex: 1 1 auto; min-height: 0; border-radius: 0; background: transparent; overflow: visible; --cw: 12.5cqw; --ch: 50cqh; --cellw: 12.5cqw; --room: 34cqh; --sw: min(10.5cqw, 22cqh * 1.6); --step: calc(var(--sw) * .4); }
+.so-path.tv { flex: 1 1 auto; min-height: 0; border-radius: 0; background: transparent; overflow: visible; --cw: 12.5cqw; --ch: 50cqh; --cellw: 12.5cqw; --room: 34cqh; --sw: min(10.6cqw, 31cqh * 1.6); --step: calc(var(--sw) * .4); }
 .so-path.tv .so-st { width: calc(var(--cw) - 1.2vw); height: 12cqh; box-shadow: .5vh .5vh 0 rgba(20, 12, 34, .55); }
-.so-path.tv .so-no { font-size: 2.2vh; }
+.so-path.tv .so-no { font-size: 2.2vh; left: 50%; top: 100%; translate: -50% 25%; color: var(--so-c); opacity: .6; }
 .so-lane { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .so-lane path { fill: none; stroke: var(--so-c); stroke-width: .5vh; stroke-dasharray: 1.4vh 1.2vh; opacity: .3; vector-effect: non-scaling-stroke; }
 .so-path.tv .so-st.lettuce { width: 10cqw; height: 30cqh; box-shadow: none; translate: -50% -40%; }
-.so-path.tv .so-rk { --bg: 4.4vh; width: 3.8vh; height: 3.8vh; font-size: 2.4vh; box-shadow: 0 0 0 .35vh var(--so-v); }
-.so-path.tv .so-gh { border-width: .5vh; inset: calc(-1vh - var(--i) * 1vh); }
-.so-low { flex: none; min-height: 16vh; display: flex; align-items: stretch; }
+.so-path.tv .so-rk { --bw: 4.2vh; width: 3.8vh; height: 3.8vh; font-size: 2.4vh; box-shadow: 0 0 0 .35vh var(--so-v); }
+.so-path.tv .so-gh { border-width: .5vh; inset: calc(-.4vh - var(--i) * .9vh); }
+.so-gh.c-x { border-color: var(--so-c); }
+.so-low { flex: none; min-height: 12vh; display: flex; align-items: stretch; }
 .so-low > * { flex: 1 1 auto; }
 .so-panel.tv { border-radius: 1.8vh; padding: 1.2vh 1.4vw; background: var(--so-c); }
 .so-panel.pick.tv .so-pks { gap: 2vw; max-width: 70vw; margin: 0 auto; }
@@ -326,7 +330,7 @@ body.pk-on .pk-ph.so .pk-act > * { max-width: 536px; margin: 0 auto; }
 .so-pp.tv { gap: 1vw; }
 .so-pp.tv .so-p { max-width: 22vw; flex: 1 1 0; padding: .8vh 1vh; border-radius: 1.6vh; column-gap: 1vh; row-gap: .3vh; grid-template-columns: auto 1fr; grid-template-rows: auto auto auto; justify-items: start; align-content: center; background: var(--so-c); }
 .so-pp.tv .so-p .so-pav { grid-row: 1 / 3; }
-.so-pp.tv .so-p .av { width: 6.4vh; height: 6.4vh; font-size: 3vh; }
+.so-pp.tv .so-p .av { width: 5vh; height: 5vh; font-size: 2.4vh; }
 .so-pp.tv .so-pn { font-size: 2.4vh; max-width: 100%; }
 .so-pp.tv .so-pc { font-size: 2.8vh; gap: .4vh; }
 .so-pp.tv .so-coin { width: 2.6vh; height: 2.6vh; }

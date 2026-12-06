@@ -47,7 +47,7 @@
   function cell(k, tv) {
     k = Math.min(16, Math.max(1, k));
     // the big screen: two straights read like lines of text (1–8 above, 9–15 and the lettuce below), every snail racing right
-    if (tv) { const row = k <= 8 ? 0 : 1, i = (k - 1) % 8; return { x: (i + 0.5) * 12.5, y: row ? 85 : 38, left: false }; }
+    if (tv) { const row = k <= 8 ? 0 : 1, i = (k - 1) % 8; return { x: (i + 0.5) * 12.5, y: row ? 80 : 36, left: false }; }
     const row = Math.floor((k - 1) / 4), i = (k - 1) % 4, col = row % 2 ? 3 - i : i;   // the phone: four rows, up and back
     return { x: (col + 0.5) * 25, y: (3 - row + 0.5) * 25, left: row % 2 === 1 };
   }
@@ -84,11 +84,11 @@
       if (!k) return;
       const q = cell(k, tv), rank = (v.order || []).indexOf(c) + 1, pos = 'left:' + q.x + '%;top:' + q.y + '%;--h:' + hh + ';--n:' + st[k].length;
       h += '<i class="so-sn c-' + c + (q.left ? ' rl' : '') + '" data-key="sn-' + c + '" data-c="' + c + '" style="' + pos + '">' + ART().snail(c) + '</i>';
-      if (ok && v.phase === 'play' && rank && rank <= 2) badges += '<em class="so-rk r' + rank + (q.left ? ' rl' : '') + '" data-key="rk-' + c + '" style="' + pos + '">' + rank + '</em>';
+      if (ok && v.phase === 'play' && rank && rank <= 2) badges += '<em class="so-rk r' + rank + (q.left ? ' rl' : '') + '" data-key="rk-' + c + '" style="' + pos + ';--bx:' + (st[k].length >= 3 ? (hh % 2 ? .5 : -.5) : 0) + '">' + rank + '</em>';
     });
     h += badges;
     // the big screen: a faint dashed line from the end of the first straight back to the start of the second
-    const lane = tv ? '<svg class="so-lane" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M95 47 C104 55 104 64 50 64 C-4 64 -4 74 5 83"/></svg>' : '';
+    const lane = tv ? '<svg class="so-lane" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M96 46 C104 53 104 60 50 60 C-4 60 -4 70 4 78"/></svg>' : '';
     return '<div class="so-path' + (tv ? ' tv' : '') + '"><i class="so-probe" aria-hidden="true"></i>' + lane + h + '</div>';
   }
 
@@ -222,7 +222,7 @@
     const title = v.why === 'empty' ? t('end.empty') : v.why === 'host' ? t('end.host') :
       meWon ? t('end.youWin') : ws.length > 1 ? t('end.purse2', { name: ws[0], name2: ws[1] }) : ws.length ? t('end.purse1', { name: ws[0] }) : t('end.derby', { snail: nm(win) });
     const meP = (v.players || []).find(p => p.name === v.me);
-    const sub = race ? '<span class="so-esn">' + snailSVG(win, { shadow: false }) + '</span>' + t('end.derby', { snail: nm(win) }) + (!tv && meP && !meWon && meP.place ? ' · ' + t('end.youPlace', { nth: ordinal(meP.place) }) : '') : '';
+    const sub = race ? '<span class="so-esn">' + snailSVG(win, { shadow: false }) + '</span>' + '<span class="so-nb">' + t('end.derby', { snail: nm(win) }) + '</span>' + (!tv && meP && !meWon && meP.place ? '<span class="so-nb so-mine">' + t('end.youPlace', { nth: ordinal(meP.place) }) + '</span>' : '') : '';
     const art = ws.length && v.why !== 'empty' ? '<span class="so-ewav">' + av(ws[0], 'lg') + '</span>' : win ? '<span class="so-ewin">' + snailSVG(win) + '</span>' : '';
     const head = '<div class="so-ehead' + (meWon ? ' won' : '') + '">' + art + '<div><h2 data-fit>' + title + '</h2>' + (sub ? '<p class="so-myres">' + sub + '</p>' : '') + '</div></div>';
     const fin = '<div class="so-ebox so-efin"><h4>' + t(race ? 'end.finish' : 'end.stand') + '</h4><ol>' + o.map((c, i) => '<li class="c-' + c + '" style="' + dl(200 + i * 160 - el) + '"><em>' + (i + 1) + '</em>' + snailSVG(c, { shadow: false }) + '<b>' + nm(c) + '</b></li>').join('') + '</ol></div>';
@@ -246,7 +246,7 @@
     const purse = '<div class="so-ebox so-epurse" style="' + dl(after - el) + '"><h4>' + t('end.purse') + '</h4><ol class="' + (ranked.length > 4 && !tv ? 'two' : '') + '">' + ranked.map((p, i) => '<li class="' + (p.place === 1 ? 'gold' : '') + (p.name === v.me && !tv ? ' me' : '') + (p.gone ? ' gone' : '') + '" style="' + dl(after + i * 120 - el) + '"><em>' + (p.place || '') + '</em>' + av(p.name, 'sm') + '<b>' + who(v, p.name, tv) + '</b><span class="so-epc">' + ART().coin() + p.coins + '</span></li>').join('') + '</ol></div>';
     const hl = highlights(v, tv);
     const k = 'soend' + v.game + (tv ? 't' : '');
-    return '<div class="so-end' + (tv ? ' tv' : '') + '" data-key="' + k + '">' + head +
+    return '<div class="so-end' + (tv ? ' tv' : '') + (ranked.length > 6 ? ' many' : '') + '" data-key="' + k + '">' + head +
       (tv ? '<div class="so-ecols"><div>' + fin + bets + '</div><div>' + purse + hl + '</div></div>' : fin + bets + purse + hl) + '</div>';
   }
   function highlights(v, tv) {

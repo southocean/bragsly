@@ -204,13 +204,13 @@ Phone zones: 1 header (shell) · 2 status line · 3 the table · 4 my private zo
 - Row: [💬] [Send ◔ "Guesses go in"].
 
 **Waiting** (after sending, any step): the table shows your sent page sliding away (and back as a small card); the wait slot
-carries the chip and names who's left ("Waiting for Linh" / "Waiting for 3 players").
+carries the chip and names who's left ("Waiting for Lena" / "Waiting for 3 players").
 
 **Reveal (phone)**
-- Status: "Linh’s sketchbook · Book 2 of 6" (yours: "Your sketchbook").
+- Status: "Lena’s sketchbook · Book 2 of 6" (yours: "Your sketchbook").
 - Table: the current page (same as the TV, smaller), with "Erik drew" under it and the dare stamp; a strip of the book's
   revealed pages as small thumbs above it (tap one to star an earlier page).
-- Presenter's row: [💬] [Next ◔ "Next page"] [⭐ Star]. Others: [💬] [⭐ Star] [wait slot "Linh presents" ◔].
+- Presenter's row: [💬] [Next ◔ "Next page"] [⭐ Star]. Others: [💬] [⭐ Star] [wait slot "Lena presents" ◔].
 - Summary page: page 1 and the last page side by side; "Full circle!" if they match; star counts.
 
 **End (phone):** the winner line, then highlight cards (best drawing, best guess, full circles), then the album (swipe
@@ -221,9 +221,9 @@ through books, pages in a column with their stars). The shell's Back to room / P
   their avatar; a book closes with a ✓ when its page is in; on the pass, every book slides one seat on. Nothing private (no
   prompts, no drawings) during play. Clock plate: "Pencils down · 5/8 in".
 - **Reveal:** the open book large in the middle as a two-page spread: left the page before, right the new page (drawings
-  replay stroke by stroke, then the dare stamp slams on); the presenter's name and avatar at the top ("Linh presents");
+  replay stroke by stroke, then the dare stamp slams on); the presenter's name and avatar at the top ("Lena presents");
   page dots for the book. The summary shows first and last pages together, "Full circle!" as a splash when it matches;
-  stars fly in to the pages when the book closes. Clock plate: "Linh · Next page".
+  stars fly in to the pages when the book closes. Clock plate: "Lena · Next page".
 - **End:** the winner, the best drawing and best guess big, then a wall of every book's first and last page.
 
 ## Clocks (D12)
@@ -232,8 +232,8 @@ through books, pages in a column with their stars). The shell's Back to room / P
 | Write | Send (ring), then the wait slot | Prompts go in | "Prompts go in · 4/8 in" |
 | Draw | Done (ring), then the wait slot | Pencils down | "Pencils down · 4/8 in" |
 | Guess | Send (ring), then the wait slot | Guesses go in | "Guesses go in · 4/8 in" |
-| Reveal page (presenter) | Next (ring) | Next page / Next book (summary) / The results (last summary) | "Linh · Next page" |
-| Reveal page (others) | the wait slot ("Linh presents") | same | same |
+| Reveal page (presenter) | Next (ring) | Next page / Next book (summary) / The results (last summary) | "Lena · Next page" |
+| Reveal page (others) | the wait slot ("Lena presents") | same | same |
 | Beats (0.9 s), title cards | none (no clock on a short beat) | — | — |
 
 The engine's view gives `ms`, `msTotal` (the beat's 0.9 s during a beat), `stageAgo` and `passMs` (the first 1.2 s of a step

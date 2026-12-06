@@ -19,6 +19,7 @@ export default [
   ['pen09-draw-sent', G, 'Page 2: sent', '', 'pndrawsent', P, ME, ['WAIT:300']],
   ['pen10-guess', G, 'Page 3: what is this?', 'The drawing I was handed; my guess under it.', 'pnguess', P, ME, ['WAIT:300']],
   ['pen11-guess-typed', G, 'Page 3: a guess typed', '', 'pnguess', P, ME, [type('A snowman melting on a beach'), 'WAIT:300']],
+  ['pen15-guess-rerender', G, 'Page 3: the drawing stays through a re-render', 'Someone else sends: the screen re-renders, the drawing must stay.', 'pnguess', P, ME, [type('A snowman'), 'window.__fake.broadcast()', 'WAIT:400']],
   ['pen12-guess-sent', G, 'Page 3: sent, one left', '', 'pnguesssent', P, ME, []],
   ['pen13-beat', G, 'The pass', 'Everyone is in: the books slide on.', 'pnbeat', P, ME, []],
   ['pen14-left', G, 'A player left', 'Mateo’s face greys out; the pencil fairy does his pages.', 'pnleft', P, ME, ['WAIT:300']],
@@ -42,11 +43,13 @@ export default [
   ['pen38-rv-me', GR, 'My book: I present', 'Next wears the clock; Star.', 'pnrvme', P, ME, ['WAIT:400']],
   ['pen39-rv-me-sum', GR, 'My book: the summary (full circle)', '', 'pnrvmesum', P, ME, ['WAIT:400']],
   ['pen3a-rv-auto', GR, 'A page the pencil fairy filled', '', 'pnrvauto', P, ME, ['WAIT:400']],
+  ['pen3b-rv-rerender', GR, 'A star from someone else re-renders the page', 'The drawing stays.', 'pnrvdraw', P, ME, ['WAIT:300', "window.__fake.act('Chloé', { type: 'star', k: 0 })", 'WAIT:400']],
   // the end
   ['pen40-end', GE, 'The end', 'The winner, best drawing and best guess, full circles, the ranking, the album.', 'pnend', P, ME, ['WAIT:500']],
   ['pen41-end-book', GE, 'The album: one book leafed through', '', 'pnend', P, ME, [click('[data-act=pn-book][data-i="0"]'), 'WAIT:500']],
   ['pen42-end-3', GE, 'The end: 3 players', '', 'pnend3', P, ME, ['WAIT:500']],
   ['pen43-end-10', GE, 'The end: 10 players', '', 'pnend10', P, ME, ['WAIT:500']],
+  ['pen44-end-rerender', GE, 'The end after a re-render', 'Highlights and album drawings stay.', 'pnend', P, ME, ['WAIT:300', 'window.__fake.broadcast()', 'WAIT:400']],
   // the big screen
   ['pen50-tv-write', GT, 'Page 1: the table from above', 'A sketchbook in front of every player; ✓ when the page is in.', 'pnwrite', T, TV, []],
   ['pen51-tv-draw', GT, 'Page 2: drawing', '', 'pndrawsent', T, TV, []],

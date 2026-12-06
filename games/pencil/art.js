@@ -5,7 +5,7 @@
    window.PencilArt: sprite() (the <symbol>s, put in the page once), icon(k, cls), fairy(pose, cls), cover(), SYM. Node: require. */
 (function (root) {
   'use strict';
-  const INK = { g: '#45464A', b: '#2C4FA0', r: '#C2412F', p: '#F3ECDA', rule: '#BFD2E8' };
+  const INK = { g: '#45464A', b: '#2C4FA0', r: '#C2412F', p: '#F3ECDA', rule: '#BFD2E8', u: '#AFC6E2', n: '#1F3A78' };
   // a seeded random (the same picture on every render)
   function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
   const f1 = n => Math.round(n * 10) / 10;
@@ -135,28 +135,32 @@
     P.push(line([[352, -34], [362, -24], [356, -12], [364, 0], [356, 12], [362, 24], [352, 34]], { c: 'r', w: 2.6, seed: 720, j: 0.8 }));
     P.push(line([[352, -34], [446, -8]], { c: 'g', w: 3, seed: 721 }) + line([[352, 34], [446, 8]], { c: 'g', w: 3, seed: 722 }));
     P.push('<path d="M440 -9.5L478 0L440 9.5Z" fill="' + INK.r + '"/>' + line([[440, -9.5], [478, 0], [440, 9.5]], { c: 'r', w: 2.2, seed: 723, over: 0.4 }));
-    const pencil = '<g transform="translate(320 500) rotate(-33) translate(-240 0)">' + P.join('') + '</g>';
+    const PS = 1.32, pencil = '<g transform="translate(300 540) rotate(-33) scale(' + PS + ') translate(-240 0)">' + P.join('') + '</g>';
     // where the tip lands on the page
-    const a = -33 * Math.PI / 180, tip = [320 + Math.cos(a) * (478 - 240), 500 + Math.sin(a) * (478 - 240)];
+    const a = -33 * Math.PI / 180, tip = [300 + Math.cos(a) * (478 - 240) * PS, 540 + Math.sin(a) * (478 - 240) * PS];
     // the looping ballpoint line (a prolate cycloid), running right and down to the cat
-    const loops = [], x0 = tip[0] + 2, y0 = tip[1] + 4, end = [1006, 626], N = 220, turns = 3;
+    const loops = [], x0 = tip[0] + 2, y0 = tip[1] + 4, end = [968, 664], N = 240, turns = 3;
     for (let i = 0; i <= N; i++) { const t = i / N, th = t * turns * Math.PI * 2, ax = (end[0] - x0 - 40) / (turns * Math.PI * 2);
       const k = Math.min(1, t * 5) * (1 - Math.max(0, t - 0.82) * 4.5);
       loops.push([x0 + ax * th - 44 * Math.sin(th) * k + 40 * t, y0 + (end[1] - y0) * (t * t * 0.55 + t * 0.45) - 46 * (1 - Math.cos(th)) * k]); }
     // the cat: one line (base, right side, right ear, head, left ear, left side, back along the base, the tail)
     const C = [[0, 283], [60, 285], [150, 284], [172, 262], [181, 220], [171, 172], [156, 142], [172, 116], [171, 86], [163, 64], [160, 30], [137, 55], [114, 51], [92, 55], [74, 27], [67, 63], [59, 90], [63, 118], [80, 136],
       [66, 162], [55, 212], [57, 260], [70, 285], [120, 288], [168, 287], [206, 290], [242, 272], [254, 238], [240, 212], [224, 220]];
-    const cx = 1010, cy = 343, sc = 1.0, cat = C.map(p => [cx + p[0] * sc, cy + p[1] * sc]);
+    const cx = 972, cy = 276, sc = 1.36, cat = C.map(p => [cx + p[0] * sc, cy + p[1] * sc]);
     const run = loops.concat([[cat[0][0] - 6, cat[0][1] + 1]]).concat(cat);
-    const face = dot(cx + 98, cy + 94, 6.5, 'b') + dot(cx + 138, cy + 94, 6.5, 'b') + line([[cx + 112, cy + 108], [cx + 118, cy + 113], [cx + 124, cy + 108]], { c: 'b', w: 3, seed: 741, pass: 1 }) +
+    const face = '<g transform="translate(' + cx + ' ' + cy + ') scale(' + sc + ') translate(' + (-cx) + ' ' + (-cy) + ')">' + dot(cx + 98, cy + 94, 6.5, 'b') + dot(cx + 138, cy + 94, 6.5, 'b') + line([[cx + 112, cy + 108], [cx + 118, cy + 113], [cx + 124, cy + 108]], { c: 'b', w: 3, seed: 741, pass: 1 }) +
       line([[cx + 96, cy + 112], [cx + 66, cy + 106]], { c: 'b', w: 3.4, seed: 742, pass: 1 }) + line([[cx + 96, cy + 119], [cx + 68, cy + 124]], { c: 'b', w: 3.4, seed: 743, pass: 1 }) +
-      line([[cx + 140, cy + 112], [cx + 170, cy + 105]], { c: 'b', w: 3.4, seed: 744, pass: 1 }) + line([[cx + 140, cy + 119], [cx + 168, cy + 125]], { c: 'b', w: 3.4, seed: 745, pass: 1 });
-    const pen = line(run, { c: 'b', w: 6, seed: 740, pass: 1, j: 0.9, over: 0.3 });
+      line([[cx + 140, cy + 112], [cx + 170, cy + 105]], { c: 'b', w: 3.4, seed: 744, pass: 1 }) + line([[cx + 140, cy + 119], [cx + 168, cy + 125]], { c: 'b', w: 3.4, seed: 745, pass: 1 }) + '</g>';
+    const pen = line(run, { c: 'b', w: 11, seed: 740, pass: 1, j: 0.9, over: 0.3 }) + line(run.map(q => [q[0] + 1.5, q[1] + 1]), { c: 'n', w: 5, seed: 746, pass: 1, j: 1.4, op: 0.85 });
     const grain = '<filter id="pcgrain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="4" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.4 1.35" result="a"/><feComposite in="SourceGraphic" in2="a" operator="in"/></filter>' +
       '<filter id="pcpaper"><feTurbulence type="fractalNoise" baseFrequency="0.6" numOctaves="3" seed="9"/><feColorMatrix type="matrix" values="0 0 0 0 0.27  0 0 0 0 0.25  0 0 0 0 0.2  0 0 0 0.06 0"/></filter>';
+    // a page from a ruled sketchbook: blue lines, a red margin, the bound edge in the owner's red cover
+    let rule = '';
+    for (let y = 96; y < H; y += 62) rule += line([[0, y], [W, y + 2]], { c: 'u', w: 2.4, seed: 800 + y, pass: 1, j: 0.4, op: 0.9 });
+    rule += line([[176, 0], [178, H]], { c: 'r', w: 2.4, seed: 799, pass: 1, j: 0.4, op: 0.55 }) + '<rect x="0" y="0" width="34" height="' + H + '" fill="#9E3326"/>' + Array.from({ length: 12 }, (_, i) => ring(17, 40 + i * 70, 10, 10, { c: 'p', w: 4, seed: 820 + i })).join('');
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '"><defs>' + grain + '</defs>' +
       '<rect width="' + W + '" height="' + H + '" fill="' + INK.p + '"/><rect width="' + W + '" height="' + H + '" filter="url(#pcpaper)"/>' +
-      '<g filter="url(#pcgrain)">' + pencil + pen + face + '</g></svg>';
+      rule + '<g filter="url(#pcgrain)">' + pencil + pen + face + '</g></svg>';
   }
 
   function sprite() {

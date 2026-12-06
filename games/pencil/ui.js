@@ -57,14 +57,14 @@
     g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
   }
   // <canvas> for a drawing in a blob; data-rp: when its replay started (epoch ms), data-rl: how long the replay takes
-  const inkCv = (id, cls, rpAt, rl) => '<canvas class="pn-ink' + (cls ? ' ' + cls : '') + '" data-ink="' + esc(id) + '" data-key="ink-' + esc(id) + (rpAt ? '-r' : '') + '"' + (rpAt ? ' data-rp="' + Math.round(rpAt) + '" data-rl="' + (rl || REPLAY) + '"' : '') + ' data-own></canvas>';
+  const inkCv = (id, cls, rpAt, rl) => '<canvas class="pn-ink' + (cls ? ' ' + cls : '') + '" data-ink="' + esc(id) + '" data-key="ink-' + esc(id) + (rpAt ? '-r' : '') + '" data-keep="ink-' + esc(id) + '-' + Math.round(rpAt || 0) + '"' + (rpAt ? ' data-rp="' + Math.round(rpAt) + '" data-rl="' + (rl || REPLAY) + '"' : '') + ' data-own></canvas>';
   function paintAll() {
     if (typeof document === 'undefined') return;
     const v = pn.v; let more = false;
     document.querySelectorAll('canvas.pn-ink').forEach(cv => {
       const d = blob(v, cv.dataset.ink) || blob(pn.lastBlobs, cv.dataset.ink); if (!d) return;
       const rp = +cv.dataset.rp || 0, rl = +cv.dataset.rl || REPLAY, prog = rp ? Math.min(1, (Date.now() - rp) / rl) : 1;
-      const r = cv.getBoundingClientRect(), sig = cv.dataset.ink + ':' + Math.round(r.width) + ':' + (prog < 1 ? prog.toFixed(3) : 'done') + ':' + d.length;
+      const r = cv.getBoundingClientRect(), sig = cv.dataset.ink + ':' + Math.round(r.width) + ':' + cv.width + ':' + (prog < 1 ? prog.toFixed(3) : 'done') + ':' + d.length;
       if (cv._sig === sig || !r.width) { if (prog < 1) more = true; return; }
       cv._sig = sig; paint(cv, strokesOf(d), prog); if (prog < 1) more = true;
     });
@@ -192,12 +192,12 @@
   /* ---------- the status line ---------- */
   function status(v, tv) {
     if (v.stage === 'reveal' && v.reveal) { const r = v.reveal;
-      return { a: r.owner === v.me && !tv ? t('rv.bookMe') : t('rv.book', { name: r.owner }), b: t('rv.of', { i: r.ci + 1, n: r.n }) }; }
+      return { a: r.owner === v.me && !tv ? t('rv.bookMe') : t('rv.book', { name: r.owner }) }; }
     if (!working(v)) return { a: '' };
     const page = t('page', { k: v.k + 1, L: v.L });
-    if (v.beat) return { a: t('do.passing'), b: page };
+    if (v.beat) return { a: t('sent'), b: page };
     if (tv || !v.task) return { a: t('tv.do.' + v.stage), b: page };
-    if (isSent(v)) { const left = v.players.filter(p => !p.gone && !p.done && p.name !== v.me); return { a: left.length === 1 ? t('do.wait', { n: 1, name: left[0].name }) : left.length ? t('do.wait', { n: left.length }) : t('do.passing'), b: page }; }
+    if (isSent(v)) return { a: t('sent'), b: page };
     return { a: t('do.' + v.stage), b: page, cls: 'pn-me' };
   }
   const stLine = (s, cls) => '<div class="pn-st' + (s.cls ? ' ' + s.cls : '') + (cls ? ' ' + cls : '') + '"><b data-fit>' + s.a + '</b>' + (s.b ? '<small>' + s.b + '</small>' : '') + '</div>';
@@ -269,11 +269,11 @@
   }
 
   /* ---------- the reveal: the open book ---------- */
-  const byLine = (pg, v, tv) => t(pg.k === 0 ? 'rv.wrote' : pg.kind === 'draw' ? 'rv.drew' : 'rv.guessed', { name: pg.by === v.me && !tv ? t('you') : pg.by });
+  const byLine = (pg, v, tv) => pg.auto ? t('rv.fairy', { name: pg.by === v.me && !tv ? t('you') : pg.by }) : t(pg.k === 0 ? 'rv.wrote' : pg.kind === 'draw' ? 'rv.drew' : 'rv.guessed', { name: pg.by === v.me && !tv ? t('you') : pg.by });
   function pageHTML(v, pg, o) {
     o = o || {};
     if (!pg) return '<div class="pn-page pn-empty"></div>';
-    const marks = (pg.auto ? '<span class="pn-mark pn-auto">' + (ART() ? ART().fairy('shrug', 'pn-mfairy') : '') + t('auto') + '</span>' : pg.clock ? '<span class="pn-mark">' + t('clock.sent') + '</span>' : '');
+    const marks = (pg.auto ? '<span class="pn-mark pn-auto">' + (ART() ? ART().fairy('shrug', 'pn-mfairy') : '') + '</span>' : pg.clock ? '<span class="pn-mark">' + t('clock.sent') + '</span>' : '');
     let body;
     if (pg.kind === 'draw') {
       const rp = o.replay ? o.replay : 0;
@@ -288,26 +288,37 @@
     const can = !tv && r.canStar.indexOf(pg.k) >= 0, mine = !tv && r.myStar === pg.k, cnt = r.counts ? r.counts[pg.k] : null;
     const tag = can ? 'button' : 'div';
     return '<' + tag + ' class="pn-th' + (r.page === pg.k ? ' pn-cur' : '') + (mine ? ' pn-starred' : '') + (can ? ' pn-can' : '') + '" data-key="th' + r.ci + '-' + pg.k + '"' + (can ? ' data-act="pn-star" data-k="' + pg.k + '"' : '') + '>' +
-      (pg.kind === 'draw' ? inkCv(pg.ink, 'pn-thi') : '<span class="pn-tht">' + esc(pg.text) + '</span>') +
+      (pg.kind === 'draw' ? inkCv(pg.ink, 'pn-thi') : '<span class="pn-tht"><b>' + (pg.k + 1) + '</b>' + icon('pencil') + '</span>') +
       (mine ? '<i class="pn-thstar">' + icon('star') + '</i>' : '') + (cnt != null && cnt ? '<i class="pn-thn">' + icon('star') + cnt + '</i>' : '') + '</' + tag + '>';
   }
   function coverHTML(v, owner, tv) {
     return '<div class="pn-cover" style="--pn-own:' + K().colorOf(owner) + '" data-key="cov' + esc(owner) + '"><i class="pn-spiral"></i>' + av(owner, tv ? 'xl' : 'lg') +
       '<b data-fit>' + (owner === v.me && !tv ? t('rv.bookMe') : t('rv.book', { name: owner })) + '</b></div>';
   }
+  // the summary: the whole chain at once (first and last page marked), so the room can point at where it went wrong; tap to star
   function summaryHTML(v, r, tv) {
-    const a = r.pages[0], z = r.pages[r.pages.length - 1], el = since(v, r.pageAgo);
-    return '<div class="pn-sum' + (r.full ? ' pn-sumfull' : '') + (tv ? ' pn-big' : '') + '" data-key="sum' + r.ci + '">' +
-      '<div class="pn-sumr"><div class="pn-sumc"><small>' + t('rv.started') + '</small><p>' + esc(a && a.text) + '</p></div><i class="pn-arrow">' + icon('oneline') + '</i><div class="pn-sumc"><small>' + t('rv.ended') + '</small><p>' + esc(z && z.text) + '</p></div></div>' +
+    const el = since(v, r.pageAgo), last = r.pages.length - 1, n = r.pages.length;
+    const cell = pg => { const can = !tv && r.canStar.indexOf(pg.k) >= 0, mine = !tv && r.myStar === pg.k, cnt = r.counts ? r.counts[pg.k] : 0, tag = can ? 'button' : 'div';
+      return '<' + tag + ' class="pn-cp pn-k-' + pg.kind + (pg.k === 0 || pg.k === last ? ' pn-cpend' : '') + (mine ? ' pn-starred' : '') + '"' + (can ? ' data-act="pn-star" data-k="' + pg.k + '"' : '') + ' style="' + dl(pg.k * 90 - el) + '">' +
+        (pg.kind === 'draw' ? '<span class="pn-cpa">' + inkCv(pg.ink, 'pn-cpi') + '</span>' : '<p>' + esc(pg.text) + '</p>') +
+        '<small>' + av(pg.by, tv ? 'sm' : 'xs') + (cnt ? '<em>' + icon('star') + cnt + '</em>' : '') + (mine ? '<i class="pn-mine">' + icon('star') + '</i>' : '') + '</small></' + tag + '>'; };
+    const cols = tv ? n : n <= 6 ? 2 : 3;
+    return '<div class="pn-sum' + (r.full ? ' pn-sumfull' : '') + (tv ? ' pn-big' : '') + '" data-key="sum' + r.ci + '" style="--pn-cols:' + cols + '"><div class="pn-chain">' + r.pages.map(cell).join('') + '</div>' +
       (r.full ? '<b class="pn-full" style="' + dl(600 - el) + '">' + t('rv.full') + '</b>' : '') + '</div>';
+  }
+  // the page before, so a page on the phone always has its set-up next to it (the TV has the spread)
+  function setupHTML(v, pg) {
+    if (!pg) return '';
+    if (pg.kind === 'draw') return '<div class="pn-setup pn-k-draw" data-key="su' + pg.k + '"><span class="pn-sua">' + inkCv(pg.ink, 'pn-sui') + '</span><small>' + byLine(pg, v) + '</small></div>';
+    return '<div class="pn-setup pn-k-text" data-key="su' + pg.k + '"><i class="pn-tape"></i><small>' + byLine(pg, v) + '</small><b>' + esc(pg.text) + '</b></div>';
   }
   function revealPhone(v) {
     const r = v.reveal, el = since(v, r.pageAgo), start = (v.receivedAt || Date.now()) - r.pageAgo;
     if (r.page < 0) return '<div class="pn-mid pn-rmid">' + coverHTML(v, r.owner) + '</div>';
-    const strip = '<div class="pn-strip">' + r.pages.map(pg => thumb(v, pg, r)).join('') + '</div>';
+    const strip = r.page >= v.L ? '' : '<div class="pn-strip">' + r.pages.map(pg => thumb(v, pg, r)).join('') + '</div>';
     let main;
     if (r.page >= v.L) main = summaryHTML(v, r, false);
-    else { const pg = r.pages[r.page]; main = pageHTML(v, pg, { replay: pg.kind === 'draw' && el < REPLAY + 3000 ? start : 0, key: r.ci + '-' }); }
+    else { const pg = r.pages[r.page]; main = setupHTML(v, r.page ? r.pages[r.page - 1] : null) + pageHTML(v, pg, { replay: pg.kind === 'draw' && el < REPLAY + 3000 ? start : 0, key: r.ci + '-' }); }
     later(paintAll);
     return '<div class="pn-mid pn-rmid">' + strip + main + (r.page >= v.L ? '' : '') + '</div>';
   }
@@ -328,7 +339,7 @@
         const lab = r.page < v.L ? t('btn.next') : r.ci + 1 < r.n ? t('btn.nextBook') : t('btn.results');
         return row('<button class="btn timed pn-next" data-act="pn-next"><span data-fit>' + lab + '</span></button>' + star, zero, 'pn-two');
       }
-      return '<div class="pk-turn"><div class="pk-btns pn-two">' + star + A.clockIn('<div class="pk-wait-row pn-wait"><span data-fit>' + t('rv.presents', { name: r.presenter }) + '</span></div>', clk(zero)) + '</div></div>';
+      return '<div class="pk-turn"><div class="pk-btns pn-two">' + A.clockIn('<div class="pk-wait-row pn-wait"><span data-fit>' + t('rv.presents', { name: r.presenter }) + '</span></div>', clk(zero)) + star + '</div></div>';
     }
     if (!working(v)) return '';
     if (v.beat) return wait(t('do.passing'));
@@ -370,18 +381,19 @@
     const card = (kind, x) => { if (!x) return ''; const b = A.find(bk => bk.j === x.j), pg = b && b.pages[x.k]; if (!pg) return '';
       return '<div class="pn-hl pn-k-' + pg.kind + '"><h4>' + icon('star') + t(kind === 'draw' ? 'end.bestDraw' : 'end.bestGuess') + '</h4>' + (pg.kind === 'draw' ? '<div class="pn-hlart">' + inkCv(pg.ink) + (pg.dare ? stampHTML(pg.dare, { big: true, cls: 'pn-on-art', at: -2000 }) : '') + '</div>' : '<p data-fit>' + esc(pg.text) + '</p>') +
         '<small>' + av(pg.by, 'xs') + '<span>' + who(v, pg.by, tv) + ' · ' + t('rv.stars', { n: x.stars }) + '</span></small></div>'; };
-    const full = (aw.full || []).length ? '<p class="pn-fulls">' + icon('upside') + '<span>' + t('end.fullCircles', { n: aw.full.length }) + ': ' + andList(aw.full.map(j => esc((A.find(b => b.j === j) || {}).owner || ''))) + '</span></p>' : '';
+    const full = (aw.full || []).length ? '<p class="pn-fulls">' + icon('upside') + '<span>' + t('end.fullCircles', { n: aw.full.length }) + ': ' + andList(aw.full.map(j => t('end.ownerBook', { name: esc((A.find(b => b.j === j) || {}).owner || '') }))) + '</span></p>' : '';
     const ranked = v.players.slice().sort((a, b) => (a.place || 99) - (b.place || 99) || b.score - a.score);
-    const rank = '<ol class="pn-rank">' + ranked.map((p, i) => '<li class="' + (p.place === 1 && p.score ? 'pn-first' : '') + (p.name === v.me && !tv ? ' pn-me' : '') + '" style="' + dl(300 + i * 120 - el) + '">' + av(p.name, tv ? 'md' : 'xs') + '<b>' + who(v, p.name, tv) + '</b><em>' + icon('star') + p.score + '</em></li>').join('') + '</ol>';
+    const shown = tv ? ranked : ranked.filter((p, i) => i < 3 || p.name === v.me), more = ranked.length - shown.length;
+    const rank = '<ol class="pn-rank">' + shown.map((p, i) => '<li class="' + (p.place === 1 && p.score ? 'pn-first' : '') + (p.name === v.me && !tv ? ' pn-me' : '') + '" style="' + dl(300 + i * 120 - el) + '">' + av(p.name, tv ? 'md' : 'xs') + '<b>' + who(v, p.name, tv) + '</b><em>' + icon('star') + p.score + '</em></li>').join('') + (more > 0 ? '<li class="pn-more">' + t('rv.more', { n: more }) + '</li>' : '') + '</ol>';
     // the album: every book, first page and last page; tap one to leaf through it
     const books = '<div class="pn-album">' + A.map((b, i) => { const a = b.pages[0], z = b.pages[b.pages.length - 1];
       return '<' + (tv ? 'div' : 'button') + ' class="pn-abook' + (b.full ? ' pn-afull' : '') + '" style="--pn-own:' + K().colorOf(b.owner) + ';' + dl(900 + i * 90 - el) + '"' + (tv ? '' : ' data-act="pn-book" data-i="' + i + '"') + '>' +
-        '<b>' + av(b.owner, 'xs') + '<span>' + esc(b.owner) + '</span></b><small>' + esc(a && a.text) + '</small><i>' + icon('oneline') + '</i><small>' + esc(z && z.text) + '</small></' + (tv ? 'div' : 'button') + '>'; }).join('') + '</div>';
+        (b.pages[1] && b.pages[1].ink ? '<span class="pn-abi">' + inkCv(b.pages[1].ink, 'pn-abc') + '</span>' : '') + '<b>' + av(b.owner, 'xs') + '<span>' + esc(b.owner) + '</span></b><small>' + esc(a && a.text) + '</small><i>' + icon('oneline') + '</i><small>' + esc(z && z.text) + '</small></' + (tv ? 'div' : 'button') + '>'; }).join('') + '</div>';
     const head = '<div class="pn-endhead">' + (ART() ? ART().fairy(top ? 'crown' : 'shrug', 'pn-efairy') : '') + '<div><h2 data-fit>' + title + '</h2>' + (sub ? '<p class="pn-endsub">' + sub + '</p>' : '') + '</div></div>';
     const hl = '<div class="pn-hls">' + card('draw', aw.draw) + card('guess', aw.guess) + '</div>';
     const k = 'end' + v.game + (tv ? 't' : '');
     if (tv) return '<div class="pn-end pn-big" data-key="' + k + '"><div class="pn-endl">' + head + rank + full + '</div><div class="pn-endr">' + hl + '<h4>' + t('end.album') + '</h4>' + books + '</div></div>';
-    return '<div class="pn-end" data-key="' + k + '">' + head + hl + full + rank + '<h4>' + t('end.album') + '</h4>' + books + '</div>';
+    return '<div class="pn-end" data-key="' + k + '">' + head + rank + hl + full + '<h4>' + t('end.album') + '</h4>' + books + '</div>';
   }
   // one book of the album, leafed through in a sheet (phone)
   function bookModal(v) {
@@ -426,7 +438,7 @@
   function tvTable(v) {
     const n = v.players.length, k = working(v) ? v.k : 0;
     const seats = v.players.map((p, i) => { const q = seatXY(i, n); return '<div class="pn-tseat' + (p.gone ? ' pn-gone' : '') + '" data-key="ts-' + esc(p.name) + '" style="left:' + q.x.toFixed(1) + '%;top:' + q.y.toFixed(1) + '%">' + av(p.name, 'lg') + '<b>' + esc(p.name) + '</b></div>'; }).join('');
-    const books = v.players.map((o, j) => { const i = (j + k) % n, q = seatXY(i, n), x = 50 + (q.x - 50) * 0.66, y = 50 + (q.y - 50) * 0.66, holder = v.players[i], done = holder && (holder.done || v.beat);
+    const books = v.players.map((o, j) => { const i = (j + k) % n, q = seatXY(i, n), x = 50 + (q.x - 50) * 0.66, y = 50 + (q.y - 50) * 0.6, holder = v.players[i], done = holder && (holder.done || v.beat);
       return '<div class="pn-tbook' + (done ? ' pn-done' : '') + '" data-key="tb' + j + '" style="left:' + x.toFixed(1) + '%;top:' + y.toFixed(1) + '%;--pn-own:' + K().colorOf(o.name) + '"><i class="pn-spiral"></i>' + (done ? '<i class="pn-tick">' + icon('check') + '</i>' : '') + '</div>'; }).join('');
     return '<div class="pn-ttable">' + '<div class="pn-tmid">' + (ART() ? ART().fairy(v.beat ? 'send' : 'shrug', 'pn-tfairy') : '') + '<b>' + t(v.beat ? 'do.passing' : 'tv.do.' + v.stage) + '</b><small>' + t('page', { k: v.k + 1, L: v.L }) + '</small></div>' + books + seats + '</div>';
   }
@@ -435,7 +447,7 @@
     const head = '<div class="pn-thead">' + av(r.presenter, 'md') + '<b data-fit>' + t('rv.presents', { name: r.presenter }) + '</b><span class="pn-dots pn-big">' + Array.from({ length: v.L + 2 }, (_, k) => '<i class="' + (k - 1 < r.page ? 'pn-past' : k - 1 === r.page ? 'pn-cur' : '') + '"></i>').join('') + '</span><small>' + t('rv.of', { i: r.ci + 1, n: r.n }) + '</small></div>';
     if (r.page < 0) return head + '<div class="pn-spread pn-title">' + coverHTML(v, r.owner, true) + '</div>';
     later(paintAll);
-    if (r.page >= v.L) return head + '<div class="pn-spread pn-sums">' + summaryHTML(v, r, true) + '<div class="pn-strip pn-big">' + r.pages.map(pg => thumb(v, pg, r, true)).join('') + '</div></div>';
+    if (r.page >= v.L) return head + '<div class="pn-spread pn-sums">' + summaryHTML(v, r, true) + '</div>';
     const cur = r.pages[r.page], prev = r.page ? r.pages[r.page - 1] : null;
     return head + '<div class="pn-spread"><div class="pn-left">' + (prev ? pageHTML(v, prev, { tv: true, key: r.ci + 'l' }) : coverHTML(v, r.owner, true)) + '</div>' +
       '<div class="pn-right">' + pageHTML(v, cur, { tv: true, key: r.ci + 'r', replay: cur.kind === 'draw' && el < REPLAY + 3000 ? start : 0 }) + '</div></div>';

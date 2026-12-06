@@ -233,6 +233,7 @@ Pass 2 (admin/qa/thumbs-pass2.md) said SHIP AFTER FIXES, with no P0. Of the 15 p
 
 **Left**
 - The cover's stones still don't follow the fist's contour (P2, art).
+- At 390x650 with 7 players, the bottom seat still grazes the ring, because the ring is limited by width there. It is clear at 760 and at 8 players.
 - There is still no frozen shot from before the stamp: a still can't hold that moment, but the timing was checked live.
 
 ## Sources (research)

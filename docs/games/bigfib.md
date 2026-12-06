@@ -1,6 +1,6 @@
 # Big Fib (`bigfib`)
 
-Game #10 on the roster (docs/ROSTER.md): **bluff and call**. 2–8 players, about 10–15 minutes, starts in under a minute. Phase 1 (6 Dec 2026): research, this doc, `games/bigfib/engine.js`, `games/bigfib/strings.js` and `test/bigfib-sim.js` (all green). No UI, meta.js or art yet.
+Game #10 on the roster (docs/ROSTER.md): **bluff and call**. 2–8 players, about 10–15 minutes, starts in under a minute. Phase 1 (6 Dec 2026): research, this doc, `games/bigfib/engine.js`, `games/bigfib/strings.js` and `test/bigfib-sim.js` (all green). Phase 2 (7 Dec 2026): the UI (`ui.js`, `bigfib.css`), the art in code (`art.js`), `meta.js`, a placeholder cover (`art/bigfib/make_cover.py`), the shot scenes and rows, and the recording scene `bigfibrec`. See "UI choices" for how the open questions were settled.
 
 **Pitch:** raccoons in a back alley at night, each guarding a few dice under a bin lid. Take turns claiming what's under *all* the lids ("at least five 4s"), raise the claim, or call **Liar!** And the whole alley gets a say: when someone calls, everyone else picks a side before the lids come off.
 
@@ -135,16 +135,21 @@ At zero in a claim: the marked claim goes in if it is still a raise; otherwise t
 - View: `hand` (my dice only, sorted; face 1 = moon), `players[]` (`dice` count, `turn`, `inSide`, `done`, `score` = shinies), `bid`, `bids` (this round's claims), `caller`, `total`, `unknown`, `odds` (null when hints are off or no claim), `mark`, `mySide`, `canSide`, `sideDone` / `sideOf`, `reveal` (only in the reveal and at the end: every lid, `order`, `count`, `truth`, `loser`, `winner`, `sides`, `right`, `wrong`, `out`, timings), `hist` and `stats` at the end, and the timing fields every engine has. Before the reveal no view (players or TV) carries another player's dice or side; the sim checks this in every state of 1400 games.
 - Ranking: `place` is by dice left, then shinies; `score` / `chips` are the shinies. The shell's end screen needs to show dice left as the main number (`hist[].left` has every player's dice after each round, for the chart).
 
-## Open (for the UI phase and Nam)
+## UI choices (phase 2)
+Each is one switch in the `OPT` block at the top of `games/bigfib/ui.js` unless noted.
+- **The claim picker:** a count stepper (− N +) and the five face chips (2–6), always shown above the button row on my turn (no extra tap to open it). It fits 390 × 650 with eight tiles. The stepper never goes below a legal raise for the chosen face and a face chip that has no legal raise left is disabled. The preset (`OPT.preset: 'most'`) is the smallest raise on the face I hold most (moons count); the opening preset is as many as I hold of that face. The preset is sent as the engine's `mark`, so what the picker shows is exactly what the clock plays at zero.
+- **The hint:** a word, never a percentage (Sure thing / Likely / Coin flip / Risky / Long shot), on the standing claim only. Words in the picker are off (`OPT.pickOdds: false`: more help, more noise). The TV shows the public odds (no lid seen) under the claim (`OPT.tvOdds: true`, labelled "Odds with no lid seen"). The lobby's Odds hint option turns all of it off.
+- **The showdown winner's shiny:** kept (engine). Fewer shared wins, and the caller or claimer who was right gets a visible reward.
+- **Spot on:** not added. Two buttons are enough on a phone; it can come back as a lobby option later.
+- **Calling out of turn:** classic (only the player whose turn it is can call). No races between phones.
+- **Peek at my lid:** my dice are always face up (`OPT.lidTap: false`; `true` adds tap-to-cover for crowded tables). The dice that count for the standing claim (its face and the moons) turn Sunflower on my lid, so I can count at a glance.
+- **The side window with the clock off:** timed at 7 s regardless (engine), with the chip on the Back it / Doubt it pair.
+- **Seat tiles:** in turn order starting from the player after me, me last, so the next tile is always who plays after me; 2 columns up to 4 players, 3 up to 6, 4 at 7–8. The dice shrink to fit the tile.
+- **Vocabulary:** claim, raise, Liar!, the alley (all dice on the table), lid (your dice), moon (wild), shiny (the bottle cap point), Back it / Doubt it. The rules sheet defines each once.
+- **End screen:** dice left is the main number (ghost slots for lost dice), shinies second; every call as a story (phone: the last three, tap for more; TV: the last six); highlights (smoothest liar, sharpest ears, crowd favourite, boldest claim; on small phones and at 7–8 players the list is trimmed so nothing scrolls).
+
+## Open (for Nam)
 - Nam to pick the name (Big Fib / Lids Up / Liar Lid) and approve the raccoons and Pick a Side.
-- **The claim picker:** a count stepper plus five face chips preset to the smallest raise (proposed), or a scrolling list of legal claims? It must fit 390 × 650 with the table and my lid.
-- **The hint:** a word (proposed) or a percentage? On the standing claim only (proposed), or also on each claim in the picker (more help, more noise)? Show the TV's public odds at all?
-- **The showdown winner's shiny:** added so fewer games tie (shared wins fell to 11%). Drop it if sides alone should be the shiny economy.
-- **Spot on:** add back a third call ("Exactly!": right = win a die back, wrong = lose one) as an option? It's the most loved Perudo extra and a comeback rule, at the cost of a third button.
-- **Calling out of turn:** classic rules let only the next player call. A party variant lets anyone shout Liar! (louder, but races on phones). Kept classic.
-- **Peek at my lid:** dice always face up on my phone, or covered until I hold (for crowded tables where neighbours can see)?
-- **The side window with the clock off:** kept timed at 7 s (see Clocks). Confirm.
-- The shell's TV log draws `v.log` entries as strings; this engine's entries are `{ k, p }` keys (same as Picnic). The shell needs to `t()` them before the game is registered.
-- Sounds: a lid rattle, a die clack on raise, the Liar! shout, lids lifting, the count tick, a die rolling away, a bottle-cap clink for shinies.
-- A meta.js for the registry (id `bigfib`, global `BigFib`, prefix `bf`, state `bf`, opts `bfOpts`, players [2, 8], cap 8) comes with the UI.
-- Harness: `node test/bigfib-sim.js`. Shots and scenes come with the UI (`test/scenes/bigfib.js`, `test/rows/bigfib.mjs`).
+- The cover is a code-drawn placeholder (risograph alley, the raccoon in the bin with a die); the real one is a later art pass.
+- Sounds use the shell's set (rattle, knock, shout, tick, snap, blip, gong, boing, coin); a lid clatter and a bottle-cap clink of our own would be nicer.
+- Harness: `node test/bigfib-sim.js`; shots `ONLY='^bf' node test/shots.mjs <dir> <url>` (rows in `test/rows/bigfib.mjs`, scenes in `test/scenes/bigfib.js`).

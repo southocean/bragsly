@@ -82,9 +82,83 @@ I18N.add('bigfib', {
   'log.left': '🚪 {name} left (the raccoons play for them)',
   'log.win': { one: '🏆 {names} wins the alley', other: '🏆 {names} share the alley' },
 
+
+  // the UI (phone and big screen)
+  'you': 'You',
+  'says': '{name} says',
+  'says.you': 'Your claim',
+  'claim.big': { one: 'At least {=num} {=die}', other: 'At least {=num} {=die}' },
+  'claim.short': '{n}×{=die}',
+  'lid.you': 'Your lid',
+  'st.sideYou': 'You called Liar! on {by}',
+  'st.sideOnYou': '{name} called Liar! on you',
+  'st.allIn': 'All sides in',
+  'wait.next': 'You’re up next',
+  'wait.after': 'Your turn after {name}',
+  'wait.open': '{name} opens the round',
+  'wait.youOpen': 'You open the round',
+  'wait.sides': 'The alley is picking sides',
+  'wait.count': 'Counting the dice',
+  'wait.lids': 'The lids come off…',
+  'clock.call': 'Auto-call Liar!',
+  'tv.clock.call': '{name} · auto-call at zero',
+  'pick.less': 'One fewer',
+  'pick.more': 'One more',
+  'tag.claim': 'Claim',
+  'tag.liar': 'Liar!',
+  'tag.back': 'Backs it',
+  'tag.doubt': 'Doubts it',
+  'tag.out': 'Sat out',
+  'rev.counting': 'Counting {=die} and moons',
+  'rev.true': 'True!',
+  'rev.fib': 'Big fib!',
+  'rev.youOut': 'You’re out of dice. That’s the game!',
+  'tv.log': 'In the alley',
+  'tv.odds': 'Odds with no lid seen',
+  'tv.sides': 'The alley picks a side',
+
+  // lobby
+  'opt.turn': 'Turn time',
+  'opt.hints': 'Odds hint',
+  'opt.on': 'On',
+  'opt.off': 'Off',
+  'opt.sec': '{n}s',
+  'lob.line': '{n} players · {d} dice each',
+  'lob.needs': 'Needs 2–8 players',
+
+  // the end screen
+  'end.you': 'You win the alley!',
+  'end.host': 'The host ended the game',
+  'end.empty': 'Everyone else left',
+  'end.rank': 'Dice left',
+  'end.story': 'Every call',
+  'end.more': { one: '▾ 1 earlier call', other: '▾ {n} earlier calls' },
+  'end.less': '▴ Fewer',
+  'end.r': 'R{r}',
+  'story.claim': '{name}: {=claim}',
+  'story.liar': '{name}: Liar!',
+  'story.count': '{n} there',
+  'story.lose': '{name} −1',
+  'hl.title': 'Highlights',
+  'end.and': '{a} and {b}',
+
+  // rules sheet extras
+  'rules.btn': 'Rules',
+  'rules.close': 'Close',
+  'rules.who': '2–8 players · about 15 minutes',
+  'rules.words': 'Lid: your hidden dice. Alley: every die in play. Claim: “at least this many of this face”. Raise: a bigger claim. Shiny: a bottle cap, the tie-breaker.',
+  'rules.ex': 'A claim of {=die} counts every {=die} and every moon {=moon}:',
+  'rules.exCap': '3 + 2 moons = 5, so “At least 5 {=die}” is true here.',
+  'rules.sides': 'Pick a side',
+  'rules.sidesHow': 'When someone calls Liar!, everyone else backs the claim or doubts it before the lids come off. Right side: +1 shiny. Wrong side: nothing lost.',
+  'rules.hint': 'The word on the claim (Likely, Risky…) says how likely it is to be true, counting your own dice.',
+
   // rules sheet
   'rules.1': 'Everyone hides a few dice under a lid. Only you see yours.',
   'rules.2': 'Take turns raising the claim about all the dice in the alley: more dice, or the same number of a higher face. A moon counts as any face.',
   'rules.3': 'Don’t believe the claim? Call Liar! Everyone else picks a side, then the lids come off. Wrong claim: the claimer loses a die. True claim: the caller does. The winner of the showdown and everyone on the right side grab a shiny.',
   'rules.4': 'The game ends when someone loses their last die. Most dice left wins; shinies break ties.'
 });
+
+// the log's lists of names come as arrays: the shell's log and ours read them as one line ("Erik, Amara")
+I18N.vars('bigfib', p => (Array.isArray(p.names) ? Object.assign({}, p, { names: p.names.join(', ') }) : p));

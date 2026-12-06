@@ -390,7 +390,21 @@ button.dd-card:active { transform: translateY(1px); }
 .dd-card.o-owl .dd-by .av { box-shadow: 0 0 0 2px var(--dd-owl); }
 .dd-grid.tv .dd-by .av { width: 2.4vh !important; height: 2.4vh !important; font-size: 1.2vh !important; }
 /* the end key: the losing ring's stamps fade */
-.dd-end.side-fox .dd-card.o-owl .dd-stamp, .dd-end.side-owl .dd-card.o-fox .dd-stamp { opacity: .35; }
+.dd-end .dd-stamp, .dd-end .dd-bar, .dd-end .dd-scorch { animation: none; }
+.dd-end.side-fox .dd-card.o-owl .dd-stamp, .dd-end.side-owl .dd-card.o-fox .dd-stamp { filter: opacity(.4); }
+/* the urgent Send chip grows left over the handler's own input, so "Auto clue · 4s" reads whole */
+.pk-ph.dd .dd-in .cchip.urgent.pend { max-width: none; }
+/* the brief: panels as tall as their lists, centred */
+.dd-brief { grid-template-rows: auto auto; align-content: center; }
+/* a short phone: the opened story takes the key's place (Fewer clues brings it back) */
+@media (max-height: 700px) { .pk-ph.dd .dd-end:has(.dd-story.open) .dd-keybox { display: none; } .pk-ph.dd .dd-storybox:has(.dd-story.open) { max-height: none; flex: 1 1 auto; } }
+/* the TV end of a short game: bigger story rows and highlights */
+.dd-story.tv.few li { height: 5.4vh; font-size: 3vh; }
+.dd-story.tv.few .dd-ss { width: 4.8vh; height: 4.8vh; }
+.dd-story.tv.few .av { width: 4vh; height: 4vh; font-size: 2vh; }
+.dd-story.tv.few .dd-lk i { width: 2.2vh; height: 2.2vh; }
+.dd-story.tv.few .dd-lk em { font-size: 2.3vh; }
+.dd-end.tv .dd-storybox:has(.dd-story.few) .dd-hl { font-size: 3vh; }
 /* the opened story keeps the room: the highlights step aside */
 .pk-ph.dd .dd-storybox:has(.dd-story.open) .dd-hl { display: none; }
 .dd-story li.best b { text-decoration: underline 2px; text-underline-offset: 3px; }

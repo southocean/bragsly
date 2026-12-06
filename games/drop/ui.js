@@ -239,7 +239,7 @@
       '<li class="' + h.team + (i === 0 && pinned ? ' best' : '') + '" style="' + dl(t0 + i * 160 - el) + '">' + icon(h.team, 'dd-ss') + av(h.by, 'xs') + '<b>' + esc(h.word) + '</b><i class="dd-ln">' + h.n + '</i><span class="dd-lk">' +
       h.opened.map(k => '<i class="k-' + (v.open[k] === h.team ? 'own' : v.open[k]) + '" title="' + esc(v.words[k]) + '"></i><em>' + esc(v.words[k]) + '</em>').join('') + '</span></li>';
     const rows = list.map(row);
-    return '<ol class="dd-story' + (tv ? ' tv' : '') + (open ? ' open' : '') + '">' + (pinned ? rows[0] + tog + rows.slice(1).join('') : tog + rows.join('')) + '</ol>';
+    return '<ol class="dd-story' + (tv ? ' tv' + (list.length <= 8 ? ' few' : '') : '') + (open ? ' open' : '') + '">' + (pinned ? rows[0] + tog + rows.slice(1).join('') : tog + rows.join('')) + '</ol>';
   }
   function endHTML(v, tv) {
     const side = v.side, el = since(v, v.stageAgo), won = side && v.myTeam === side;
@@ -336,7 +336,9 @@
     fx.appendChild(d); setTimeout(() => d.remove(), 2100);
   }
   function events(evs, v, ctx, first, tv) {
-    if (first) { dd.armed = true; return; }
+    // the first state after a load or a late join: what is already on the table shows landed, not replayed (onEvents runs
+    // before that first render); entrances arm only after it
+    if (first) { setTimeout(() => { dd.armed = true; }, 0); return; }
     dd.armed = true;
     const A = K(), quiet = !tv && v.tvs, loud = tv || !quiet, base = tv ? '.dd-tv' : '.pk-ph.dd';
     const buzz = p => { if (!tv && ctx && ctx.buzz) ctx.buzz(p); };

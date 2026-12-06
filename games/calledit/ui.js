@@ -136,7 +136,7 @@
       // start the sweep early), so the element is left alone until its state (fly, sweep, winner) changes
       return '<div class="ci-tc' + fly + (x.who === win ? ' win' : '') + '" data-key="' + k + '" data-keep="' + k + fly + (sweeping ? 's' : '') + (x.who === win ? 'w' : '') + '" style="--sx:' + s[0].toFixed(3) + ';--sy:' + s[1].toFixed(3) +
         ';--wx:' + wxy[0].toFixed(3) + ';--wy:' + wxy[1].toFixed(3) + ';--rot:' + rot + 'deg;z-index:' + z + ';' + dl(-ago) + '">' +
-        '<div class="ci-tci' + (sweeping ? ' sweep' : '') + '" style="' + (sweeping ? dl(950 - bel) : '') + '">' + card(x.c) + '</div></div>';
+        '<div class="ci-tci' + (sweeping ? ' sweep' : '') + '" data-keep="' + k + (sweeping ? 's' : '') + '" style="' + (sweeping ? dl(950 - bel) : '') + '">' + card(x.c) + '</div></div>';
     }).join('');
   }
   function midHTML(v, tv) {

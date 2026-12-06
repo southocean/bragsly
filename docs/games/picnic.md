@@ -49,26 +49,37 @@ Id `picnic` (state `s.pc`, options `s.pcOpts`, prefix `pc`) works for any of the
 - The **gull** flies across the TV from the thief's blanket to the victim's and back with the card: the big laugh of the game, staged on both screens (§4c).
 - Majorities as living props: an olive jar and a chocolate box by each blanket that fill up; a small crown on the current leader of each.
 
-## The cards (one crate, 112 cards; two crates at 6–8 players)
+## The cards (one crate, 108 cards; two crates at 5–8 players)
+
+Re-tuned 6 Dec 2026 (Nam Int pass 1, Batch A): the first draft copied Sushi Go!'s numbers, counts and hand sizes 1:1. The
+family *shapes* (a growing pile, pairs, triples, a majority, a counter, a long race) are the genre's mechanics and stay; every
+value, every count and the hand sizes are now our own, and the lemon is a different family (see Distance).
 
 | Card | Count | Scores | Family shape |
 |---|---|---|---|
-| 🍓 Strawberries | 14 | 1 / 3 / 6 / 10 / 15 for 1 / 2 / 3 / 4 / 5+ | a growing pile |
-| 🥖 Baguette | 14 | every 2 = 5 | pairs |
-| 🧀 Cheese | 14 | every 3 = 10 | triples |
-| 🫒 Olives (1 / 2 / 3 olives) | 6 / 12 / 8 | most olives in the round 6, second 3 | majority |
-| 🐟 Sardine | 5 | 1 | fish counter |
-| 🐟 Salmon | 10 | 2 | fish counter |
-| 🦞 Lobster | 5 | 3 | fish counter |
-| 🍋 Lemon | 6 | the next fish you take scores ×3 | multiplier |
-| 🍫 Chocolate | 10 | kept to the end: most +6, fewest −6 | long race |
-| 🐦 **Gull** | 8 | snatches the card picked by the player you pass to | the twist |
+| Strawberries | 15 | 1 / 3 / 5 / 8 / 12 for 1 / 2 / 3 / 4 / 5+ | a growing pile |
+| Baguette | 13 | every 2 = 4 | pairs |
+| Cheese | 15 | every 3 = 9 | triples |
+| Olives (1 / 2 / 3 olives) | 7 / 10 / 7 | most olives in the round 5, second 2 | majority |
+| Sardine | 8 | 1 | fish counter |
+| Mackerel | 7 | 2 | fish counter |
+| Lobster | 4 | 4 | fish counter |
+| Lemon | 5 | +1 for every fish in your basket at the tally | a cross-family bonus |
+| Chocolate | 9 | kept to the end: most +5, least −5 | long race |
+| **Gull** | 8 | snatches the card picked by the player you pass to | the twist |
 
-**Hand size:** 10 at 2 players, 9 at 3, 8 at 4, 7 at 5–8. A game is 3 rounds of that many picks (21–30 picks).
+**Hand size:** 12 at 2 players, 10 at 3, 9 at 4, 8 at 5–6, 7 at 7, 6 at 8. A game is 3 rounds of that many picks (18–36
+picks); 8 players get a shorter hand so the big table stays quick.
 
-**Ties:** olives: a tie for the most splits 6 (rounded down) and nobody gets second; a tie for second splits 3. No olives, no prize. Chocolate: ties split +6 / −6 (rounded down); everyone level, nothing; at 2 players no −6.
+**Ties:** olives: a tie for the most splits 5 (rounded down) and nobody gets second; a tie for second splits 2. No olives, no
+prize. Chocolate: ties split +5 / −5 (rounded down); everyone level, nothing; at 2 players no −5.
 
-**Lemons:** a lemon waits in your basket; the next fish you add (picked or snatched) takes it and scores ×3. Two waiting lemons wait for two fish. A lemon without a fish scores 0.
+**Lemons:** each lemon in your basket at the tally adds 1 for every fish there (2 lemons and 3 fish = +6), whichever came
+first. A lemon without fish scores 0. The bonus is part of the fish line in the tally.
+
+**Balance (sim, 6 Dec 2026, bots):** seat wins even (1,500 games each: 2p 53/51 %, 4p 26–27 %, 6p 16–21 %); share of all points:
+strawberries 16–19 %, baguette 13–14 %, cheese 12–17 %, olives 12–20 %, fish incl. lemons 36–41 %, chocolate ±0; typical
+winning margin 3–9 points; a bot beats three random pickers ~89 % of the time.
 
 ## Rules as built (and the lite cuts)
 1. Deal each player a hand from the crate (sizes above).
@@ -78,10 +89,10 @@ Id `picnic` (state `s.pc`, options `s.pcOpts`, prefix `pc`) works for any of the
 5. **Tally:** every basket scores its families; the olive majority is scored; all cards except chocolate go back. Everyone taps Next (or the clock moves on).
 6. After round 3, the **chocolate count**, then the end. Most points wins; ties share the place. A player who left can't win.
 
-**Lite cuts and changes from the genre:** no chopsticks (the two-card play and its call); no menu of swappable cards; the lemon picks its fish by itself; the last card is automatic; card hints show what a card adds now; up to 8 players with a second crate. Picks are hidden but **changeable** until everyone is in.
+**Lite cuts and changes from the genre:** no chopsticks (the two-card play and its call); no menu of swappable cards; the lemon is a basket-wide bonus (no ordering); the last card is automatic; card hints show what a card adds now; up to 8 players with a second crate. Picks are hidden but **changeable** until everyone is in.
 
 ## The twist: the Gull
-**Play a Gull and, at the reveal, it snatches the card picked by the player you pass your hand to.** The stolen card goes into your basket (a stolen fish takes your waiting lemon), the victim gets nothing that turn, and the gull flies off (it scores nothing itself).
+**Play a Gull and, at the reveal, it snatches the card picked by the player you pass your hand to.** The stolen card goes into your basket (a stolen fish counts for your lemons), the victim gets nothing that turn, and the gull flies off (it scores nothing itself).
 - **Why it's a party moment:** the room watches the gull swoop, the victim shrieks, and everyone else laughs. A gull stealing your lunch is a universal seaside story, so it needs no explanation.
 - **Why it's a decision, not a dice roll:** from the second pick of a round, *you know the hand your target is picking from: it's the one you just passed them*. "I passed Erik the lobster and a lemon... he'll take the lobster... GULL." The phone shows that passed hand when you hold a gull (`passed` in the view).
 - **Defence and counterplay:** if you suspect the player behind you holds a gull, take something modest and let them gull a sardine. **A gull never steals a gull:** when your target also played one, the two squawk and you get nothing (their gull still flies at *their* target). Everyone gulls: four squawks, nothing moves.
@@ -137,27 +148,43 @@ At zero in the pick: a marked card goes in; no mark = the bots' choice for you, 
 - `games/picnic/strings.js` holds every string so far: name and blurb, card names and their one-line scoring (`card.<kind>`, `how.<kind>`), score lines (`fam.*`), status lines, buttons, clock labels, the reveal stickers, highlights, the rules sheet, and the engine's log keys.
 - **The engine writes no text.** Its log lines are `{ k: 'picnic.log.steal', p: { by, from, card } }`; card kinds in params are keys the UI turns into `card.<kind>`. Error strings returned by `act` stay English like the other engines (they're developer-facing; the shell may map them later).
 - Plurals (`log.start`, `log.timeup`, `hl.*`, `end.win`) use `{ one, other }`.
-- Card names are short (≤ 12 letters in English) for the 40% growth rule; the scoring lines are symbols and digits ("2 = 5", "Most 6 · 2nd 3") so they barely grow in any language.
+- Card names are short (≤ 12 letters in English) for the 40% growth rule; the scoring lines are symbols and digits ("2 = 4", "Most 5 · 2nd 2") so they barely grow in any language.
 
 ## Bots
-- A value for each card in hand, plus a little noise (`value()` in the engine): strawberries by their next step on the 1/3/6/10/15 ladder; a baguette is 5 if it completes a pair, otherwise a share of 5 by picks left; cheese 10 to complete a triple, less the further away; fish by points ×3 with a waiting lemon; a lemon by picks left (less if one already waits); olives by count with a bonus when they'd take the lead; chocolate higher late in the game when it would take the lead or escape the bottom.
+- A value for each card in hand, plus a little noise (`value()` in the engine): strawberries by their next step on the 1/3/5/8/12 ladder; a baguette is 4 if it completes a pair, otherwise a share of 4 by picks left; cheese 9 to complete a triple, less the further away; fish by points plus the lemons already in the basket; a lemon by the fish already in the basket plus a little for picks left; olives by count with a bonus when they'd take the lead; chocolate higher late in the game when it would take the lead or escape the bottom.
 - **The gull:** from the second pick of a round the bot knows the hand its target picks from (the one it passed), predicts the target's pick with the same values, and gulls when that card is worth more to it (plus half its worth to the victim) than its own best pick; never when the target would likely gull too. On the first pick it's a modest flat value.
 - A player who times out gets the bots' pick; a player who leaves keeps the seat (the hands still go round) and the bots pick for them.
-- Sim: a bot among three random pickers wins about 85–90% of games; seat wins are even within noise at 2–8 players; average points per player: about 47 at 2 players, 38 at 3, 33 at 4, 27 at 5–8.
+- Sim: a bot among three random pickers wins about 85–90% of games; seat wins are even within noise at 2–8 players; average points per player: about 48 at 2 players, 36 at 3, 32 at 4, 27 at 5–6, 22 at 7, 18 at 8.
 
 ## Scoring at a glance
 ```
-🍓 Strawberries   1 · 3 · 6 · 10 · 15        🐟 Fish        sardine 1 · salmon 2 · lobster 3
-🥖 Baguette       every 2 = 5                🍋 Lemon       next fish ×3
-🧀 Cheese         every 3 = 10               🍫 Chocolate   game end: most +6 · fewest −6
-🫒 Olives         round: most 6 · 2nd 3      🐦 Gull        snatch the pick of the player you pass to
+Strawberries   1 · 3 · 5 · 8 · 12         Fish        sardine 1 · mackerel 2 · lobster 4
+Baguette       every 2 = 4                Lemon       +1 for every fish in your basket
+Cheese         every 3 = 9                Chocolate   game end: most +5 · least −5
+Olives         round: most 5 · 2nd 2      Gull        snatch the pick of the player you pass to
 ```
 
 ## Distance from Sushi Go!
-- Our name, theme (a harbour-market picnic, not a sushi conveyor), vocabulary, card names, rules text and art.
-- Our own card set and counts (112 cards, different families, counts and numbers); no chopsticks; **the Gull** is new to the genre as far as we found (a simultaneous, automatic steal aimed by the pass direction).
-- The lemon takes the next fish automatically (no placing a card on another); olives score by olive count with our tie rules; card hints and the automatic last card are digital-first.
-- Up to 8 players with a second crate; picks changeable until everyone is in; a lobby clock.
+What is copied (the genre's mechanics, not protected): simultaneous pick-and-pass drafting, three rounds with alternating
+direction, and family *shapes* (a growing pile, pairs, triples, a majority, point cards, an end-game majority race).
+
+What is ours:
+- Name, theme (a harbour-market picnic, not a sushi conveyor), vocabulary, card names (no "Salmon": the mid fish is a
+  Mackerel), rules text and art.
+- Every number: strawberries 1/3/5/8/12 (not 1/3/6/10/15), baguette pairs 4, cheese triples 9, olive majority 5/2, fish
+  1/2/4, chocolate ±5.
+- Every count and the crate: 108 cards (15/13/15, olives 7/10/7, fish 8/7/4, 5 lemons, 9 chocolate, 8 gulls), a second
+  crate from 5 players.
+- Hand sizes 12/10/9/8/8/7/6 (not 10/9/8/7).
+- A different family: the lemon is a cross-family bonus (+1 per fish in the basket, in any order), not a "next card ×3"
+  multiplier placed before a card.
+- No chopsticks. **The Gull** is new to the genre as far as we found (a simultaneous, automatic steal aimed by the pass
+  direction).
+- Digital-first: card badges that show set progress, the automatic last card, picks changeable until everyone is in, up to
+  8 players.
+
+The first draft (until 6 Dec 2026) claimed "our own card set and counts" while using Sushi Go!'s exact numbers; that was
+wrong and is fixed above.
 
 ## Engine interface (for the UI phase)
 - `require('games/picnic/engine.js')(E)` / `window.Picnic = make(window.Engine)`; the standard set: `start, again, act, tick, due, needed, botMove, kick, view`, plus `DEFAULTS`, `OPTS_OK` (`pickSec`), `KINDS`, `ORDER`, `FAMS`, scoring helpers.

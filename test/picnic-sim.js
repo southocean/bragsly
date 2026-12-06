@@ -30,16 +30,17 @@ const basketK = (s, n) => s.pc.baskets[n].map(c => c.k).sort();
 for (let n = 2; n <= 8; n++) { const s = room(n); assert.strictEqual(s.players.length, n); }
 ok('2–8 players; 1 and 9 refused');
 
-// the deal: hand sizes by table, one crate (two at 6–8), unique cards, everyone the same size
+// the deal: hand sizes by table, one crate (two at 5–8), unique cards, everyone the same size
 for (let n = 2; n <= 8; n++) {
-  const s = room(n), H = G.HAND[n], box = Object.values(G.KINDS).reduce((a, k) => a + k.n, 0), boxes = n <= 5 ? 1 : 2;
+  const s = room(n), H = G.HAND[n], box = Object.values(G.KINDS).reduce((a, k) => a + k.n, 0), boxes = n <= 4 ? 1 : 2;
   names(s).forEach(x => assert.strictEqual(s.pc.hands[x].length, H));
   const all = s.pc.deck.concat(...names(s).map(x => s.pc.hands[x]));
   assert.strictEqual(all.length, box * boxes); assert.strictEqual(new Set(all.map(c => c.id)).size, all.length);
   assert(s.pc.deck.length >= 2 * n * H, 'enough cards for rounds 2 and 3 at ' + n);
 }
-assert.strictEqual(Object.values(G.KINDS).reduce((a, k) => a + k.n, 0), 112);
-ok('hands 10/9/8/7 (7 at 5–8), a 112-card crate (two at 6–8), enough for three rounds');
+assert.strictEqual(Object.values(G.KINDS).reduce((a, k) => a + k.n, 0), 108);
+assert.deepStrictEqual([2, 3, 4, 5, 6, 7, 8].map(n => G.HAND[n]), [12, 10, 9, 8, 8, 7, 6]);
+ok('hands 12/10/9/8/8/7/6, a 108-card crate (two at 5–8), enough for three rounds');
 
 // picking: your own hand only, mark then pick, change your mind until the last pick is in; picks stay private
 { const s = room(3); assert.strictEqual(s.pc.stage, 'intro'); assert(G.act(s, 'A', { type: 'pick', id: s.pc.hands.A[0].id })); run(s);
@@ -54,9 +55,9 @@ ok('hands 10/9/8/7 (7 at 5–8), a 112-card crate (two at 6–8), enough for thr
   assert.deepStrictEqual(G.needed(s).sort(), ['B', 'C']);
   // B's view: own hand only, no trace of A's pick or hand; A shows as done
   const v = G.view(s, 'B'), js = JSON.stringify(v);
-  assert.strictEqual(v.hand.length, 9); assert.strictEqual(v.pick, null);
+  assert.strictEqual(v.hand.length, 10); assert.strictEqual(v.pick, null);
   s.pc.hands.A.forEach(c => { assert(!js.includes('"id":' + c.id + ',')); });
-  assert(v.players.find(p => p.name === 'A').done); assert.strictEqual(v.players.find(p => p.name === 'A').handN, 9);
+  assert(v.players.find(p => p.name === 'A').done); assert.strictEqual(v.players.find(p => p.name === 'A').handN, 10);
   // a spectator (no name) sees no hand
   assert.deepStrictEqual(G.view(s, null).hand, []);
   act(s, 'B', { type: 'pick', id: s.pc.hands.B[0].id }); act(s, 'C', { type: 'pick', id: s.pc.hands.C[0].id });
@@ -94,47 +95,48 @@ ok('hands go left in rounds 1 and 3, right in round 2; you see the hand you pass
     if (s.pc.stage === 'pick' && !s.pc.beat) { turns++; names(s).forEach(n => act(s, n, G.botMove(s, n))); }
     else { if (s.pc.stage === 'pick' && s.pc.beat && s.pc.hands.A.length === 1) autoTurns++; run(s); if (s.pc.stage === 'reveal') gulls += s.pc.reveal.picks.filter(p => p.k === 'gull').length; }
   }
-  assert.strictEqual(turns, 9); assert.strictEqual(autoTurns, 1);
-  assert.strictEqual(s.pc.baskets.A.length + s.pc.baskets.B.length + gulls, 20); // a gull flies off after its grab
+  assert.strictEqual(turns, 11); assert.strictEqual(autoTurns, 1);
+  assert.strictEqual(s.pc.baskets.A.length + s.pc.baskets.B.length + gulls, 24); // a gull flies off after its grab
 }
 ok('the last card of every hand drops in by itself');
 
 // scoring units
 { const b = ks => ks.map((k, i) => ({ id: i, k }));
-  assert.deepStrictEqual([0, 1, 2, 3, 4, 5, 7].map(n => G.basketPts(b(Array(n).fill('straw'))).straw), [0, 1, 3, 6, 10, 15, 15]);
-  assert.deepStrictEqual([1, 2, 3, 4, 5].map(n => G.basketPts(b(Array(n).fill('bag'))).bag), [0, 5, 5, 10, 10]);
-  assert.deepStrictEqual([2, 3, 5, 6].map(n => G.basketPts(b(Array(n).fill('cheese'))).cheese), [0, 10, 10, 20]);
-  assert.strictEqual(G.basketPts(b(['sardine', 'salmon', 'lobster'])).fish, 6);
-  // olives: most 6, second 3; ties split down; tie for most = no second; nobody with 0 wins
-  assert.deepStrictEqual(G.olivePrizes({ A: 5, B: 3, C: 0 }), { A: 6, B: 3, C: 0 });
-  assert.deepStrictEqual(G.olivePrizes({ A: 5, B: 5, C: 2 }), { A: 3, B: 3, C: 0 });
-  assert.deepStrictEqual(G.olivePrizes({ A: 4, B: 2, C: 2, D: 1 }), { A: 6, B: 1, C: 1, D: 0 });
-  assert.deepStrictEqual(G.olivePrizes({ A: 3, B: 3, C: 3, D: 0 }), { A: 2, B: 2, C: 2, D: 0 });
+  assert.deepStrictEqual([0, 1, 2, 3, 4, 5, 7].map(n => G.basketPts(b(Array(n).fill('straw'))).straw), [0, 1, 3, 5, 8, 12, 12]);
+  assert.deepStrictEqual([1, 2, 3, 4, 5].map(n => G.basketPts(b(Array(n).fill('bag'))).bag), [0, 4, 4, 8, 8]);
+  assert.deepStrictEqual([2, 3, 5, 6].map(n => G.basketPts(b(Array(n).fill('cheese'))).cheese), [0, 9, 9, 18]);
+  assert.strictEqual(G.basketPts(b(['sardine', 'mackerel', 'lobster'])).fish, 7);
+  // olives: most 5, second 2; ties split down; tie for most = no second; nobody with 0 wins
+  assert.deepStrictEqual(G.olivePrizes({ A: 5, B: 3, C: 0 }), { A: 5, B: 2, C: 0 });
+  assert.deepStrictEqual(G.olivePrizes({ A: 5, B: 5, C: 2 }), { A: 2, B: 2, C: 0 });
+  assert.deepStrictEqual(G.olivePrizes({ A: 4, B: 2, C: 2, D: 1 }), { A: 5, B: 1, C: 1, D: 0 });
+  assert.deepStrictEqual(G.olivePrizes({ A: 3, B: 3, C: 3, D: 0 }), { A: 1, B: 1, C: 1, D: 0 });
   assert.deepStrictEqual(G.olivePrizes({ A: 0, B: 0 }), { A: 0, B: 0 });
-  assert.deepStrictEqual(G.olivePrizes({ A: 2, B: 0 }), { A: 6, B: 0 });
-  // chocolate: most +6, fewest −6, split; all level = nothing; 2 players no −6
-  assert.deepStrictEqual(G.chocPrizes({ A: 3, B: 1, C: 0 }, 3), { A: 6, B: 0, C: -6 });
-  assert.deepStrictEqual(G.chocPrizes({ A: 3, B: 3, C: 0, D: 0 }, 4), { A: 3, B: 3, C: -3, D: -3 });
+  assert.deepStrictEqual(G.olivePrizes({ A: 2, B: 0 }), { A: 5, B: 0 });
+  // chocolate: most +5, fewest -5, split; all level = nothing; 2 players no -5
+  assert.deepStrictEqual(G.chocPrizes({ A: 3, B: 1, C: 0 }, 3), { A: 5, B: 0, C: -5 });
+  assert.deepStrictEqual(G.chocPrizes({ A: 3, B: 3, C: 0, D: 0 }, 4), { A: 2, B: 2, C: -2, D: -2 });
   assert.deepStrictEqual(G.chocPrizes({ A: 2, B: 2, C: 2 }, 3), { A: 0, B: 0, C: 0 });
-  assert.deepStrictEqual(G.chocPrizes({ A: 2, B: 0 }, 2), { A: 6, B: 0 });
-  assert.deepStrictEqual(G.chocPrizes({ A: 4, B: 1, C: 1, D: 1 }, 4), { A: 6, B: -2, C: -2, D: -2 });
+  assert.deepStrictEqual(G.chocPrizes({ A: 2, B: 0 }, 2), { A: 5, B: 0 });
+  assert.deepStrictEqual(G.chocPrizes({ A: 4, B: 1, C: 1, D: 1 }, 4), { A: 5, B: -1, C: -1, D: -1 });
 }
-ok('scoring: strawberries 1/3/6/10/15, baguette pairs 5, cheese threes 10, fish 1/2/3, olive and chocolate majorities with ties');
+ok('scoring: strawberries 1/3/5/8/12, baguette pairs 4, cheese threes 9, fish 1/2/4, olive and chocolate majorities with ties');
 
-// the lemon: the next fish you take is ×3 (one lemon, one fish; a second fish is plain; two lemons wait for two fish)
-{ const s = room(2); toPick(s);
-  const turn = (ka, kb) => { give(s, 'A', [ka, 'straw', 'straw']); give(s, 'B', [kb, 'straw', 'straw']); pickK(s, 'A', ka); pickK(s, 'B', kb); run(s); run(s); toPick(s); };
-  // keep hands at 3 cards so the round never reaches its automatic last card
-  turn('lemon', 'bag'); turn('salmon', 'bag'); turn('lobster', 'lemon'); turn('lemon', 'lemon'); turn('lemon', 'sardine');
-  const fa = s.pc.baskets.A.filter(c => c.x3).map(c => c.k), fb = s.pc.baskets.B.filter(c => c.x3).map(c => c.k);
-  assert.deepStrictEqual(fa, ['salmon']); assert.deepStrictEqual(fb, ['sardine']);
-  assert.strictEqual(G.basketPts(s.pc.baskets.A).fish, 6 + 3);
-  // the hint on a card shows what it adds to my basket now (a fish with a waiting lemon: ×3)
-  give(s, 'A', ['lobster', 'bag', 'straw', 'olive2', 'gull']); const h = G.view(s, 'A').hand;
-  assert.strictEqual(h.find(c => c.k === 'lobster').hint, 9); assert.strictEqual(h.find(c => c.k === 'bag').hint, 0); assert.strictEqual(h.find(c => c.k === 'straw').hint, 1);
-  assert.strictEqual(h.find(c => c.k === 'olive2').hint, null); assert.strictEqual(h.find(c => c.k === 'gull').hint, null);
+// the lemon: each lemon is +1 for every fish in the basket at the tally, whenever either arrived
+{ const b = ks => ks.map((k, i) => ({ id: i, k }));
+  assert.strictEqual(G.basketPts(b(['lemon'])).fish, 0);
+  assert.strictEqual(G.basketPts(b(['lemon', 'sardine', 'lobster'])).fish, 1 + 4 + 2);
+  assert.deepStrictEqual(G.basketPts(b(['lobster', 'lemon', 'mackerel', 'lemon', 'sardine'])), { straw: 0, bag: 0, cheese: 0, fish: 7 + 6, squeeze: 6 });
+  const s = room(2); toPick(s);
+  // the badge on a card in my hand: points it adds now, the set it grows, the count it reaches
+  s.pc.baskets.A = [{ id: 900, k: 'lemon' }, { id: 901, k: 'sardine' }, { id: 902, k: 'cheese' }];
+  give(s, 'A', ['lobster', 'bag', 'straw', 'olive2', 'gull', 'cheese', 'lemon', 'choc']); const h = G.view(s, 'A').hand, hk = k => h.find(c => c.k === k).hint;
+  assert.deepStrictEqual(hk('lobster'), { add: 5 }); assert.deepStrictEqual(hk('bag'), { have: 1, need: 2, pays: 4 }); assert.deepStrictEqual(hk('straw'), { add: 1 });
+  assert.deepStrictEqual(hk('cheese'), { have: 2, need: 3, pays: 9 }); assert.deepStrictEqual(hk('lemon'), { add: 1 });
+  assert.deepStrictEqual(hk('olive2'), { olives: 2, lead: true }); assert.deepStrictEqual(hk('choc'), { choc: 1 }); assert.strictEqual(hk('gull'), null);
+  s.pc.baskets.A = []; give(s, 'A', ['lemon', 'straw']); assert.deepStrictEqual(G.view(s, 'A').hand.find(c => c.k === 'lemon').hint, { per: 1 });
 }
-ok('the lemon triples the next fish only; card hints show the points a card adds now');
+ok('lemons add +1 for every fish in the basket; card badges show points now, set progress, olive and chocolate counts');
 
 // THE GULL: snatches the card picked by the player you pass to; the gull flies off; a gull never steals a gull
 { const s = room(4); toPick(s); // round 1: A→B→C→D→A
@@ -160,40 +162,40 @@ ok('the lemon triples the next fish only; card hints show the points a card adds
 }
 { // round 2 passes right: the gull's target is the seat before you
   const s = room(3); playRound(s); run(s); toPick(s); assert.strictEqual(s.pc.round, 2); assert.strictEqual(G.downOf(s, 'A'), 'C');
-  give(s, 'A', ['gull', 'bag']); give(s, 'B', ['salmon', 'bag']); give(s, 'C', ['lobster', 'bag']);
+  give(s, 'A', ['gull', 'bag']); give(s, 'B', ['mackerel', 'bag']); give(s, 'C', ['lobster', 'bag']);
   names(s).forEach(n => pickK(s, n, s.pc.hands[n][0].k)); run(s);
   assert.deepStrictEqual(s.pc.reveal.steals.map(x => [x.by, x.from, x.k]), [['A', 'C', 'lobster']]);
 }
-{ // 2 players: each gull hits the other; a stolen fish takes the thief's waiting lemon; a stolen lemon waits for the thief's fish
+{ // 2 players: each gull hits the other; a stolen fish counts for the thief's lemons
   const s = room(2); toPick(s);
   give(s, 'A', ['lemon', 'bag', 'bag']); give(s, 'B', ['bag', 'straw', 'straw']); pickK(s, 'A', 'lemon'); pickK(s, 'B', 'bag'); run(s); run(s); toPick(s);
   give(s, 'A', ['gull', 'bag', 'bag']); give(s, 'B', ['lobster', 'bag', 'bag']); pickK(s, 'A', 'gull'); pickK(s, 'B', 'lobster'); run(s);
-  assert(s.pc.baskets.A.find(c => c.k === 'lobster').x3); run(s); toPick(s);
+  assert.strictEqual(G.basketPts(s.pc.baskets.A).fish, 4 + 1); run(s); toPick(s);
   give(s, 'A', ['bag', 'straw']); give(s, 'B', ['gull', 'straw']); pickK(s, 'A', 'bag'); pickK(s, 'B', 'gull'); run(s);
   assert.deepStrictEqual(s.pc.reveal.steals.map(x => [x.by, x.from, x.k]), [['B', 'A', 'bag']]);
   // the stolen bag lands in B's basket next to B's own bag: a pair
-  assert.strictEqual(G.basketPts(s.pc.baskets.B).bag, 5);
+  assert.strictEqual(G.basketPts(s.pc.baskets.B).bag, 4);
 }
 { // a gull as the last card still flies
   const s = room(2); toPick(s); give(s, 'A', ['gull']); give(s, 'B', ['lobster']);
   // a 1-card hand is the automatic last turn only when the pick opens; here we pick it by hand
   pickK(s, 'A', 'gull'); pickK(s, 'B', 'lobster'); run(s); assert.strictEqual(s.pc.reveal.steals.length, 1);
 }
-ok('the gull: snatches your target\'s pick; gull-on-gull squawks; chains; round 2 targets the other way; 2 players; lemons apply to stolen fish');
+ok('the gull: snatches your target\'s pick; gull-on-gull squawks; chains; round 2 targets the other way; 2 players; lemons count stolen fish');
 
 // the tally: points land per family and add up; chocolate stays, everything else is cleared; the chocolate tally at the end
 { const s = room(3); toPick(s);
-  // rig the whole round 1: A ends with 3 straw + 2 bag + 1 choc, B 3 cheese + 3 olives, C 2 olives + lemon salmon
+  // rig the whole round 1: A ends with 3 straw + 2 bag + 1 choc, B 3 cheese + 3 olives, C 2 olives + lemon mackerel
   s.pc.baskets.A = ['straw', 'straw', 'straw', 'bag', 'bag', 'choc'].map((k, i) => ({ id: 100 + i, k }));
   s.pc.baskets.B = ['cheese', 'cheese', 'cheese', 'olive3'].map((k, i) => ({ id: 200 + i, k }));
-  s.pc.baskets.C = [{ id: 300, k: 'olive2' }, { id: 301, k: 'lemon', used: 302 }, { id: 302, k: 'salmon', x3: true }];
+  s.pc.baskets.C = [{ id: 300, k: 'olive2' }, { id: 301, k: 'lemon' }, { id: 302, k: 'mackerel' }];
   names(s).forEach(n => { s.pc.hands[n] = []; }); s.pc.stage = 'reveal'; s.pc.deadline = Date.now(); run(s);
   assert.strictEqual(s.pc.stage, 'tally');
   const row = n => s.pc.tally.rows.find(r => r.name === n);
-  assert.deepStrictEqual([row('A').straw, row('A').bag, row('A').total], [6, 5, 11]);
-  assert.deepStrictEqual([row('B').cheese, row('B').olive, row('B').total], [10, 6, 16]);
-  assert.deepStrictEqual([row('C').olive, row('C').fish, row('C').total], [3, 6, 9]);
-  assert.deepStrictEqual(names(s).map(n => score(s, n)), [11, 16, 9]);
+  assert.deepStrictEqual([row('A').straw, row('A').bag, row('A').total], [5, 4, 9]);
+  assert.deepStrictEqual([row('B').cheese, row('B').olive, row('B').total], [9, 5, 14]);
+  assert.deepStrictEqual([row('C').olive, row('C').fish, row('C').total], [2, 3, 5]);
+  assert.deepStrictEqual(names(s).map(n => score(s, n)), [9, 14, 5]);
   assert(G.view(s, 'A').tally && G.view(s, 'A').tally.rows.length === 3);
   run(s); assert.strictEqual(s.pc.stage, 'intro'); assert.strictEqual(s.pc.round, 2);
   assert.strictEqual(s.pc.kept.A.length, 1); names(s).forEach(n => assert.strictEqual(s.pc.baskets[n].length, 0));
@@ -202,8 +204,8 @@ ok('the gull: snatches your target\'s pick; gull-on-gull squawks; chains; round 
   s.pc.kept.B = [{ id: 400, k: 'choc' }, { id: 401, k: 'choc' }]; s.pc.round = 3;
   names(s).forEach(n => { s.pc.hands[n] = []; s.pc.baskets[n] = []; }); s.pc.stage = 'reveal'; s.pc.deadline = Date.now(); run(s); run(s);
   assert.strictEqual(s.pc.stage, 'final'); const fr = n => s.pc.tally.rows.find(r => r.name === n).choc;
-  assert.deepStrictEqual([fr('A'), fr('B'), fr('C')], [0, 6, -6]);
-  assert.deepStrictEqual(names(s).map(n => score(s, n)), [11, 22, 3]);
+  assert.deepStrictEqual([fr('A'), fr('B'), fr('C')], [0, 5, -5]);
+  assert.deepStrictEqual(names(s).map(n => score(s, n)), [9, 19, 0]);
   run(s); assert.strictEqual(s.phase, 'over'); assert.deepStrictEqual(s.pc.winners, ['B']);
   const v = G.view(s, 'A'); assert.strictEqual(v.hist.length, 3); assert(v.hist[2].final);
 }
@@ -254,13 +256,13 @@ ok('reserved message types are not moves');
 { const s = room(3); assert(G.again(s)); act(s, 'A', { type: 'endgame' }); assert.ifError(G.again(s)); assert.strictEqual(s.phase, 'lobby'); assert.strictEqual(s.pc, null); }
 ok('again returns to the lobby');
 
-// bots draft sensibly: they finish sets, take the lemoned fish, and gull the hand they passed when it holds a prize
+// bots draft sensibly: they finish sets, take the fish their lemons squeeze, and gull the hand they passed when it holds a prize
 { const s = room(3); toPick(s); s.pc.baskets.A = [{ id: 1, k: 'cheese' }, { id: 2, k: 'cheese' }]; give(s, 'A', ['cheese', 'straw', 'sardine', 'olive1']);
   assert.strictEqual(s.pc.hands.A.find(c => c.id === G.botMove(s, 'A').id).k, 'cheese');
   s.pc.baskets.A = [{ id: 3, k: 'lemon' }]; give(s, 'A', ['lobster', 'bag', 'straw', 'olive1']);
   assert.strictEqual(s.pc.hands.A.find(c => c.id === G.botMove(s, 'A').id).k, 'lobster');
-  // turn 2+: A passed B a hand whose best card for B is a lemoned lobster; A gulls it rather than take a sardine
-  s.pc.turn = 2; s.pc.baskets.A = []; s.pc.baskets.B = [{ id: 4, k: 'lemon' }]; give(s, 'B', ['lobster', 'olive1', 'sardine']); give(s, 'A', ['gull', 'sardine', 'olive1', 'sardine']);
+  // turn 2+: A passed B a hand whose best card for B is a squeezed lobster; A gulls it rather than take a sardine
+  s.pc.turn = 2; s.pc.baskets.A = []; s.pc.baskets.B = [{ id: 4, k: 'lemon' }, { id: 6, k: 'lemon' }]; give(s, 'B', ['lobster', 'olive1', 'sardine']); give(s, 'A', ['gull', 'sardine', 'olive1', 'sardine']);
   let gulls = 0; for (let i = 0; i < 50; i++) if (s.pc.hands.A.find(c => c.id === G.botMove(s, 'A').id).k === 'gull') gulls++;
   assert(gulls > 40, 'gulls ' + gulls);
   // …but not when the passed hand is junk
@@ -268,7 +270,7 @@ ok('again returns to the lobby');
   gulls = 0; for (let i = 0; i < 50; i++) { const m = G.botMove(s, 'A'); if (s.pc.hands.A.find(c => c.id === m.id).k === 'gull') gulls++; }
   assert(gulls < 5, 'gulls on junk ' + gulls);
 }
-ok('bots finish sets, take the lemoned fish, and gull a prize they passed on (not junk)');
+ok('bots finish sets, take the squeezed fish, and gull a prize they passed on (not junk)');
 
 // hundreds of bot games: all end, points add up to the tallies, a few timeouts and leavers; bots beat random pickers
 {

@@ -2,8 +2,8 @@
    food poster: harbour blue, cream paper, four flat inks (games/picnic/art.js draws every food and the gull).
    Phone (D11, one screen at 390 × 650 with 8 players):
      status   the round dots, what to do now, Rules
-     table    every basket as one row of the same seven columns (strawberries, baguettes, cheese, olives, fish points, lemons
-              waiting, chocolate), the score and the pick slot (a face-down card once they've picked, face up at the reveal);
+     table    every basket as one row of the same seven columns (strawberries, baguettes, cheese, olives, fish points (the lemons' bonus
+              included), lemons, chocolate), the score and the pick slot (a face-down card once they've picked, face up at the reveal);
               my row last, in lemon yellow, with progress pips. Olive and chocolate leaders wear a crown.
      pass     who gets my hand ("Your hand goes to Erik"); while I hold a gull, what Erik picks from (the hand I passed)
      hand     my cards in two rows: art, name, scoring line, the +N hint (what it adds now). Tap to lift, Pick (or tap it
@@ -24,9 +24,8 @@
      (the gull's target is automatic: the player you pass to; the engine has no other mode) */
   const OPT = { hints: true, passed: 'gull' };
   const COLS = ['straw', 'bag', 'cheese', 'olive', 'fish', 'lemon', 'choc'];
-  const COLICO = { straw: 'straw', bag: 'bag', cheese: 'cheese', olive: 'olive2', fish: 'salmon', lemon: 'lemon', choc: 'choc' };
+  const COLICO = { straw: 'straw', bag: 'bag', cheese: 'cheese', olive: 'olive2', fish: 'mackerel', lemon: 'lemon', choc: 'choc' };
   const TFAMS = ['straw', 'bag', 'cheese', 'olive', 'fish'];
-  const FISH = { 3: 'sardine', 6: 'salmon', 9: 'lobster' };
   const pc = { guide: false, mark: null, seen: 0, flyKey: '' };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
   const since = v => Date.now() - ((v.receivedAt || Date.now()) - (v.stageAgo || 0));
@@ -51,8 +50,18 @@
       (o.act ? ' data-act="pc-card" data-id="' + c.id + '"' : '') + (c.id != null ? ' data-id="' + c.id + '" data-key="c' + c.id + '"' : '') + '>' +
       '<span class="pc-art">' + ico(k) + (n ? '<i class="pc-pips" aria-label="' + n + '">' + '<b></b>'.repeat(n) + '</i>' : '') + '</span>' +
       '<span class="pc-band"><b>' + t('card.' + k) + '</b><small>' + how + '</small></span>' +
-      (o.hint != null ? '<i class="pc-hint' + (o.hint ? '' : ' zero') + '">+' + o.hint + '</i>' : '') +
+      (o.hint ? hintHTML(o.hint) : '') +
       (o.picked ? '<i class="pc-ok">✓</i>' : '') + '</' + tag + '>';
+  }
+  // the badge in a card's corner (engine hint()): +N points now; a set it starts or grows ("1/2" of a pair, "2/3" of a
+  // cheese triple); a lemon with no fish yet (a fish and 0: the fish I have); the olive count / chocolate count it would bring me to
+  function hintHTML(h) {
+    if (h.add != null) return '<i class="pc-hint' + (h.add ? '' : ' zero') + '">+' + h.add + '</i>';
+    if (h.need) return '<i class="pc-hint set" title="' + esc(t('hint.set', { have: h.have, need: h.need, pays: h.pays })) + '">' + h.have + '/' + h.need + '</i>';
+    if (h.per) return '<i class="pc-hint cnt" title="' + esc(t('hint.per')) + '">' + ico('sardine') + '0</i>';
+    if (h.olives != null) return '<i class="pc-hint cnt' + (h.lead ? ' lead' : '') + '">' + ico('olive1') + h.olives + (h.lead ? '<s>♛</s>' : '') + '</i>';
+    if (h.choc != null) return '<i class="pc-hint cnt">' + ico('choc') + h.choc + '</i>';
+    return '';
   }
   const back = cls => '<i class="pc-back' + (cls ? ' ' + cls : '') + '"></i>';
 
@@ -62,8 +71,7 @@
     (p.basket || []).forEach(x => {
       const kd = K2[x.k] || {}, f = kd.fam;
       if (f === 'olive') c.olive += kd.olives || 0;
-      else if (f === 'fish') c.fish += (kd.pts || 0) * (x.x3 ? 3 : 1);
-      else if (f === 'lemon') { if (!x.used) c.lemon++; }
+      else if (f === 'fish') c.fish += kd.pts || 0;
       else if (f in c) c[f]++;
     });
     return c;
@@ -251,8 +259,8 @@
     const best = key => { let b = 0, who = []; nm.forEach(n => { const x = (st[n] || {})[key] || 0; if (x > b) { b = x; who = [n]; } else if (x === b && x > 0) who.push(n); }); return b ? { who, n: b } : null; };
     const hl = [], s1 = best('steals'), s2 = best('robbed'), s3 = best('bestLemon'), s4 = best('bestRound');
     if (s1) hl.push('<li>' + ico('gull') + '<span>' + t('hl.steals', { name: names2(s1.who.slice(0, 2)), n: s1.n }) + '</span></li>');
-    if (s2) hl.push('<li>' + ico('salmon') + '<span>' + t('hl.robbed', { name: names2(s2.who.slice(0, 2)), n: s2.n }) + '</span></li>');
-    if (s3 && FISH[s3.n]) hl.push('<li>' + ico('lemon') + '<span>' + t('hl.lemon', { name: names2(s3.who.slice(0, 2)), card: t('lc.' + FISH[s3.n]), n: s3.n }) + '</span></li>');
+    if (s2) hl.push('<li>' + ico('mackerel') + '<span>' + t('hl.robbed', { name: names2(s2.who.slice(0, 2)), n: s2.n }) + '</span></li>');
+    if (s3) hl.push('<li>' + ico('lemon') + '<span>' + t('hl.lemon', { name: names2(s3.who.slice(0, 2)), n: s3.n }) + '</span></li>');
     if (s4) hl.push('<li>' + ico('basket') + '<span>' + t('hl.round', { name: names2(s4.who.slice(0, 2)), n: s4.n }) + '</span></li>');
     const after = R0 + ps.length * RS + 200;
     return '<div class="pc-end' + (tv ? ' tv' : '') + '" data-key="' + k + '" data-keep="' + k + '">' +
@@ -267,8 +275,8 @@
     return '<div class="pk-rules pc-rules">' + sprite() + '<p class="pc-rwho">' + t('rules.who') + '</p>' +
       '<p>' + t('rules.1') + '</p><p>' + t('rules.2') + '</p>' +
       '<h4>' + t('rules.cards') + '</h4>' +
-      '<div class="pc-rgrid">' + ['straw', 'bag', 'cheese', 'olive2', 'salmon', 'lemon', 'choc', 'gull'].map(k => card(fake, { k }, { cls: 'sm' })).join('') + '</div>' +
-      '<p class="pc-rfish">' + ['sardine', 'salmon', 'lobster'].map(k => ico(k) + '<b>' + t('how.' + k) + '</b>').join('') + '<span>·</span>' + ['olive1', 'olive2', 'olive3'].map((k, i) => ico(k) + '<b>' + t('olives', { n: i + 1 }) + '</b>').join('') + '</p>' +
+      '<div class="pc-rgrid">' + ['straw', 'bag', 'cheese', 'olive2', 'mackerel', 'lemon', 'choc', 'gull'].map(k => card(fake, { k }, { cls: 'sm' })).join('') + '</div>' +
+      '<p class="pc-rfish">' + ['sardine', 'mackerel', 'lobster'].map(k => ico(k) + '<b>' + t('how.' + k) + '</b>').join('') + '<span>·</span>' + ['olive1', 'olive2', 'olive3'].map((k, i) => ico(k) + '<b>' + t('olives', { n: i + 1 }) + '</b>').join('') + '</p>' +
       '<h4>' + t('rules.gull') + '</h4>' +
       '<div class="pc-rstrip"><span>' + ico('gull', 'sw') + '<small>' + t('rules.swoop') + '</small></span><span>' + ico('gull', 'gr') + ico('lobster', 'gc') + '<small>' + t('rules.grab') + '</small></span><span>' + ico('basket', 'bk') + ico('lobster', 'bc') + '<small>' + t('rules.fly') + '</small></span></div>' +
       '<p>' + t('rules.3') + '</p><p>' + t('rules.4') + '</p>' + (OPT.hints ? '<p class="pc-rhint"><i class="pc-hint">+5</i>' + t('rules.hint') + '</p>' : '') + '</div>';

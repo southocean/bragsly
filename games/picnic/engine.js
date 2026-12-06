@@ -1,7 +1,7 @@
 /* Picnic Pass: a harbour-market picnic of "pick one, pass the rest" (our take on the drafting genre). Pure state machine on the
    room (s.pc). Browser: window.Picnic = make(window.Engine). Node / server: require(...)(E).
    A game is 3 rounds. Each round:
-     intro   the round card (a beat). Everyone is dealt a hand from the market crate (10 cards at 2 players … 7 at 5–8).
+     intro   the round card (a beat). Everyone is dealt a hand from the market crate (12 cards at 2 players, 10 at 3, 9 at 4, 8 at 5–6, 7 at 7, 6 at 8).
      pick    everyone picks one card from their hand at the same time (they may change it until the last pick is in; a "mark"
              is a provisional pick the clock will honour). Clock pickSec (0 = no clock): at zero the marked card is taken, or the
              bots' choice for anyone who marked nothing (flagged auto). The last card of a hand is taken by itself.
@@ -11,28 +11,28 @@
              the gull flies off. A gull never steals a gull: two gulls on one card squawk and the attacker gets nothing.
              Then the hands move on one seat in the round's direction, and the next pick opens; after the last card, the tally.
      tally   the round's baskets score (see SCORE below); then everything but the chocolate is cleared.
-   After round 3: the chocolate tally (most +6, fewest −6), then the end. The most points wins; ties share the place.
+   After round 3: the chocolate tally (most +5, fewest −5), then the end. The most points wins; ties share the place.
    No player-visible text here: log lines are { k, p } (string keys in games/picnic/strings.js) and the UI draws them with t(). */
 (function (root) {
   'use strict';
 
-  /* ---------- the market crate (one box; 6–8 players use two) ---------- */
+  /* ---------- the market crate (one box; 5–8 players use two) ---------- */
   // fam: the scoring family. art: the art key (art/picnic/<art>.webp; the UI draws a placeholder until it exists).
   const KINDS = {
-    straw:   { fam: 'straw',  n: 14, art: 'straw' },                  // strawberries: 1 / 3 / 6 / 10 / 15 for 1–5+
-    bag:     { fam: 'bag',    n: 14, art: 'bag' },                    // baguette: every 2 = 5
-    cheese:  { fam: 'cheese', n: 14, art: 'cheese' },                 // cheese: every 3 = 10
-    olive1:  { fam: 'olive',  n: 6,  art: 'olive1', olives: 1 },      // olives: the most olives 6, second 3
-    olive2:  { fam: 'olive',  n: 12, art: 'olive2', olives: 2 },
-    olive3:  { fam: 'olive',  n: 8,  art: 'olive3', olives: 3 },
-    sardine: { fam: 'fish',   n: 5,  art: 'sardine', pts: 1 },        // the fish counter: 1 / 2 / 3, tripled by a lemon
-    salmon:  { fam: 'fish',   n: 10, art: 'salmon', pts: 2 },
-    lobster: { fam: 'fish',   n: 5,  art: 'lobster', pts: 3 },
-    lemon:   { fam: 'lemon',  n: 6,  art: 'lemon' },                  // the next fish you take scores ×3
-    choc:    { fam: 'choc',   n: 10, art: 'choc' },                   // kept to the end: most +6, fewest −6
-    gull:    { fam: 'gull',   n: 8,  art: 'gull' }                    // snatches the card picked by the player you pass to
+    straw:    { fam: 'straw',  n: 15, art: 'straw' },                  // strawberries: 1 / 3 / 5 / 8 / 12 for 1–5+
+    bag:      { fam: 'bag',    n: 13, art: 'bag' },                    // baguette: every 2 = 4
+    cheese:   { fam: 'cheese', n: 15, art: 'cheese' },                 // cheese: every 3 = 9
+    olive1:   { fam: 'olive',  n: 7,  art: 'olive1', olives: 1 },      // olives: the most olives 5, second 2
+    olive2:   { fam: 'olive',  n: 10, art: 'olive2', olives: 2 },
+    olive3:   { fam: 'olive',  n: 7,  art: 'olive3', olives: 3 },
+    sardine:  { fam: 'fish',   n: 8,  art: 'sardine', pts: 1 },        // the fish counter: 1 / 2 / 4
+    mackerel: { fam: 'fish',   n: 7,  art: 'mackerel', pts: 2 },
+    lobster:  { fam: 'fish',   n: 4,  art: 'lobster', pts: 4 },
+    lemon:    { fam: 'lemon',  n: 5,  art: 'lemon' },                  // each lemon: +1 for every fish in your basket at the tally
+    choc:     { fam: 'choc',   n: 9,  art: 'choc' },                   // kept to the end: most +5, fewest −5
+    gull:     { fam: 'gull',   n: 8,  art: 'gull' }                    // snatches the card picked by the player you pass to
   };
-  const ORDER = ['straw', 'bag', 'cheese', 'olive1', 'olive2', 'olive3', 'sardine', 'salmon', 'lobster', 'lemon', 'choc', 'gull'];
+  const ORDER = ['straw', 'bag', 'cheese', 'olive1', 'olive2', 'olive3', 'sardine', 'mackerel', 'lobster', 'lemon', 'choc', 'gull'];
   const FAMS = ['straw', 'bag', 'cheese', 'olive', 'fish', 'choc'];   // the score lines, in the order the tally shows them
 
   function make(E) {
@@ -40,9 +40,9 @@
     const OPTS_OK = { pickSec: [20, 30, 45, 0] };          // 0 = no clock
     const ROUNDS = 3, MIN = 2, MAX = 8;
     const DIRS = [0, 1, -1, 1];                            // by round: +1 = to the next seat ("left"), −1 = back ("right")
-    const HAND = { 2: 10, 3: 9, 4: 8, 5: 7, 6: 7, 7: 7, 8: 7 };
-    const STRAW = [0, 1, 3, 6, 10, 15];
-    const SCORE = { bag: 5, cheese: 10, oliveTop: 6, oliveSecond: 3, chocTop: 6, chocLow: 6 };
+    const HAND = { 2: 12, 3: 10, 4: 9, 5: 8, 6: 8, 7: 7, 8: 6 };
+    const STRAW = [0, 1, 3, 5, 8, 12];
+    const SCORE = { bag: 4, cheese: 9, oliveTop: 5, oliveSecond: 2, chocTop: 5, chocLow: 5 };
     const INTRO_MS = 2600;           // the round card
     const DONE_MS = 700;             // the last ✓ shows before the reveal (NAM-NGU §5b)
     const REVEAL_MS = 1500;          // the picks flip and drop into the baskets
@@ -70,13 +70,15 @@
 
     /* ---------- scoring ---------- */
     // a basket's own points this round (the olive majority is table-wide, see olivePrizes)
+    // the fish line includes the lemons: each lemon is +1 for every fish in the basket (squeeze = that bonus)
     function basketPts(cards) {
-      const c = { straw: 0, bag: 0, cheese: 0 }; let fish = 0;
-      cards.forEach(x => { const f = fam(x.k); if (f in c) c[f]++; if (f === 'fish') fish += KINDS[x.k].pts * (x.x3 ? 3 : 1); });
-      return { straw: STRAW[Math.min(5, c.straw)], bag: Math.floor(c.bag / 2) * SCORE.bag, cheese: Math.floor(c.cheese / 3) * SCORE.cheese, fish };
+      const c = { straw: 0, bag: 0, cheese: 0, lemon: 0, fishN: 0 }; let fish = 0;
+      cards.forEach(x => { const f = fam(x.k); if (f in c) c[f]++; if (f === 'fish') { fish += KINDS[x.k].pts; c.fishN++; } });
+      const squeeze = c.lemon * c.fishN;
+      return { straw: STRAW[Math.min(5, c.straw)], bag: Math.floor(c.bag / 2) * SCORE.bag, cheese: Math.floor(c.cheese / 3) * SCORE.cheese, fish: fish + squeeze, squeeze };
     }
     const olivesOf = cards => cards.reduce((a, x) => a + (KINDS[x.k].olives || 0), 0);
-    // most olives 6 (split between ties, rounded down; a tie for the most leaves no second prize), second most 3; 0 olives win nothing
+    // most olives 5 (split between ties, rounded down; a tie for the most leaves no second prize), second most 2; 0 olives win nothing
     function olivePrizes(counts) {
       const out = {}; Object.keys(counts).forEach(n => { out[n] = 0; });
       const vals = [...new Set(Object.values(counts).filter(v => v > 0))].sort((a, b) => b - a);
@@ -89,7 +91,7 @@
       }
       return out;
     }
-    // chocolate at the end: most +6, fewest −6 (split, rounded down); everyone level = nothing; 2 players: no −6
+    // chocolate at the end: most +5, fewest −5 (split, rounded down); everyone level = nothing; 2 players: no −5
     function chocPrizes(counts, nPlayers) {
       const out = {}; const ns = Object.keys(counts); ns.forEach(n => { out[n] = 0; });
       const vals = ns.map(n => counts[n]), hi = Math.max(...vals), lo = Math.min(...vals);
@@ -109,7 +111,7 @@
       s.game = (s.game || 0) + 1;
       s.phase = 'play'; s.winner = null; s.awards = null; s.log = []; s.events = []; s.stats = {};
       s.players = ns.map(nm => ({ name: nm, chips: 0, score: 0, alive: true, place: null, hand: [] }));
-      const boxes = ns.length <= 5 ? 1 : 2, deck = []; let id = 1;
+      const boxes = ns.length <= 4 ? 1 : 2, deck = []; let id = 1;
       for (let b = 0; b < boxes; b++) ORDER.forEach(k => { for (let i = 0; i < KINDS[k].n; i++) deck.push({ id: id++, k }); });
       s.pc = { round: 0, stage: 'intro', deck: shuffle(deck), hands: {}, baskets: {}, kept: {}, picks: {}, auto: {}, marks: {}, turn: 0, turns: HAND[ns.length],
         dir: 1, beat: null, deadline: null, stageAt: 0, reveal: null, tally: null, hist: [], gain: {}, before: {}, stats: {}, winners: [], why: null };
@@ -145,12 +147,8 @@
       s.players.forEach(p => { if (last) { g.picks[p.name] = g.hands[p.name][0].id; } else if (p.gone) autoPick(s, p.name); });
       if (allPicked(s)) beat(s, now, 'pick');
     }
-    // a card joins a basket; a fish takes the oldest waiting lemon (×3)
-    function addCard(s, n, c) {
-      const b = s.pc.baskets[n];
-      if (fam(c.k) === 'fish') { const l = b.find(x => x.k === 'lemon' && !x.used); if (l) { l.used = c.id; c.x3 = true; statMax(s, n, 'bestLemon', KINDS[c.k].pts * 3); } }
-      b.push(c);
-    }
+    // a card joins a basket
+    function addCard(s, n, c) { s.pc.baskets[n].push(c); }
     function toReveal(s, now) {
       const g = s.pc, ns = names(s);
       const card = {}; ns.forEach(n => { const h = g.hands[n], i = h.findIndex(c => c.id === g.picks[n]); card[n] = h.splice(i, 1)[0]; });
@@ -189,7 +187,7 @@
       const rows = ns.map(n => {
         const b = basketPts(g.baskets[n]), r = { name: n, straw: b.straw, bag: b.bag, cheese: b.cheese, olive: prize[n], fish: b.fish, olives: olivesOf(g.baskets[n]) };
         r.total = r.straw + r.bag + r.cheese + r.olive + r.fish;
-        addScore(s, n, r.total); statMax(s, n, 'bestRound', r.total);
+        addScore(s, n, r.total); statMax(s, n, 'bestRound', r.total); if (b.squeeze) statMax(s, n, 'bestLemon', b.squeeze);
         return r;
       });
       g.tally = { round: g.round, rows, final: false };
@@ -291,8 +289,8 @@
       if (f === 'straw') { const c = Math.min(5, cnt('straw')); return STRAW[Math.min(5, c + 1)] - STRAW[c] + (after >= 2 && c < 4 ? 1 : 0); }
       if (f === 'bag') return cnt('bag') % 2 ? SCORE.bag : SCORE.bag * Math.min(0.8, after * 0.2);
       if (f === 'cheese') { const r = cnt('cheese') % 3; return r === 2 ? SCORE.cheese : r === 1 ? SCORE.cheese * Math.min(0.7, after * 0.15) : SCORE.cheese * Math.min(0.45, after * 0.07); }
-      if (f === 'fish') return KINDS[k].pts * (b.some(x => x.k === 'lemon' && !x.used) ? 3 : 1);
-      if (f === 'lemon') { const waiting = b.some(x => x.k === 'lemon' && !x.used); return after ? Math.min(5, 1 + after * 0.7) * (waiting ? 0.4 : 1) : 0; }
+      if (f === 'fish') return KINDS[k].pts + cnt('lemon') + (after >= 2 ? 0.3 : 0);
+      if (f === 'lemon') return cnt('fish') + Math.min(2.4, after * 0.3);
       if (f === 'olive') {
         const mine = olivesOf(b), o = KINDS[k].olives, others = s.players.filter(p => p.name !== n).map(p => olivesOf(g.baskets[p.name]));
         const best = others.length ? Math.max(...others) : 0;
@@ -344,15 +342,23 @@
     }
 
     /* ---------- view ---------- */
-    // what a card would add to my basket's own points if the round ended now (null where it depends on the table)
+    // the badge on a card in my hand. { add: n } = points it adds to my basket now; { have, need, pays } = it starts or grows a
+    // set that is not complete yet (have of need once it lands); { per: 1 } = a lemon with no fish yet; olives / chocolate:
+    // { olives: n, lead } / { choc: n } = the count I would reach (lead: it puts me alone at the top); the gull: null
     function hint(s, n, k) {
-      const f = fam(k); if (f === 'olive' || f === 'choc' || f === 'gull') return null;
-      const b = s.pc.baskets[n], c = { id: -1, k };
-      const before = basketPts(b), cp = b.map(x => Object.assign({}, x)), l = cp.find(x => x.k === 'lemon' && !x.used);
-      if (f === 'fish' && l) c.x3 = true;
-      cp.push(c); const aft = basketPts(cp);
-      const sum = o => o.straw + o.bag + o.cheese + o.fish;
-      return sum(aft) - sum(before);
+      const g = s.pc, f = fam(k), b = g.baskets[n], cnt = ff => b.filter(x => fam(x.k) === ff).length;
+      if (f === 'gull') return null;
+      if (f === 'olive') {
+        const mine = olivesOf(b) + KINDS[k].olives, others = s.players.filter(p => p.name !== n).map(p => olivesOf(g.baskets[p.name]));
+        return { olives: mine, lead: mine > Math.max(0, ...others) };
+      }
+      if (f === 'choc') return { choc: (g.kept[n] || []).length + cnt('choc') + 1 };
+      if (f === 'straw') { const c = Math.min(5, cnt('straw')); return { add: STRAW[Math.min(5, c + 1)] - STRAW[c] }; }
+      if (f === 'bag') { const r = cnt('bag') % 2; return r === 1 ? { add: SCORE.bag } : { have: 1, need: 2, pays: SCORE.bag }; }
+      if (f === 'cheese') { const r = cnt('cheese') % 3; return r === 2 ? { add: SCORE.cheese } : { have: r + 1, need: 3, pays: SCORE.cheese }; }
+      if (f === 'fish') return { add: KINDS[k].pts + cnt('lemon') };
+      if (f === 'lemon') { const fsh = cnt('fish'); return fsh ? { add: fsh } : { per: 1 }; }
+      return null;
     }
     function view(s, name, now) {
       now = now || Date.now();
@@ -360,7 +366,7 @@
       const me = name ? byName(s, name) : null, st = g.stage, over = s.phase === 'over', o = opts(s);
       const hand = me && g.hands[me.name] ? g.hands[me.name].map(c => ({ id: c.id, k: c.k, hint: s.pc ? hint(s, me.name, c.k) : null })) : [];
       const total = { intro: INTRO_MS, pick: o.pickSec * 1000, reveal: g.reveal ? g.reveal.t.end : 0, tally: TALLY_MS, final: FINAL_MS }[st] || 0;
-      const basket = n => (g.baskets[n] || []).map(c => ({ id: c.id, k: c.k, x3: !!c.x3, used: !!c.used }));
+      const basket = n => (g.baskets[n] || []).map(c => ({ id: c.id, k: c.k }));
       return {
         gameId: 'picnic', phase: s.phase, game: s.game, me: name || null, host: hostOf(s), claims: Object.keys(s.claims), seats: E.seatOrder(s), opts: o,
         players: s.players.map((p, i) => ({ name: p.name, score: p.score, chips: p.score, gone: !!p.gone, alive: !p.gone, place: p.place, seat: i,

@@ -32,7 +32,7 @@ export default [
   ['pc24-end', G, 'The end', 'Who wins the picnic, every round as a bar, the highlights; Back to room and Play again.', 'pcend', P, ME, ['WAIT:300']],
   ['pc25-noclock', G, 'No clock', 'Picking time off: Pick has no ring.', 'pcnoclock', P, ME, []],
   ['pc26-left', G, 'A player left', 'Mateo’s row greys out; the gulls pick for him.', 'pcleft', P, ME, []],
-  ['pc27-revealed', G, 'Reveal settled', 'Amara’s gull took my salmon: the slot on my row is greyed with the gull mark.', 'pcrevealed', P, ME, []],
+  ['pc27-revealed', G, 'Reveal settled', 'Amara’s gull took my mackerel: the slot on my row is greyed with the gull mark.', 'pcrevealed', P, ME, []],
   // 8 and 2 players
   ['pc30-lobby8', G8, 'Waiting room: 8 players', '', 'pclobby8', P, ME, [opts]],
   ['pc31-8-intro', G8, '8 players: the round card', '', 'pc8intro', P, ME, ['WAIT:600']],

@@ -6,25 +6,28 @@ I18N.add('picnic', {
   desc: 'Pick one treat, pass the rest. Fill your basket at the harbour market in three quick rounds, and watch out for the gull.',
 
   // the cards: name and the one-line scoring rule printed on the card
-  'card.straw': 'Strawberries', 'how.straw': '1·3·6·10·15',
-  'card.bag': 'Baguette', 'how.bag': '2 = 5',
-  'card.cheese': 'Cheese', 'how.cheese': '3 = 10',
-  'card.olive1': 'Olives', 'card.olive2': 'Olives', 'card.olive3': 'Olives', 'how.olive': 'Most 6 · 2nd 3',
+  'card.straw': 'Strawberries', 'how.straw': '1·3·5·8·12',
+  'card.bag': 'Baguette', 'how.bag': '2 = 4',
+  'card.cheese': 'Cheese', 'how.cheese': '3 = 9',
+  'card.olive1': 'Olives', 'card.olive2': 'Olives', 'card.olive3': 'Olives', 'how.olive': 'Most 5 · 2nd 2',
   'card.sardine': 'Sardine', 'how.sardine': '1',
-  'card.salmon': 'Salmon', 'how.salmon': '2',
-  'card.lobster': 'Lobster', 'how.lobster': '3',
-  'card.lemon': 'Lemon', 'how.lemon': 'Next fish ×3',
-  'card.choc': 'Chocolate', 'how.choc': 'End: most +6 · fewest −6',
+  'card.mackerel': 'Mackerel', 'how.mackerel': '2',
+  'card.lobster': 'Lobster', 'how.lobster': '4',
+  'card.lemon': 'Lemon', 'how.lemon': '+1 per fish',
+  'card.choc': 'Chocolate', 'how.choc': 'End: most +5 · least −5',
   'card.gull': 'Gull', 'how.gull': 'Snatch {name}’s pick',
   'how.gullAny': 'Snatch a pick',
   'olives': { one: '1 olive', other: '{n} olives' },
+  // the badge on a card in my hand: a set in progress ("1/2"), a lemon with no fish yet
+  'hint.set': '{have} of {need}: a full set scores {pays}',
+  'hint.per': 'No fish in your basket yet',
   // a card's name inside a sentence (the log, the highlights)
   'lc.straw': 'strawberries', 'lc.bag': 'baguette', 'lc.cheese': 'cheese', 'lc.olive1': 'olive', 'lc.olive2': 'olives', 'lc.olive3': 'olives',
-  'lc.sardine': 'sardine', 'lc.salmon': 'salmon', 'lc.lobster': 'lobster', 'lc.lemon': 'lemon', 'lc.choc': 'chocolate', 'lc.gull': 'gull',
+  'lc.sardine': 'sardine', 'lc.mackerel': 'mackerel', 'lc.lobster': 'lobster', 'lc.lemon': 'lemon', 'lc.choc': 'chocolate', 'lc.gull': 'gull',
 
   // score lines (tally rows)
   'fam.straw': 'Strawberries', 'fam.bag': 'Baguettes', 'fam.cheese': 'Cheese', 'fam.olive': 'Olives', 'fam.fish': 'Fish', 'fam.choc': 'Chocolate',
-  'fam.lemon': 'Lemons waiting',
+  'fam.lemon': 'Lemons',
   'col.pts': 'Pts',
 
   // status line
@@ -92,7 +95,7 @@ I18N.add('picnic', {
   'hl.title': 'Highlights',
   'hl.steals': { one: 'Gull boss: {name} (1 snatch)', other: 'Gull boss: {name} ({n} snatches)' },
   'hl.robbed': { one: 'Most robbed: {name} (1 card)', other: 'Most robbed: {name} ({n} cards)' },
-  'hl.lemon': 'Best squeeze: {name}, a lemon {=card} for {n}',
+  'hl.lemon': 'Best squeeze: {name}, lemons worth {n}',
   'hl.round': 'Best round: {name}, {n} points',
 
   // the play-by-play (engine log keys)
@@ -112,7 +115,7 @@ I18N.add('picnic', {
   'rules.gull': 'The Gull',
   'rules.swoop': 'You play it', 'rules.grab': 'It snatches', 'rules.fly': 'Into your basket',
   'rules.1': 'Everyone picks one card from their hand at the same time, then passes the rest on. Left in rounds 1 and 3, right in round 2.',
-  'rules.2': 'Your cards go into your basket. Score at the end of each round; chocolate waits until the end of the game.',
+  'rules.2': 'Your cards go into your basket. Score at the end of each round; chocolate waits until the end of the game. Each lemon adds 1 for every fish in your basket.',
   'rules.3': 'The Gull snatches the card picked by the player you pass to. Two gulls on one card just squawk.',
   'rules.4': 'Three rounds. The most points wins.',
   'rules.hint': 'The +number on a card in your hand is what it adds to your basket right now.',

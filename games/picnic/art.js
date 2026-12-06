@@ -64,20 +64,22 @@
     olive1: a => { sprig(a, 50); olive(a, 50, 50, 12, 1.45); },
     olive2: a => { sprig(a, 50); olive(a, 37, 50, -14, 1.2); olive(a, 63, 48, 14, 1.2); },
     olive3: a => { sprig(a, 50); olive(a, 27, 52, -18, 1.02); olive(a, 50, 46, 4, 1.02); olive(a, 73, 52, 18, 1.02); },
+    // three fish, three silhouettes: the sardine small and silver, the mackerel long with tiger bars, the lobster red
     sardine: a => {
       const t = 'rotate(-10 50 40)';
-      a.path('M16 42 Q38 28 66 38 L82 29 Q79 41 82 53 L66 45 Q38 56 16 42Z', C.blue, { t });
-      a.line('M22 44 Q42 50 64 43', C.cream, 3, { t });
-      a.line('M31 35 Q34 42 31 48', C.ink, 2, { t });
-      a.dot(24, 39.5, 3.4, C.cream, { t, ns: false, sc: C.ink, w: 2 }); a.dot(24.6, 39.4, 1.5, C.ink, { t });
+      a.path('M22 41 Q40 31 62 38 L76 31 Q73 41 76 51 L62 44 Q40 52 22 41Z', C.white, { t });
+      a.path('M24 39 Q40 31 61 37.5 L61 40 Q40 36 24 40.5Z', C.blue, { t, sh: false, w: 1.6 });
+      a.line('M33 35.5 Q36 41 33 46', C.ink, 1.8, { t });
+      a.dot(28, 39.5, 3, C.cream, { t, ns: false, sc: C.ink, w: 1.8 }); a.dot(28.5, 39.4, 1.3, C.ink, { t });
     },
-    salmon: a => {
-      const t = 'rotate(6 50 40)';
-      a.path('M8 42 Q30 16 64 31 L88 19 Q83 40 88 61 L64 51 Q30 68 8 42Z', C.blue, { t });
-      a.path('M13 46 Q36 63 64 50 L64 45 Q36 54 13 46Z', C.red, { t, sh: false, w: 2 });
-      [[36, 28], [46, 27], [54, 30], [42, 33]].forEach(p => a.dot(p[0], p[1], 1.6, C.ink, { t }));
-      a.line('M28 31 Q32 41 28 50', C.ink, 2.2, { t });
-      a.dot(19, 38, 3.8, C.cream, { t, ns: false, sc: C.ink, w: 2 }); a.dot(19.8, 37.8, 1.7, C.ink, { t });
+    mackerel: a => {
+      const t = 'rotate(8 50 40)';
+      a.path('M6 41 Q26 27 58 33 Q70 35 78 39 L93 27 Q87 40 93 54 L78 44 Q70 48 58 50 Q26 56 6 41Z', C.cream, { t });
+      a.path('M8 40 Q26 28 58 33.5 Q70 35.5 78 39.5 L77 41 Q60 38 40 40 Q22 42 8 40Z', C.blue, { t, sh: false, w: 2 });
+      ['M28 31 Q31 35 28 39', 'M37 30 Q40 34 37 39', 'M46 30.5 Q49 35 46 39.5', 'M55 32 Q58 36 55 40', 'M64 34 Q66 37 64 40'].forEach(d => a.line(d, C.ink, 2, { t }));
+      a.path('M6 41 Q26 27 58 33 Q70 35 78 39 L93 27 Q87 40 93 54 L78 44 Q70 48 58 50 Q26 56 6 41Z', 'none', { t, sh: false });
+      a.path('M50 33 L56 24 L61 34Z', C.blue, { t, w: 1.8, sh: false }); a.path('M50 49 L55 56 L60 48Z', C.blue, { t, w: 1.8, sh: false });
+      a.dot(16, 39.5, 3.4, C.cream, { t, ns: false, sc: C.ink, w: 2 }); a.dot(16.6, 39.3, 1.5, C.ink, { t });
     },
     lobster: a => {
       const t = 'translate(52 49) rotate(-24) scale(.8)';

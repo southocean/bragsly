@@ -54,7 +54,7 @@ window.MORE_SCENES.push(rig => {
     pcsquawk: () => { toTurn({}, 3); give('Sofia', 'gull'); give('Lukas', 'gull'); bots(['Sofia', 'Lukas']); hold(14000); done();
       live(() => { pick('Lukas', 'gull'); pick('Sofia', 'gull'); later2(800, tk); }); },
     pcreveal: () => { toTurn({}, 2); bots(['Sofia']); hold(9000); done(); live(() => { A('Sofia', Gm.botMove(S, 'Sofia')); later2(800, tk); }); },
-    pcrevealed: () => { toTurn({}, 3); give('Amara', 'gull'); give('Sofia', 'salmon', ['gull']); bots(['Sofia', 'Amara']); pick('Sofia', 'salmon'); pick('Amara', 'gull'); tk(); ago(2400); done(); },
+    pcrevealed: () => { toTurn({}, 3); give('Amara', 'gull'); give('Sofia', 'mackerel', ['gull']); bots(['Sofia', 'Amara']); pick('Sofia', 'mackerel'); pick('Amara', 'gull'); tk(); ago(2400); done(); },
     // tallies
     pctally: () => { start(); round(); done(); },
     pctallyend: () => { start(); round(); A('Lukas', { type: 'ready' }); A('Erik', { type: 'ready' }); ago(5200); g().deadline = later(4800); done(); },

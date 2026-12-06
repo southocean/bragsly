@@ -40,7 +40,7 @@ I18N.add('moondash', {
 
   // the moment over a lane
   'tag.fizz': 'Fizzle!',
-  'tag.chute': 'Parachute: keeps {n}',
+  'tag.chute': 'Parachute!',
   'tag.got': 'Gotcha!',
   'tag.gain': '+{n}',
   'tag.jinx': 'Jinxed!',

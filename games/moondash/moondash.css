@@ -2,7 +2,7 @@
    (flames, hot cells, fizzles), sunflower (the Moon, my moment, warm cells). Flat shapes, halftone dots for shade, one ink a
    hair off register. No outlines, no gradients, no glow. docs/games/moondash.md, Art direction.
    Phone sizes in px (390 × 650 is the worst case), the big screen in vh. */
-.pk-ph.md, .md-tv, .md-modal, .md-rules { --md-paper: #F7EFDD; --md-paper2: #ECE0C4; --md-blue: #2B4593; --md-ink: #1F2F68; --md-orange: #FF6A3D; --md-sun: #FFC23A; --md-light: #A9B8E2; --md-mute: #7D7A8E; }
+.pk-ph.md, .md-tv, .md-modal, .md-rules, .md-splash { --md-paper: #F7EFDD; --md-paper2: #ECE0C4; --md-blue: #2B4593; --md-ink: #1F2F68; --md-orange: #FF6A3D; --md-sun: #FFC23A; --md-light: #A9B8E2; --md-mute: #7D7A8E; }
 .md-i { display: inline-block; width: 1em; height: 1em; vertical-align: -.15em; overflow: visible; flex: none; }
 
 /* ---------- the phone frame ---------- */
@@ -363,7 +363,7 @@ body.pk-on .pk-ph.md .pk-act > * { max-width: 536px; margin: 0 auto; }
 .md-tk-line, .md-tk-r, .md-tk-ghost { margin-bottom: 8vh; }
 .md-tk-line { bottom: 8vh; margin-bottom: 0; }
 /* the Gotcha splash (the big screen) */
-.md-splash { --md-orange: #FF6A3D; --md-ink: #1F2F68; --md-blue: #2B4593; position: fixed; left: 50%; top: 42%; z-index: 60; display: flex; align-items: center; gap: 2vh; padding: 2vh 4vh; border-radius: 3vh; background: var(--md-orange); color: var(--md-ink); font-size: 6vh; font-weight: 900;
+.md-splash { position: fixed; left: 50%; top: 42%; z-index: 60; display: flex; align-items: center; gap: 2vh; padding: 2vh 4vh; border-radius: 3vh; background: var(--md-orange); color: var(--md-ink); font-size: 6vh; font-weight: 900;
   transform: translate(-50%, -50%) rotate(-3deg); box-shadow: 1.2vh 1vh 0 var(--md-blue); animation: mdSplash 2.8s ease-out both; pointer-events: none; white-space: nowrap; }
 .md-splash .md-i { width: 14vh; height: 14vh; }
 .md-splash > div { display: flex; flex-direction: column; gap: 1vh; }
@@ -371,7 +371,7 @@ body.pk-on .pk-ph.md .pk-act > * { max-width: 536px; margin: 0 auto; }
 @media (prefers-reduced-motion: reduce) { .md-splash { animation: none; } }
 
 /* pass 2 */
-.md-lane.md-tagged .md-state small, .md-lane.md-tagged .md-state .md-gain { visibility: hidden; }
+.md-lane.md-tagged .md-state { visibility: hidden; }
 .md-res .md-rows, .md-end .md-endrows .md-rows { flex: 1 1 auto; }
 .md-endrows { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
 .md-res .md-story { margin-top: auto; padding-bottom: 4px; }
@@ -388,3 +388,30 @@ body.pk-on .pk-ph.md .pk-act > * { max-width: 536px; margin: 0 auto; }
 .md-tend { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 30vw; gap: 2vw; }
 .md-tend .md-end { min-width: 0; }
 .md-rcap { font-size: 13px; color: var(--md-mute); margin: 0 0 6px; text-align: center; }
+
+/* pass 3 */
+/* the end fills its panel: taller rows, the highlights at the bottom */
+.md-rows.md-final li { max-height: 88px; }
+.md-end > h4 { margin-top: auto; }
+.md-end.md-endfew .md-endart { width: 110px; height: 110px; }
+.md-tvm .md-rows.md-final li { max-height: 10vh; }
+.md-end.md-tvm .md-endcols { flex: 1 1 auto; min-height: 0; }
+.md-end.md-tvm .md-endcols > .md-endrows { min-height: 0; }
+/* the race runs right up to the Moon (laid over the top of the tracks); the winner lands there */
+.md-race .md-tracks { position: absolute; inset: 0; z-index: 1; padding: 0 1vw; }
+.md-moonbig { z-index: 0; }
+.md-tk-line { top: 4vh; }
+.md-tk.won .md-tk-r::before { content: ''; position: absolute; left: 50%; top: 4.5vh; width: 12vh; height: 12vh; margin: -6vh 0 0 -6vh; border-radius: 50%; background: var(--md-sun); z-index: -1; animation: mdWon 1.6s ease-out infinite alternate; }
+@keyframes mdWon { from { transform: scale(.85); } to { transform: scale(1.05); } }
+@media (prefers-reduced-motion: reduce) { .md-tk.won .md-tk-r::before { animation: none; } }
+/* a long wait line takes two lines rather than running off */
+.pk-ph.md .pk-wait-row > span { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+@media (max-height: 700px) { .md-tag { top: -14px; } }
+/* 2–3 rockets on the tall phone: the lanes take the room */
+@media (min-height: 701px) {
+  .pk-ph.md .md-lanes.n1 .md-lane { max-height: 200px; }
+  .pk-ph.md .md-lanes.n2 .md-lane { max-height: 160px; }
+  .pk-ph.md .md-lanes.n3 .md-lane { max-height: 120px; }
+  .pk-ph.md .md-lanes.n2 .md-c, .pk-ph.md .md-lanes.n3 .md-c { --w: 40px; --h: 50px; }
+}
+.pk-ph.md > .md-end { flex: 1 1 auto; }

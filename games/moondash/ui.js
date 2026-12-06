@@ -320,10 +320,9 @@
     const n = P.length, max = Math.max(v.goal, ...P.map(p => p.total));
     return '<aside class="md-race">' + skySVG() + '<div class="md-moonbig">' + icon('moon') + '<b>' + v.goal + '</b></div>' +
       '<div class="md-tracks n' + n + '">' + P.map(p => {
-        const live = p.row.st === 'fly' || p.row.st === 'coast' ? p.row.score : p.row.st === 'fizz' ? p.row.kept : 0;
-        const h = Math.min(100, 100 * p.total / max), h2 = Math.min(100, 100 * (p.total + (v.stage === 'result' || v.stage === 'done' ? 0 : live)) / max);
-        return '<div class="md-tk' + (p.gone ? ' gone' : '') + ' st-' + p.row.st + '" data-key="tk-' + esc(p.name) + '"><i class="md-tk-line"></i><i class="md-tk-ghost"></i>' +
-          '<span class="md-tk-r" style="bottom:calc(14vh + (100% - 26vh) * ' + (h / 100).toFixed(3) + ')">' + icon(p.row.st === 'fly' ? 'ship' : 'rocket') + '<b>' + p.total + '</b></span>' +
+        const h = Math.min(100, 100 * p.total / max), won = v.phase === 'over' && (v.winners || []).indexOf(p.name) >= 0;
+        return '<div class="md-tk' + (p.gone ? ' gone' : '') + (won ? ' won' : '') + ' st-' + p.row.st + '" data-key="tk-' + esc(p.name) + '"><i class="md-tk-line"></i>' +
+          '<span class="md-tk-r" style="bottom:calc(13vh + (100% - 24vh) * ' + (h / 100).toFixed(3) + ')">' + icon(p.row.st === 'fly' ? 'ship' : 'rocket') + '<b>' + p.total + '</b></span>' +
           '<span class="md-tk-av">' + av(p.name, 'sm') + '<small>' + esc(p.name) + '</small></span></div>';
       }).join('') + '</div></aside>';
   }

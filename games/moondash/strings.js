@@ -40,15 +40,11 @@ I18N.add('moondash', {
   // the moment over a lane
   'tag.fizz': 'Fizzle!',
   'tag.chute': 'Parachute: keeps {n}',
-  'tag.gotcha': 'Gotcha! +{n}',
+  'tag.got': 'Gotcha!',
+  'tag.gain': '+{n}',
   'tag.jinx': 'Jinxed!',
   'tag.whiff': 'Missed',
   'tag.coast': 'Coast {n}',
-  'tag.burn': 'Burn',
-  'tag.boost': 'Booster',
-  'tag.sling': 'Slingshot',
-  'tag.chuteOn': 'Parachute',
-  'jinx.by': 'jinxed by {=names}',
 
   // my zone
   'me.odds': '{p}% fizzle',

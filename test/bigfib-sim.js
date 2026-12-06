@@ -1,4 +1,4 @@
-// node test/bigfib-sim.js — Big Fib engine: seats and dice, privacy (nobody, the TV included, sees another lid before the
+// node test/bigfib-sim.js — Lids Up engine: seats and dice, privacy (nobody, the TV included, sees another lid before the
 // reveal; sides stay secret), claims and raises, the moon, marks and the turn clock, Liar!, picking a side, the reveal and the
 // shinies, the sudden end, leavers, the host, and 1400 bot games at 2–8 players that all end, with seat fairness and game length
 const E = require('../games/brew/engine.js');

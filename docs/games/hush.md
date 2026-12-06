@@ -178,7 +178,7 @@ European ones, with the art.
   colour. No sun, no seal, no border, no text. `python art/hush/make_cover.py` writes `art/hush/src/cover.svg` and
   `art/hush/cover.webp`. Next to the set it is the quiet one (Mutiny, Going Gone, Boom Brew and Zingers are all busier).
 - **Distance from the set:** Mutiny is fine engraved lines, black-dominant; Pencil is dry graphite line on cream;
-  Picnic, Big Fib, Sure Thing, Called It and Mine! are flat, bright screen-print graphics. Hush is the only **wet wash,
+  Picnic, Lids Up, Sure Thing, Called It and Mine! are flat, bright screen-print graphics. Hush is the only **wet wash,
   tonal** game and the emptiest frame on the front page, with sage and one red.
 - **Pieces, all drawn in code:** the crane (four poses), a feather and a tailwind icon, the far ridge (a masked grey wash
   with an SVG displacement filter `hu-wash`, fading both ways), the sage sky band (same filter), the paper (CSS grain and

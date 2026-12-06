@@ -1,4 +1,4 @@
-/* Big Fib: raccoons in a back alley bluffing about what's under their bin lids (our lite take on the bluff-and-call dice genre).
+/* Lids Up (id bigfib): raccoons in a back alley bluffing about what's under their bin lids (our lite take on the bluff-and-call dice genre).
    Pure state machine on the room (s.bf). Browser: window.BigFib = make(window.Engine). Node / server: require(...)(E).
    Everyone has a few dice hidden under a lid (the stash): 6 at 2 players … 3 at 7–8. A face of 1 is the MOON and counts as
    any face (it can't be bid). A game is a run of rounds; each round:
@@ -73,8 +73,8 @@
     function start(s) {
       if (s.phase === 'play') return 'Game already running';
       const ns = E.seatOrder(s);
-      if (ns.length < MIN) return 'Big Fib needs at least 2 players';
-      if (ns.length > MAX) return 'Big Fib is for 2–8 players';
+      if (ns.length < MIN) return 'Lids Up needs at least 2 players';
+      if (ns.length > MAX) return 'Lids Up is for 2–8 players';
       s.game = (s.game || 0) + 1;
       s.phase = 'play'; s.winner = null; s.awards = null; s.log = []; s.events = []; s.stats = {};
       s.players = ns.map(nm => ({ name: nm, chips: 0, score: 0, alive: true, place: null, hand: [] }));

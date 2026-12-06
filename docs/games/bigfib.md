@@ -1,4 +1,6 @@
-# Big Fib (`bigfib`)
+# Lids Up (`bigfib`)
+
+> Renamed from Big Fib to **Lids Up** on 6 Dec 2026 (Nam approved): "Big Fib" echoed Jackbox's *Fibbage* and a Disney+ show. The id `bigfib`, its folders and the `bf` prefixes stay.
 
 Game #10 on the roster (docs/ROSTER.md): **bluff and call**. 2–8 players, about 10–15 minutes, starts in under a minute. Phase 1 (6 Dec 2026): research, this doc, `games/bigfib/engine.js`, `games/bigfib/strings.js` and `test/bigfib-sim.js` (all green). Phase 2 (7 Dec 2026): the UI (`ui.js`, `bigfib.css`), the art in code (`art.js`), `meta.js`, a placeholder cover (`art/bigfib/make_cover.py`), the shot scenes and rows, and the recording scene `bigfibrec`. See "UI choices" for how the open questions were settled.
 
@@ -12,8 +14,8 @@ Easy to say, no consonant clusters, no clash with the other 19.
 
 | Option | For | Against |
 |---|---|---|
-| **Big Fib** (pick) | Two short words anyone can say (b-i-g f-i-b); says exactly what you do; "Big Fib!" is a natural shout at the reveal | Doesn't say "dice" or "raccoon" (the cover does) |
-| Lids Up | Says the reveal; playful | Ends in a cluster ("ds"); hides the bluffing |
+| Big Fib (first pick, dropped) | Two short words anyone can say; says exactly what you do | Echoes Jackbox's *Fibbage* and a Disney+ show |
+| **Lids Up** (pick, 6 Dec 2026) | Says the reveal ("lids up!" is the shout when someone calls); playful; no clash | Ends in a cluster ("ds"); hides the bluffing |
 | Liar Lid | Says the call and the object | Sounds like a typo; tongue-twistery |
 
 Id `bigfib` (state `s.bf`, options `s.bfOpts`, prefix `bf`, global `BigFib`) works for any of the three.
@@ -76,7 +78,7 @@ A **back alley at night**: a row of bins under a moon, a streetlamp, a fire esca
 - **Cover subject:** **one raccoon peeking out from under a lifted bin lid**, one eye and a sly half-grin, a single die held up in its paw, cropped off-centre at the bottom left; above, a flat blue sky with the moon as a plain yellow disc near the top right edge. One subject, one gag (the "trust me" look).
 - **Shapes:** round, soft-cornered, slightly wonky; one line weight; the raccoon exaggerated (big mask, small body, expressive tail). Fun from the expression, never from clutter.
 - **Pieces to make:** a raccoon style sheet (sly, smug, caught: the three moods the reveal needs), the bin lid closed and lifted (the stash on each seat), the cover (16:9), the TV alley background (1920×1080 and 1080×1920), a bottle-cap shiny icon. **Dice and the moon face are drawn in code** (never trust painted pips: ART-RECIPE "mush"); a riso-grain texture on them in CSS keeps them in the style.
-- **Distance from the set:** Picnic is a sunny mid-century screen-print poster on cream with four inks; Big Fib is blue-dominant, grainy two-to-three-ink riso, a night scene. Judge the covers together once both exist.
+- **Distance from the set:** Picnic is a sunny mid-century screen-print poster on cream with four inks; Lids Up is blue-dominant, grainy two-to-three-ink riso, a night scene. Judge the covers together once both exist.
 - Generation follows docs/ART-RECIPE.md (STYLE block from this section + RESTRAINT + WACKY for the raccoon + MAGENTA). Blue and orange are far from magenta and key cleanly.
 
 ## Screens (D11 skeleton, for the UI phase)
@@ -90,7 +92,7 @@ A **back alley at night**: a row of bins under a moon, a streetlamp, a fire esca
 
 **Phone, pick a side:** the claim stays big; the status line says who called whom; the row becomes [💬] [**Back it**] [**Doubt it**] with the chip on the row ("Sides close"). After I pick, my choice stays lit and the other is still tappable until the window shuts. The claimer and caller see [💬] [wait slot: "The alley is picking sides"] and the ✓s fill on the seats.
 
-**Phone, reveal:** the lids lift one by one in `reveal.order` (from the caller's left round the table, the claimer's lid last: §5c bad news last); each matching die (face or moon) pops and the big counter ticks up; when the count passes the claim, the claim chip turns ✅, otherwise at the end ❌ "Big fib!". Then the loser's die rolls off their stack (level-2 juice: shake, red edge on the loser's phone, a buzz), shinies fly to the winner and the right side (level 1). No Next button (§0: a short reveal plays then moves on).
+**Phone, reveal:** the lids lift one by one in `reveal.order` (from the caller's left round the table, the claimer's lid last: §5c bad news last); each matching die (face or moon) pops and the big counter ticks up; when the count passes the claim, the claim chip turns ✅, otherwise at the end ❌ "Fib!". Then the loser's die rolls off their stack (level-2 juice: shake, red edge on the loser's phone, a buzz), shinies fly to the winner and the right side (level 1). No Next button (§0: a short reveal plays then moves on).
 
 **Phone, end:** the shell's end screen: ranking by dice left then shinies, the story of the game from `hist` (every call: who claimed what, who called, the count, who lost a die), and highlights from `stats` (smoothest liar = most fibs that got past, sharpest ears = most good calls, crowd favourite = most right sides, boldest claim).
 
@@ -152,8 +154,7 @@ Each is one switch in the `OPT` block at the top of `games/bigfib/ui.js` unless 
 - **TV bins:** the dice sit in a row on the lid's rim (face down in play, face up where they sat when the lid lifts); the raccoon peeks out of the bin on turn with its ringed tail out the back.
 
 ## Open (for Nam)
-- Nam to pick the name (Big Fib / Lids Up / Liar Lid) and approve the raccoons and Pick a Side.
+- Name settled: Lids Up (6 Dec 2026). Nam still to approve the raccoons and Pick a Side.
 - The cover is a code-drawn placeholder (a zine page: cream margin, night alley, the moon off the top edge, the raccoon bottom left holding up a die); the real one is a later art pass.
-- Name check (pass 1 #26): "Big Fib" echoes Jackbox's *Fibbage* and possibly a kids' TV show of that name; Lids Up is the alternative.
 - Sounds use the shell's set (rattle, knock, shout, tick, snap, blip, gong, boing, coin); a lid clatter and a bottle-cap clink of our own would be nicer.
 - Harness: `node test/bigfib-sim.js`; shots `ONLY='^bf' node test/shots.mjs <dir> <url>` (rows in `test/rows/bigfib.mjs`, scenes in `test/scenes/bigfib.js`).

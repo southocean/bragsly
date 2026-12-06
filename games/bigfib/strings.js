@@ -1,8 +1,8 @@
-/* Big Fib: every player-visible string (NAM-NGU D13), English first. The engine never writes text: its log lines are
+/* Lids Up (id bigfib): every player-visible string (NAM-NGU D13), English first. The engine never writes text: its log lines are
    { k: 'bigfib.log.<key>', p: { … } }. A face {f} is a number 2–6 (the UI may draw it as a die chip); the moon is face 1.
    Placeholders: {name} is escaped, {=x} raw (markup the UI built: an avatar, a die chip). Plurals use { one, other }. */
 I18N.add('bigfib', {
-  name: 'Big Fib',
+  name: 'Lids Up',
   desc: 'Raccoons, bin lids and big talk. Claim what’s hidden under every lid in the alley, or call Liar! The crowd picks a side.',
 
   // the dice and the claim
@@ -57,13 +57,13 @@ I18N.add('bigfib', {
   'hl.bold': { one: 'Boldest claim: {name}, at least 1 die', other: 'Boldest claim: {name}, at least {n} dice' },
 
   // the play-by-play (engine log keys)
-  'log.start': { one: '🦝 Big Fib · {n} player, {d} dice', other: '🦝 Big Fib · {n} players, {d} dice each' },
+  'log.start': { one: '🦝 Lids Up · {n} player, {d} dice', other: '🦝 Lids Up · {n} players, {d} dice each' },
   'log.round': '🦝 Round {r}: {name} opens',
   'log.bid': { one: '{name}: at least 1 × {f}', other: '{name}: at least {n} × {f}' },
   'log.autobid': { one: '⏰ {name} (auto): at least 1 × {f}', other: '⏰ {name} (auto): at least {n} × {f}' },
   'log.call': '📣 {name} calls Liar! on {by}',
   'log.held': { one: '✅ True: there was 1 × {f}', other: '✅ True: there were {n} × {f}' },
-  'log.caught': { one: '❌ Big fib: only 1 × {f}', other: '❌ Big fib: only {n} × {f}', '=0': '❌ Big fib: not a single {f}' },
+  'log.caught': { one: '❌ Fib: only 1 × {f}', other: '❌ Fib: only {n} × {f}', '=0': '❌ Fib: not a single {f}' },
   'log.lose': { one: '🎲 {name} loses a die (1 left)', other: '🎲 {name} loses a die ({n} left)', '=0': '🎲 {name} loses the last die' },
   'log.side': { one: '✨ Right side: {names}', other: '✨ Right side: {names}' },
   'log.timeup': '⏰ Time’s up for {name}',
@@ -101,7 +101,7 @@ I18N.add('bigfib', {
   'tag.doubt': 'Doubts it',
   'rev.counting': 'Counting {=die} and moons',
   'rev.true': 'True!',
-  'rev.fib': 'Big fib!',
+  'rev.fib': 'Fib!',
   'rev.youOut': 'You’re out of dice. That’s the game!',
   'tv.log': 'In the alley',
   'tv.odds': 'Odds for the room',

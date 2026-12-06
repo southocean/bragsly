@@ -1,4 +1,4 @@
-/* Big Fib harness rigs (scene bigfibrec is the recording). Seat order: Sofia (the phone, c0), Lukas, Erik, Amara, Mateo,
+/* Lids Up harness rigs (scene bigfibrec is the recording). Seat order: Sofia (the phone, c0), Lukas, Erik, Amara, Mateo,
    Chloé, Jonas, Priya. Every state is reached with real engine moves; the dice are set after the roll so the moment we want
    is on the table (who holds what, whether the claim is true). window.__bfGo() plays the scene's next move live (rows call
    it), so the Liar! sticker, the lost die and the shinies fly. A reveal shot at a given moment uses ago(ms). */
@@ -55,7 +55,7 @@ window.MORE_SCENES.push(rig => {
     bfsided: () => { called4(); side('Sofia', 'doubt'); hold(4800); done(); },
     bfsidewait: () => { sofiaCalls(); side('Lukas', 'doubt'); hold(5000); done(); },
     bfbeat: () => { called4(); side('Amara', 'back'); side('Sofia', 'doubt'); hold(); done(); },
-    // the reveal: Lukas claimed 7×5 and there are 5 (a big fib); Erik called; Sofia doubted (right), Amara backed (wrong)
+    // the reveal: Lukas claimed 7×5 and there are 5 (a fib); Erik called; Sofia doubted (right), Amara backed (wrong)
     bfrevgo: () => { called4(); side('Amara', 'back'); side('Sofia', 'doubt'); hold(); done(); live(() => tk()); },
     // Sofia calls Liar! on Amara's 4×5, and it's true: Sofia loses a die (played live for the red edge)
     bfrevme: () => { sofiaCalls(); side('Lukas', 'doubt'); side('Erik', 'back'); hold(); done(); live(() => tk()); },

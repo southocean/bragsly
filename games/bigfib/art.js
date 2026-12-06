@@ -1,4 +1,4 @@
-/* Big Fib art, drawn in code: a risograph zine (docs/games/bigfib.md "## Art direction"). Two or three spot inks (Riso Blue,
+/* Lids Up art, drawn in code: a risograph zine (docs/games/bigfib.md "## Art direction"). Two or three spot inks (Riso Blue,
    Sunflower, Orange accents) plus Riso Black line on newsprint cream; flat shapes, one chunky line weight, a slight
    misregistration (the colour layer sits a hair off the black line) and halftone dots for the fur. No gradients, no glow, no
    gloss. Dice and the moon face are drawn here (never painted pips). Names and numbers are never in the art: the UI draws them.

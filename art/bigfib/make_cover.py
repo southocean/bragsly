@@ -1,4 +1,4 @@
-"""Big Fib placeholder cover, drawn in code (no image generation): a risograph zine poster of the alley at night.
+"""Lids Up placeholder cover, drawn in code (no image generation): a risograph zine poster of the alley at night.
 The bins, lids, dice, cap and raccoon come from games/bigfib/art.js (via node), so the cover matches the game.
 Two spot inks (Riso Blue, Sunflower) plus an Orange accent and Riso Black line; halftone dots and a slight
 misregistration instead of shading, on a cream paper margin. A small crescent low on the left and a streetlamp's yellow pool, the raccoon bottom left

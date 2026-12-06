@@ -1,11 +1,11 @@
-// Big Fib shots (ONLY='^bf'): [file, group, title, note, scene, 'phone'|'tv', extra, steps]. Scenes: test/scenes/bigfib.js.
+// Lids Up shots (ONLY='^bf'): [file, group, title, note, scene, 'phone'|'tv', extra, steps]. Scenes: test/scenes/bigfib.js.
 const P = 'phone', T = 'tv', ME = '&room=DEMO&cid=c0', TV = '&host&code=DEMO';
-const G = 'Big Fib — phone', G8 = 'Big Fib — phone, 2 to 8 players', GT = 'Big Fib — big screen';
+const G = 'Lids Up — phone', G8 = 'Lids Up — phone, 2 to 8 players', GT = 'Lids Up — big screen';
 const click = sel => `(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) throw new Error('missing ${sel}'); e.click(); })()`;
 const opts = `document.querySelector('.pk-opts') && document.querySelector('.pk-opts').scrollIntoView({ block: 'center' })`;
 const GO = 'window.__bfGo()';
 export default [
-  ['bf01-lobby', G, 'Waiting room set to Big Fib', 'The table line (players, dice each), the turn clock and the odds hint.', 'bflobby', P, ME, [opts]],
+  ['bf01-lobby', G, 'Waiting room set to Lids Up', 'The table line (players, dice each), the turn clock and the odds hint.', 'bflobby', P, ME, [opts]],
   ['bf02-rules', G, 'Rules', 'Four rule lines, the dice that count for a claim of 4s, Pick a side, the words, the hint.', 'bfopen', P, ME, [click('[data-act=bf-guide]'), 'WAIT:300']],
   ['bf03-roll', G, 'Round 1: shake your lid', 'Every lid rattles; the wait slot says who opens.', 'bfroll', P, ME, ['WAIT:200']],
   ['bf04-open', G, 'My opening claim', 'The picker starts on as many as I hold of my best face (two 4s and a moon: 3 × 4). Claim wears the clock; Liar! waits for a claim.', 'bfopen', P, ME, []],
@@ -19,7 +19,7 @@ export default [
   ['bf12-sidewait', G, 'I called: the alley picks', 'Caller and claimer wait; the ✓s fill on the tiles.', 'bfsidewait', P, ME, []],
   ['bf13-beat', G, 'All sides in', 'The last ✓ shows before the lids come off.', 'bfbeat', P, ME, []],
   ['bf14-rev1', G, 'Lids off: counting', 'Lids lift one by one from the caller’s left, the claimer last; matching dice ringed, the counter ticks.', 'bfrevgo', P, ME, [GO, 'WAIT:1500']],
-  ['bf15-rev2', G, 'Big fib!', 'All lids up, five 5s against a claim of seven: the verdict stamp, the side tags.', 'bfrevgo', P, ME, [GO, 'WAIT:2900']],
+  ['bf15-rev2', G, 'Fib!', 'All lids up, five 5s against a claim of seven: the verdict stamp, the side tags.', 'bfrevgo', P, ME, [GO, 'WAIT:2900']],
   ['bf16-rev3', G, 'Lukas loses a die', 'The die rolls off Lukas’s lid; the shinies tick up for Erik and me.', 'bfrevgo', P, ME, [GO, 'WAIT:5000']],
   ['bf17-revme', G, 'I called it wrong', 'Red edge, buzz, my last die rolling away.', 'bfrevme', P, ME, [GO, 'WAIT:4500']],
   ['bf18-revme2', G, 'After my loss', 'Settled: my lid shows one die fewer.', 'bfrevme', P, ME, [GO, 'WAIT:6200']],
@@ -47,7 +47,7 @@ export default [
   ['bf52-tv-wait', GT, 'A claim stands', 'The claim plate with the public odds; the strip of earlier claims; Amara’s raccoon peeks out.', 'bfwait', T, TV, []],
   ['bf53-tv-side', GT, 'Pick a side', 'Claim and Liar! tags on the two bins; ✓s gather as sides lock; the plate counts them in.', 'bfside', T, TV, []],
   ['bf54-tv-rev1', GT, 'Lids off', 'Lids lift one by one, matching dice ringed, the counter ticks.', 'bfrevgo', T, TV, [GO, 'WAIT:1500']],
-  ['bf55-tv-rev2', GT, 'Big fib!', 'The verdict, the side tags, Lukas’s raccoon caught.', 'bfrevgo', T, TV, [GO, 'WAIT:2900']],
+  ['bf55-tv-rev2', GT, 'Fib!', 'The verdict, the side tags, Lukas’s raccoon caught.', 'bfrevgo', T, TV, [GO, 'WAIT:2900']],
   ['bf56-tv-rev3', GT, 'The die rolls away', '', 'bfrevgo', T, TV, [GO, 'WAIT:4700']],
   ['bf57-tv-end', GT, 'The end', '', 'bfend', T, TV, ['WAIT:300']],
   ['bf58-tv-8-wait', GT, '8 players: a claim stands', 'Eight bins along the bottom.', 'bf8wait', T, TV, []],
@@ -56,5 +56,5 @@ export default [
   ['bf61-tv-8-end', GT, '8 players: the end', '', 'bf8end', T, TV, ['WAIT:300']],
   ['bf62-tv-2-mine', GT, '2 players', '', 'bf2mine', T, TV, []],
   ['bf63-tv-top', GT, 'Nothing left to raise', 'The plate says the clock calls Liar! at zero.', 'bftop', T, TV, []],
-  ['bf64-tv-lobby', GT, 'Waiting room on the big screen', 'Big Fib picked: the table line, turn time and the odds hint.', 'bflobby', T, TV, []]
+  ['bf64-tv-lobby', GT, 'Waiting room on the big screen', 'Lids Up picked: the table line, turn time and the odds hint.', 'bflobby', T, TV, []]
 ];

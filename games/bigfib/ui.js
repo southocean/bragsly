@@ -1,4 +1,4 @@
-/* Big Fib: the phone and the big screen (docs/games/bigfib.md "Screens"). A back alley at night, printed as a risograph zine:
+/* Lids Up: the phone and the big screen (docs/games/bigfib.md "Screens"). A back alley at night, printed as a risograph zine:
    Riso Blue night, newsprint cream, Sunflower for the moon and the shinies, Orange only for Liar! and a lost die
    (games/bigfib/art.js draws the dice, the moon face, the lids, the bottle cap and the raccoon).
    Phone (D11, one screen at 390 × 650 with 8 players):

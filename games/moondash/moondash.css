@@ -320,3 +320,9 @@ body.pk-on .pk-ph.md .pk-act > * { max-width: 536px; margin: 0 auto; }
 .md-end.md-tvm h4 { font-size: 2.6vh; margin: 0 0 1vh; }
 .md-end.md-tvm .md-hl { font-size: 3vh; }
 @media (prefers-reduced-motion: reduce) { .md-c.md-land, .md-c.dup.md-land, .md-c.md-air, .md-tag, .md-lane.pickable, .md-gremc .md-i, .md-lane.md-think .md-av .av { animation: none !important; } }
+/* a long row squeezes its cells rather than hiding the last ones */
+.md-lane .md-c { flex: 0 1 var(--w); min-width: 13px; }
+.md-myhead > * { min-width: 0; }
+.md-mybig, .md-chip, .md-gremc b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.md-mybig { flex: 0 1 auto; }
+.md-gremc { flex: 0 1 auto; }

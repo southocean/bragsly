@@ -118,7 +118,7 @@
   function status(v) {
     const st = v.stage, dots = '<span class="pc-dots">' + [1, 2, 3].map(r => '<i class="' + (r < v.round ? 'past' : r === v.round ? 'on' : '') + '"></i>').join('') + '</span>';
     let txt = '';
-    if (st === 'intro') txt = t('roundSub', { dir: dirWord(v) }) + ' ' + (v.dir > 0 ? '→' : '←');   // the dots already say which round
+    if (st === 'intro') txt = '';                                     // the round card says round and direction; the dots say 1 of 3
     else if (st === 'pick') txt = v.hand.length === 1 ? t('st.last') : v.beat ? t('st.allIn') : t('st.pick');   // the last card drops in by itself (the beat follows at once)
     else if (st === 'reveal') txt = t('st.reveal');
     else if (st === 'tally') txt = t('st.tally', { r: v.round });
@@ -169,11 +169,11 @@
   const markOf = v => (pc.mark && pc.mark.key === turnKey(v) ? pc.mark.id : v.mark);
   function handHTML(v) {
     const st = v.stage, can = st === 'pick' && !v.beat && v.inGame && v.hand.length > 1, mark = markOf(v);
-    const n = v.hand.length, big = n > 8, cols = 4, rows = big ? 3 : 2;     // 9–12 cards: three rows of four at every height (names never truncate)
+    const n = v.hand.length, big = n > 8, cols = n === 9 ? 3 : 4, rows = big ? 3 : 2;   // 9 cards 3×3, 10–12 three rows of four (names never truncate)
     const hand = v.hand.slice().sort((a, b) => v.order.indexOf(a.k) - v.order.indexOf(b.k) || a.id - b.id);
     const key = 'hd' + turnKey(v) + (st === 'intro' ? 'i' : '');
     return '<div class="pc-hand c' + cols + (big ? ' big' : '') + (v.dir > 0 ? ' from-r' : ' from-l') + (can ? '' : ' idle') + '" style="--cols:' + cols + ';--rows:' + rows + '" data-key="' + key + '">' + hand.map(c =>
-      card(v, c, { act: can, up: can && c.id === mark, picked: st === 'pick' && c.id === v.pick, dim: !can && st !== 'intro', hint: OPT.hints && c.hint != null ? c.hint : null, target: v.down !== v.me ? v.down : null })).join('') + '</div>';
+      card(v, c, { act: can, up: can && c.id === mark, picked: st === 'pick' && c.id === v.pick, dim: !can && st !== 'intro', hint: OPT.hints && st === 'pick' && c.hint != null ? c.hint : null, target: v.down !== v.me ? v.down : null })).join('') + '</div>';
   }
 
   /* ---------- tally: my basket's lines, then the ranking ticking up ---------- */
@@ -203,7 +203,9 @@
   }
   function chocLine(v, r, el) {
     const lvl = v.tally.rows.every(x => x.chocs === v.tally.rows[0].chocs);
-    const lab = lvl ? t('tal.level') : r.choc > 0 ? t('tal.most') : r.choc < 0 ? t('tal.fewest') : '';
+    // a shared prize says so where it lands ("Least chocolate, shared by 3")
+    const shared = r.choc ? v.tally.rows.filter(x => x.choc === r.choc && x.chocs === r.chocs).length : 0;
+    const lab = lvl ? t('tal.level') : r.choc ? t(r.choc > 0 ? 'tal.most' : 'tal.fewest') + (shared > 1 ? t('tal.shared', { n: shared }) : '') : '';
     return '<span class="pc-cbar">' + Array.from({ length: Math.min(12, r.chocs || 0) }, (_, i) => '<i style="' + dl(300 + i * 120 - el) + '">' + ico('choc') + '</i>').join('') + '</span>' +
       '<span class="pc-cpr' + (r.choc > 0 ? ' up' : r.choc < 0 ? ' dn' : '') + '" style="' + dl(500 + (r.chocs || 0) * 120 - el) + '"><b>' + (r.choc > 0 ? '+' + r.choc : r.choc < 0 ? '−' + Math.abs(r.choc) : '0') + '</b>' + (lab ? '<small>' + lab + '</small>' : '') + '</span>';
   }
@@ -279,7 +281,9 @@
     }).join('') + '</ol>';
     const legend = '<div class="pc-elegend">' + hist.map((h, j) => '<span><i class="sg s' + j + '"></i>' + (h.final ? ico('choc') : t('end.r', { r: h.round })) + '</span>').join('') + '</div>';
     const st = v.stats || {}, nm = Object.keys(st);
-    const best = key => { let b = 0, who = []; nm.forEach(n => { const x = (st[n] || {})[key] || 0; if (x > b) { b = x; who = [n]; } else if (x === b && x > 0) who.push(n); }); return b ? { who, n: b } : null; };
+    // a highlight shared by more than half the table tells no story: skip it
+    const liveN = v.players.filter(p => !p.gone).length;
+    const best = key => { let b = 0, who = []; nm.forEach(n => { const x = (st[n] || {})[key] || 0; if (x > b) { b = x; who = [n]; } else if (x === b && x > 0) who.push(n); }); return b && who.length * 2 <= liveN ? { who, n: b } : null; };
     const hl = [], s1 = best('steals'), s2 = best('robbed'), s3 = best('bestLemon'), s4 = best('bestRound');
     // a "best" names its player; a tie: "Jonas & Erik", three or more "Jonas and 2 others" (escaped here, raw in hl.*)
     const one = l => l.length > 2 ? t('end.others', { name: l[0], n: l.length - 1 }) : l.length === 2 ? t('end.two', { a: l[0], b: l[1] }) : esc(l[0]);
@@ -404,12 +408,13 @@
   function gullRun(root, x, tv, onHit) {
     const a = seatEl(root, x.by), b = seatEl(root, x.from);
     if (!a || !b) return;
-    const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect(), s = tv ? 120 : 64;
+    // the grab happens on the victim's card (pick slot / tile), the gull comes home to the thief's row
+    const ra = a.getBoundingClientRect(), rb = (b.querySelector(tv ? '.pc-tile' : '.pc-tp') || b).getBoundingClientRect(), s = tv ? 120 : 64;
     const g = document.createElement('div'); g.className = 'pc-gullfly' + (tv ? ' tv' : '');
     g.innerHTML = ico('gull', 'g') + '<span class="c">' + ico(x.k) + '</span>'; document.body.appendChild(g);
     g.style.width = s + 'px'; g.style.height = s * 0.8 + 'px';
     const P = (r, dx) => [Math.max(4, Math.min(innerWidth - s - 4, r.left + r.width * (tv ? 0.5 : 0.62) - s / 2 + (dx || 0))), r.top + r.height / 2 - s * 0.4];
-    const [x0, y0] = P(ra), [x1, y1] = P(rb), flip = x1 > x0 ? -1 : 1;
+    const [x0, y0] = P(ra), x1 = Math.max(4, Math.min(innerWidth - s - 4, rb.left + rb.width / 2 - s / 2)), y1 = rb.top + rb.height / 2 - s * 0.4, flip = x1 > x0 ? -1 : 1;
     const tf = (x2, y2, sc, rot, fl) => 'translate(' + x2 + 'px,' + y2 + 'px) scale(' + (fl * sc) + ',' + sc + ') rotate(' + rot + 'deg)';
     const up = Math.min(y0, y1) - (tv ? 160 : 70);
     const anim = g.animate([
@@ -470,7 +475,7 @@
         const redraw = tv ? pc.rerender : ctx && ctx.render, el0 = since(v);
         if (redraw) {
           (e.steals || []).forEach((x, i) => { const g = gullAt(i, tv); at(g.hit - el0 + 15, redraw); at(g.land - el0 + 15, redraw); });
-          if (tv) (e.squawks || []).forEach((x, i) => at(SQUAWK_AT(i) - el0 + 15, redraw));
+          (e.squawks || []).forEach((x, i) => at(SQUAWK_AT(i) - el0 + 15, redraw));
         }
         (e.steals || []).forEach((x, i) => at(350 + i * 260 - el0, () => {
           const mine = x.from === v.me, thief = x.by === v.me, run = GULL_RUN(tv);
@@ -485,12 +490,16 @@
           at(run * 0.92, () => {
             const a = seatEl(root, x.by);
             sticker(a, ico(x.k) + '<span>' + (thief ? t('stoleMe', { name: x.from, card: lc(x.k) }) : t('gotIt')) + '</span>', 'win' + (thief ? ' long' : ''), tv);
-            if (thief) { A.sfx('chipsWin', 0.6); buzz([60, 40, 60]); if (CT() && CT().slam && a) CT().slam(a.querySelector('.pc-tp') || a); }
+            if (thief) { A.sfx('chipsWin', 0.6); buzz([60, 40, 60]); if (CT() && CT().slam && a) CT().slam(a.querySelector('.pc-tn') || a); }   // the name cell: the slot's ring would hang off the edge
             else if (loud) A.sfx('chip', 0.4);
           });
         }));
         // two gulls on one card: only the gull that came home empty squawks (the target's own gull may still have scored)
-        (e.squawks || []).forEach((x, i) => at(SQUAWK_AT(i) - el0, () => {
+        const sq = e.squawks || [];
+        if (sq.length > 2) {                                           // a flock: one sticker (on my row if my gull is in it), one boing
+          const mineSq = sq.find(x => x.by === v.me), who = (mineSq || sq[0]).by;
+          at(SQUAWK_AT(0) - el0, () => { A.sfx('boing', 0.6); sticker(seatEl(root, who), '<span>' + t('squawkN', { n: sq.length }) + '</span>', 'sq long', tv); });
+        } else sq.forEach((x, i) => at(SQUAWK_AT(i) - el0, () => {
           if (loud || x.by === v.me) A.sfx('boing', 0.6);
           sticker(seatEl(root, x.by), '<span>' + t('squawkShort') + '</span>', 'sq', tv);
         }));

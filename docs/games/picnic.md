@@ -31,7 +31,7 @@ Id `picnic` (state `s.pc`, options `s.pcOpts`, prefix `pc`) works for any of the
 - **Round-end counting is slow and error-prone**: maki majority with ties, wasabi on which nigiri, the "split and round down" rules. Board Game Arena gets bug reports from players who misread maki ties. On a phone, the engine counts; the job is to *show* it.
 - **"What is this card worth to me right now?"** New players can't see that a second tempura is worth 5 and a third is worth 0. Fix: a hint badge on each card in hand with what it adds to your basket now (`hint` in the view; null for majorities and the gull, which depend on the table).
 - **Majorities are invisible until the end.** Show each basket's olive count and chocolate count on every seat, so "who's ahead on olives" is a glance.
-- **Wasabi/nigiri pairing and chopsticks are the fiddliest rules.** Chopsticks need a second play and the "Sushi Go!" call; on a phone that's an extra mode and an extra button. We keep the multiplier (the lemon, which takes the next fish by itself: no choice to get wrong) and cut chopsticks.
+- **Wasabi/nigiri pairing and chopsticks are the fiddliest rules.** Chopsticks need a second play and the "Sushi Go!" call; on a phone that's an extra mode and an extra button. We keep a fish bonus (the lemon: +1 for every fish in the basket at the tally, in any order, no choice to get wrong) and cut chopsticks.
 - **Pudding at 2 players**: the penalty is pointless head to head (it's just a 12-point swing); the original drops it, we do too.
 
 **Phone UX: picking from a hand while others wait**

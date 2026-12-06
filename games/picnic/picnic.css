@@ -98,6 +98,9 @@ body.pk-on .pk-ph.pc .pk-act, body.pk-on.myturn .pk-ph.pc .pk-act { padding: 12p
   .pc-hand.big .pc-band b { font-size: 12px; }
   .pc-hand.big .pc-band small { height: 2.1em; font-size: 9.5px; }
   .pc-hand.big .pc-hint { top: 2px; left: 2px; min-width: 20px; height: 18px; line-height: 18px; font-size: 11.5px; }
+  /* 3×3 (nine cards): wide enough for a one-line scoring band, so the art gets the height (the gull and chocolate keep two lines) */
+  .pc-hand.big.c3 .pc-band small { height: 1.2em; }
+  .pc-hand.big.c3 .pc-card:is(.k-gull, .k-choc) .pc-band small { height: 2.1em; }
 }
 /* 7–8 players on a short phone: a one-line scoring band gives the art the room (the gull keeps its two lines: its target) */
 @container pcb (max-height: 470px) {
@@ -376,6 +379,7 @@ body:has(.pc-tv) { background: #2F5D8C; }
 .pc-end:has(.pc-erank:is(.n2, .n3)) { justify-content: center; }
 .pc-end > .pc-ebox:has(.pc-erank:is(.n2, .n3)) { flex: none; }
 .pc-end .pc-erank:is(.n2, .n3) li { height: 56px; font-size: 18px; }
+@media (min-height: 740px) { .pc-end .pc-erank.n2 li { height: 84px; font-size: 20px; } .pc-end .pc-erank.n3 li { height: 66px; font-size: 19px; } .pc-end .pc-erank:is(.n2, .n3) .pc-ebar, .pc-end .pc-erank:is(.n2, .n3) .pc-ebar .sg { height: 16px; } }
 .pc-end.tv > .pc-ebox:not(.pc-ehl) { flex: 0 1 auto; }
 .pc-end.tv .pc-erank li { flex: none; max-height: none; }
 /* short phones, 7–8 players: the scores screens squeeze the table and the ranking so nothing scrolls */

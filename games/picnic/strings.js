@@ -71,12 +71,14 @@ I18N.add('picnic', {
   'gotIt': 'Got it!',
   'snatched': 'Snatched!',
   'squawkShort': 'Squawk!',
+  'squawkN': 'Squawk! ×{n}',
   'auto': 'Picked for you',
 
   // tally and the chocolate count
   'tal.total': 'Round',
   'tal.most': 'Most chocolate',
   'tal.fewest': 'Least chocolate',
+  'tal.shared': ', shared by {n}',
   'tal.level': 'Everyone level: no chocolate prize',
 
   // lobby
@@ -114,7 +116,7 @@ I18N.add('picnic', {
   'log.timeup': { one: '⏰ Time’s up: 1 pick made for a player', other: '⏰ Time’s up: {n} picks made for players' },
   'log.tally': '🏅 Round {r}: best basket {names} (+{pts})',
   'log.choc': '🍫 The chocolate count',
-  'log.left': '🚪 {name} left (the gulls pick for them)',
+  'log.left': '🚪 {name} left (picked for them from now on)',
   'log.win': '🏆 Best picnic: {names}',
 
   // rules sheet
@@ -123,7 +125,7 @@ I18N.add('picnic', {
   'rules.gull': 'The Gull',
   'rules.swoop': 'You play it', 'rules.grab': 'It snatches', 'rules.fly': 'Into your basket',
   'rules.1': 'Everyone picks one card from their hand at the same time, then passes the rest on. Left in rounds 1 and 3, right in round 2.',
-  'rules.2': 'Your cards go into your basket. Score at the end of each round; chocolate waits until the end of the game. Each lemon adds 1 for every fish in your basket.',
+  'rules.2': 'Your cards go into your basket. Score at the end of each round; chocolate waits until the end of the game. Each lemon adds 1 for every fish in your basket. Chocolate ties share the prize; no penalty at 2 players.',
   'rules.3': 'The Gull snatches the card picked by the player you pass to. If the player you pass to played a Gull too, yours just squawks.',
   'rules.4': 'Three rounds. The most points wins.',
   'rules.hint': 'The +number on a card in your hand is what it adds to your basket right now.',

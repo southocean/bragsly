@@ -55,7 +55,7 @@ window.MORE_SCENES.push(rig => {
       live(() => { pick('Lukas', 'gull'); pick('Sofia', 'gull'); later2(800, tk); }); },
     pcreveal: () => { toTurn({}, 2); bots(['Sofia']); hold(9000); done(); live(() => { A('Sofia', Gm.botMove(S, 'Sofia')); later2(800, tk); }); },
     // the clock runs out on Sofia: the bots' choice goes in for her ("Picked for you" on her row)
-    pcauto: () => { toTurn({}, 2); bots(['Sofia']); hold(2000); done(); live(() => { tk(); later2(800, tk); }); },
+    pcauto: () => { toTurn({}, 2); bots(['Sofia']); hold(2000); done(); live(() => { tk(); later2(800, () => { if (g().stage !== 'reveal') tk(); if (g().stage === 'reveal') hold(8000); }); }); },   // the reveal holds, so pc28 shows it
     pcrevealed: () => { toTurn({}, 3); give('Amara', 'gull'); give('Sofia', 'mackerel', ['gull']); bots(['Sofia', 'Amara']); pick('Sofia', 'mackerel'); pick('Amara', 'gull'); tk(); ago(2400); done(); },
     // tallies
     pctally: () => { start(); round(); done(); },

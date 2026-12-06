@@ -52,6 +52,7 @@ I18N.add('hush', {
   'me.ready': 'Your numbers this leg',
   'me.empty': 'All yours have flown',
   'me.swipe': 'Swipe up to lay',
+  'me.further': 'Swipe a little further',
   'me.flown': 'Leg flown. Rest your wings.',
   'wait.ready': 'Waiting for {who}',
   'wait.readyN': 'Waiting for {who} and {n} more',

@@ -3,7 +3,7 @@
    feedback, not the picture). The sheet sits on a dark sepia table. Phone sizes in px, the big screen in vh. */
 .pk-ph.hup, .hu-tv, .hu-modal, .hu-sticker, .hu-sweep, .hu-fx, .hu-rules, .pk-opts .hu-lobline, body:has(.pk-ph.hup) .pk-act, body:has(.hu-tv) {
   --hu-ink: #3A2A1E; --hu-wash: #8A7B69; --hu-wash2: #BFB3A2; --hu-paper: #F2EBDD; --hu-slip: #F8F3E8; --hu-sage: #A9B59A; --hu-sage2: #7D8C6E;
-  --hu-red: #B4432B; --hu-table: #2A221B;
+  --hu-red: #B4432B; --hu-table: #2A221B; --hu-goose: #706253; --hu-bill: #D07A3A;
   --hu-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='5' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .23 0 0 0 0 .16 0 0 0 0 .1 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
   /* laid paper: faint chain lines, as in a hand-made sheet */
   --hu-laid: repeating-linear-gradient(90deg, transparent 0 46px, rgba(58, 42, 30, .035) 46px 47px); }
@@ -14,11 +14,11 @@
 .hu-bird { display: block; width: 100%; height: 100%; overflow: visible; }
 .hu-bird .hu-torso { fill: var(--hu-wash); }
 .hu-bird .hu-far { fill: var(--hu-wash2); transform-box: view-box; transform-origin: 62px 30px; transition: transform .35s cubic-bezier(.25, .9, .35, 1); }
-.hu-bird .hu-tail { fill: var(--hu-ink); opacity: .8; }
+.hu-bird .hu-tail { fill: var(--hu-goose); }
 .hu-bird .hu-rump { fill: var(--hu-paper); }
-.hu-bird .hu-neck { fill: none; stroke: var(--hu-ink); stroke-width: 5.2; stroke-linecap: round; opacity: .82; }
-.hu-bird .hu-head { fill: var(--hu-ink); opacity: .9; }
-.hu-bird .hu-beak, .hu-bird .hu-beak2 { fill: var(--hu-wash2); stroke: var(--hu-ink); stroke-width: .8; stroke-linejoin: round; }
+.hu-bird .hu-neck { fill: none; stroke: var(--hu-goose); stroke-width: 5.2; stroke-linecap: round; }
+.hu-bird .hu-head { fill: var(--hu-goose); }
+.hu-bird .hu-beak, .hu-bird .hu-beak2 { fill: var(--hu-bill); stroke: var(--hu-ink); stroke-width: .6; stroke-linejoin: round; }
 .hu-bird .hu-beak2 { display: none; }
 .hu-bird .hu-wing { transform-box: view-box; transform-origin: 62px 30px; transition: transform .35s cubic-bezier(.25, .9, .35, 1); }
 .hu-bird .hu-wwash { fill: var(--hu-wash); opacity: .85; }
@@ -109,7 +109,8 @@ body.pk-on .pk-ph.hup .pk-act { padding: 12px 22px calc(16px + env(safe-area-ins
 .hu-marsh { position: absolute; left: 0; right: 0; bottom: 0; height: 24%; z-index: -1; pointer-events: none; }
 .hu-flat { position: absolute; left: 0; bottom: 0; width: 100%; height: 62%; }
 .hu-reeds { position: absolute; left: 4px; bottom: 6%; height: 100%; width: auto; aspect-ratio: 1; }
-.hu-mill { position: absolute; right: 13%; bottom: 52%; height: 46%; width: auto; aspect-ratio: 4 / 5; }
+.hu-mill { position: absolute; right: 5%; bottom: 52%; height: 46%; width: auto; aspect-ratio: 4 / 5; }
+@media (max-height: 700px) { .pk-ph.hup .hu-marsh { height: 19%; } }
 .hu-skyin { position: relative; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 0 10px; box-sizing: border-box; }
 .hu-skytxt { margin: 0; font-size: 15px; font-weight: 700; opacity: .7; text-align: center; }
 .hu-skytxt.big { font-size: 20px; opacity: .8; }
@@ -179,8 +180,8 @@ body.pk-on .pk-ph.hup .pk-act { padding: 12px 22px calc(16px + env(safe-area-ins
 .hu-sticker.squawk { color: var(--hu-paper); background: var(--hu-red); border-color: var(--hu-ink); font-size: 24px; }
 .hu-sticker.crossed, .hu-sticker.gain { background: var(--hu-sage); }
 @keyframes huPop { 0% { opacity: 0; transform: translate(-50%, -30%) scale(.7); } 14% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -70%); } }
-.hu-sweep { position: fixed; z-index: 55; pointer-events: none; }
-.hu-sweep svg { width: 100%; height: 100%; overflow: visible; }
+.hu-sweep { position: fixed; z-index: 55; pointer-events: none; overflow: hidden; }
+.hu-sweep svg { width: 100%; height: 100%; overflow: hidden; }
 .hu-sweep path { fill: none; stroke: var(--hu-ink); stroke-width: 3.2; stroke-linecap: round; opacity: .55; stroke-dasharray: 520; stroke-dashoffset: 520; animation: huSweep 1.2s cubic-bezier(.25, .9, .35, 1) forwards; }
 .hu-sweep path:nth-child(2) { animation-delay: .12s; stroke-width: 2.4; } .hu-sweep path:nth-child(3) { animation-delay: .24s; stroke-width: 1.8; }
 @keyframes huSweep { 0% { stroke-dashoffset: 520; opacity: .6; } 70% { stroke-dashoffset: 0; opacity: .5; } 100% { stroke-dashoffset: -520; opacity: 0; } }
@@ -195,22 +196,22 @@ body.pk-on .pk-ph.hup .pk-act { padding: 12px 22px calc(16px + env(safe-area-ins
 .hu-ehead p { margin: 2px 0 0; font-size: 14px; font-weight: 700; opacity: .78; }
 .hu-ebox { padding: 6px 10px 8px; border-radius: 14px; border: 1.5px solid rgba(58, 42, 30, .22); animation: huDrop .45s cubic-bezier(.25, .9, .35, 1) both; }
 .hu-ebox h4 { margin: 0 0 4px; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; opacity: .85; }
-.hu-emap { background: rgba(169, 181, 154, .32); flex: none; display: flex; flex-direction: column; gap: 2px; }
-.hu-emap .hu-route { height: 66px; }
+.hu-emap { background: rgba(169, 181, 154, .32); flex: 1 0 auto; display: flex; flex-direction: column; justify-content: space-evenly; gap: 2px; }
+.hu-emap .hu-route { height: auto; flex: 1 1 66px; min-height: 66px; max-height: 150px; }
 .hu-msq { fill: none; stroke: var(--hu-red); stroke-width: 2; stroke-linecap: round; }
 .hu-mok { fill: none; stroke: var(--hu-sage2); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-.hu-eflock { display: flex; justify-content: center; flex-wrap: nowrap; gap: 4px; min-width: 0; }
+.hu-eflock { display: flex; justify-content: center; flex-wrap: nowrap; gap: 4px; min-width: 0; margin-top: 4px; }
 .hu-ef { flex: 0 1 52px; display: flex; flex-direction: column; align-items: center; min-width: 0; }
 .hu-ef.gone { opacity: .45; }
-.hu-efb { display: block; width: 40px; max-width: 100%; height: 21px; }
+.hu-efb { display: block; width: 50px; max-width: 100%; height: 27px; }
 .hu-ef b { max-width: 100%; font-size: 11px; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hu-eflock.n7 .hu-efb, .hu-eflock.n8 .hu-efb { height: 18px; }
 .hu-emom { margin: 2px 0 0; font-size: 13.5px; font-weight: 700; line-height: 1.25; text-align: center; }
 .hu-best { margin-left: auto; text-transform: none; letter-spacing: 0; font-size: 13px; opacity: .85; }
 .hu-stamp { margin-left: auto; text-transform: none; letter-spacing: 0; font-size: 14px; color: var(--hu-red); border: 2px solid var(--hu-red); border-radius: 8px; padding: 0 8px; transform: rotate(-4deg); animation: huStamp .5s cubic-bezier(.3, 1.6, .5, 1) both; }
 @keyframes huStamp { from { opacity: 0; transform: rotate(-4deg) scale(1.8); } to { opacity: 1; transform: rotate(-4deg); } }
-.hu-ecols { display: flex; flex-direction: column; gap: 7px; min-height: 0; flex: 1 1 auto; }
-.hu-ecols > .hu-ehl { flex: 1 1 auto; min-height: 0; overflow: hidden; }
+.hu-ecols { display: flex; flex-direction: column; gap: 7px; min-height: 0; flex: 0 1 auto; }
+.hu-ecols > .hu-ehl { flex: 0 1 auto; min-height: 0; overflow: hidden; }
 .hu-ecols > .hu-eheld { flex: none; }
 .hu-eheld ul, .hu-ehl ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
 .hu-eheld.two ul { display: grid; grid-template-columns: 1fr 1fr; column-gap: 10px; }
@@ -281,17 +282,18 @@ body:has(.hu-tv) { background: #2A221B; }
 body:has(.hu-tv) .hu-sticker { font-size: 4vh; padding: .6vh 2.2vh; border-radius: 1.6vh; border-width: .3vh; }
 body:has(.hu-tv) .hu-sticker.squawk { font-size: 5vh; }
 /* the end on the big screen */
-.hu-tv.over { display: block; padding: 0 0 9vh; }
-.hu-end.tv { height: 100%; box-sizing: border-box; padding: 2.4vh 5vh 2.4vh; border-radius: 2vh; gap: 1.6vh; background: var(--hu-grain), var(--hu-laid), var(--hu-paper); }
+.hu-tv.over { display: block; padding: 0 0 3.5vh; }
+.hu-end.tv { height: 100%; box-sizing: border-box; padding: 2.4vh 5vh 12.5vh; border-radius: 2vh; gap: 1.6vh; background: var(--hu-grain), var(--hu-laid), var(--hu-paper); }
 .hu-end.tv .hu-ehead { gap: 2vh; } .hu-end.tv .hu-ecr { width: 16vh; height: 8.6vh; }
 .hu-end.tv .hu-ehead h2 { font-size: 5.4vh; } .hu-end.tv .hu-ehead p { font-size: 2.8vh; }
 .hu-end.tv .hu-ebox { padding: 1.2vh 2.2vh 1.6vh; border-radius: 1.8vh; border-width: .2vh; }
 .hu-end.tv .hu-ebox h4 { font-size: 2.1vh; margin-bottom: 1vh; }
-.hu-end.tv .hu-emap .hu-route { height: 17vh; }
-.hu-end.tv .hu-efb { width: 9vh; height: 4.8vh; } .hu-end.tv .hu-ef { max-width: 14vh; } .hu-end.tv .hu-ef b { font-size: 2vh; }
+.hu-end.tv .hu-emap .hu-route { height: auto; flex: 1 1 11vh; min-height: 11vh; max-height: 22vh; }
+.hu-end.tv .hu-efb { width: 9vh; height: 4.8vh; } .hu-end.tv .hu-ef { flex: 0 0 auto; max-width: 22vh; min-width: 9vh; } .hu-end.tv .hu-ef b { font-size: 2vh; }
 .hu-end.tv .hu-eflock { gap: .4vh 2vh; } .hu-end.tv .hu-emom { font-size: 2.4vh; }
 .hu-end.tv .hu-best, .hu-end.tv .hu-stamp { font-size: 2.4vh; }
-.hu-end.tv .hu-ecols { flex-direction: row; gap: 2vh; flex: 0 1 auto; min-height: 30vh; }
+.hu-end.tv .hu-ecols { flex-direction: row; gap: 2vh; flex: 0 1 auto; min-height: 0; }
+.hu-end.tv .hu-ecols > * { overflow: hidden; }
 .hu-end.tv .hu-ecols > * { flex: 1 1 0; min-width: 0; }
 .hu-end.tv .hu-eheld li > b { max-width: 18vh; font-size: 2.4vh; }
 .hu-end.tv .hu-eheld ul { gap: .9vh; }
@@ -326,3 +328,12 @@ body:has(.hu-tv) .hu-sticker.squawk { font-size: 5vh; }
 .hu-tr small { font-size: 1.5vh; font-weight: 700; max-width: 7vh; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: .8; }
 .hu-tleg p { margin: .8vh 0 0; font-size: 2vh; font-weight: 800; opacity: .8; }
 @media (prefers-reduced-motion: reduce) { .hu-c.big.nudge, .hu-fx { animation: none; } }
+
+/* pass 2: the TV end bar (the shell's) centred on the sheet, inside it, clear of its bottom edge */
+body:has(.hu-tv.over) .tv-end-bar { display: flex; justify-content: center; gap: 1.2vw; bottom: 8vh; }
+/* pass 2: the first leg's up mark is bigger and pulses once, then rests */
+.hu-c.big.first .hu-up { font-size: 21px; top: 1px; opacity: .6; animation: huUpPulse 1.6s ease-in-out .6s 1 both; }
+@keyframes huUpPulse { 0% { opacity: .6; transform: none; } 35% { opacity: 1; transform: translateY(-5px) scale(1.35); } 100% { opacity: .6; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .hu-c.big.first .hu-up { animation: none; } }
+/* pass 2: on a short phone the pops are smaller (they sit at the sky's top edge, clear of the flock and the cards) */
+@media (max-height: 700px) { body:has(.pk-ph.hup) .hu-sticker { font-size: 15px; padding: 2px 10px; } body:has(.pk-ph.hup) .hu-sticker.squawk { font-size: 18px; } }

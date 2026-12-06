@@ -66,18 +66,24 @@
     '<ellipse class="hu-rump" cx="38.5" cy="36.4" rx="3.2" ry="1.7"/><path class="hu-neck" d="M79 31.2 C85 29.6 90 28 96 26.8"/>' +
     '<ellipse class="hu-head" cx="99" cy="26.2" rx="5" ry="3.7"/>' +
     '<path class="hu-beak" d="M103 24.4 L112.5 26.4 L103.3 28.2 Z"/><path class="hu-beak2" d="M103 27.6 L111 31.6 L102.4 29.6 Z"/>' +
-    '<g class="hu-wing"><path class="hu-wwash" d="M66 30 C58 24 46 18 28 13 L26 21 C36 25.5 46 30.5 52 35 Z"/>' +
+    '<g class="hu-wing"%WP%><path class="hu-wwash" d="M66 30 C58 24 46 18 28 13 L26 21 C36 25.5 46 30.5 52 35 Z"/>' +
     '<path class="hu-prim" d="M29 13.2 L14 9.5 L22 14 L12.5 14.8 L21.5 17.6 L13.5 19.8 L22.5 21.2 L27 21.4 C28.5 18.6 29.6 15.8 29 13.2 Z"/>' +
     '<path class="hu-trail" d="M28 21.2 C37 25.5 46 30 52 34.6"/></g>';
-  function bird(pose) {
-    return '<svg class="hu-bird' + (pose ? ' ' + pose : '') + '" viewBox="0 0 120 64" aria-hidden="true"><g filter="url(#hu-ink)">' + GOOSE + '</g></svg>';
+  // no two geese one copy: a resting wing phase (degrees), and for a seat a size and a small tilt, all from a seed
+  const goose = wp => GOOSE.replace('%WP%', wp ? ' transform="rotate(' + wp + ' 62 30)"' : '').replace('<path class="hu-far" ', wp ? '<path class="hu-far" transform="rotate(' + Math.round(wp * 0.7) + ' 62 30)" ' : '<path class="hu-far" ');
+  const PH = [0, 8, -6, 12, 4, -10, 6], TI = [0, -3, 2, -1, 3, -2, 1], SC = [1, .94, 1.05, .97, 1.02, .92, 1.07];
+  const seedOf = s => { let h = 7; String(s || '').split('').forEach(ch => { h = (h * 31 + ch.charCodeAt(0)) % 9973; }); return h; };
+  function bird(pose, seed) {
+    const k = seed == null ? -1 : seedOf(seed), wp = k < 0 || pose ? 0 : PH[k % 7];
+    const st = k < 0 ? '' : ' style="transform:rotate(' + TI[(k >> 3) % 7] + 'deg) scale(' + SC[(k >> 5) % 7] + ')"';
+    return '<svg class="hu-bird' + (pose ? ' ' + pose : '') + '"' + st + ' viewBox="0 0 120 64" aria-hidden="true"><g filter="url(#hu-ink)">' + goose(wp) + '</g></svg>';
   }
   // a skein in a V, flying right: the lead in front, the rest trailing back in two lines (n geese, inside a 120 x 64 box)
   function vee(n, cls) {
     let g = '';
     for (let i = n - 1; i >= 0; i--) {
       const k = (i + 1) >> 1, side = i % 2 ? -1 : 1, x = 94 - k * 24, y = 32 + (i ? side * k * 10 : 0);
-      g += '<g transform="translate(' + x + ' ' + y + ') scale(.32) translate(-60 -32)">' + GOOSE + '</g>';
+      g += '<g transform="translate(' + (x + TI[i % 7]) + ' ' + (y + TI[(i + 3) % 7] * .6) + ') rotate(' + TI[(i + 5) % 7] * 1.4 + ') scale(' + (.32 * SC[(i + 2) % 7]).toFixed(3) + ') translate(-60 -32)">' + goose(PH[(i + 1) % 7]) + '</g>';
     }
     return '<svg class="hu-bird hu-vee' + (cls ? ' ' + cls : '') + '" viewBox="0 0 120 64" aria-hidden="true"><g filter="url(#hu-ink)">' + g + '</g></svg>';
   }
@@ -105,7 +111,7 @@
   // from the last stop to this one (a cleared leg)
   function route(v, o) {
     o = o || {};
-    const n = v.legs || 7, W = o.W || (o.big ? 400 : 300), H = o.big ? 74 : 22, pad = o.big ? 16 : 6, mid = o.big ? 44 : 11, amp = o.big ? 7 : 3.5;
+    const n = v.legs || 7, W = o.W || (o.big ? 400 : 300), H = o.big ? 82 : 22, pad = o.big ? 16 : 6, mid = o.big ? 44 : 11, amp = o.big ? 7 : 3.5;
     const pts = Array.from({ length: n + 1 }, (_, i) => [pad + i * (W - 2 * pad) / n, mid + Math.sin(i * 1.25 + 0.6) * amp]);
     let d = 'M' + pts[0][0].toFixed(1) + ' ' + pts[0][1].toFixed(1);
     for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i]; d += ' Q' + ((a[0] + b[0]) / 2).toFixed(1) + ' ' + (a[1] + (b[1] - a[1]) * 0.2 - amp * 0.6).toFixed(1) + ' ' + b[0].toFixed(1) + ' ' + b[1].toFixed(1); }
@@ -130,10 +136,10 @@
       const mx = (a[0] + b[0]) / 2, my = Math.min(a[1], b[1]) - 13;
       if (h.squawks) for (let k = 0; k < Math.min(h.squawks, 4); k++) marks += '<path class="hu-msq" d="M' + (mx - 5 * (Math.min(h.squawks, 4) - 1) / 2 + 5 * k - 2).toFixed(1) + ' ' + (my - 4).toFixed(1) + ' l4 8"/>';
       else if (h.cleared) marks += '<path class="hu-mok" d="M' + (mx - 4).toFixed(1) + ' ' + my.toFixed(1) + ' l3 3.5 l6 -7"/>';
-      if (h.reward) marks += '<g transform="translate(' + (b[0] - 7).toFixed(1) + ' ' + (b[1] + 6).toFixed(1) + ') scale(.6)">' + (h.reward === 'f' ? FEATHER : WIND).replace(/^<svg[^>]*>|<\/svg>$/g, '') + '</g>';
+      if (h.reward) marks += '<g transform="translate(' + (b[0] - 6).toFixed(1) + ' ' + (b[1] + 5).toFixed(1) + ') scale(.5)">' + (h.reward === 'f' ? FEATHER : WIND).replace(/^<svg[^>]*>|<\/svg>$/g, '') + '</g>';
     });
-    const names = o.big && o.names ? '<text class="hu-rname s" x="' + pad + '" y="' + (H - 4) + '">' + esc(place('home')) + '</text>' +
-      '<text class="hu-rname e" x="' + (W - pad) + '" y="' + (H - 4) + '" text-anchor="end">' + esc(place(v.route[n - 1])) + '</text>' : '';
+    const names = o.big && o.names ? '<text class="hu-rname s" x="' + pad + '" y="' + (H - 2) + '">' + esc(place('home')) + '</text>' +
+      '<text class="hu-rname e" x="' + (W - pad) + '" y="' + (H - 2) + '" text-anchor="end">' + esc(place(v.route[n - 1])) + '</text>' : '';
     return '<svg class="hu-route' + (o.big ? ' big' : '') + '" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid meet" aria-hidden="true">' +
       '<path class="hu-rline" d="' + d + '" filter="url(#hu-ink)"/>' + dots + marks + flock + names + '</svg>';
   }
@@ -170,7 +176,7 @@
     const badge = st === 'ready' && p.ready ? '<i class="hu-badge ok" aria-hidden="true">✓</i>' : p.raise ? '<i class="hu-badge wind" aria-hidden="true">' + WIND + '</i>' : '';
     const left = st === 'ready' || st === 'play' || st === 'break' || st === 'wind' || st === 'count' ? '<em class="hu-left" aria-label="' + esc(t('ct.cards', { n: p.left })) + '">' + p.left + '</em>' : '';
     return '<div class="hu-seat' + (p.lift ? ' lift' : '') + (p.gone ? ' gone' : '') + (out ? ' out' : '') + (sq ? ' sq' : '') + (p.name === v.me ? ' me' : '') + '" data-hu-seat="' + esc(p.name) + '">' +
-      '<span class="hu-cr">' + bird(pose) + badge + left + '</span><b class="hu-nm">' + esc(nm) + '</b></div>';
+      '<span class="hu-cr">' + bird(pose, p.name) + badge + left + '</span><b class="hu-nm">' + esc(nm) + '</b></div>';
   }
   function flock(v, tv) {
     const ps = tv ? v.players : (() => { const a = v.players.slice(), i = a.findIndex(p => p.name === v.me); return i < 0 ? a : a.slice(i + 1).concat(a.slice(0, i)); })();
@@ -228,11 +234,11 @@
     const held = play && hu.hold && hu.hold.c === h[0], lifted = held || (play && v.my.lift);
     const dy = held ? Math.round(hu.hold.dy) : 0;
     const nudge = play && !held && Date.now() - hu.nudge < 1600;
-    const lo = '<i class="hu-c big lo' + (play ? ' live' : '') + (lifted ? ' held' : '') + (held && hu.hold.go ? ' go' : '') + (nudge ? ' nudge' : '') + '" data-hu-card="' + h[0] + '" data-key="lo' + h[0] + '" role="button" aria-label="' + esc(t('me.lowest')) + ' ' + h[0] + '"' +
+    const lo = '<i class="hu-c big lo' + (play ? ' live' : '') + (lifted ? ' held' : '') + (held && hu.hold.go ? ' go' : '') + (nudge ? ' nudge' : '') + (v.leg === 1 ? ' first' : '') + '" data-hu-card="' + h[0] + '" data-key="lo' + h[0] + '" role="button" aria-label="' + esc(t('me.lowest')) + ' ' + h[0] + '"' +
       (dy ? ' style="transform:translateY(' + dy + 'px)"' : '') + '>' + (play ? '<em class="hu-up" aria-hidden="true">↑</em>' : '') + '<b>' + h[0] + '</b></i>';
     if (nudge && hu.ctx && !hu.nudgeT) hu.nudgeT = setTimeout(() => { hu.nudgeT = 0; if (hu.ctx && hu.ctx.render) hu.ctx.render(); }, 1650);
     const rest = h.slice(1);
-    const hint = play ? (nudge ? t('me.swipe') : lifted ? t('me.lifted') : t('me.hold')) : st === 'ready' ? t('me.ready') : '';
+    const hint = play ? (nudge ? t(hu.nudgeMsg || 'me.swipe') : lifted ? t('me.lifted') : t('me.hold')) : st === 'ready' ? t('me.ready') : '';
     return '<div class="hu-me' + (lifted ? ' lifted' : '') + ' r' + Math.min(rest.length, 14) + '"><div class="hu-lo">' + lo + '</div>' +
       '<div class="hu-mr"><div class="hu-mh"><span class="hu-mycr">' + bird(lifted ? 'lift' : '') + '</span><small>' + (st === 'ready' ? '' : t('me.lowest')) + '</small></div>' +
       '<div class="hu-rest">' + rest.map(c => slip(c, 'sm')).join('') + '</div><p class="hu-hint' + (nudge ? ' nudge' : '') + '">' + hint + '</p></div></div>';
@@ -282,11 +288,18 @@
     if (v.v !== hu.lastV) { hu.lastV = v.v; hu.seenAt = performance.now(); }
     if (hu.sent && (v.stage !== 'play' || !(v.my && v.my.hand.indexOf(hu.sent.c) >= 0) || Date.now() - hu.sent.at > 2500)) hu.sent = null;
     if (hu.hold && (v.stage !== 'play' || !v.my || v.my.hand[0] !== hu.hold.c)) hu.hold = null;
-    if (v.phase === 'over') return '<section class="pk-ph hup over">' + DEFS + endHTML(v, false) + '<div class="pk-act"><div class="pk-turn hu-endbar">' + K().backBtn(v, v.receivedAt || Date.now(), true) + '</div></div></section>';
+    if (v.phase === 'over') { requestAnimationFrame(trimHl); return '<section class="pk-ph hup over">' + DEFS + endHTML(v, false) + '<div class="pk-act"><div class="pk-turn hu-endbar">' + K().backBtn(v, v.receivedAt || Date.now(), true) + '</div></div></section>'; }
     return '<section class="pk-ph hup st-' + v.stage + ' n' + v.players.length + '">' + DEFS + status(v) + flock(v, false) + skyHTML(v, false) + mine(v) +
       '<div class="pk-act">' + actions(v, ctx) + '</div></section>';
   }
 
+  // the highlights never show a clipped line: whatever doesn't fit the box (a long language, a short phone) is left out
+  function trimHl() {
+    document.querySelectorAll('.pk-ph.hup .hu-ehl').forEach(box => {
+      const ul = box.querySelector('ul'); if (!ul) return;
+      while (ul.children.length > 1 && box.scrollHeight > box.clientHeight + 1) ul.lastElementChild.remove();
+    });
+  }
   /* ---------- the end: we. How far, the journey leg by leg, the whole flock, what decided it, who still held, highlights ---------- */
   function endHTML(v, tv) {
     const el = since(v), legs = v.legs || 7, prog = Math.max(0, Math.min(legs, v.progress || 0)), pct = Math.round(100 * prog / legs);
@@ -299,8 +312,8 @@
       : !rec.first && rec.best ? '<span class="hu-best">' + t('end.best', { pct: Math.round(100 * rec.best / legs) }) + '</span>' : '';
     const L = !v.won && v.why === 'lives' ? v.lastSquawk : null;
     const moment = L ? t('end.last', { name: who(v, L.by), c: L.c, who: whoL(v, L.who), low: L.low }) : '';
-    const fl = (v.players || []).map(p => '<span class="hu-ef' + (p.gone ? ' gone' : '') + '"><span class="hu-efb">' + bird(v.won ? 'lift' : '') + '</span><b>' + esc(who(v, p.name)) + '</b></span>').join('');
-    const map = '<div class="hu-ebox hu-emap"><h4>' + t('end.track') + recH + '</h4>' + route(v, { big: true, at: prog, names: true, hist: v.legHist, W: tv ? 1100 : 400 }) +
+    const fl = (v.players || []).map(p => '<span class="hu-ef' + (p.gone ? ' gone' : '') + '"><span class="hu-efb">' + bird(v.won ? 'lift' : '', p.name) + '</span><b>' + esc(who(v, p.name)) + '</b></span>').join('');
+    const map = '<div class="hu-ebox hu-emap"><h4>' + t('end.track') + recH + '</h4>' + route(v, { big: true, at: prog, names: true, hist: v.legHist, W: tv ? 1100 : 330 }) +
       '<div class="hu-eflock n' + (v.players || []).length + '">' + fl + '</div>' + (moment ? '<p class="hu-emom">' + esc(moment) + '</p>' : '') + '</div>';
     const held = (v.players || []).filter(p => p.held && p.held.length), cut = tv ? 12 : 6;
     const H = held.length ? '<div class="hu-ebox hu-eheld' + (held.length > 3 ? ' two' : '') + '"><h4>' + t('end.held') + '</h4><ul>' + held.map((p, i) =>
@@ -314,8 +327,9 @@
     if (nerve) hl.push(t('hl.wait', { name: who(v, nerve.n), s: Math.round(nerve.ms / 1000), c: nerve.c }));
     if (v.crossed) hl.push(t('hl.crossed', { n: v.crossed }));
     const quiet = (v.legHist || []).filter(x => x.perfect).length; if (quiet) hl.push(t('hl.perfect', { n: quiet }));
-    const cap = tv ? 5 : held.length > 3 ? 2 : held.length ? 3 : 4;
-    const hls = hl.length ? '<div class="hu-ebox hu-ehl" style="' + dl(1300 - el) + '"><h4>' + t('hl.title') + '</h4><ul>' + hl.slice(0, cap).map(x => '<li>' + esc(x) + '</li>').join('') + '</ul></div>' : '';
+    const cap = tv ? 5 : held.length > 3 ? 2 : held.length ? 3 : 4, budget = tv ? 1e9 : held.length > 3 ? 110 : held.length ? 170 : 240;
+    let used = 0; const hlk = hl.slice(0, cap).filter((x, i) => { used += x.length; return i === 0 || used <= budget; });
+    const hls = hl.length ? '<div class="hu-ebox hu-ehl" style="' + dl(1300 - el) + '"><h4>' + t('hl.title') + '</h4><ul>' + hlk.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul></div>' : '';
     const k = 'huend' + v.game + (tv ? 't' : '');
     return '<div class="hu-end' + (tv ? ' tv' : '') + (v.won ? ' won' : '') + '" data-key="' + k + '">' +
       '<div class="hu-ehead"><span class="hu-ecr">' + vee(5, v.won ? 'won' : '') + '</span><div><h2>' + esc(title) + '</h2><p>' + esc(far) + '</p></div></div>' +
@@ -384,11 +398,15 @@
     if (!el) return;
     const r = el.getBoundingClientRect(); if (!r.width) return;
     const s = document.createElement('div'); s.className = 'hu-sticker' + (cls ? ' ' + cls : ''); s.textContent = text;
-    // on the sky: high in its free upper part, never over the cards; elsewhere: on the thing
-    s.style.top = (r.top + r.height * (at != null ? at : el.classList.contains('hu-sky') ? 0.13 : 0.32)) + 'px'; s.style.left = '-999px';
+    // on the phone's sky: high in its free upper part, its top edge inside the sky (never on the flock or the cards); on the
+    // TV's sky: in the open sky right of the pile; elsewhere: on the thing
+    const isSky = el.classList.contains('hu-sky'), tvSky = isSky && el.classList.contains('tv');
+    s.style.top = '-999px'; s.style.left = '-999px';
     document.body.appendChild(s);
-    const box = (el.closest('.pk-ph, .hu-tv') || document.body).getBoundingClientRect(), w = s.offsetWidth, L = Math.max(0, box.left) + 8, R = Math.min(innerWidth, box.right) - 8;
-    s.style.left = Math.max(L + w / 2, Math.min(R - w / 2, r.left + r.width / 2)) + 'px';
+    const box = (el.closest('.pk-ph, .hu-tv') || document.body).getBoundingClientRect(), w = s.offsetWidth, h = s.offsetHeight, L = Math.max(0, box.left) + 8, R = Math.min(innerWidth, box.right) - 8;
+    const y = at != null ? r.top + r.height * at : tvSky ? r.top + r.height * 0.2 : isSky ? r.top + h / 2 + 6 : r.top + r.height * 0.32;
+    s.style.top = y + 'px';
+    s.style.left = Math.max(L + w / 2, Math.min(R - w / 2, tvSky ? r.right - w / 2 - r.width * 0.03 : isSky && at == null ? r.left + w / 2 + r.width * 0.06 : r.left + r.width / 2)) + 'px';
     setTimeout(() => s.remove(), 1800);
   }
   // a feather leaves the counter and drifts down, fading (a Squawk); or drifts up into it (a feather won)
@@ -426,13 +444,13 @@
       } else if (e.type === 'squawk') {
         const me = e.by === v.me, lost = (e.fell || []).some(f => f.by === v.me);
         if (loud || me || lost) { A.sfx('croak', me ? 0.8 : 0.6); A.sfx('nope', 0.22); }
-        at(40, () => { sticker(sky(), t('pop.squawk'), 'squawk'); jolt(sky(), tv ? 9 : 7); });
+        at(40, () => { if (!tv) sticker(sky(), t('pop.squawk'), 'squawk'); jolt(sky(), tv ? 9 : 7); });
         if (!tv && me) { redEdge(); buzz([300, 100, 300]); } else if (!tv && lost) buzz([120]);
         at(250, () => featherFx(root, false));
         if (e.lives === 1) at(1100, () => sticker(q(root, '.hu-cts, .hu-tcts'), t('pop.lastFeather'), 'squawk'));
       } else if (e.type === 'wind') {
         if (loud) A.sfx('shuffle', 0.6);
-        at(30, () => { sweep(sky()); sticker(sky(), t('pop.wind'), 'calm'); });
+        at(30, () => { sweep(sky()); if (!tv) sticker(sky(), t('pop.wind'), 'calm'); });
       } else if (e.type === 'clear') {
         if (e.perfect) { if (loud) A.sfx('saved', 0.45); at(300, () => sticker(sky(), t('pop.perfect'), 'calm')); }
         if (e.reward) at(900, () => { sticker(q(root, '.hu-cts, .hu-tcts'), t(e.reward === 'f' ? 'pop.feather' : 'pop.tailwind'), 'gain'); if (e.reward === 'f') featherFx(root, true); });
@@ -488,7 +506,9 @@
     const dy = hu.hold.dy;
     const lay = !cancel && (OPT.lay === 'release' || dy <= -OPT.swipePx || (OPT.flick > 0 && d.vy < -OPT.flick && dy <= -OPT.swipePx / 2));
     // a tap that didn't swipe: the card bobs once and the hint says how (the gesture teaches itself)
-    if (!lay && !cancel && dy > -12 && performance.now() - d.t0 < 400) hu.nudge = Date.now();
+    if (!lay && !cancel && dy > -12 && performance.now() - d.t0 < 400) { hu.nudge = Date.now(); hu.nudgeMsg = 'me.swipe'; }
+    // an upward swipe short of the line: the card bobs and the hint asks for a little more
+    else if (!lay && !cancel && dy <= -12 && dy > -OPT.swipePx) { hu.nudge = Date.now(); hu.nudgeMsg = 'me.further'; }
     release(lay);
   }
   document.addEventListener('pointerup', e => up(e, false));

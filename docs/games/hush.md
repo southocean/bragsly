@@ -185,19 +185,22 @@ crane over misty mountains), so the bird became the goose, the mountains a flat 
   only** in the picture (the UI also uses it for a Squawk, which is feedback, not the picture). The TV table `#2A221B`.
 - **Light:** none modelled. Tone comes from the washes. No glow, no haze, no rim light.
 - **Empty space:** the most of any game: most of the cover and the TV is bare paper. One subject: the skein.
-- **The goose:** a greylag in flight, side on, flying right: sepia-grey body, darker neck and head, pale bill, pale rump,
-  feet tucked, fingered primaries. Drawn once in SVG (`GOOSE` / `bird(pose)` in ui.js) in four poses: flying, wings up
+- **The goose:** a greylag in flight, side on, flying right: sepia-grey body, a grey-brown head and neck (`#706253`, no
+  dark chinstrap: pass 2 found the dark head read as a Canada goose), an orange bill (`#D07A3A`), pale rump, feet tucked,
+  fingered primaries. No two geese one copy: each seat's goose gets its own resting wing phase, a size within ±8% and a
+  tilt within ±3° from its name, and every goose in a V its own. Drawn once in SVG (`GOOSE` / `bird(pose)` in ui.js) in four poses: flying, wings up
   (the Lift), squawking (bill open, wings flapping), out of cards (faded). `vee(n)` draws a skein of n in a V (the route
   marker, the end header).
 - **The ground:** under every sky a flat northern marsh: the far shore as one flat sepia strip, the marsh grey-green, a
   clump of reeds at the left, and a windmill on the horizon with red sails (`MARSH` in ui.js).
-- **Cover (placeholder, drawn in code):** nine geese in a V crossing the upper right of laid paper; below, a flat marsh with
+- **Cover (placeholder, drawn in code):** nine greylags in a V, each its own wing phase, size and tilt, crossing the upper right of laid paper; below, a flat marsh with
   paper-white channels, reeds in the near left, a windmill with red sails on the far shore. No sun, no mountains, no
   border, no text. `python art/hush/make_cover.py` writes `art/hush/src/cover.svg` and `art/hush/cover.webp`.
 - **AI-tells check (docs/ART-RECIPE.md), cover and screens:** horror vacui: no (two thirds bare paper); even detail: no
   (the skein is the focus, the marsh flat); plastic polish, glow and haze: none (flat washes, no blur, no gradients);
-  over-saturated: no (five muted colours plus one red); dead-centre: no (skein upper right, mill left of centre); generic
-  look: a named tradition (Liber Studiorum); mush: none (every goose the same clean drawing, no text); epic: no.
+  over-saturated: no (five muted colours, the small orange bills, one red); dead-centre: no (skein upper right, mill left of centre); generic
+  look: a named tradition (Liber Studiorum); even repeats: none since pass 2 (no two geese the same pose, size and tilt); mush: none (one clean
+  drawing of the goose, no text); epic: no.
 - **Distance from the set:** Mutiny is fine engraved lines, black-dominant; Pencil is dry graphite on cream; Picnic, Big
   Fib, Sure Thing, Called It and Mine! are flat bright screen prints. Hush is the only flat-wash sepia landscape, the
   quietest tile, with one red.
@@ -214,10 +217,12 @@ crane over misty mountains), so the bird became the goose, the mountains a flat 
    raised, faded when out of cards or gone.
 4. **The sky:** the sage band with the cards laid this leg as paper slips (the top one 106 × 138 px with a 68 px number and
    its owner's name, up to 4 behind it stepping back); during a beat the top card steps back to 82 × 106 and a plate names
-   the fallen or blown cards. Pops ("Squawk!", "Tailwind!") sit high in the sky's empty top, never over the cards.
-5. **My zone:** **my lowest card** big (the only playable card, a small ↑ on its top edge), the rest small in order, my
+   the fallen or blown cards. Pops ("Squawk!", "Tailwind!") sit high in the sky's empty top with their top edge inside the sky, never over the flock
+   or the cards. The windmill stands at the sky's right edge, clear of the pile; under 700 px of height the marsh is lower.
+5. **My zone:** **my lowest card** big (the only playable card, a ↑ on its top edge, bigger and pulsing once on the first leg), the rest small in order, my
    goose, and the hint ("Hold to lift, swipe up to lay" / "Wings up · swipe up to lay"; nothing during a beat). A tap that
-   doesn't swipe makes the card bob up once and the hint say "Swipe up to lay".
+   doesn't swipe makes the card bob up once and the hint say "Swipe up to lay"; an upward swipe short of the line says
+   "Swipe a little further".
 6. **Button row:** [💬 reactions, first] [**Tailwind** toggle, "Raised" when on; no count badge (the status row shows
    the tailwinds), and a fixed 64 px height so a long language shrinks the label, never the row] [wait slot: "Not a
    word…"; "Catch your breath" during a beat; after 30 s of silence it carries the drift chip and says "Lowest card drifts in"].
@@ -232,22 +237,26 @@ hops to the next stop, "Next: …".
 **Phone, end (the game's own co-op end body, no ranking; reworked after Nam Int pass 1):**
 - the skein in a V and the title, which names where we were flying to, never a stop we didn't reach: "We landed short
   of the Misty Gorge" / "We reached the Winter Lake"; under it "Leg 5 of 7, 63% of the way";
-- **The journey**, sized to its content: the route from "The north" to the Winter Lake with the V where we stopped, and on
-  each leg flown a red mark per Squawk or a ✓ for a silent leg, the feather or tailwind won under its stop; under the line
+- **The journey** takes the free room (the route grows up to 150 px tall): the route from "The north" to the Winter Lake with the V where we stopped, and on
+  each leg flown a red mark per Squawk or a ✓ for a silent leg, the feather or tailwind won just under its stop (clear of "The north"); under the line
   **the whole flock** (every player's goose and name); then the decisive moment ("The last feather: Lukas laid 70 while
   Amara still held 39"). The room record: a "New room record" stamp only when an earlier record was beaten; the first
   flight of a room shows nothing, a flight below the record shows "Room record: 71%";
 - **Still holding** (two columns past three players; three columns on the TV);
-- **Highlights** take the rest of the space: closest call ("Mateo laid 66 while Lukas held 70"), loudest squawk, coolest
+- **Highlights** sized to what they say, at most 2–4 by how much Still holding needs and by a text budget (a long
+  language gets fewer, never a clipped one): closest call ("Mateo laid 66 while Lukas held 70"), loudest squawk, coolest
   nerve, crossed wings, silent legs.
-Then the shell's end row (Back to room with its clock, Play again).
+Then the shell's end row (Back to room with its clock, Play again). On the TV the sheet runs down to the shell's bar, which
+Hush centres on the sheet, inside it, 3 vh clear of its bottom edge (`body:has(.hu-tv.over) .tv-end-bar`, scoped to
+Hush); the flock row keeps full names.
 
 Places carry their article inside sentences (`in.<key>`: "the Windmills", "the Old Ferry") and stay bare as labels
 (`place.<key>`).
 
 **TV:** a paper sheet on the dark table: the flock along the top (lifting live), the status, the sky huge, the route along
 the bottom; a side panel with the counters, the leg and place, **this leg** as a running line (every card laid with its
-name, then "Not a sound so far" or "2 squawks this leg"), and a short play-by-play (🪶 marks a leg). The clock plate (D12) only for the
+name, then "Not a sound so far" or "2 squawks this leg"), and a short play-by-play (🪶 marks a leg). The TV shows no "Squawk!" or "Tailwind!" pop (the status line says it);
+other pops sit in the open sky right of the pile. The wind sweep stays inside the sky. The clock plate (D12) only for the
 ritual ("Leg 3 starts · 2/5 in") and the drift net. The end uses the same co-op body, wide. Never a number that is still
 in someone's hand.
 
@@ -387,7 +396,7 @@ bots ~3.5 min short / ~5.5 long; real tables about 7–11 / 11–14 minutes.
 Each is one switch in `OPT` at the top of `games/hush/ui.js` or one place in the code:
 1. **Name, theme, twist:** Hush, a European goose migration, the Lift (as Phase 1 recommended).
 2. **The lay gesture: swipe up** (`OPT.lay`, `OPT.swipePx` 46; `OPT.flick` 0 = off since pass 1). Hold lifts, swipe up past
-   the line lays, letting go anywhere else settles; a tap teaches the swipe (the card bobs, "Swipe up to lay"). Safer than release-to-lay against a nervous finger, and it reads as "laying it on the
+   the line lays, letting go anywhere else settles; a tap teaches the swipe (the card bobs, "Swipe up to lay"), and so does a short swipe ("Swipe a little further"). Safer than release-to-lay against a nervous finger, and it reads as "laying it on the
    pile". Test release-to-lay against it in the playtest.
 3. **The Lift:** on by default; the lobby option *Show lifts* turns it off. Needs the real A/B playtest.
 4. **Co-op end:** the game draws its own end body ("we", the journey map, how far, the room record stamp, still holding,

@@ -26,6 +26,8 @@ import spin_meta from '../../games/spin/meta.js';
 import spin_engine from '../../games/spin/engine.js';
 import drop_meta from '../../games/drop/meta.js';
 import drop_engine from '../../games/drop/engine.js';
+import shellout_meta from '../../games/shellout/meta.js';
+import shellout_engine from '../../games/shellout/engine.js';
 export default [
   { meta: brew_meta },
   { meta: zingers_meta, engine: zingers_engine },
@@ -40,5 +42,6 @@ export default [
   { meta: going_meta, engine: going_engine },
   { meta: hush_meta, engine: hush_engine },
   { meta: spin_meta, engine: spin_engine },
-  { meta: drop_meta, engine: drop_engine }
+  { meta: drop_meta, engine: drop_engine },
+  { meta: shellout_meta, engine: shellout_engine }
 ];

@@ -6,9 +6,12 @@ import oddone_meta from '../../games/oddone/meta.js';
 import oddone_engine from '../../games/oddone/engine.js';
 import palette_meta from '../../games/palette/meta.js';
 import palette_engine from '../../games/palette/engine.js';
+import surething_meta from '../../games/surething/meta.js';
+import surething_engine from '../../games/surething/engine.js';
 export default [
   { meta: brew_meta },
   { meta: zingers_meta, engine: zingers_engine },
   { meta: oddone_meta, engine: oddone_engine },
-  { meta: palette_meta, engine: palette_engine }
+  { meta: palette_meta, engine: palette_engine },
+  { meta: surething_meta, engine: surething_engine }
 ];

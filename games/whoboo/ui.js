@@ -63,6 +63,7 @@
   function strip(v, b, tv) {
     const H = haunted(v), sc = v.scenario;
     let l, r = '';
+    // the scares goal shows once the ghost is out: before, only the ghost's strip would carry it (a tell)
     if (!H) {
       const left = Math.max(0, 12 - b.hour);
       l = icon('clock', 'wb-ck') + '<span class="wb-sx"><b>' + (b.hour >= 12 ? t('clock.midnight') : t('clock.hour', { h: b.hour })) + '</b><small>' + (left ? t('clock.toMidnight', { n: left }) : '') + '</small></span>';
@@ -70,7 +71,7 @@
       const left = Math.max(0, v.dawn - b.night);
       l = icon(sc === 'hunt' ? 'ghostout' : 'candle', 'wb-ck') + '<span class="wb-sx"><b>' + t('haunt.' + sc) + '</b><small>' + t('clock.toDawn', { n: left }) + '</small></span>';
       if (sc === 'seance') r = '<span class="wb-prog" title="' + t('circle') + '">' + Array.from({ length: v.need }, (_, i) => b.placed[i] ? icon(b.placed[i], 'wb-pi') : '<i class="wb-pe"></i>').join('') + '</span>';
-      else r = '<span class="wb-prog" title="' + t('scares') + '">' + icon('boo', 'wb-pi') + '<b>' + b.scares + (v.revealed && v.scareGoal ? '/' + v.scareGoal : '')   // the goal shows once the ghost is out: before, only the ghost's strip would have it (a tell) + '</b></span>';
+      else r = '<span class="wb-prog" title="' + t('scares') + '">' + icon('boo', 'wb-pi') + '<b>' + b.scares + (b.ghost && v.scareGoal ? '/' + v.scareGoal : '') + '</b></span>';
     }
     return '<div class="wb-top' + (tv ? ' tv' : '') + (H ? ' night' : '') + '">' + l + r + (tv ? '' : '<button class="pk-guide-btn" data-act="wb-guide">' + t('land.rules') + '</button>') + '</div>';
   }
@@ -330,7 +331,7 @@
   }
   function events(evs, v, ctx, first, tv) {
     if (first) return;
-    const A = K(), quiet = CHOICE.quietPhones && !tv && v.tvs, loud = tv || !quiet, base = tv ? '.wb-tv' : '.pk-ph.wb';
+    const A = K(), quiet = CHOICE.quietPhones && !tv && v.tvs, loud = tv || !quiet, base = tv ? '.wb-tv .wb-tbody' : '.pk-ph.wb .wb-mid';   // never the section itself: a transform there unpins the fixed button bar
     const buzz = p => { if (!tv && ctx && ctx.buzz) ctx.buzz(p); };
     const later = (ms, f) => setTimeout(f, ms);
     evs.forEach(e => {

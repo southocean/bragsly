@@ -84,6 +84,8 @@ I18N.add('pencil', {
   'rv.guessed': '{name} guessed',
   'rv.from': 'From “{a}”',
   'rv.to': 'to “{b}”',
+  'rv.started': 'It started as',
+  'rv.ended': 'It ended as',
   'rv.full': 'Full circle!',
   'rv.starHint': 'Give one ⭐ to the best page',
   'rv.stars': { one: '{n} star', other: '{n} stars' },

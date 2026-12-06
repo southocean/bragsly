@@ -219,7 +219,7 @@
       '<small>' + t('draw.from') + '</small><b data-fit>' + esc(prev.text) + '</b>' + stampHTML(dare, { count: inkCountFor(dare) }) + '</div>';
   }
   const inkCountFor = dare => (dare === 'five' ? P.strokes.length : null);
-  const faces = (v, tv) => '<div class="pn-faces' + (tv ? ' pn-tv' : '') + '">' + v.players.filter(p => !p.gone).map(p => '<span class="pn-face' + (p.done || v.beat ? ' pn-ok' : '') + (p.name === v.me && !tv ? ' pn-me' : '') + '">' + av(p.name, tv ? 'md' : 'sm') + (p.done || v.beat ? '<i class="pn-tick">' + icon('check') + '</i>' : '') + '</span>').join('') + '</div>';
+  const faces = (v, tv) => '<div class="pn-faces' + (tv ? ' pn-big' : '') + '">' + v.players.filter(p => !p.gone).map(p => '<span class="pn-face' + (p.done || v.beat ? ' pn-ok' : '') + (p.name === v.me && !tv ? ' pn-me' : '') + '">' + av(p.name, tv ? 'md' : 'sm') + (p.done || v.beat ? '<i class="pn-tick">' + icon('check') + '</i>' : '') + '</span>').join('') + '</div>';
 
   /* ---------- the table while we play ---------- */
   function textBox(v, ph) {
@@ -234,7 +234,7 @@
     const task = v.task, el = since(v, v.stageAgo);
     if (!task) return '<div class="pn-mid"><div class="pn-sheet pn-watch">' + (ART() ? ART().fairy('send', 'pn-wfairy') : '') + '</div>' + faces(v) + '</div>';
     if (isSent(v)) {
-      const s = task.sent;
+      const s = task.sent; later(paintAll);
       const body = s && s.ink ? inkCv(s.ink, 'pn-sentink') : '<p class="pn-sentt">' + esc(s ? s.text : (task.kind === 'draw' ? '' : pn.txt.val)) + '</p>';
       return '<div class="pn-mid"><div class="pn-sheet pn-sentp" data-key="sent' + taskKey(v) + '">' + body + '<span class="pn-sentmk">' + icon('check') + t('sent') + '</span></div>' + faces(v) + '</div>';
     }
@@ -278,7 +278,7 @@
     if (pg.kind === 'draw') {
       const rp = o.replay ? o.replay : 0;
       body = '<div class="pn-art">' + inkCv(pg.ink, '', rp, o.rl) + (pg.dare ? stampHTML(pg.dare, { big: true, cls: 'pn-on-art', at: rp ? STAMP_AT - (Date.now() - rp) : -2000 }) : '') + '</div>';
-    } else body = '<div class="pn-txtp"><p data-fit>' + esc(pg.text) + '</p></div>';
+    } else body = '<div class="pn-txtp"><p>' + esc(pg.text) + '</p></div>';
     const st = o.stars != null ? '<span class="pn-pst' + (o.stars ? '' : ' pn-zero') + '">' + icon(o.stars ? 'star' : 'staroff') + '<b>' + o.stars + '</b></span>' : '';
     return '<div class="pn-page pn-k-' + pg.kind + (o.cls ? ' ' + o.cls : '') + '" data-key="pg' + (o.key || '') + pg.k + '">' + body +
       '<div class="pn-by">' + av(pg.by, o.tv ? 'sm' : 'xs') + '<span>' + byLine(pg, v, o.tv) + '</span>' + st + '</div>' + marks + '</div>';
@@ -297,8 +297,8 @@
   }
   function summaryHTML(v, r, tv) {
     const a = r.pages[0], z = r.pages[r.pages.length - 1], el = since(v, r.pageAgo);
-    return '<div class="pn-sum' + (r.full ? ' pn-full' : '') + (tv ? ' pn-tv' : '') + '" data-key="sum' + r.ci + '">' +
-      '<div class="pn-sumr"><div class="pn-sumc"><small>' + t('rv.from') + '</small><p data-fit>' + esc(a && a.text) + '</p></div><i class="pn-arrow">' + icon('oneline') + '</i><div class="pn-sumc"><small>' + t('rv.to') + '</small><p data-fit>' + esc(z && z.text) + '</p></div></div>' +
+    return '<div class="pn-sum' + (r.full ? ' pn-sumfull' : '') + (tv ? ' pn-big' : '') + '" data-key="sum' + r.ci + '">' +
+      '<div class="pn-sumr"><div class="pn-sumc"><small>' + t('rv.started') + '</small><p>' + esc(a && a.text) + '</p></div><i class="pn-arrow">' + icon('oneline') + '</i><div class="pn-sumc"><small>' + t('rv.ended') + '</small><p>' + esc(z && z.text) + '</p></div></div>' +
       (r.full ? '<b class="pn-full" style="' + dl(600 - el) + '">' + t('rv.full') + '</b>' : '') + '</div>';
   }
   function revealPhone(v) {
@@ -375,12 +375,12 @@
     const rank = '<ol class="pn-rank">' + ranked.map((p, i) => '<li class="' + (p.place === 1 && p.score ? 'pn-first' : '') + (p.name === v.me && !tv ? ' pn-me' : '') + '" style="' + dl(300 + i * 120 - el) + '">' + av(p.name, tv ? 'md' : 'xs') + '<b>' + who(v, p.name, tv) + '</b><em>' + icon('star') + p.score + '</em></li>').join('') + '</ol>';
     // the album: every book, first page and last page; tap one to leaf through it
     const books = '<div class="pn-album">' + A.map((b, i) => { const a = b.pages[0], z = b.pages[b.pages.length - 1];
-      return '<' + (tv ? 'div' : 'button') + ' class="pn-abook' + (b.full ? ' pn-full' : '') + '" style="--pn-own:' + K().colorOf(b.owner) + ';' + dl(900 + i * 90 - el) + '"' + (tv ? '' : ' data-act="pn-book" data-i="' + i + '"') + '>' +
+      return '<' + (tv ? 'div' : 'button') + ' class="pn-abook' + (b.full ? ' pn-afull' : '') + '" style="--pn-own:' + K().colorOf(b.owner) + ';' + dl(900 + i * 90 - el) + '"' + (tv ? '' : ' data-act="pn-book" data-i="' + i + '"') + '>' +
         '<b>' + av(b.owner, 'xs') + '<span>' + esc(b.owner) + '</span></b><small>' + esc(a && a.text) + '</small><i>' + icon('oneline') + '</i><small>' + esc(z && z.text) + '</small></' + (tv ? 'div' : 'button') + '>'; }).join('') + '</div>';
     const head = '<div class="pn-endhead">' + (ART() ? ART().fairy(top ? 'crown' : 'shrug', 'pn-efairy') : '') + '<div><h2 data-fit>' + title + '</h2>' + (sub ? '<p class="pn-endsub">' + sub + '</p>' : '') + '</div></div>';
     const hl = '<div class="pn-hls">' + card('draw', aw.draw) + card('guess', aw.guess) + '</div>';
     const k = 'end' + v.game + (tv ? 't' : '');
-    if (tv) return '<div class="pn-end pn-tv" data-key="' + k + '"><div class="pn-endl">' + head + rank + full + '</div><div class="pn-endr">' + hl + '<h4>' + t('end.album') + '</h4>' + books + '</div></div>';
+    if (tv) return '<div class="pn-end pn-big" data-key="' + k + '"><div class="pn-endl">' + head + rank + full + '</div><div class="pn-endr">' + hl + '<h4>' + t('end.album') + '</h4>' + books + '</div></div>';
     return '<div class="pn-end" data-key="' + k + '">' + head + hl + full + rank + '<h4>' + t('end.album') + '</h4>' + books + '</div>';
   }
   // one book of the album, leafed through in a sheet (phone)
@@ -426,16 +426,16 @@
   function tvTable(v) {
     const n = v.players.length, k = working(v) ? v.k : 0;
     const seats = v.players.map((p, i) => { const q = seatXY(i, n); return '<div class="pn-tseat' + (p.gone ? ' pn-gone' : '') + '" data-key="ts-' + esc(p.name) + '" style="left:' + q.x.toFixed(1) + '%;top:' + q.y.toFixed(1) + '%">' + av(p.name, 'lg') + '<b>' + esc(p.name) + '</b></div>'; }).join('');
-    const books = v.players.map((o, j) => { const i = (j + k) % n, q = seatXY(i, n), x = 50 + (q.x - 50) * 0.62, y = 50 + (q.y - 50) * 0.6, holder = v.players[i], done = holder && (holder.done || v.beat);
+    const books = v.players.map((o, j) => { const i = (j + k) % n, q = seatXY(i, n), x = 50 + (q.x - 50) * 0.66, y = 50 + (q.y - 50) * 0.66, holder = v.players[i], done = holder && (holder.done || v.beat);
       return '<div class="pn-tbook' + (done ? ' pn-done' : '') + '" data-key="tb' + j + '" style="left:' + x.toFixed(1) + '%;top:' + y.toFixed(1) + '%;--pn-own:' + K().colorOf(o.name) + '"><i class="pn-spiral"></i>' + (done ? '<i class="pn-tick">' + icon('check') + '</i>' : '') + '</div>'; }).join('');
-    return '<div class="pn-ttable">' + '<div class="pn-tmid">' + (ART() ? ART().fairy(v.beat ? 'send' : 'shrug', 'pn-tfairy') : '') + '<b>' + t('tv.do.' + v.stage) + '</b><small>' + t('page', { k: v.k + 1, L: v.L }) + '</small></div>' + books + seats + '</div>';
+    return '<div class="pn-ttable">' + '<div class="pn-tmid">' + (ART() ? ART().fairy(v.beat ? 'send' : 'shrug', 'pn-tfairy') : '') + '<b>' + t(v.beat ? 'do.passing' : 'tv.do.' + v.stage) + '</b><small>' + t('page', { k: v.k + 1, L: v.L }) + '</small></div>' + books + seats + '</div>';
   }
   function tvReveal(v) {
     const r = v.reveal, el = since(v, r.pageAgo), start = (v.receivedAt || Date.now()) - r.pageAgo;
-    const head = '<div class="pn-thead">' + av(r.presenter, 'md') + '<b data-fit>' + t('rv.presents', { name: r.presenter }) + '</b><span class="pn-dots pn-tv">' + Array.from({ length: v.L + 2 }, (_, k) => '<i class="' + (k - 1 < r.page ? 'pn-past' : k - 1 === r.page ? 'pn-cur' : '') + '"></i>').join('') + '</span><small>' + t('rv.of', { i: r.ci + 1, n: r.n }) + '</small></div>';
+    const head = '<div class="pn-thead">' + av(r.presenter, 'md') + '<b data-fit>' + t('rv.presents', { name: r.presenter }) + '</b><span class="pn-dots pn-big">' + Array.from({ length: v.L + 2 }, (_, k) => '<i class="' + (k - 1 < r.page ? 'pn-past' : k - 1 === r.page ? 'pn-cur' : '') + '"></i>').join('') + '</span><small>' + t('rv.of', { i: r.ci + 1, n: r.n }) + '</small></div>';
     if (r.page < 0) return head + '<div class="pn-spread pn-title">' + coverHTML(v, r.owner, true) + '</div>';
     later(paintAll);
-    if (r.page >= v.L) return head + '<div class="pn-spread pn-sums">' + summaryHTML(v, r, true) + '<div class="pn-strip pn-tv">' + r.pages.map(pg => thumb(v, pg, r, true)).join('') + '</div></div>';
+    if (r.page >= v.L) return head + '<div class="pn-spread pn-sums">' + summaryHTML(v, r, true) + '<div class="pn-strip pn-big">' + r.pages.map(pg => thumb(v, pg, r, true)).join('') + '</div></div>';
     const cur = r.pages[r.page], prev = r.page ? r.pages[r.page - 1] : null;
     return head + '<div class="pn-spread"><div class="pn-left">' + (prev ? pageHTML(v, prev, { tv: true, key: r.ci + 'l' }) : coverHTML(v, r.owner, true)) + '</div>' +
       '<div class="pn-right">' + pageHTML(v, cur, { tv: true, key: r.ci + 'r', replay: cur.kind === 'draw' && el < REPLAY + 3000 ? start : 0 }) + '</div></div>';

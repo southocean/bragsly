@@ -55,7 +55,7 @@ window.MORE_SCENES.push(rig => {
   // the end: every book presented, with stars from the room
   function toEnd(names, o) {
     toReveal(names, o);
-    for (let i = 0; i < 400 && S.phase === 'play'; i++) { if (g().rv.page >= 1) S.players.forEach(p => { const m = Gm.botMove(S, p.name); if (m) A(p.name, m); }); tk(); }
+    for (let i = 0; i < 400 && S.phase === 'play'; i++) { if (g().rv.page >= 2) S.players.forEach(p => { const m = Gm.botMove(S, p.name); if (m) A(p.name, m); }); tk(); }
     if (g()) g().stageAt = now() - 12000; F.lobbyIn = 24000; done();
   }
   const draft = (n, prompt) => { g().drafts[n] = { d: E().botDrawing(prompt || 'cat', null).d }; };

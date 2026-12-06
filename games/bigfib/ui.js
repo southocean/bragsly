@@ -77,7 +77,7 @@
     return '<div class="bf-pick" data-key="pk' + turnKey(v) + '">' +
       '<div class="bf-step"><button class="bf-sb" data-act="bf-n" data-d="-1"' + (s.n <= lo ? ' disabled' : '') + ' aria-label="' + t('pick.less') + '">−</button>' +
       '<b class="bf-sn">' + s.n + '</b><button class="bf-sb" data-act="bf-n" data-d="1"' + (s.n >= hi ? ' disabled' : '') + ' aria-label="' + t('pick.more') + '">+</button></div>' +
-      '<div class="bf-faces">' + faces + '</div>' + odds + '</div>';
+      '<span class="bf-px">×</span><div class="bf-faces">' + faces + '</div>' + odds + '</div>';
   }
 
   /* ---------- the reveal's clock: when each lid lifts, when the verdict lands, when the die rolls away ---------- */
@@ -108,7 +108,8 @@
     return '';
   }
   function status(v) {
-    return '<div class="bf-status"><b class="bf-stxt">' + statusText(v) + '</b><button class="pk-guide-btn bf-rules-btn" data-act="bf-guide">' + t('rules.btn') + '</button></div>';
+    const txt = statusText(v), len = txt.replace(/<[^>]*>/g, '').length;
+    return '<div class="bf-status"><b class="bf-stxt' + (len > 38 ? ' xl' : len > 29 ? ' l' : '') + '">' + txt + '</b><button class="pk-guide-btn bf-rules-btn" data-act="bf-guide">' + t('rules.btn') + '</button></div>';
   }
 
   /* ---------- the table: one tile per raccoon, in turn order from the player after me ---------- */
@@ -127,6 +128,7 @@
       }).join('');
     }
     const roll = v.stage === 'roll';
+    if (!tv && p.name === v.me && !roll && v.hand && v.hand.length) return v.hand.map(d => die(d, 'own')).join('');
     return Array.from({ length: p.dice }, (_, i) => back(roll ? 'shake' : '', roll ? ' style="--i:' + i + '"' : '')).join('');
   }
   function seatTag(v, p, plan, el) {
@@ -209,8 +211,10 @@
   }
   // the earlier claims of this round, newest first (the standing one is big above, so it isn't repeated here)
   function histHTML(v, tv) {
-    const bs = (v.stage === 'reveal' && v.reveal ? (v.bids || []) : (v.bids || [])).slice(0, -1).reverse();
-    return '<div class="bf-hist' + (tv ? ' tv' : '') + '">' + bs.map((b, i) => '<span class="bf-hc' + (i ? '' : ' new') + '">' + av(b.by, tv ? 'sm' : 'xs') + t('claim.short', { n: b.n, die: die(b.f, 'sm') }) + '</span>').join('') + '</div>';
+    const all = (v.bids || []).slice(0, -1).reverse(), cap = tv ? 7 : 4;
+    const bs = all.length > cap ? all.slice(0, cap - 1) : all, more = all.length - bs.length;
+    return '<div class="bf-hist' + (tv ? ' tv' : '') + '">' + bs.map((b, i) => '<span class="bf-hc' + (i ? '' : ' new') + '">' + av(b.by, tv ? 'sm' : 'xs') + t('claim.short', { n: b.n, die: die(b.f, 'sm') }) + '</span>').join('') +
+      (more ? '<span class="bf-hc more">' + t('hist.more', { n: more }) + '</span>' : '') + '</div>';
   }
 
   /* ---------- my lid: my dice, always face up ---------- */
@@ -219,16 +223,18 @@
     const hand = v.hand || [], st = v.stage;
     const s = st === 'bid' && v.turn === v.me ? selOf(v) : null;
     const f = s ? s.f : v.bid ? v.bid.f : st === 'reveal' && v.reveal ? v.reveal.bid.f : null;
+    const fc = s && v.bid && v.bid.f !== s.f ? v.bid.f : null; // on my turn: the claim I'm judging, when the picker is on another face
     const cover = OPT.lidTap && bf.covered;
     const plan = st === 'reveal' ? revealPlan(v) : null, el = since(v);
     // at the reveal the engine has already taken the loser's die: show the lid as it was, the last die rolling away
     const lost = plan && plan.r.loser === v.me, list = plan && plan.r.dice[v.me] ? plan.r.dice[v.me] : hand;
     const ds = cover ? hand.map(() => back()).join('') : list.map((d, i) => {
       const gone = lost && i === list.length - 1;
-      return die(d, (f && (d === f || d === 1) ? 'hit' : '') + (gone ? ' lost' : ''), gone ? ' style="--lose:' + Math.round(plan.lose - el) + 'ms"' : '');
+      return die(d, (f && (d === f || d === 1) ? 'hit' : '') + (fc && (d === fc || d === 1) ? ' ring' : '') + (gone ? ' lost' : ''), gone ? ' style="--lose:' + Math.round(plan.lose - el) + 'ms"' : '');
     }).join('');
+    const moon = hand.indexOf(1) >= 0 && v.round <= 2;
     return '<div class="bf-mine' + (OPT.lidTap ? ' tap' : '') + ' n' + hand.length + '"' + (OPT.lidTap ? ' data-act="bf-lid"' : '') + '>' +
-      '<span class="bf-ml">' + use('bf-lid', 'bf-lidico') + '<b>' + t('lid.you') + '</b></span><span class="bf-md">' + ds + '</span></div>';
+      '<span class="bf-ml' + (moon ? ' moon' : '') + '">' + (moon ? '<small>' + t('moon.how', { moon: die(1, 'sm') }) + '</small>' : use('bf-lid', 'bf-lidico')) + '<b>' + t('lid.you') + '</b></span><span class="bf-md">' + ds + '</span></div>';
   }
 
   /* ---------- phone ---------- */
@@ -255,7 +261,10 @@
         const liar = '<button class="btn bf-liar' + (!up && c ? ' timed' : '') + '" data-act="bf-liar"' + (v.bid ? '' : ' disabled') + '>' + (!up && c ? A.clock(c) : '') + t('btn.liar') + '</button>';
         return row(raise + liar, 2);
       }
-      const ps = v.players, i = ps.findIndex(p => p.name === v.me), prev = ps[(i - 1 + ps.length) % ps.length];
+      // the player before me who still takes a real turn (players who left are played at once by the raccoons)
+      const ps = v.players, i = ps.findIndex(p => p.name === v.me);
+      let prev = null;
+      for (let k = 1; k < ps.length; k++) { const q = ps[(i - k + ps.length) % ps.length]; if (q.name === v.turn || (!q.gone && q.dice > 0)) { prev = q; break; } }
       return wait(prev && prev.name === v.turn ? t('wait.next') : t('wait.after', { name: prev ? prev.name : '' }), clk(t('clock.turn')));
     }
     if (st === 'side') {
@@ -267,7 +276,11 @@
       if (v.beat) return wait(t('wait.lids'));
       return wait(t('wait.sides'), clk(t('clock.side')));
     }
-    if (st === 'reveal') return wait(t('wait.count'));
+    if (st === 'reveal') {
+      const plan = revealPlan(v), el = since(v), then = v.reveal && v.reveal.out ? t('wait.over') : t('wait.nextRound');
+      if (!plan) return wait(t('wait.count'));
+      return wait('<span class="bf-wsw"><b class="a" style="' + dl(plan.verdict - el) + '">' + t('wait.count') + '</b><b class="b" style="' + dl(plan.verdict - el) + '">' + then + '</b></span>');
+    }
     return '';
   }
 
@@ -315,13 +328,13 @@
   function rules() {
     const ex = [4, 1, 6, 4, 2, 1, 4, 5];
     return '<div class="pk-rules bf-rules">' + sprite() + '<p class="bf-rwho">' + t('rules.who') + '</p>' +
-      '<p>' + t('rules.1') + '</p><p>' + t('rules.2') + '</p>' +
+      '<p>' + t('rules.1') + '</p><p>' + t('rules.2') + '</p><p>' + t('rules.3') + '</p>' +
+      '<h4>' + t('rules.sides') + '</h4><p>' + t('rules.sidesHow') + '</p>' +
+      '<div class="bf-rsides"><span class="bf-rbtn back">' + t('btn.back') + '</span><span class="bf-rbtn doubt">' + t('btn.doubt') + '</span></div>' +
+      '<h4>' + t('rules.count') + '</h4>' +
       '<p class="bf-rcap">' + t('rules.ex', { die: die(4, 'sm'), moon: die(1, 'sm') }) + '</p>' +
       '<div class="bf-rex">' + ex.map(d => die(d, d === 4 || d === 1 ? 'hit' : 'miss')).join('') + '</div>' +
       '<p class="bf-rcap">' + t('rules.exCap', { die: die(4, 'sm') }) + '</p>' +
-      '<p>' + t('rules.3') + '</p>' +
-      '<h4>' + t('rules.sides') + '</h4><p>' + t('rules.sidesHow') + '</p>' +
-      '<div class="bf-rsides"><span class="bf-rbtn back">' + t('btn.back') + '</span><span class="bf-rbtn doubt">' + t('btn.doubt') + '</span></div>' +
       '<p>' + t('rules.4') + '</p><p class="bf-rwords">' + t('rules.words') + '</p>' +
       '<p class="bf-rhint">' + oddsPill(0.7) + '<span>' + t('rules.hint') + '</span></p></div>';
   }

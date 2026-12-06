@@ -7,7 +7,7 @@ I18N.add('bigfib', {
 
   // the dice and the claim
   'moon': 'Moon',
-  'moon.how': 'A moon counts as any face',
+  'moon.how': '{=moon} = any face',
   'claim': { one: 'At least {n} {=die}', other: 'At least {n} {=die}' },
   'claim.long': { one: '{name} says at least 1 die in the alley shows {=die}', other: '{name} says at least {n} dice in the alley show {=die}' },
   'claim.none': 'No claim yet',
@@ -23,7 +23,7 @@ I18N.add('bigfib', {
   'odds.pct': '{n}%',
 
   // status line
-  'st.roll': 'Round {r}: shake your lid',
+  'st.roll': 'Round {r}: the lids rattle',
   'st.open': '{name} opens',
   'st.yourOpen': 'Your opening claim',
   'st.turn': '{name} to raise or call',
@@ -102,6 +102,9 @@ I18N.add('bigfib', {
   'wait.sides': 'The alley is picking sides',
   'wait.count': 'Counting the dice',
   'wait.lids': 'The lids come off…',
+  'wait.nextRound': 'Next round…',
+  'wait.over': 'That’s the game!',
+  'hist.more': '+{n}',
   'clock.call': 'Auto-call Liar!',
   'tv.clock.call': '{name} · auto-call at zero',
   'pick.less': 'One fewer',
@@ -153,13 +156,14 @@ I18N.add('bigfib', {
   'rules.ex': 'A claim of {=die} counts every {=die} and every moon {=moon}:',
   'rules.exCap': '3 + 2 moons = 5, so “At least 5 {=die}” is true here.',
   'rules.sides': 'Pick a side',
-  'rules.sidesHow': 'When someone calls Liar!, everyone else backs the claim or doubts it before the lids come off. Right side: +1 shiny. Wrong side: nothing lost.',
+  'rules.count': 'How a claim counts',
+  'rules.sidesHow': 'Everyone not in the showdown backs the claim or doubts it before the lids come off. Right side: +1 shiny (a bottle cap). Wrong side: nothing lost. Whoever wins the showdown gets a shiny too.',
   'rules.hint': 'The word on the claim (Likely, Risky…) says how likely it is to be true, counting your own dice.',
 
   // rules sheet
   'rules.1': 'Everyone hides a few dice under a lid. Only you see yours.',
   'rules.2': 'Take turns raising the claim about all the dice in the alley: more dice, or the same number of a higher face. A moon counts as any face.',
-  'rules.3': 'Don’t believe the claim? Call Liar! Everyone else picks a side, then the lids come off. Wrong claim: the claimer loses a die. True claim: the caller does. The winner of the showdown and everyone on the right side grab a shiny.',
+  'rules.3': 'Don’t believe the claim? Call Liar! Everyone else picks a side, then the lids come off. Wrong claim: the claimer loses a die. True claim: the caller does.',
   'rules.4': 'The game ends when someone loses their last die. Most dice left wins; shinies break ties, and at a big table they usually decide it.'
 });
 

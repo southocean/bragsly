@@ -46,6 +46,7 @@ body.pk-on .pk-ph.bfg .pk-act, body.pk-on.myturn .pk-ph.bfg .pk-act { padding: 1
 /* ---------- status ---------- */
 .bf-status { display: flex; align-items: center; gap: 8px; padding: 4px 2px 0; min-height: 30px; }
 .bf-stxt { flex: 1; min-width: 0; font-size: 17px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bf-stxt.l { font-size: 15px; } .bf-stxt.xl { font-size: 13px; }
 .pk-ph.bfg .bf-rules-btn { flex: none; margin: 0; font: inherit; font-size: 13px; font-weight: 800; padding: 3px 11px; border-radius: 99px; border: 1.5px solid rgba(242, 235, 220, .6); background: rgba(0, 0, 0, .2); color: var(--bf-paper); cursor: pointer; }
 
 /* ---------- the table: a tile per raccoon ---------- */
@@ -122,7 +123,8 @@ body.pk-on .pk-ph.bfg .pk-act, body.pk-on.myturn .pk-ph.bfg .pk-act { padding: 1
 .bf-pay .bf-cap { width: 20px; height: 20px; }
 
 /* ---------- the earlier claims of the round ---------- */
-.bf-hist { height: 26px; display: flex; align-items: center; gap: 6px; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); }
+.bf-hist { height: 26px; display: flex; align-items: center; gap: 6px; overflow: hidden; }
+.bf-hc.more { padding: 0 9px; opacity: .8; }
 .bf-hc { flex: none; display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 9px 0 3px; border-radius: 99px; box-sizing: border-box;
   background: rgba(0, 0, 0, .22); border: 1.5px solid rgba(242, 235, 220, .35); font-size: 13.5px; font-weight: 800; }
 .bf-hc .av, .bf-story .av { width: 17px; height: 17px; font-size: 9px; margin: 0; box-shadow: 0 0 0 1px rgba(43, 43, 43, .5); }
@@ -135,6 +137,7 @@ body.pk-on .pk-ph.bfg .pk-act, body.pk-on.myturn .pk-ph.bfg .pk-act { padding: 1
 .bf-sb { width: 40px; height: 42px; border: 0; background: none; color: var(--bf-ink); font: 800 26px/1 "Baloo 2", sans-serif; cursor: pointer; padding: 0; }
 .bf-sb:disabled { opacity: .25; cursor: default; }
 .bf-sn { min-width: 34px; text-align: center; font-size: 26px; font-weight: 800; line-height: 1; }
+.bf-px { flex: none; font-size: 22px; font-weight: 800; opacity: .7; margin: 0 -3px; }
 .bf-faces { flex: 1; min-width: 0; display: flex; gap: 5px; justify-content: space-between; }
 .bf-fc { flex: 1; max-width: 50px; height: 46px; padding: 0; display: grid; place-items: center; border-radius: 11px; border: 2px solid transparent; background: rgba(0, 0, 0, .24); cursor: pointer; box-sizing: border-box; }
 .bf-fc .bf-die { --ds: 32px; }
@@ -146,6 +149,17 @@ body.pk-on .pk-ph.bfg .pk-act, body.pk-on.myturn .pk-ph.bfg .pk-act { padding: 1
 .bf-mine { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 13px; background: rgba(0, 0, 0, .24); border: 2px solid rgba(242, 235, 220, .3); min-height: 54px; box-sizing: border-box; }
 .bf-ml { flex: none; width: 48px; display: flex; flex-direction: column; align-items: center; gap: 1px; font-size: 11.5px; font-weight: 800; line-height: 1.05; text-align: center; }
 .bf-lidico { width: 40px; height: 20px; }
+.bf-ml.moon { width: 56px; }
+.bf-ml small { font-size: 11px; font-weight: 800; line-height: 1.1; color: var(--bf-yel); display: inline-flex; align-items: center; gap: 2px; white-space: nowrap; }
+.bf-ml small .bf-die.sm { --ds: 15px; margin: 0; }
+/* on my turn: the claim I'm judging ringed in cream, the face I'm picking in Sunflower */
+.bf-md .bf-die.ring { outline: 3px solid var(--bf-paper); outline-offset: 2px; }
+/* my own tile shows my dice face up and small */
+.bf-sd > .bf-die.own { opacity: .9; }
+.bf-wsw { display: grid; }
+.bf-wsw > b { grid-area: 1 / 1; font-weight: inherit; }
+.bf-wsw .a { animation: bfOut .25s ease-out both; }
+.bf-wsw .b { animation: bfRise .35s cubic-bezier(.25, .9, .35, 1) both; }
 .bf-md { flex: 1; display: flex; gap: 8px; justify-content: center; align-items: center; }
 .bf-md .bf-die { --ds: 36px; }
 .bf-mine.n6 .bf-md { gap: 6px; }

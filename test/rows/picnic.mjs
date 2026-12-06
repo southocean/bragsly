@@ -34,6 +34,7 @@ export default [
   ['pc25-noclock', G, 'No clock', 'Picking time off: Pick has no ring.', 'pcnoclock', P, ME, []],
   ['pc26-left', G, 'A player left', 'Mateo’s row greys out; the gulls pick for him.', 'pcleft', P, ME, []],
   ['pc27-revealed', G, 'Reveal settled', 'Amara’s gull took my mackerel: the slot on my row is greyed with the gull mark.', 'pcrevealed', P, ME, []],
+  ['pc28a-autopress', G, 'The clock presses Pick', 'At zero, unpicked: Pick plays its press (shrink and gold flash) just before the auto-pick flips.', 'pcauto', P, ME, ["(() => { const F = window.__fake; F.S.pc.deadline = Date.now() + 400; F.broadcast(); })()", 'WAIT:290']],
   ['pc28-auto', G, 'Picked for you', 'My clock ran out: the reveal says so on my row.', 'pcauto', P, ME, [GO, 'WAIT:1500']],
   // 8 and 2 players
   ['pc30-lobby8', G8, 'Waiting room: 8 players', '', 'pclobby8', P, ME, [opts]],

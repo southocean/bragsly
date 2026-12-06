@@ -238,7 +238,8 @@
       if (v.beat) return wait(t('st.flipping'));                      // the status says "All picked!": the slot says what comes next
       if (v.hand.length <= 1) return wait(t('st.last'));
       const mark = markOf(v);
-      if (v.pick == null || (mark != null && mark !== v.pick)) return btn('pc-pick', v.pick == null ? t('btn.pick') : t('btn.picked'), clk(t('clock.pick')), mark == null ? 'dim' : '');
+      if (v.pick != null || v.hand.length <= 1) clearTimeout(pc.pressT);
+      if (v.pick == null || (mark != null && mark !== v.pick)) { if (v.pick == null && clk()) pressAtZero(end); return btn('pc-pick', v.pick == null ? t('btn.pick') : t('btn.picked'), clk(t('clock.pick')), mark == null ? 'dim' : ''); }
       return wait(waitFor(), clk(t('clock.pick')));
     }
     if (st === 'reveal') return wait(t('handsMove', { dir: dirWord(v) }));
@@ -248,6 +249,15 @@
       return wait(waitFor(), clk(zero));
     }
     return '';
+  }
+
+  // D12 "at 0": when my clock runs out unpicked, Pick plays its press just before the auto-pick's reveal replaces it
+  function pressAtZero(end) {
+    clearTimeout(pc.pressT);
+    pc.pressT = setTimeout(() => {
+      const b = document.querySelector('.pk-ph.pc [data-act="pc-pick"]');
+      if (b) { b.classList.remove('pc-pressed'); void b.offsetWidth; b.classList.add('pc-pressed'); }
+    }, Math.max(0, end - Date.now() - 220));
   }
 
   /* ---------- the end: the winner, the ranking with each round's bar, the highlights ---------- */
@@ -419,10 +429,22 @@
     const box = (row.closest(tv ? '.pc-cloth' : '.pc-table') || document.body).getBoundingClientRect();
     const s = document.createElement('div'); s.className = 'pc-sticker' + (cls ? ' ' + cls : ''); s.innerHTML = html;
     document.body.appendChild(s);
-    const w = s.offsetWidth, m = 6, x = Math.max(box.left + w / 2 + m, Math.min(box.right - w / 2 - m, r.left + r.width / 2));
-    const y = Math.max(box.top + s.offsetHeight * 1.3 + m, r.top + r.height / 2);       // it rises as it fades: keep it below the column icons
+    const w = s.offsetWidth, h = s.offsetHeight, m = 8, x = Math.max(box.left + w / 2 + m, Math.min(box.right - w / 2 - m, r.left + r.width / 2));
+    const lo = box.top + h * 1.3 + m, hi = box.bottom - h * 0.1 - m;                     // it rises as it fades: keep it below the column icons
+    let y = Math.max(lo, Math.min(hi, r.top + r.height / 2));
+    // never on top of a sticker still showing: slide below it (or above, at the frame's foot), 8 px apart
+    const now = Date.now(), life = cls && cls.indexOf('long') >= 0 ? 2600 : 1700;
+    pc.stk = (pc.stk || []).filter(o => o.until > now);
+    const span = yy => [yy - h * 0.9, yy + h * 0.1];                                     // where it shows while it holds (raised ~40%)
+    for (let k = 0; k < 6; k++) {
+      const [t0, t1] = span(y), o = pc.stk.find(o => Math.abs(o.x - x) < (o.w + w) / 2 + m && t0 < o.b + m && t1 > o.t - m);
+      if (!o) break;
+      const down = o.b + m + h * 0.9, up = o.t - m - h * 0.1;
+      y = down <= hi ? down : Math.max(lo, up);
+    }
     s.style.left = x + 'px'; s.style.top = y + 'px';
-    setTimeout(() => s.remove(), cls && cls.indexOf('long') >= 0 ? 2600 : 1700);
+    const [t0, t1] = span(y); pc.stk.push({ x, w, t: t0, b: t1, until: now + life * 0.85 });
+    setTimeout(() => s.remove(), life);
   }
   function jolt(el, n) { if (el && el.animate) el.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-' + n + 'px)' }, { transform: 'translateX(' + n + 'px)' }, { transform: 'translateX(0)' }], { duration: 300, iterations: 2 }); }
   function redEdge() { const d = document.createElement('div'); d.className = 'ct-hit me'; document.body.appendChild(d); d.animate([{ opacity: 0 }, { opacity: 1, offset: 0.15 }, { opacity: 0 }], { duration: 800, easing: 'ease-out' }).onfinish = () => d.remove(); }

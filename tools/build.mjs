@@ -24,7 +24,8 @@ if (process.argv.includes('--gen')) process.exit(0);
 
 const OUT = join(ROOT, 'dist');
 const FILES = ['index.html', 'app.js', 'style.css', 'demo.js', 'i18n.js', 'strings.js', 'reactions.js', 'games/index.js', 'games/registry.js'];
-const DIRS = META.map(m => 'games/' + m.id)
+// a game's `kits` (meta.js) are shared folders games/kits/<k>/, copied once however many games name them
+const DIRS = [...new Set(META.map(m => 'games/' + m.id).concat(...META.map(m => (m.kits || []).map(k => 'games/kits/' + k))))]
   .concat(['emoji', 'icons'].concat(...META.map(m => m.art || [m.id])).map(a => 'art/' + a), ['sounds']);
 const SKIP_EXT = new Set(['.py', '.md', '.psd', '.xcf', '.kra']);
 const keep = src => {

@@ -144,7 +144,7 @@ window.MORE_SCENES.push(rig => {
     mdendlost: () => { toEnd(N5, 6, 'Mateo'); },
     mdend8: () => { toEnd(N8, 9, 'Chloé'); },
     mdend2: () => { toEnd(['Sofia', 'Lukas'], 3, 'Lukas'); },
-    // the recording: a fresh 5-seat game, Sofia and four bots
-    moondashrec: () => { start(N5, { seed: 5 }); }
+    // the recording: a short game that fits a TV take (about 5–6 minutes): four seats, the Moon at 250, the 6 s count clock
+    moondashrec: () => { start(N5.slice(0, 4), { seed: 5, opts: { goal: 250, countSec: 6 } }); }
   };
 });

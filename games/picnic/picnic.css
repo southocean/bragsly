@@ -17,7 +17,9 @@ body.pk-on .pk-ph.pc .pk-act, body.pk-on.myturn .pk-ph.pc .pk-act { padding: 12p
 .pk-ph.pc .pk-turn { display: flex; flex-direction: column; gap: 8px; position: relative; }
 .pk-ph.pc .pk-btns { display: grid; grid-template-columns: 1fr; gap: 8px; }
 .pk-ph.pc .pk-btns .btn { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 64px; font-size: 21px; border-radius: 16px; }
-.pk-ph.pc .btn.pc-go.dim { filter: saturate(.35) brightness(.8); }
+.pk-ph.pc .btn.pc-go.dim { background: #A89F84; color: rgba(42, 36, 32, .72); box-shadow: 0 4px 0 #7E7660; }  /* only the face dims: the clock chip keeps full strength (D12) */
+/* the last 5 seconds: the chip widens to say what zero does in full ("Next round starts · 4s"); the shell caps it at 60% */
+.pk-ph.pc .cchip { max-width: calc(100% - 20px); }
 .pk-ph.pc .pk-wait-row { min-height: 64px; display: flex; align-items: center; justify-content: center; padding: 8px 14px; box-sizing: border-box; border-radius: 16px;
   border: 2px dashed rgba(244, 234, 213, .2); color: rgba(244, 234, 213, .8); font-weight: 700; font-size: 16px; text-align: center; line-height: 1.25; }
 .pc-body { flex: 1 1 auto !important; min-height: 0; display: flex; flex-direction: column; gap: 6px; }

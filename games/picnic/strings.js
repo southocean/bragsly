@@ -35,6 +35,7 @@ I18N.add('picnic', {
   'st.pick': 'Pick one, pass the rest',
   'st.pickLeft': 'Pick one, pass {dir}',
   'st.last': 'The last card drops in',
+  'st.dealing': 'Dealing the hands…',
   'st.wait': { one: 'Waiting for {who}', other: 'Waiting for {who}' },
   'st.waitN': { one: 'Waiting for 1 player', other: 'Waiting for {n} players' },
   'st.allIn': 'All picked!',

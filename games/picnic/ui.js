@@ -216,7 +216,7 @@
       return left.length && left.length <= 2 ? t('st.wait', { who: names2(left), n: left.length }) : t('st.waitN', { n: left.length });
     };
     const st = v.stage;
-    if (st === 'intro') return wait(t('st.intro', { r: v.round }));
+    if (st === 'intro') return wait(t('st.dealing'));                // the status line already says the round
     if (st === 'pick') {
       if (v.beat) return wait(t('st.allIn'));
       if (v.hand.length <= 1) return wait(t('st.last'));

@@ -100,6 +100,6 @@ window.MORE_SCENES.push(rig => {
     qz2ask: () => { toAsk({ names: N2, q: 'geo12' }); A('Lukas', { type: 'answer', pick: right(), ms: 2100 }); holdAsk(10000); done(); },
     qz2rev: () => toReveal({ names: N2, q: 'geo12', at: 1500 }),
     // the recording: a fresh 4-player game; the bots and Sofia's phone play it through
-    surethingrec: () => { start({ names: N4, seed: 5 }); done(); }
+    surethingrec: () => { start({ names: N4, seed: 5, opts: { questions: 10 } }); done(); } // a 10-question show (~4 min): two rounds, a board, the Final and the end
   };
 });

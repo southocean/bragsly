@@ -75,9 +75,9 @@ Why this world: Rome is understood everywhere, the arena gives the twist (the cr
    | Guards | 1 | 1 | 1 | 2 | 2 |
    | Rebels | 2 | 2 | 3 | 3 | 4 |
    | Usurper | 0 | 1 | 1 | 1 | 1 |
-   | Emperor's life | 5 | 3 | 7 | 4 | 8 |
+   | Emperor's life | 5 | 3 | 8 | 4 | 8 |
 
-2. **Heroes.** Everyone gets a random hero (all different, all public). Life is 3 (the Brute 4); the Emperor adds the bonus above (2 / 0 / 4 / 1 / 5). Nobody else's life depends on their role, so life never gives a role away.
+2. **Heroes.** Everyone gets a random hero (all different, all public). Life is 3 (the Brute 4); the Emperor adds the bonus above (2 / 0 / 5 / 1 / 5). Nobody else's life depends on their role, so life never gives a role away.
 3. **The deal.** Three cards each; everyone looks at their role and hero (Got it, or the 20 s clock). The Emperor goes first; turns go round the seats.
 4. **A turn.** Draw 2 (the Veteran 3); the hand keeps its 5 newest. Then play any cards, **one Sword a turn** (Twin Blades two), and End turn (or the clock, 30 s by default, ends it).
    - **Sword:** someone within reach loses 1 life, unless they hold a Shield, which blocks it by itself (the Trident's Sword takes two).
@@ -116,7 +116,7 @@ The shape of each rule is the genre's (an open leader, hidden sides, a lone rene
 | Deck | 80 cards: Bang! 25, Missed! 12, Beer 6, Gatling 1, Indians 2, plus 34 equipment and specials | **41: Sword 20, Shield 11, Bread 7, Lions 3**, no equipment |
 | Roles at 4 | Sheriff, Renegade, 2 Outlaws | **Emperor, Guard, 2 Rebels** (no Usurper) |
 | Roles at 8 | Sheriff, 2 Deputies, 3 Outlaws, **2 Renegades** | Emperor, 2 Guards, **4 Rebels, 1 Usurper** |
-| Life | 3–4 by character, Sheriff +1 | **3** (Brute 4), Emperor **+2 / +0 / +4 / +1 / +5** by table size |
+| Life | 3–4 by character, Sheriff +1 | **3** (Brute 4), Emperor **+2 / +0 / +5 / +1 / +5** by table size |
 | Start hand | equal to life | **3** |
 | Hand limit | discard down to life at the end of the turn | **keep 5 newest at the draw**, no discard step |
 | Range | 1, raised by weapons (up to 5) and horses | **2 for everyone**, Archer 4, Charioteer +1 distance |
@@ -239,6 +239,33 @@ Pass 2 (admin/qa/thumbs-pass2.md) said SHIP AFTER FIXES, with no P0. Of the 15 p
 - The cover's stones still don't follow the fist's contour (P2, art).
 - At 390x650 with 7 players, the bottom seat still grazes the ring, because the ring is limited by width there. It is clear at 760 and at 8 players.
 - There is still no frozen shot from before the stamp: a still can't hold that moment, but the timing was checked live.
+
+## Nam Int pass 3 (8 Dec 2026): what changed
+
+Pass 3 (admin/qa/thumbsdown-pass3.md) said SHIP AFTER FIXES, with no P0. All the pass-2 blockers were fixed. It raised 2 P1s, both about making the new rules readable.
+
+**Fixed**
+- **The coup is explained (P1).**
+  - The engine marks a coup win (`why: 'coup'`, `coupBy`).
+  - Under the title, the end says "The coup: Mateo struck the Emperor down".
+  - The Emperor's fall gets a "the coup" tag.
+  - The log reads "The coup: Mateo struck the Emperor down and wins".
+- **The Darling's extra thumb is visible (P1).** It shows as its own "+rose 1" tile, both in the verdict tally and in the end's tallies (`bonus` in the verdict and the verdicts list).
+- **Role cards:**
+  - At 6–8 players, the Usurper card says one thing: "Win alone: be the last one standing, or bring the Emperor down yourself (Sword or Lions) once N or fewer are left with him, you included". At 5 players, where the coup is the same as the last-standing win, it keeps the plain goal.
+  - At 6–8 players, the Rebel card warns about the last blow.
+- **rules.6** lists the coup numbers for 6, 7 and 8 players.
+- **Smaller fixes:**
+  - The flown Sword shows only during a turn.
+  - "gave Chloé, the Rebel, a thumbs up" now names the Rebel.
+  - "spared" is short enough to fit in the role row.
+  - The doc has the Emperor's 6-player life right: 8, a +5 bonus.
+  - The ring is trimmed on the TV, and at 8 players on a short phone.
+- **New harness scenes:** `tdendcoup` (rows td45 and td5a) and `tddarling` (rows td34 and td5b).
+
+**Left (P2)**
+- The 7-player TV end is half empty.
+- There is no public "coup on" cue on the table before the coup happens.
 
 ## Sources (research)
 - [Bang! (Wikipedia)](https://en.wikipedia.com/wiki/Bang!_(card_game)): roles, the Renegade, the deck.

@@ -113,6 +113,10 @@ window.MORE_SCENES.push(rig => {
     tdendusurper: () => { mid(N8); ['Amara', ME, 'Erik', 'Chloé', 'Noah', 'Maximilian'].forEach(n => { if (S.phase === 'play') out('Mateo', n); }); f('Lukas').life = 1; hand('Lukas', ''); if (S.phase === 'play') out('Mateo', 'Lukas'); g().stageAt = now() - 12000; F.lobbyIn = 24000; done(); },
     // the end with the crowd's part: a spare (4 up, 2 down), mixed outs, then the Emperor
     tdendmixed: () => { mid(); vote('Erik', 'Chloé', ['Erik', 'Noah', 'Mateo', ME]); if (S.phase === 'play') vote('Noah', 'Amara', ['Erik', 'Chloé']); if (S.phase === 'play') vote('Chloé', 'Erik', [ME, 'Lukas', 'Amara']); f('Lukas').life = 1; hand('Lukas', ''); if (S.phase === 'play') vote('Noah', 'Lukas', [ME]); g().stageAt = now() - 12000; F.lobbyIn = 24000; done(); },
+    // the coup: down to four, the Usurper (Mateo) lands the last blow on the Emperor
+    tdendcoup: () => { mid(); ['Amara', 'Erik', 'Chloé'].forEach(n => { if (S.phase === 'play') out('Noah', n); }); f('Lukas').life = 1; hand('Lukas', ''); if (S.phase === 'play') out('Mateo', 'Lukas'); g().stageAt = now() - 12000; F.lobbyIn = 24000; done(); },
+    // the Darling (Chloé) spared at 3 up, 4 down: her extra thumb makes it a tie
+    tddarling: () => { mid(N8); fell('Erik', 'Chloé'); S.players.forEach(p => p.name !== 'Chloé' && A(p.name, { type: 'thumb', up: ['Mateo', 'Noah', 'Maximilian'].indexOf(p.name) >= 0 })); tk(); g().deadline = later(20000); g().stageAt = now() - 2400; done(); },
     tdend4: () => { mid(N4); out('Lukas', 'Erik'); if (S.phase === 'play') out(ME, 'Amara'); g().stageAt = now() - 12000; F.lobbyIn = 24000; done(); },
     // the recording: a fresh 6-seat game, Sofia and five bots (record.mjs plays everyone through the real engine)
     thumbsrec: () => { start(N7.slice(0, 6), { seed: 5, opts: { turnSec: 20 } }); g().deadline = later(25000); }

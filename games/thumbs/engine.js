@@ -229,9 +229,9 @@
       // a tie spares (the crowd likes a fighter who got up); missing thumbs were counted down at zero
       const fu = f.hero === 'fav' ? TUNE.favUp : 0;   // the Darling: the crowd's favourite, a thumb up of their own
       const spared = voted && ups.length + fu > 0 && ups.length + fu >= downs.length;
-      g.verdict = { who, ups, downs, spared, voted: !!voted, votes: Object.assign({}, voted ? g.votes : {}), role: spared ? null : g.roles[who], fav: spared && f.hero === 'fav' };
+      g.verdict = { who, ups, downs, spared, voted: !!voted, votes: Object.assign({}, voted ? g.votes : {}), role: spared ? null : g.roles[who], fav: spared && f.hero === 'fav', bonus: voted ? fu : 0 };
       g.falls.shift();
-      g.verdicts = g.verdicts || []; g.verdicts.push({ who, ups: ups.slice(), downs: downs.slice(), spared, voted: !!voted, turn: g.turns });
+      g.verdicts = g.verdicts || []; g.verdicts.push({ who, ups: ups.slice(), downs: downs.slice(), spared, voted: !!voted, bonus: voted ? fu : 0, turn: g.turns });
       if (spared) { f.life = Math.min(f.max, f.hero === 'fav' ? 2 : 1); f.spared = (f.spared || 0) + 1; stat(s, who, 'spared'); log(s, 'spared', { name: who, up: ups.length, down: downs.length }); }
       else {
         f.out = true; f.outAt = g.turns; f.life = 0; g.order.push(who);
@@ -245,7 +245,7 @@
     }
     function afterVerdict(s, now) {
       const g = G(s), w = winCheck(s);
-      if (w) return finish(s, w);
+      if (w) return finish(s, w, g.coup ? 'coup' : null);
       if (g.falls.length) return toFall(s, now);
       g.fallen = null; g.verdict = null; g.votes = {};
       if (F(s, g.turn).out) return endTurn(s, now);
@@ -257,7 +257,7 @@
       if (F(s, g.emp).out) {
         // the coup: the Usurper whose own blow brings the Emperor down takes the throne; otherwise only as the last one standing
         const k = (g.kills || []).filter(x => x.who === g.emp).pop(), u = L.find(x => g.roles[x] === 'usurper');
-        if (TUNE.coup && u && k && k.by === u && L.length <= coupMax(s)) return 'usurper';
+        if (TUNE.coup && u && k && k.by === u && L.length <= coupMax(s)) { g.coup = u; return 'usurper'; }
         return L.length === 1 && g.roles[L[0]] === 'usurper' ? 'usurper' : 'rebel';
       }
       if (!L.some(x => g.roles[x] === 'rebel' || g.roles[x] === 'usurper')) return 'emp';
@@ -270,7 +270,7 @@
       g.winners = side ? s.players.filter(p => !p.gone && won(p.name)).map(p => p.name) : [];
       s.players.forEach(p => { p.place = side ? (won(p.name) ? 1 : 2) : null; p.score = won(p.name) ? 1 : 0; p.chips = p.score; });
       s.phase = 'over'; s.winner = g.winners[0] || null;
-      log(s, side ? 'win.' + side : 'ended', { names: g.winners.slice() });
+      log(s, side ? 'win.' + (g.why === 'coup' ? 'coup' : side) : 'ended', { names: g.winners.slice(), name: g.coup || '' });
       ev(s, { type: 'gameover', side: g.side, winners: g.winners.slice(), why: g.why });
     }
 
@@ -468,11 +468,11 @@
         counts: s.td ? roleCounts(s) : null, handMax: HAND_MAX,
         fallen: (st === 'thumbs' || st === 'verdict') ? g.fallen : null, canSpare: st === 'thumbs',
         voters: st === 'thumbs' ? voters(s, g.fallen).length : 0, votesIn: st === 'thumbs' ? Object.keys(g.votes).length : 0,
-        verdict: st === 'verdict' && g.verdict ? { who: g.verdict.who, ups: g.verdict.ups.length, downs: g.verdict.downs.length, spared: g.verdict.spared, voted: g.verdict.voted, role: g.verdict.role, fav: !!g.verdict.fav } : null,
+        verdict: st === 'verdict' && g.verdict ? { who: g.verdict.who, ups: g.verdict.ups.length, downs: g.verdict.downs.length, spared: g.verdict.spared, voted: g.verdict.voted, role: g.verdict.role, fav: !!g.verdict.fav, bonus: g.verdict.bonus || 0 } : null,
         last: g.last ? JSON.parse(JSON.stringify(g.last)) : null, lastAgo: g.last ? now - g.last.at : null,
         beat: !!g.beat, beatAgo: g.beat ? now - g.beat.at : null,
         ms: g.deadline ? Math.max(0, g.deadline - now) : null, msTotal: g.beat ? DONE_MS : total, stageAgo: g.stageAt ? now - g.stageAt : 0,
-        side: g.side || null, winners: g.winners || [], why: g.why || null,
+        side: g.side || null, winners: g.winners || [], why: g.why || null, coupBy: (over && g.coup) || null,
         roles: over ? Object.assign({}, g.roles) : null, order: (g.order || []).slice(), kills: over ? JSON.parse(JSON.stringify(g.kills)) : [],
         stats: over ? JSON.parse(JSON.stringify(g.stats)) : {}, turns: g.turns || 0,
         verdicts: (g.verdicts || []).filter(x => st !== 'verdict' || x !== (g.verdicts || [])[g.verdicts.length - 1] || over).map(x => JSON.parse(JSON.stringify(x))),

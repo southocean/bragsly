@@ -13,8 +13,9 @@ I18N.add('thumbs', {
   'goal.emp': 'Everyone knows you. Knock out the Rebels and the Usurper.',
   'goal.guard': 'Keep the Emperor alive. Knock out the Rebels and the Usurper.',
   'goal.rebel': 'Knock out the Emperor. The other Rebels are hidden too.',
+  'goal.rebelCoup': 'Late in the game, don’t let the Usurper land the last blow on him.',
   'goal.usurper': 'Be the last one standing, with the Emperor out last.',
-  'goal.coup': { one: 'Or strike the Emperor down yourself when only you are left with him.', other: 'Or strike the Emperor down yourself when {n} or fewer are left with him, you included.' },
+  'goal.coup': 'Win alone: be the last one standing, or bring the Emperor down yourself (Sword or Lions) once {n} or fewer are left with him, you included.',
 
   // heroes: the name, and the one skill (it fires by itself)
   'hero.twin': 'Twin Blades', 'skill.twin': 'Two Swords a turn.',
@@ -125,6 +126,8 @@ I18N.add('thumbs', {
   'end.emp': 'Long live the Emperor!',
   'end.rebel': 'The Rebels take the arena!',
   'end.usurper': 'The Usurper takes the throne!',
+  'end.coup': 'The coup: {=name} struck the Emperor down',
+  'end.coupTag': 'the coup',
   'end.host': 'The games were called off',
   'end.empty': 'Everyone else left the arena',
   'end.bored': 'The crowd went home',
@@ -136,13 +139,13 @@ I18N.add('thumbs', {
   'end.spare': '{=who} spared by the crowd',
   'end.fallLions': '{n}. {=who}, to the lions of {=by}',
   'end.standing': 'Still standing',
-  'end.spared': { one: 'spared once', other: 'spared {n} times' },
+  'end.spared': { one: 'spared', other: 'spared ×{n}' },
   'hl.hits': { one: 'Sharpest blade: {name} (1 hit)', other: 'Sharpest blade: {name} ({n} hits)' },
   'hl.blocks': { one: 'Wall: {name} (1 block)', other: 'Wall: {name} ({n} blocks)' },
   'hl.spared': 'Saved by the crowd: {name}',
   'hl.thumbs': { one: 'Cold thumb: {name} (1 thumb down)', other: 'Cold thumb: {name} ({n} thumbs down)' },
   'hl.lions': { one: 'Lion keeper: {name} (released the Lions once)', other: 'Lion keeper: {name} (released the Lions {n} times)' },
-  'hl.fooled': '{name} gave the {role} a thumbs up',
+  'hl.fooled': '{name} gave {who}, the {role}, a thumbs up',
   'hl.saved': 'The crowd saved {name}, the {role}',
   'end.hostBtn': 'End the games',
   'end.ask': 'Tap again to end it for everyone',
@@ -164,6 +167,7 @@ I18N.add('thumbs', {
   'log.win.emp': '🏆 The Emperor’s side wins',
   'log.win.rebel': '🏆 The Rebels win',
   'log.win.usurper': '🏆 The Usurper wins',
+  'log.win.coup': '🏆 The coup: {name} struck the Emperor down and wins',
   'log.ended': '🛑 The games were called off',
 
   // lobby options
@@ -180,6 +184,7 @@ I18N.add('thumbs', {
   'rules.3': 'Reach is counted in seats round the arena, the short way. Everyone reaches 2.',
   'rules.4': 'At 0 life you fall. Everyone else votes, thumbs up or down: at least as many ups as downs and you are spared on 1 life, once a game. Otherwise you are out, and your role turns over.',
   'rules.5': 'Two fighters left: the showdown. Shields stop working.',
-  'rules.6': 'The coup: if the Usurper’s own blow brings the Emperor down late in the game (at 8 players: 4 or fewer left with him), the Usurper takes the throne.',
+  'rules.6': 'The coup: if the Usurper’s own blow (Sword or Lions) brings the Emperor down late in the game, the Usurper takes the throne. Late means this many left with him, the Usurper included: 2 at 6 players, 3 at 7, 4 at 8.',
+  'pl.bonus': 'the crowd’s favourite',
   'rules.hero': 'Every fighter has one skill. It works by itself.'
 });

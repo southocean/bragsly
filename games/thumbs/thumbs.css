@@ -441,3 +441,21 @@ body.pk-on .pk-ph.td .pk-act > * { max-width: 536px; margin: 0 auto; }
   .pk-ph.td .td-table:not(.n4):not(.n8) .td-ring { top: 13%; bottom: 25%; left: 17%; right: 17%; }
   .pk-ph.td .td-table:not(.n4):not(.n8) .td-plate { top: 44%; }
 }
+/* pass 3: the coup is named at the end; the Darling's extra thumb shows as its own tile */
+.td-coup { margin: 2px 0 0; display: flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 700; color: var(--td-ink); }
+.td-coup .td-i { width: 18px; height: 18px; flex: none; }
+.td-end.tv .td-coup { font-size: 2.8vh; gap: 1vh; }
+.td-end.tv .td-coup .td-i { width: 3.4vh; height: 3.4vh; }
+.td-ctag { font-style: normal; font-size: .8em; font-weight: 900; color: #F4EBD2; background: var(--td-ink); border-radius: 4px; padding: 0 5px; margin-left: 4px; white-space: nowrap; }
+.td-tally .fav, .td-ftally .fav { color: var(--td-red); display: inline-flex; align-items: center; }
+/* pass 3: seats clear of the ring on the TV and on a short phone at 8 */
+.td-table.tv .td-ring { left: 17%; right: 17%; top: 19%; bottom: 26%; }
+.td-table.tv .td-plate { top: 46%; }
+@media (max-height: 700px) { .pk-ph.td .td-table.n8 .td-ring { top: 24%; bottom: 28%; left: 23%; right: 23%; } .pk-ph.td .td-table.n8 .td-plate { top: 48%; } }
+@media (max-height: 700px) { .pk-ph.td .td-table.n8 .td-plate { width: 44%; } }
+.td-table.tv .td-plate.st-verdict, .td-table.tv .td-plate.st-thumbs { top: 48%; max-height: 50%; gap: .6vh; }
+.td-table.tv .td-plate.st-verdict .td-fallen .av, .td-table.tv .td-plate.st-thumbs .td-fallen .av { width: 9vh; height: 9vh; font-size: 4.2vh; }
+.pk-ph.td .td-table.n8 .td-empname { justify-content: center; }
+.pk-ph.td .td-table.n8 .td-empname span { white-space: normal; text-align: center; line-height: 1.1; }
+@media (max-height: 700px) { .pk-ph.td .td-table.n8 .td-empname { font-size: 12px; } .pk-ph.td .td-table.n8 .td-plate { gap: 2px; } }
+@media (max-height: 700px) { .pk-ph.td .td-table.n8 .td-empname { max-width: 120px; } .pk-ph.td .td-table.n8 .td-empname .td-i { display: none; } }

@@ -43,6 +43,8 @@ export default [
   ['td41-end-rebel', GE, 'The Rebels take the arena', '', 'tdendrebel', P, ME, ['WAIT:400']],
   ['td42-end-usurper-8', GE, 'The Usurper takes the throne (8 players)', '', 'tdendusurper', P, ME, ['WAIT:400']],
   ['td43-end-4', GE, 'The end: 4 players', '', 'tdend4', P, ME, ['WAIT:400']],
+  ['td45-end-coup', GE, 'The coup', 'Mateo, the Usurper, strikes the Emperor down with four left: the end names the coup.', 'tdendcoup', P, ME, ['WAIT:400']],
+  ['td34-darling', G, 'The Darling spared at 3 up, 4 down', 'Her extra thumb shows as its own tile.', 'tddarling', P, ME, []],
   ['td44-end-mixed', GE, 'The end: a spare and mixed votes', 'The crowd saved Chloé; the tallies differ per fall.', 'tdendmixed', P, ME, ['WAIT:400']],
   // the big screen
   ['td50-tv-deal', GT, 'The deal', '', 'tddeal', T, TV, []],
@@ -54,6 +56,8 @@ export default [
   ['td56-tv-showdown', GT, 'The showdown', '', 'tdshowdown', T, TV, []],
   ['td57-tv-end-emp', GT, 'Long live the Emperor', '', 'tdendemp', T, TV, ['WAIT:400']],
   ['td58-tv-end-usurper-8', GT, 'The Usurper (8 players)', '', 'tdendusurper', T, TV, ['WAIT:400']],
+  ['td5a-tv-end-coup', GT, 'The coup', '', 'tdendcoup', T, TV, ['WAIT:400']],
+  ['td5b-tv-darling', GT, 'The Darling spared', '', 'tddarling', T, TV, []],
   ['td59-tv-end-mixed', GT, 'The end: a spare and mixed votes', '', 'tdendmixed', T, TV, ['WAIT:400']],
   // the long language (every string stretched)
   ['td60-long-lobby', GL, 'Waiting room', '', 'tdlobby', P, LONG, [opts]],

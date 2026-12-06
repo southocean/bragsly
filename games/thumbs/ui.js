@@ -143,7 +143,7 @@
   }
   // the Sword flies from the striker toward the target and stays beside them a moment (§4d)
   function flyHTML(v, pos, tv) {
-    const L = v.last; if (!L || L.k !== 's' || v.lastAgo == null) return '';
+    const L = v.last; if (!L || L.k !== 's' || v.lastAgo == null || v.stage !== 'turn') return '';
     const a = pos[L.by], b = pos[L.to]; if (!a || !b) return '';
     const x1 = b.x + (50 - b.x) * 0.3, y1 = b.y + (50 - b.y) * 0.3;
     const deg = Math.atan2((y1 - a.y) * 0.8, x1 - a.x) * 180 / Math.PI + 50;
@@ -187,7 +187,7 @@
     } else if (st === 'verdict' && v.verdict) {
       const vd = v.verdict;
       h = '<span class="td-fallen' + (verdictDone(v) && !vd.spared ? ' gone' : '') + '">' + av(vd.who, tv ? 'xl' : 'lg') + '</span>' +
-        (vd.voted ? '<span class="td-tally" style="' + dl(VERD.tally - el) + '"><b class="up">' + icon('up') + vd.ups + '</b><b class="down">' + icon('down') + vd.downs + '</b></span>' : '<small class="td-novote">' + t('pl.noVote') + '</small>') +
+        (vd.voted ? '<span class="td-tally" style="' + dl(VERD.tally - el) + '"><b class="up">' + icon('up') + vd.ups + '</b>' + (vd.bonus ? '<b class="fav" title="' + esc(t('pl.bonus')) + '">+' + icon('fav') + vd.bonus + '</b>' : '') + '<b class="down">' + icon('down') + vd.downs + '</b></span>' : '<small class="td-novote">' + t('pl.noVote') + '</small>') +
         '<b class="td-stamp ' + (vd.spared ? 'ok' : 'no') + '" style="' + dl((vd.voted ? VERD.stamp : 500) - el) + '">' + (vd.spared ? t('pl.spared') : t('pl.out')) +
         (!vd.spared && vd.role ? ' · ' + t('role.' + vd.role) : '') + '</b>';
     }
@@ -197,7 +197,7 @@
   /* ---------- my bar: the held role card, my hero, my reach ---------- */
   function cardFace(v) {
     const r = v.role;
-    return '<div class="td-cf r-' + r + '">' + icon(r, 'td-cfart') + '<h3>' + t('role.' + r) + '</h3><p class="td-cfl">' + t('goal.' + r) + (r === 'usurper' && coupN(v) ? ' ' + t('goal.coup', { n: coupN(v) }) : '') + '</p>' +
+    return '<div class="td-cf r-' + r + '">' + icon(r, 'td-cfart') + '<h3>' + t('role.' + r) + '</h3><p class="td-cfl">' + (r === 'usurper' && coupN(v) >= 2 ? t('goal.coup', { n: coupN(v) }) : t('goal.' + r) + (r === 'rebel' && coupN(v) >= 2 ? ' ' + t('goal.rebelCoup') : '')) + '</p>' +
       (v.hero ? '<div class="td-cfh">' + icon(v.hero) + '<p><b>' + t('hero.' + v.hero) + '</b>' + t('skill.' + v.hero) + '</p></div>' : '') + '</div>';
   }
   function mineHTML(v) {
@@ -285,7 +285,7 @@
     const R = v.roles || {}, side = r => (r === 'emp' || r === 'guard' ? 'e' : r);
     // the brag: a thumbs up for someone on the other side (the crowd fooled), or a spare that mattered
     const fooled = (v.verdicts || []).find(x => x.voted && R[x.who] !== 'emp' && x.ups.some(u => side(R[u]) !== side(R[x.who])));
-    if (fooled) { const u = fooled.ups.filter(x => side(R[x]) !== side(R[fooled.who])); if (u.length <= 2) out.push(t('hl.fooled', { name: nm(u), role: t('role.' + R[fooled.who]) })); }
+    if (fooled) { const u = fooled.ups.filter(x => side(R[x]) !== side(R[fooled.who])); if (u.length <= 2) out.push(t('hl.fooled', { name: nm(u), who: nm([fooled.who]), role: t('role.' + R[fooled.who]) })); }
     const sv = (v.verdicts || []).find(x => x.spared); if (sv) out.push(t('hl.saved', { name: who(v, sv.who, tv), role: t('role.' + R[sv.who]) }));
     const d = best('downs', 2); if (d) out.push(t('hl.thumbs', { name: nm(d.l), n: d.n }));
     const l = best('lions', 2); if (l) out.push(t('hl.lions', { name: nm(l.l), n: l.n }));
@@ -296,12 +296,13 @@
     const K2 = v.kills || [], V = v.verdicts || [], seen = {};
     if (!V.length) return '';
     let out = 0;
-    const tally = x => (x.voted ? '<span class="td-ftally"><i class="up">' + icon('up') + x.ups.length + '</i><i class="down">' + icon('down') + x.downs.length + '</i></span>' : '');
+    const tally = x => (x.voted ? '<span class="td-ftally"><i class="up">' + icon('up') + x.ups.length + '</i>' + (x.bonus ? '<i class="fav">+' + icon('fav') + x.bonus + '</i>' : '') + '<i class="down">' + icon('down') + x.downs.length + '</i></span>' : '');
     return '<ol class="td-falls' + (V.length >= 5 ? ' many' : '') + '">' + V.map((x, i) => {
       const j = seen[x.who] = (seen[x.who] || 0) + 1, k = K2.filter(y => y.who === x.who)[j - 1] || {};
       const by = k.by ? '<b>' + whoLc(v, k.by, tv) + '</b>' : '?', nm = '<b>' + who(v, x.who, tv) + '</b>';
       const line = x.spared ? t('end.spare', { who: nm }) : t(k.why === 'l' ? 'end.fallLions' : 'end.fall', { n: ++out, who: nm, by });
-      return '<li class="' + (x.spared ? 'spared' : 'out') + '" style="' + dl(t0 + i * 200 - el) + '">' + av(x.who, 'xs') + '<span>' + line + '</span>' + tally(x) + '</li>';
+      const coup = v.why === 'coup' && !x.spared && x.who === v.emp && k.by === v.coupBy ? ' <i class="td-ctag">' + t('end.coupTag') + '</i>' : '';
+      return '<li class="' + (x.spared ? 'spared' : 'out') + (coup ? ' coup' : '') + '" style="' + dl(t0 + i * 200 - el) + '">' + av(x.who, 'xs') + '<span>' + line + coup + '</span>' + tally(x) + '</li>';
     }).join('') + '</ol>';
   }
   function endHTML(v, tv) {
@@ -317,7 +318,7 @@
         '<i class="td-rstamp r-' + r + '" style="' + dl(R0 + i * RS + 140 - el) + '">' + icon(r) + '<span>' + t('role.' + r) + '</span></i></li>'; }).join('') + '</ol>';
     const after = R0 + n * RS + 300;
     const art = side && ART() ? ART().endArt(side) : '';
-    const head = '<div class="td-endhead">' + art + '<div><h2 class="td-endt" data-fit>' + title + '</h2>' +
+    const head = '<div class="td-endhead">' + art + '<div><h2 class="td-endt" data-fit>' + title + '</h2>' + (v.why === 'coup' && v.coupBy ? '<p class="td-coup">' + icon('usurper') + '<span>' + t('end.coup', { name: '<b>' + who(v, v.coupBy, tv) + '</b>' }) + '</span></p>' : '') +
       (!tv && v.inGame && side ? '<p class="td-mine-res ' + (won ? 'won' : '') + '">' + t(won ? 'end.won' : 'end.lost') + '</p>' : '') + '</div></div>';
     const standing = v.players.filter(p => !p.out).map(p => who(v, p.name, tv));
     const story = '<div class="td-story" style="' + dl(after - el) + '"><h4>' + t('end.falls') + '</h4>' + falls(v, tv, el, after) +

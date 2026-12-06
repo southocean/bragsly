@@ -33,9 +33,9 @@
   const meOf = v => (v.players || []).find(p => p.name === v.me);
   const av = (n, cls) => K().av(n, cls);
   const sprite = () => ART() ? ART().sprite() : '';
-  const use = (id, cls) => '<svg class="' + cls + '" viewBox="' + (/^bf-(d\d|back|capn?)$/.test(id) ? '0 0 40 40' : /lid/.test(id) ? '0 0 100 50' : id === 'bf-tail' ? '0 0 100 40' : id === 'bf-bin' ? '0 0 100 90' : '0 0 100 80') + '" aria-hidden="true"><use href="#' + id + '"></use></svg>';
+  const use = (id, cls) => '<svg class="' + cls + '" viewBox="' + (/^bf-(d\d|backc?|capn?)$/.test(id) ? '0 0 40 40' : /lid/.test(id) ? '0 0 100 50' : id === 'bf-tail' ? '0 0 100 40' : id === 'bf-bin' ? '0 0 100 90' : '0 0 100 80') + '" aria-hidden="true"><use href="#' + id + '"></use></svg>';
   const die = (f, cls, attr) => '<i class="bf-die f' + f + (cls ? ' ' + cls : '') + '"' + (attr || '') + '>' + use('bf-d' + f, 'bf-dsvg') + '</i>';
-  const back = (cls, attr) => '<i class="bf-die bk' + (cls ? ' ' + cls : '') + '"' + (attr || '') + '>' + use('bf-back', 'bf-dsvg') + '</i>';
+  const back = (cls, attr, id) => '<i class="bf-die bk' + (cls ? ' ' + cls : '') + '"' + (attr || '') + '>' + use(id || 'bf-back', 'bf-dsvg') + '</i>';
   const capIco = cls => use('bf-cap', 'bf-cap' + (cls ? ' ' + cls : ''));
   const names2 = l => l.length === 2 ? t('end.and', { a: l[0], b: l[1] }) : l.join(', ');
   const who = (v, n) => (n === v.me ? t('you') : n);
@@ -124,12 +124,12 @@
       return ds.map((d, i) => {
         const hit = d === r.bid.f || d === 1, gone = lost && i === ds.length - 1;
         const vars = ' style="--at:' + Math.round(at - el) + 'ms' + (gone ? ';--lose:' + Math.round(plan.lose - el) + 'ms' : '') + '"';
-        return '<span class="bf-dslot">' + back('rb', vars) + die(d, 'rf' + (hit ? ' hit' : ' miss') + (gone ? ' lost' : ''), vars) + '</span>';
+        return '<span class="bf-dslot">' + back('rb', vars, tv ? 'bf-backc' : '') + die(d, 'rf' + (hit ? ' hit' : ' miss') + (gone ? ' lost' : ''), vars) + '</span>';
       }).join('');
     }
     const roll = v.stage === 'roll';
     if (!tv && p.name === v.me && !roll && v.hand && v.hand.length) return v.hand.map(d => die(d, 'own')).join('');
-    return Array.from({ length: p.dice }, (_, i) => back(roll ? 'shake' : '', roll ? ' style="--i:' + i + '"' : '')).join('');
+    return Array.from({ length: p.dice }, (_, i) => back(roll ? 'shake' : '', roll ? ' style="--i:' + i + '"' : '', tv ? 'bf-backc' : '')).join('');
   }
   function seatTag(v, p, plan, el) {
     const b = v.bid, st = v.stage;
@@ -257,8 +257,8 @@
     if (st === 'bid') {
       if (v.turn === v.me) {
         const up = canRaise(v), c = clk(up ? t('clock.turn') : t('clock.call'), { ring: true, pending: true });
-        const raise = '<button class="btn bf-raise' + (up && c ? ' timed' : '') + '" data-act="bf-raise"' + (up ? '' : ' disabled') + '>' + (up && c ? A.clock(c) : '') + (v.bid ? t('btn.raise') : t('btn.claim')) + '</button>';
-        const liar = '<button class="btn bf-liar' + (!up && c ? ' timed' : '') + '" data-act="bf-liar"' + (v.bid ? '' : ' disabled') + '>' + (!up && c ? A.clock(c) : '') + t('btn.liar') + '</button>';
+        const raise = '<button class="btn bf-raise' + (up && c ? ' timed' : '') + '" data-act="bf-raise"' + (up ? '' : ' disabled') + '>' + (up && c ? A.clock(c) : '') + '<span class="bf-bl" data-fit>' + (v.bid ? t('btn.raise') : t('btn.claim')) + '</span></button>';
+        const liar = '<button class="btn bf-liar' + (!up && c ? ' timed' : '') + '" data-act="bf-liar"' + (v.bid ? '' : ' disabled') + '>' + (!up && c ? A.clock(c) : '') + '<span class="bf-bl" data-fit>' + t('btn.liar') + '</span></button>';
         return row(raise + liar, 2);
       }
       // the player before me who still takes a real turn (players who left are played at once by the raccoons)
@@ -269,12 +269,13 @@
     }
     if (st === 'side') {
       if (v.canSide) {
-        const c = clk(t('clock.side'), { pending: !v.mySide });
-        const b = k => '<button class="btn bf-side ' + k + (v.mySide === k ? ' on' : '') + '" data-act="bf-side" data-pick="' + k + '">' + (v.mySide === k ? '<i class="bf-ok">✓</i>' : av(k === 'back' ? v.bid.by : v.caller, 'xs')) + '<span>' + t(k === 'back' ? 'btn.back' : 'btn.doubt') + '</span></button>';
+        const c = clk(t('clock.side'), { pending: !v.mySide, urgentAt: 3000 });
+        const lab = k => t(k === 'back' ? 'btn.back' : 'btn.doubt'), long = Math.max(lab('back').length, lab('doubt').length) > 9;
+        const b = k => '<button class="btn bf-side ' + k + (v.mySide === k ? ' on' : '') + (long ? ' long' : '') + '" data-act="bf-side" data-pick="' + k + '">' + (v.mySide === k ? '<i class="bf-ok">✓</i>' : av(k === 'back' ? v.bid.by : v.caller, 'xs')) + '<span class="bf-bl" data-fit>' + t(k === 'back' ? 'btn.back' : 'btn.doubt') + '</span></button>';
         return '<div class="pk-turn"><div class="pk-btns cols2 bf-sides' + (c ? ' timed' : '') + '">' + (c ? A.clock(c) : '') + b('back') + b('doubt') + '</div></div>';
       }
       if (v.beat) return wait(t('wait.lids'));
-      return wait(t('wait.sides'), clk(t('clock.side')));
+      return wait(t('wait.sides'), clk(t('clock.side'), { urgentAt: 3000 }));
     }
     if (st === 'reveal') {
       const plan = revealPlan(v), el = since(v), then = v.reveal && v.reveal.out ? t('wait.over') : t('wait.nextRound');
@@ -306,7 +307,7 @@
         '<span class="bf-rdice" aria-label="' + t('end.dice', { n: d }) + '">' + Array.from({ length: per }, (_, j) => j < d ? back('xs') : '<i class="bf-die gh xs"></i>').join('') + '</span>' +
         '<span class="bf-rsh">' + capIco() + '<em>' + p.score + '</em></span></li>';
     }).join('') + '</ol>';
-    const fold = tv ? 6 : ps.length <= 2 ? 5 : ps.length <= 4 ? 4 : 3, open = bf.story && !tv;
+    const fold = tv ? 6 : ps.length <= 2 ? 7 : ps.length <= 4 ? 4 : 3, open = bf.story && !tv;
     const shown = open ? hist.slice().reverse() : hist.slice(-fold).reverse(), more = hist.length - shown.length;
     const story = shown.map(h => '<li class="' + (h.truth ? 'true' : 'fib') + (h === last && outName ? ' out' : '') + '"><span class="bf-sr">' + t('end.r', { r: h.round }) + '</span>' +
       '<span class="bf-sc">' + av(h.bid.by, 'xs') + t('story.claim', { name: who(v, h.bid.by), claim: t('claim.short', { n: h.bid.n, die: die(h.bid.f, 'sm') }) }) + '</span>' +
@@ -338,7 +339,7 @@
     return '<div class="pk-rules bf-rules">' + sprite() + '<p class="bf-rwho">' + t('rules.who') + '</p>' +
       '<p>' + t('rules.1') + '</p><p>' + t('rules.2') + '</p><p>' + t('rules.3') + '</p>' +
       '<h4>' + t('rules.sides') + '</h4><p>' + t('rules.sidesHow') + '</p>' +
-      '<div class="bf-rsides"><span class="bf-rbtn back">' + t('btn.back') + '</span><span class="bf-rbtn doubt">' + t('btn.doubt') + '</span></div>' +
+      '<div class="bf-rsides"><span class="bf-rbtn back">' + use('bf-rac-sly', 'bf-rbav') + t('btn.back') + '</span><span class="bf-rbtn doubt">' + use('bf-rac-smug', 'bf-rbav') + t('btn.doubt') + '</span></div>' +
       '<h4>' + t('rules.count') + '</h4>' +
       '<p class="bf-rcap">' + t('rules.ex', { die: die(4, 'sm'), moon: die(1, 'sm') }) + '</p>' +
       '<div class="bf-rex">' + ex.map(d => die(d, d === 4 || d === 1 ? 'hit' : 'miss')).join('') + '</div>' +
@@ -385,7 +386,7 @@
       if (st === 'bid') {
         const cr = v.bid ? canRaise(v) : true;
         clock = { end, total: v.msTotal, zero: cr ? t('clock.turn') : t('clock.call'), scope: 'turn', who: v.turn };
-      } else if (st === 'side') clock = { end, total: v.msTotal, zero: t('clock.side'), scope: 'all', done: v.sideDone, of: v.sideOf };
+      } else if (st === 'side') clock = { end, total: v.msTotal, zero: t('clock.side'), scope: 'all', done: v.sideDone, of: v.sideOf, urgentAt: 3000 };
     }
     // the reveal writes its verdict, the lost die and the right side into the log at once: each line waits for its moment
     // (the verdict line at the verdict, the rest when the die rolls away), so the side panel never spoils the count
@@ -445,8 +446,12 @@
     if (!el) return;
     const r = el.getBoundingClientRect(); if (!r.width) return;
     const s = document.createElement('div'); s.className = 'bf-sticker' + (cls ? ' ' + cls : ''); s.textContent = text;
-    s.style.left = Math.max(60, Math.min(innerWidth - 60, r.left + r.width / 2)) + 'px'; s.style.top = (r.top + r.height / 2) + 'px';
-    document.body.appendChild(s); setTimeout(() => s.remove(), 1700);
+    s.style.top = (r.top + r.height / 2) + 'px'; s.style.left = '-999px';
+    document.body.appendChild(s);
+    // clamp inside the phone frame (or the screen): measure first, then centre on the tile as far as the edges allow
+    const box = (el.closest('.pk-ph') || document.body).getBoundingClientRect(), w = s.offsetWidth, L = Math.max(0, box.left) + 6, Rr = Math.min(innerWidth, box.right) - 6;
+    s.style.left = Math.max(L + w / 2, Math.min(Rr - w / 2, r.left + r.width / 2)) + 'px';
+    setTimeout(() => s.remove(), 1700);
   }
   function jolt(el, n) { if (el && el.animate) el.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-' + n + 'px)' }, { transform: 'translateX(' + n + 'px)' }, { transform: 'translateX(0)' }], { duration: 260, iterations: 2 }); }
   function redEdge() { const d = document.createElement('div'); d.className = 'ct-hit me'; document.body.appendChild(d); d.animate([{ opacity: 0 }, { opacity: 1, offset: 0.15 }, { opacity: 0 }], { duration: 900, easing: 'ease-out' }).onfinish = () => d.remove(); }

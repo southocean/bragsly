@@ -1,12 +1,12 @@
 """Big Fib placeholder cover, drawn in code (no image generation): a risograph zine poster of the alley at night.
 The bins, lids, dice, cap and raccoon come from games/bigfib/art.js (via node), so the cover matches the game.
 Two spot inks (Riso Blue, Sunflower) plus an Orange accent and Riso Black line; halftone dots and a slight
-misregistration instead of shading, on a cream paper margin. The moon hangs off the top edge and the raccoon sits bottom
-left (so it stands apart from Picnic's blue sky with a sun top right). No gradients, no glow, no gloss.
+misregistration instead of shading, on a cream paper margin. A small crescent low on the left and a streetlamp's yellow pool, the raccoon bottom left
+(no disc in the top-right corner, so it stands apart from Picnic and Called It!). No gradients, no glow, no gloss.
 Writes art/bigfib/src/cover.svg and renders it with headless Edge (2x, then downscaled) to art/bigfib/cover.webp.
 Run: python art/bigfib/make_cover.py
 """
-import json, os, subprocess, tempfile
+import json, os, subprocess, tempfile, time
 from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -39,14 +39,18 @@ def cover():
     p.append('<rect x="%d" y="%d" width="%d" height="%d" rx="22" fill="%s"/>' % (M + 9, M + 9, W - 2 * M, H - 2 * M, C['blue']))
     p.append('<g clip-path="url(#pg)">')
     p.append('<rect width="%d" height="%d" fill="%s"/><rect width="%d" height="%d" fill="url(#ht)"/>' % (W, H, C['deep'], W, H))
-    # the moon hangs off the top edge: a Sunflower half-disc, its blue second ink a hair off
-    p.append('<circle cx="1072" cy="40" r="236" fill="%s" opacity=".6"/>' % C['blue'])
-    p.append('<circle cx="1060" cy="28" r="236" fill="%s"/>' % C['yel'])
-    for cx, cy, r in ((980, 120, 30), (1130, 190, 20), (1170, 80, 14)):
-        p.append('<circle cx="%d" cy="%d" r="%d" fill="%s" opacity=".2"/>' % (cx, cy, r, C['org']))
+    # no moon in the corner (Picnic and Called It! have a disc top right): a thin crescent low on the left sky, small
+    p.append('<path d="M118 128 A44 44 0 1 0 150 206 A34 34 0 1 1 118 128Z" transform="translate(4 4)" fill="%s" opacity=".6"/>' % C['blue'])
+    p.append('<path d="M118 128 A44 44 0 1 0 150 206 A34 34 0 1 1 118 128Z" fill="%s" stroke="%s" stroke-width="4"/>' % (C['yel'], C['ink']))
     # the ground
     p.append('<path d="M0 668 H%d V%d H0 Z" fill="%s"/><path d="M0 668 H%d V%d H0 Z" fill="url(#htd)"/>' % (W, H, C['night'], W, H))
     p.append('<path d="M0 668 H%d" stroke="%s" stroke-width="6"/>' % (W, C['ink']))
+    # the streetlamp: a post at the right and its Sunflower pool on the ground (flat shapes, no glow)
+    p.append('<ellipse cx="1060" cy="740" rx="300" ry="62" fill="%s" opacity=".85"/>' % C['yel'])
+    p.append('<path d="M1060 120 V668" stroke="%s" stroke-width="22"/><path d="M1060 120 V668" stroke="%s" stroke-width="12"/>' % (C['ink'], C['night']))
+    p.append('<path d="M1060 130 Q1060 92 1010 92 H960" fill="none" stroke="%s" stroke-width="14"/>' % C['ink'])
+    p.append('<path d="M930 92 H990 L1004 132 H916 Z" fill="%s" stroke="%s" stroke-width="6" stroke-linejoin="round"/>' % (C['yel'], C['ink']))
+    p.append('<path d="M916 132 L840 300 H1080 L1004 132 Z" fill="%s" opacity=".12"/>' % C['yel'])
     # one quiet bin at the far right, lid shut
     p.append(put('bf-bin', 1290, 600, 2.6))
     p.append(put('bf-lid', 1290, 470, 2.7))
@@ -72,13 +76,19 @@ def cover():
 def render(svg, out):
     os.makedirs(os.path.join(HERE, 'src'), exist_ok=True)
     open(os.path.join(HERE, 'src', 'cover.svg'), 'w', encoding='utf-8').write(svg)
-    with tempfile.TemporaryDirectory() as td:
-        html = os.path.join(td, 'p.html'); png = os.path.join(td, 'p.png')
-        open(html, 'w', encoding='utf-8').write('<html><body style="margin:0;overflow:hidden">' + svg + '</body></html>')
-        subprocess.run([EDGE, '--headless=new', '--disable-gpu', '--hide-scrollbars', '--force-device-scale-factor=2',
-                        '--window-size=%d,%d' % (W, H), '--screenshot=' + png, 'file:///' + html.replace(os.sep, '/')],
-                       check=True, capture_output=True, timeout=120)
-        im = Image.open(png).convert('RGB').resize((W, H), Image.LANCZOS)
+    td = tempfile.mkdtemp()
+    html = os.path.join(td, 'p.html'); png = os.path.join(td, 'p.png')
+    open(html, 'w', encoding='utf-8').write('<html><body style="margin:0;overflow:hidden">' + svg + '</body></html>')
+    # headless Edge sometimes writes the screenshot and then doesn't exit: wait for the file, then stop it
+    pr = subprocess.Popen([EDGE, '--headless=new', '--disable-gpu', '--no-first-run', '--hide-scrollbars', '--force-device-scale-factor=2',
+                           '--user-data-dir=' + os.path.join(td, 'prof'), '--window-size=%d,%d' % (W, H), '--screenshot=' + png,
+                           'file:///' + html.replace(os.sep, '/')], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    for _ in range(240):
+        if os.path.exists(png) and os.path.getsize(png) > 0:
+            time.sleep(1); break
+        time.sleep(0.5)
+    pr.kill()
+    im = Image.open(png).convert('RGB').resize((W, H), Image.LANCZOS)
     im.save(out, 'WEBP', quality=88, method=6); print(os.path.basename(out), im.size)
 
 

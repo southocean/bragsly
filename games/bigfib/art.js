@@ -5,7 +5,7 @@
    A die's paper face follows the CSS variable --bf-face (the UI turns the dice that count for a claim Sunflower).
    BigFibArt.sprite() is a hidden <svg> of <symbol>s the screens <use>:
      bf-d1 … bf-d6   die faces (viewBox 0 0 40 40); face 1 is the moon (a Sunflower crescent), wild
-     bf-back         a hidden die (Riso Blue, halftone)
+     bf-back         a hidden die (Riso Blue, halftone); bf-backc the cream one with a blue halftone (the big screen)
      bf-cap          the shiny: a bottle cap (viewBox 0 0 40 40); bf-capn the same without the inner ring (a count prints on it)
      bf-lid / bf-lidup   the bin lid closed and lifted (viewBox 0 0 100 50)
      bf-bin          the bin body (viewBox 0 0 100 90)
@@ -39,6 +39,13 @@
     let dots = '';
     for (let y = 9; y <= 31; y += 5.5) for (let x = 9 + ((y / 5.5) % 2 ? 2.75 : 0); x <= 32; x += 5.5) dots += '<circle cx="' + x.toFixed(2) + '" cy="' + y.toFixed(2) + '" r="1.25"/>';
     return '<rect x="2.4" y="2.4" width="35.2" height="35.2" rx="8" fill="' + C.blue + '"' + S() + '/><g fill="' + C.paper + '" opacity=".28">' + dots + '</g>';
+  }
+
+  // the cream back for the big screen: a paper die with a Riso Blue halftone (reads against the blue lid from the sofa)
+  function backc() {
+    let dots = '';
+    for (let y = 9; y <= 31; y += 5.5) for (let x = 9 + ((y / 5.5) % 2 ? 2.75 : 0); x <= 32; x += 5.5) dots += '<circle cx="' + x.toFixed(2) + '" cy="' + y.toFixed(2) + '" r="1.6"/>';
+    return '<rect x="2.4" y="2.4" width="35.2" height="35.2" rx="8" fill="' + C.paper + '"' + S() + '/><g fill="' + C.blue + '" opacity=".75">' + dots + '</g>';
   }
 
   /* ---------- the shiny: a bottle cap ---------- */
@@ -108,7 +115,7 @@
   }
 
   const SYMS = {
-    'bf-back': ['0 0 40 40', back()], 'bf-cap': ['0 0 40 40', cap()], 'bf-capn': ['0 0 40 40', cap(true)],
+    'bf-back': ['0 0 40 40', back()], 'bf-backc': ['0 0 40 40', backc()], 'bf-cap': ['0 0 40 40', cap()], 'bf-capn': ['0 0 40 40', cap(true)],
     'bf-lid': ['0 0 100 50', lid(false)], 'bf-lidup': ['0 0 100 50', lid(true)], 'bf-bin': ['0 0 100 90', bin()], 'bf-tail': ['0 0 100 40', tail()],
     'bf-rac-sly': ['0 0 100 80', raccoon('sly')], 'bf-rac-smug': ['0 0 100 80', raccoon('smug')], 'bf-rac-caught': ['0 0 100 80', raccoon('caught')]
   };

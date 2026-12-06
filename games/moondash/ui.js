@@ -421,8 +421,10 @@
     onEvents: (evs, v, ctx, first) => events(evs, v, ctx, first, false),
     tvEvents: (evs, v, first) => { const L0 = md.seen || 0; events(evs.filter(e => e.seq > L0), v, null, first, true); md.seen = evs.length ? evs[evs.length - 1].seq : L0; },
     // the recording (REC=moondashphone): "you" play through the real buttons
+    // everyone picks at once, so the bots lock in close together (the autoplay moves one seat at a time): a whole game to
+    // the Moon at 250 then fits a ~6-minute take instead of ~10
     recGap: 1500,
-    recGapFor: (S, m) => (m.type === 'jinx' ? 2200 : m.type === 'next' ? 3000 : 1600),
+    recGapFor: (S, m) => (m.type === 'jinx' ? 1300 : m.type === 'next' ? 1100 : 750),
     recTap(m) {
       const q = s => document.querySelector('.pk-ph.md ' + s), tap = s => { const e = q(s); if (e) e.click(); return !!e; };
       if (m.type === 'burn') return tap('[data-act=md-burn]');

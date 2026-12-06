@@ -51,9 +51,6 @@ body.pk-on .pk-ph.dd .pk-act > * { max-width: 536px; margin: 0 auto; }
 .dd-rc.owl { color: var(--dd-owl); }
 .dd-rs { width: 26px; height: 26px; }
 .dd-left { font-size: 18px; font-weight: 800; min-width: 12px; text-align: center; }
-.dd-pips { display: inline-flex; gap: 2px; }
-.dd-pips i { width: 6px; height: 6px; border-radius: 50%; border: 1.5px solid currentColor; box-sizing: border-box; }
-.dd-pips i.on { background: currentColor; }
 
 /* ---------- the status line ---------- */
 .dd-st { height: 28px; flex: none; display: flex; align-items: center; justify-content: center; text-align: center; }
@@ -164,7 +161,7 @@ button.dd-card:active { transform: translateY(1px); }
 .dd-ring li.lead { background: rgba(35, 33, 29, .07); }
 .dd-ring li.me b { text-decoration: underline 2px; text-underline-offset: 3px; }
 .dd-ring li[data-act] { cursor: pointer; }
-.dd-ring li em.take { text-transform: none; letter-spacing: 0; opacity: .85; text-decoration: underline dotted; }
+.dd-ring li em.take { text-transform: none; letter-spacing: 0; opacity: .85; text-decoration: underline dotted; white-space: normal; line-height: 1.15; }
 .dd-ring li.gone { opacity: .4; }
 .dd-ok { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; border-radius: 50%; background: var(--dd-ink); color: var(--dd-card); font-size: 11px; font-weight: 800; font-style: normal; display: grid; place-items: center; }
 .dd-role { grid-column: 1 / -1; margin: 0; text-align: center; font-size: 14px; font-weight: 700; }
@@ -290,7 +287,7 @@ button.dd-card:active { transform: translateY(1px); }
 .dd-grid.tv { gap: 1.2vh; }
 .dd-grid.tv .dd-card { border-radius: 1vh; box-shadow: .3vh .4vh 0 rgba(35, 33, 29, .22); }
 .dd-grid.tv .dd-w { font-size: 3.4vh; }
-.dd-grid.tv .dd-card[class*=" o-"] .dd-w { font-size: 1.9vh; margin-top: .5vh; }
+.dd-grid.tv .dd-card[class*=" o-"] .dd-w { font-size: 2.6vh; margin-top: .4vh; }
 .dd-grid.tv .dd-pins .av { width: 3vh; height: 3vh; font-size: 1.6vh; }
 .dd-tv .dd-brief.tv { display: none; }
 .dd-dos { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 1.2vh; background: var(--dd-card); border-radius: 2vh; padding: 1.6vh 1.2vw; border-top: 1.2vh solid; box-shadow: .3vh .4vh 0 rgba(35, 33, 29, .18); overflow: hidden; }
@@ -381,4 +378,26 @@ button.dd-card:active { transform: translateY(1px); }
 .dd-rvp .dd-cn { min-width: 8vh; height: 8vh; font-size: 5vh; }
 @keyframes ddRvBg { 0% { opacity: 0; } 8%, 82% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes ddRvP { 0% { opacity: 0; transform: rotateX(90deg) scale(.7); } 12% { opacity: 1; transform: none; } 80% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-20vh) scale(.4); } }
+/* pass 2: the burn stays round on the TV too; the burn card's frame on the TV key */
+.dd-wire.tv .dd-wp i.k-burn, .dd-dos .dd-lk i.k-burn, .dd-story.tv .dd-lk i.k-burn { border-radius: 50%; }
+.dd-grid.tv .dd-card.key.k-burn { box-shadow: inset 0 0 0 .5vh var(--dd-burn), .3vh .4vh 0 rgba(35, 33, 29, .22); }
+/* a pin is a face held in a dark pushpin pill; an opener is a face ringed in the ring's ink */
+.dd-pins { padding: 1px 3px 1px 1px; border-radius: 99px; background: var(--dd-ink); }
+.dd-pins i { color: var(--dd-card); }
+.dd-pins::after { content: ''; width: 5px; height: 5px; margin: auto 0 auto 2px; border-radius: 50%; background: var(--gold, #ffc94a); }
+.dd-card.o-fox .dd-by .av, .dd-card.o-owl .dd-by .av, .dd-card.o-blank .dd-by .av, .dd-card.o-burn .dd-by .av { width: 13px; height: 13px; font-size: 7px; }
+.dd-card.o-fox .dd-by .av { box-shadow: 0 0 0 2px var(--dd-fox); }
+.dd-card.o-owl .dd-by .av { box-shadow: 0 0 0 2px var(--dd-owl); }
+.dd-grid.tv .dd-by .av { width: 2.4vh !important; height: 2.4vh !important; font-size: 1.2vh !important; }
+/* the end key: the losing ring's stamps fade */
+.dd-end.side-fox .dd-card.o-owl .dd-stamp, .dd-end.side-owl .dd-card.o-fox .dd-stamp { opacity: .35; }
+/* the opened story keeps the room: the highlights step aside */
+.pk-ph.dd .dd-storybox:has(.dd-story.open) .dd-hl { display: none; }
+.dd-story li.best b { text-decoration: underline 2px; text-underline-offset: 3px; }
+/* the brief: bigger rows, less empty paper */
+.pk-ph.dd .dd-ring { padding: 10px 8px; gap: 10px; }
+.pk-ph.dd .dd-ring ol { gap: 8px; }
+.pk-ph.dd .dd-ring li { padding: 6px 4px; }
+.pk-ph.dd .dd-ring li b { font-size: 16px; }
+.pk-ph.dd .dd-ring li .av { width: 30px; height: 30px; font-size: 14px; }
 @media (prefers-reduced-motion: reduce) { .dd-stamp, .dd-bar, .dd-scorch, .dd-cw, .dd-endstamp, .dd-storybox, .dd-story li, .dd-wl.writing .dd-wi, .dd-pop, .dd-splash, .dd-splash > div, .dd-rv, .dd-rvp { animation: none !important; } }

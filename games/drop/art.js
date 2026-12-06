@@ -16,7 +16,7 @@
   const HEADS = {
     fox: { body: '<path d="M50 86 L33 64 L23 40 L19 12 L38 27 Q50 23 62 27 L81 12 L77 40 L67 64 Z"/>',
       // inner ears and slanted almond eyes cut out of a solid head: the silhouette carries the fox
-      cut: '<path d="M26 20 L35 30 L28 36 Z M74 20 L65 30 L72 36 Z"/><path d="M34 44 Q40 41 45 46 Q39 49 34 44 Z M66 44 Q60 41 55 46 Q61 49 66 44 Z"/>',
+      cut: '<path d="M27 21 L34 29 L29 32 Z M73 21 L66 29 L71 32 Z"/><path d="M34 44 Q40 41 45 46 Q39 49 34 44 Z M66 44 Q60 41 55 46 Q61 49 66 44 Z"/>',
       back: '' },
     // an owl, front on: ear tufts, two big eyes, a small beak
     owl: { body: '<path d="M30 30 L23 11 L41 23 Q50 20 59 23 L77 11 L70 30 Q81 47 74 66 Q65 86 50 87 Q35 86 26 66 Q19 47 30 30 Z"/>',
@@ -50,6 +50,11 @@
       '<path d="' + ring(30, 0.34, 18) + '" fill="' + INK + '"/><path d="' + ring(23, 0.38, 16) + '" fill="' + KRAFT + '"/><path d="' + ring(14, 0.5, 12) + '" fill="#B8955A"/>';
   }
   // the redaction bar: a marker stroke, ragged at both ends (viewBox 0 0 100 20)
+  // a marker bar with ends torn differently every time (the cover's bars)
+  function barRagged(r) {
+    const j = k => f1(k + (r() - 0.5) * 3);
+    return '<path d="M' + j(2) + ' ' + j(5) + ' L' + j(6) + ' ' + j(3) + ' L' + j(94) + ' 2.5 L' + j(98) + ' ' + j(6) + ' L' + j(95) + ' ' + j(10) + ' L' + j(98) + ' ' + j(14) + ' L' + j(94) + ' 17.5 L' + j(6) + ' 17.5 L' + j(2) + ' ' + j(14) + ' L' + j(5) + ' ' + j(10) + ' Z" fill="' + INK + '"/>';
+  }
   const BAR = '<path d="M2 5 L6 3 L94 2.5 L98 5 L96 8 L99 12 L95 16.5 L6 17.5 L1 14 L4 10 Z" fill="' + INK + '"/>';
   const CLIP = '<path d="M38 92 V22 Q38 8 50 8 Q62 8 62 22 V80 Q62 88 54 88 Q46 88 46 80 V30" fill="none" stroke="#7C7A73" stroke-width="5" stroke-linecap="round"/>';
   // a pen nib (the handler is writing) and an envelope seal (sent)
@@ -76,10 +81,10 @@
     let s = '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '">';
     // the desk (kraft), the folder lying on it (manila), its tab top left
     s += '<rect width="' + W + '" height="' + H + '" fill="' + KRAFT + '"/>';
-    s += '<path d="M0 64 H340 L372 104 H1440 V864 H0 Z" fill="' + INK + '" opacity=".12" transform="translate(10 8)"/>';
-    s += '<path d="M0 40 H350 L384 88 H1430 V864 H0 Z" fill="' + MANILA + '"/>';
+    s += '<path d="M430 40 H760 L794 88 H1430 V864 H430 Z" fill="' + INK + '" opacity=".14" transform="translate(12 10)"/>';
+    s += '<path d="M430 40 H760 L794 88 H1430 V864 H430 Z" fill="' + MANILA + '"/>';
     // the folder: a darker kraft back edge along the bottom, the tab top left, a crease
-    s += '<path d="M0 772 H1430" stroke="' + INK + '" stroke-opacity=".12" stroke-width="3"/>';
+    s += '<path d="M430 772 H1430" stroke="' + INK + '" stroke-opacity=".12" stroke-width="3"/>';
     // the paperclip's outer leg, under the card (drawn first, so the card hides where it goes under)
     const clipAt = '<g transform="translate(706 48) rotate(-6) scale(1.9)">', wire = d => '<path d="' + d + '" fill="none" stroke="#7C7A73" stroke-width="5" stroke-linecap="round"/>';
     s += clipAt + wire('M38 92 V22 Q38 8 50 8 Q62 8 62 22 V40') + '</g>';
@@ -92,13 +97,15 @@
     [[54, 52, 470], [62, 140, 640], [60, 192, 560], [66, 244, 700], [58, 296, 380], [64, 348, 600], [60, 400, 480]].forEach(([x, y, w], i) => {
       const t = (r() - 0.5) * 1.4;
       const fl = i % 2 ? ' translate(' + w + ' 0) scale(-1 1)' : '', h = (i ? 32 : 40) + Math.round(r() * 6);
-      s += '<g transform="translate(' + x + ' ' + (y - 22) + ') rotate(' + f1(t) + ')' + fl + '"><svg width="' + w + '" height="' + h + '" viewBox="0 0 100 20" preserveAspectRatio="none">' + BAR + '</svg></g>';
+      s += '<g transform="translate(' + x + ' ' + (y - 22) + ') rotate(' + f1(t) + ')' + fl + '"><svg width="' + w + '" height="' + h + '" viewBox="0 0 100 20" preserveAspectRatio="none">' + barRagged(r) + '</svg></g>';
     });
     s += '</g>';
     // the paperclip biting the card's top edge
     // ...and its inner loop on top of the card, with a hairline shadow: the clip bites the top edge
     const front = 'M62 34 V80 Q62 88 54 88 Q46 88 46 80 V30';
     s += clipAt + '<g transform="translate(1.5 2)" opacity=".2">' + wire(front).replace('#7C7A73', INK) + '</g>' + wire(front) + '</g>';
+    // a smaller teal owl stamp, struck half off the card's lower left edge (the other ring)
+    s += '<g transform="translate(600 690) rotate(-11)" color="' + OWL + '" opacity=".92"><svg x="-95" y="-95" width="190" height="190" viewBox="0 0 100 100">' + stampBody('owl', 9) + '</svg></g>';
     // the fox stamp, struck hard across the lower right corner of the card, amber
     s += '<g transform="translate(1046 452) rotate(14)" color="' + FOX + '"><svg x="-170" y="-170" width="340" height="340" viewBox="0 0 100 100">' + stampBody('fox', 7) + '</svg></g>';
     return s + '</svg>';

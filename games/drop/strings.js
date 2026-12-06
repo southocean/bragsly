@@ -16,7 +16,6 @@ I18N.add('drop', {
   'kind.blank': 'Blank',
   'kind.burn': 'Burn',
   'role.lead': 'Handler',
-  'role.agent': 'Agent',
   'you': 'You',
   'you.lc': 'you',
   'and': '{=a} and {=b}',
@@ -32,14 +31,12 @@ I18N.add('drop', {
   'st.burned': 'Burned! {=ring} is blown',
   'st.allSeven': '{=ring} has all seven',
   'st.guessOther': '{=ring} guesses',
-  'st.own': 'A drop! Keep going',
 
   // the wire: the two clues
   'wire.writing': 'writing',
   'wire.sealed': 'sealed',
   'wire.first': 'first',
   'wire.waits': 'next',
-  'wire.done': 'done',
   'wire.auto': 'Written by the clock',
 
   // the brief
@@ -55,7 +52,7 @@ I18N.add('drop', {
   'btn.open': 'Open',
   'btn.stop': 'Stop',
   'clock.brief': 'Game starts',
-  'clock.write': 'Clue written for you',
+  'clock.write': 'Auto clue',
   'clock.writeWait': 'Clues lock',
   'clock.guess': 'Turn ends',
   'tv.clock.write': 'Clues lock · {done}/2 sealed',
@@ -77,12 +74,11 @@ I18N.add('drop', {
   'wait.names': 'Waiting for {who}',
   'wait.write': 'Your handler is writing',
   'wait.sealed': 'Waiting for the other handler',
-  'wait.reveal': '{=ring} guesses first',
+  'wait.reveal': 'Read both clues',
   'wait.leadGuess': 'Stay poker-faced',
   'wait.other': 'Your ring is next',
   'wait.thenWrite': 'Then both handlers write',
   'wait.all': 'All in',
-  'wait.left': { one: '1 more card allowed', other: '{n} more cards allowed' },
   'wait.miss': 'Turn over',
   'wait.end': 'That decides it',
   'pick.hint': 'Tap a card to pin it',
@@ -132,10 +128,8 @@ I18N.add('drop', {
   'opt.clueSec': 'Clue clock',
   'opt.clueSec.0': 'Off',
   'opt.clueSec.n': '{n}s',
-  'opt.lite': 'Turns: {n}s to guess',
 
   // rules and the host
-  'tv.board': 'The table',
   'tv.clues': 'Clues',
   'tv.noClues': 'No clues yet',
   'end.hostBtn': 'End the game',

@@ -159,7 +159,7 @@ double-ring office stamps, not square seals.
 | Stage | Engine | Phone chip on | Label at zero | TV plate |
 |---|---|---|---|---|
 | brief | `BRIEF_SEC` 30 s (clock on) | **Got it** (ring) | "Game starts" | "Game starts" |
-| write | `clueSec` 60 / 90 / 120 / off (default 90) | the handler's **Send** (ring); agents' wait slot | "Clue written for you" / "Clues lock" | "Clues lock · 1/2 sealed" |
+| write | `clueSec` 60 / 90 / 120 / off (default 90) | the handler's **Send** (ring); agents' wait slot | "Auto clue" / "Clues lock" | "Clues lock · 1/2 sealed" |
 | beat | `DONE_MS` 0.9 s | none | | |
 | reveal | `REVEAL_MS` 3.4 s | none (a moment to watch) | | |
 | guess | `GUESS_SEC` 60 s (clock on) | **Stop** (zero stops) for the agents; the wait slot for the rest | "Turn ends" | "Fox · turn ends at zero" |

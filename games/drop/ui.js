@@ -130,7 +130,7 @@
   /* ---------- the clue log: a column per ring, newest first ---------- */
   const onWire = (v, h) => (v.stage === 'reveal' || v.stage === 'guess') && h.round === v.round;
   function logCol(v, r, max, tv) {
-    const H = (v.hist || []).filter(h => h.team === r && (tv || !onWire(v, h))).slice().reverse();
+    const H = (v.hist || []).filter(h => h.team === r && !onWire(v, h)).slice().reverse();
     const rows = H.slice(0, max).map(h => '<li><b>' + esc(h.word) + '</b><i class="dd-ln">' + h.n + '</i><span class="dd-lk">' +
       h.opened.map(k => '<i class="k-' + (v.open[k] === r ? 'own' : v.open[k]) + '"></i>').join('') + '</span></li>').join('');
     const more = tv && H.length > max ? '<li class="more">+' + (H.length - max) + '</li>' : '';
@@ -171,7 +171,7 @@
       if (!me.ready) {
         const can = v.teams[v.myTeam].length > 2;
         return two('<button class="btn timed dd-go" data-act="dd-ready"><span data-fit>' + t('btn.ready') + '</span></button>',
-          '<button class="btn ghost dd-sw" data-act="dd-switch"' + (can ? '' : ' disabled') + '><span data-fit>' + icon(other(v.myTeam), 'dd-bi') + t('btn.switch') + '</span></button>', t('clock.brief'));
+          '<button class="btn ghost dd-sw" data-act="dd-switch"' + (can ? '' : ' disabled') + '><span data-fit>' + t('btn.switch') + '</span></button>', t('clock.brief'));
       }
       const left = v.players.filter(p => !p.ready && !p.gone).map(p => p.name);
       return wait(left.length <= 2 ? t('wait.names', { who: left.map(esc).join(', ') }) : t('wait.ready', { n: left.length }), t('clock.brief'));
@@ -185,7 +185,7 @@
       }
       return wait(v.iLead ? t('wait.sealed') : t('wait.write'), t('clock.writeWait'));
     }
-    if (st === 'reveal') return wait(t('wait.reveal', { ring: ringName(v.order[0]) }));
+    if (st === 'reveal') return wait(t('wait.reveal'));
     if (st === 'guess') {
       if (v.canOpen) {
         const p = myPick(v);
@@ -234,10 +234,12 @@
     const hidden = H.length - idx.length;
     const tog = tv ? (hidden ? '<li class="more">' + t('end.more', { n: hidden }) + '</li>' : '') :
       H.length > max ? '<li class="more tog" data-act="dd-story" role="button">' + (open ? '▴ ' + t('end.fewer') : '▾ ' + t('end.more', { n: hidden })) + '</li>' : '';
-    const list = idx.map(i => H[i]);
-    return '<ol class="dd-story' + (tv ? ' tv' : '') + (open ? ' open' : '') + '">' + tog + list.map((h, i) =>
-      '<li class="' + h.team + '" style="' + dl(t0 + i * 160 - el) + '">' + icon(h.team, 'dd-ss') + av(h.by, 'xs') + '<b>' + esc(h.word) + '</b><i class="dd-ln">' + h.n + '</i><span class="dd-lk">' +
-      h.opened.map(k => '<i class="k-' + (v.open[k] === h.team ? 'own' : v.open[k]) + '" title="' + esc(v.words[k]) + '"></i><em>' + esc(v.words[k]) + '</em>').join('') + '</span></li>').join('') + '</ol>';
+    const list = idx.map(i => H[i]), pinned = !open && H.length > max && bi >= 0 && idx[0] === bi && idx.length > 1 && idx[1] !== bi + 1;
+    const row = (h, i) =>
+      '<li class="' + h.team + (i === 0 && pinned ? ' best' : '') + '" style="' + dl(t0 + i * 160 - el) + '">' + icon(h.team, 'dd-ss') + av(h.by, 'xs') + '<b>' + esc(h.word) + '</b><i class="dd-ln">' + h.n + '</i><span class="dd-lk">' +
+      h.opened.map(k => '<i class="k-' + (v.open[k] === h.team ? 'own' : v.open[k]) + '" title="' + esc(v.words[k]) + '"></i><em>' + esc(v.words[k]) + '</em>').join('') + '</span></li>';
+    const rows = list.map(row);
+    return '<ol class="dd-story' + (tv ? ' tv' : '') + (open ? ' open' : '') + '">' + (pinned ? rows[0] + tog + rows.slice(1).join('') : tog + rows.join('')) + '</ol>';
   }
   function endHTML(v, tv) {
     const side = v.side, el = since(v, v.stageAgo), won = side && v.myTeam === side;
@@ -255,7 +257,8 @@
   function rules() {
     sprite();
     const ex = (w, cls, over) => '<span class="dd-rx"><span class="dd-card ' + cls + '"><span class="dd-w">' + w + '</span>' + over + '</span><small>' + t('kind.' + cls.slice(2)) + '</small></span>';
-    return '<div class="pk-rules dd-rules"><img class="rules-cover" src="art/drop/cover.webp?v=1" alt="" onerror="this.remove()">' +
+    const cv = (window.GAMES_META && window.GAMES_META.drop && window.GAMES_META.drop.cover) || 2;
+    return '<div class="pk-rules dd-rules"><img class="rules-cover" src="art/drop/cover.webp?v=' + cv + '" alt="" onerror="this.remove()">' +
       '<p>' + t('rules.1') + '</p>' +
       '<div class="dd-rex">' + ex('ANCHOR', 'o-fox', '<span class="dd-stamp fox landed">' + icon('fox') + '</span>') + ex('PIANO', 'o-owl', '<span class="dd-stamp owl landed">' + icon('owl') + '</span>') +
       ex('MOSS', 'o-blank', '<span class="dd-bar landed">' + icon('bar') + '</span>') + ex('TOAST', 'o-burn', '<span class="dd-scorch landed">' + icon('burn') + '</span>') + '</div>' +
@@ -313,14 +316,14 @@
     const fx = document.getElementById('fx') || document.body, d = document.createElement('div'); d.className = 'dd-edge'; fx.appendChild(d); setTimeout(() => d.remove(), 1200);
   }
   // a pill over the card that was just opened: what it was and who opened it (fixed layer, so a re-render can't drop it)
-  function pop(base, e) {
+  function pop(base, e, me) {
     if (typeof document === 'undefined') return;
     setTimeout(() => {
       const c = document.querySelector(base + ' [data-key="c' + e.i + '"]'); if (!c) return;
       const r = c.getBoundingClientRect(), fx = document.getElementById('fx') || document.body, d = document.createElement('div');
       const k = e.kind === e.team ? 'own' : e.kind === 'blank' ? 'blank' : e.kind === 'burn' ? 'burn' : 'gift';
       d.className = 'dd-pop k-' + k + ' t-' + e.team + (base === '.dd-tv' ? ' tv' : '');
-      d.innerHTML = '<b>' + t('open.' + k) + '</b>' + (e.by ? '<small>' + esc(e.by) + '</small>' : '');
+      d.innerHTML = '<b>' + t('open.' + k) + '</b>' + (e.by ? '<small>' + (e.by === me ? t('you') : esc(e.by)) + '</small>' : '');
       d.style.left = (r.left + r.width / 2) + 'px'; d.style.top = (r.top + r.height * 0.42) + 'px';
       fx.appendChild(d); setTimeout(() => d.remove(), 1500);
     }, 40);
@@ -350,8 +353,9 @@
       else if (e.type === 'left') { if (A.toast) A.toast(t('log.left', { name: esc(e.who) })); }
       else if (e.type === 'open') {
         const mine = !tv && e.team === v.myTeam;
-        pop(base, e);
-        if (e.kind === 'burn') splash(tv, e.team);
+        pop(base, e, tv ? null : v.me);
+        // the splash: on the TV, or on every phone when there is no TV; with a TV only the guilty ring's phones
+        if (e.kind === 'burn' && (tv || !quiet || mine)) splash(tv, e.team);
         if (e.kind === e.team) { if (loud || mine) A.sfx('knock', 0.6); }
         else if (e.kind === 'blank') { if (loud || mine) A.sfx('flick', 0.6); later(200, () => { if (loud || mine) A.sfx('miss', 0.4); }); }
         else if (e.kind === 'burn') { if (loud || mine) { A.sfx('megaBoom', 0.7); } jolt(base + (tv ? ' .dd-grid' : ' .dd-mid'), tv ? 16 : 14); if (mine) { edge(); buzz([300, 100, 300]); } }
@@ -360,6 +364,7 @@
       else if (e.type === 'gameover') {
         const won = (e.winners || []).indexOf(v.me) >= 0;
         later(300, () => { if (e.side && (loud || won)) A.sfx(won || tv ? 'win' : 'blocked', 0.6); if (won) buzz([100, 50, 100, 50, 300]); });
+        if (e.side && (tv || won) && window.CardTable && window.CardTable.confetti) later(500, () => window.CardTable.confetti(tv ? 90 : 50));
       }
     });
   }

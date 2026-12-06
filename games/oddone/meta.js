@@ -5,7 +5,7 @@
     global: 'OddOne', ui: 'OddOneUI', prefix: 'sp',
     state: 'sp', opts: 'spOpts',
     icon: '🎭', players: [4, 12], cap: 12,
-    scripts: ['words.js', 'engine.js', 'strings.js', 'ui.js'], css: ['oddone.css'], v: '202612061900',
+    scripts: ['words.js', 'engine.js', 'strings.js', 'ui.js'], css: ['oddone.css'], v: '202612062300',
     art: ['oddone'], cover: 7,
     scenes: true, rec: 'sprec'
   };

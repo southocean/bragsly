@@ -27,6 +27,9 @@
   const hostArt = (pose, cls) => ARTON.host ? img('host-' + pose, cls) :
     '<span class="cg-hph p-' + pose + (cls ? ' ' + cls : '') + '" aria-hidden="true"><i class="cg-hhat">' + (pose === 'crown' ? '👑' : '🎩') + '</i><b>' + FACE[pose] + '</b></span>';
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+  // flat ink marks in the poster's four inks (no emoji gloss): the crown (also a small glyph in text, in currentColor) and the numbered rosette
+  const crown = () => '<svg class="cg-cr" viewBox="-2 -2 44 36" aria-hidden="true"><path d="M4 26 2 8l10 8 8-13 8 13 10-8-2 18z"/><rect x="3" y="25" width="34" height="6" rx="1"/><circle cx="2" cy="7" r="2.6"/><circle cx="20" cy="2.6" r="2.6"/><circle cx="38" cy="7" r="2.6"/></svg>';
+  const rosette = n => '<svg class="cg-ros" viewBox="0 0 40 48" aria-label="' + n + '"><path class="t" d="M13 24 7 46l6-4 5 5 3-19zM27 24l6 22-6-4-5 5-3-19z"/><path class="d" d="M20.0 0.5 L23.8 3.7 L28.8 2.8 L30.5 7.5 L35.2 9.2 L34.3 14.2 L37.5 18.0 L34.3 21.8 L35.2 26.7 L30.5 28.5 L28.8 33.2 L23.8 32.3 L20.0 35.5 L16.2 32.3 L11.3 33.2 L9.5 28.5 L4.8 26.8 L5.7 21.8 L2.5 18.0 L5.7 14.2 L4.8 9.2 L9.5 7.5 L11.2 2.8 L16.2 3.7Z"/><text x="20" y="18.5" text-anchor="middle" dominant-baseline="central">' + n + '</text></svg>';
   const img = (n, cls) => '<img class="' + (cls || '') + '" src="' + ART + n + '.webp' + AV + '" alt="" draggable="false">';
   const cg = { guide: false, draft: '', dkey: '', sent: {}, seen: 0, render: null, rerender: null, autoT: 0 };
   // ms since the current stage began on the server (re-renders give the same answer, so animations continue)
@@ -41,7 +44,7 @@
   /* ---------- small pieces ---------- */
   function top(v) {
     const me = meOf(v), board = v.stage === 'board';
-    return '<div class="cg-top"><div class="cg-rounds">' + [1, 2, 3].map(r => '<span class="cg-rtab' + (r === v.round ? ' on' : r < v.round ? ' past' : '') + '">' + (r === v.round ? (r === 3 ? tz('round.finale') : tz('round', { n: r })) : r === 3 ? '👑' : r) + '</span>').join('') + '</div>' +
+    return '<div class="cg-top"><div class="cg-rounds">' + [1, 2, 3].map(r => '<span class="cg-rtab' + (r === v.round ? ' on' : r < v.round ? ' past' : '') + '">' + (r === v.round ? (r === 3 ? tz('round.finale') : tz('round', { n: r })) : r === 3 ? crown() : r) + '</span>').join('') + '</div>' +
       (me ? '<span class="cg-score" title="' + tz('score') + '"><i>⭐</i><b>' + fmt(board ? me.score : me.before) + '</b></span>' : '') +
       '<button class="pk-guide-btn" data-act="cg-guide">' + tz('land.rules') + '</button></div>';
   }
@@ -83,7 +86,7 @@
     const x = todo[0], k = v.mine.indexOf(x) + 1, n = v.mine.length, key = sk(v, x.p);
     if (cg.dkey !== key) { cg.dkey = key; cg.draft = ''; }
     const len = Array.from(cg.draft).length;
-    return '<div class="cg-write">' + qcard(x.text, v.round === 3 ? '👑 ' + tz('write.finaleChip') : tz('write.prompt', { k, n }), 'q' + key) +
+    return '<div class="cg-write">' + qcard(x.text, v.round === 3 ? crown() + ' ' + tz('write.finaleChip') : tz('write.prompt', { k, n }), 'q' + key) +
       '<div class="cg-in"><textarea id="cg-ans" data-key="cg-ans" maxlength="' + v.maxLen + '" rows="3" enterkeyhint="send" autocomplete="off" autocapitalize="sentences" spellcheck="false" placeholder="' + tz('write.ph') + '">' + esc(cg.draft) + '</textarea>' +
       '<div class="cg-inbar"><button class="cg-dice" data-act="cg-dice">🎲 ' + tz('write.stuck') + '</button><span class="cg-count' + (len > v.maxLen - 10 ? ' near' : '') + '" id="cg-count">' + len + '/' + v.maxLen + '</span></div></div>' +
       foot(faces(v), 'cg-wfaces') + '</div>';
@@ -111,7 +114,7 @@
     let h = '<span class="cg-fx" data-key="' + k + '" data-keep="' + k + '">';
     if (lose) h += '<i class="cg-veil" style="' + dl(t.splatAt - el) + '"></i>' + Array.from({ length: r.tomatoes }, (_, j) =>
       '<i class="cg-tom" style="--x:' + [93, 7, 94, 88, 6, 80][j] + '%;--y:' + [30, 80, 72, 8, 52, 92][j] + '%;--r:' + [-20, 25, -8, 40, 12, -35][j] + 'deg;' + dl(t.splatAt + j * 130 - el) + '">' + img('vote-tomato') + '</i>').join('');
-    if (win) h += '<i class="cg-glow" style="' + dl(t.winnerAt - el) + '"></i><i class="cg-crown" style="' + dl(t.winnerAt + 150 - el) + '">👑</i>';
+    if (win) h += '<i class="cg-glow" style="' + dl(t.winnerAt - el) + '"></i><i class="cg-crown" style="' + dl(t.winnerAt + 150 - el) + '">' + crown() + '</i>';
     const mine = r.seq.map((x, i) => ({ who: x.who, d: x.d, at: ST().VOTE_LEAD + i * ST().VOTE_STEP })).filter(x => x.d === d);
     h += '<span class="cg-roses">' + mine.map(x => '<i class="cg-rose" style="' + dl(x.at - el) + '">' + img('vote-rose') + av(x.who, tv ? 'sm' : 'xs') + '</i>').join('') + '</span>';
     const at = r.jinx ? t.loserAt : win ? t.winnerAt : r.win < 0 ? t.winnerAt : t.loserAt;
@@ -152,7 +155,7 @@
       '<h3>' + (v.round === 2 ? tz('board.beforeFinale') : tz('board.after', { n: v.round })) + '</h3><ol>' + now.map((p, i) => {
         const o = old.indexOf(p), pos = now.findIndex(q => q.score === p.score) + 1, up = fresh ? 0 : old.findIndex(q => q.before === p.before) + 1 - pos;
         return '<li class="' + (p.name === v.me ? 'me' : '') + (pos === 1 && p.score > 0 ? ' lead' : '') + '" style="--i:' + i + ';--dy:' + (o - i) + ';' + dl(SLIDE - el) + '">' +
-          '<span class="cg-bpos">' + pos + '</span>' + av(p.name, tv ? 'md' : 'sm') + '<b class="cg-bname">' + esc(p.name) + (tv && pos === 1 && p.score > 0 ? ' 👑' : '') + '</b>' +
+          '<span class="cg-bpos">' + pos + '</span>' + av(p.name, tv ? 'md' : 'sm') + '<b class="cg-bname">' + esc(p.name) + (tv && pos === 1 && p.score > 0 ? ' ' + crown() : '') + '</b>' +
           (up ? '<i class="cg-bmove ' + (up > 0 ? 'up' : 'dn') + '" style="' + dl(SLIDE + 800 - el) + '">' + (up > 0 ? '▲' : '▼') + Math.abs(up) + '</i>' : '') +
           (p.gain ? '<i class="cg-bgain" style="' + dl(600 + o * 120 - el) + '">+' + fmt(p.gain) + '</i>' : '') +
           '<em class="cg-btot"><span class="o" style="' + dl(1500 - el) + '">' + fmt(p.before) + '</span><span class="n" style="' + dl(1500 - el) + '">' + fmt(p.score) + '</span></em></li>';
@@ -170,7 +173,7 @@
         const j = res.seq.findIndex(x => x.i === a.i), x = res.seq[j], at = res.t.at[j], k = 'cgff' + v.game + '-' + a.i + (tv ? 't' : '');
         if (x.top) gold = '<i class="cg-fgold" style="' + dl(at + 900 - el) + '"></i>'; // gold only for the crowned card
         fx = '<span class="cg-fx" data-key="' + k + '" data-keep="' + k + '">' + '<i class="cg-fveil" style="' + dl(at - el) + '"></i>' +
-          (x.top ? '<i class="cg-glow" style="' + dl(at + 900 - el) + '"></i><i class="cg-crown" style="' + dl(at + 1000 - el) + '">👑</i>' : '') +
+          (x.top ? '<i class="cg-glow" style="' + dl(at + 900 - el) + '"></i><i class="cg-crown" style="' + dl(at + 1000 - el) + '">' + crown() + '</i>' : '') +
           '<b class="cg-fcnt' + (x.roses ? '' : ' zero') + '" style="' + dl(at + 250 - el) + '">' + img('vote-rose') + '×' + x.roses + '</b>' +
           '<span class="cg-by' + (x.top ? ' win' : '') + '" style="' + dl(at + 650 - el) + '">' + av(x.who, tv ? 'md' : 'xs') + '<b>' + who(v, x.who) + '</b><em>' + (x.pts ? '+' + fmt(x.pts) : '0') + '</em></span></span>';
       }
@@ -189,7 +192,7 @@
   }
 
   /* ---------- intro ---------- */
-  const roundName = v => (v.round === 3 ? '👑 ' + tz('round.grand') : tz('round', { n: v.round }));
+  const roundName = v => (v.round === 3 ? crown() + ' ' + tz('round.grand') : tz('round', { n: v.round }));
   function introHTML(v, tv) {
     return '<div class="cg-intro' + (tv ? ' tv' : '') + '" data-key="in' + v.game + '-' + v.round + '">' + hostArt('talk', 'cg-ihost') +
       '<h2>' + roundName(v) + '</h2><p>' + tz('intro.' + v.round) + '</p>' + (tv ? '' : foot('')) + '</div>';
@@ -243,7 +246,7 @@
     if (st === 'fvote') {
       const f = v.final;
       if (v.beat) return wait(tz('bar.allRoses'));
-      if (!f.sent) return '<div class="pk-turn"><div class="pk-btns cols1"><button class="btn timed" data-act="cg-sendr"' + ((f.myRoses || []).length >= f.R ? '' : ' disabled') + '>' + A.clock(clk(tz('bar.rosesLock'), { ring: true, pending: true })) + '🌹 ' + tz('bar.throw') + '</button></div></div>';
+      if (!f.sent) return '<div class="pk-turn"><div class="pk-btns cols1"><button class="btn timed" data-act="cg-sendr"' + ((f.myRoses || []).length >= f.R ? '' : ' disabled') + '>' + A.clock(clk(tz('bar.rosesLock'), { ring: true, pending: true })) + '<span class="cg-blab">' + img('vote-rose', 'cg-bico') + tz('bar.throw') + '</span>' + '</button></div></div>';
       const left = v.players.filter(p => !p.gone && !p.done).length;
       return wait(tz('bar.thrown', { n: left }), tz('bar.rosesLock'));
     }
@@ -274,7 +277,7 @@
   function rules() {
     return '<div class="pk-rules cg-rules">' + (ARTON.cover ? '<img class="rules-cover" src="' + ART + 'scene.webp' + AV + '" alt="" onerror="this.remove()">' : '') +
       '<p>' + tz('rules.intro') + '</p>' + '<p>' + tz('rules.write') + '</p>' + '<p>' + tz('rules.duel') + '</p>' +
-      '<div class="cg-rex"><span>' + img('vote-rose') + '<b>' + tz('rules.vote') + '</b></span><span><i>👑</i><b>' + tz('rules.win') + '</b></span><span><i>💐</i><b>' + tz('rules.bravo') + '</b><small>' + tz('rules.bravoSub') + '</small></span></div>' +
+      '<div class="cg-rex"><span>' + img('vote-rose') + '<b>' + tz('rules.vote') + '</b></span><span><i>' + crown() + '</i><b>' + tz('rules.win') + '</b></span><span><i>💐</i><b>' + tz('rules.bravo') + '</b><small>' + tz('rules.bravoSub') + '</small></span></div>' +
       '<p>' + tz('rules.r2') + '</p>' + '<p>' + tz('rules.finale') + '</p>' + '<p>' + tz('rules.late') + '</p></div>';
   }
   // one option row of the waiting room (the shell's CardTable.optsRow is gone, so it lives here, like Odd One Out's)
@@ -309,7 +312,7 @@
       scope: st === 'vote' ? 'round' : 'all', done: live.filter(p => p.done).length, of: live.length } : null);
     let body = '';
     if (st === 'intro') body = introHTML(v, true);
-    else if (st === 'write') body = '<div class="cg-twrite">' + (v.round === 3 && v.final ? qcard(v.final.text, '👑 ' + tz('write.finaleChip'), 'tfq', true) : '<h2>✍️ ' + tz('tv.writing') + '</h2><p class="cg-tsub">' + tz('tv.check') + '</p>') +
+    else if (st === 'write') body = '<div class="cg-twrite">' + (v.round === 3 && v.final ? qcard(v.final.text, crown() + ' ' + tz('write.finaleChip'), 'tfq', true) : '<h2>' + tz('tv.writing') + '</h2><p class="cg-tsub">' + tz('tv.check') + '</p>') +
       '<h4 class="cg-fh">' + (v.beat ? tz('tv.allDone') : tz('write.whoDone')) + '</h4>' + faces(v, true) + '</div>';
     else if (st === 'vote' || st === 'show') body = matchHTML(v, true);
     else if (st === 'board') body = boardHTML(v, true);
@@ -336,7 +339,7 @@
     const names = W.map(x => who(v, x)), title = !names.length ? tz('end.curtain') : names.length > 1 ? tz('end.share', { list: names.slice(0, -1).join(tz('end.sep')), last: names[names.length - 1] })
       : W[0] === v.me ? tz('end.youWin') : tz('end.steals', { name: W[0] });
     const R0 = 1300, RS = 320, rows = '<ol class="cg-rank' + (n > 6 ? ' two' : '') + '" style="--rows:' + Math.ceil(n / 2) + '">' + ranked.map((p, i) => '<li class="' + (p.place === 1 ? 'first' : '') + (p.name === v.me ? ' me' : '') + '" style="' + dl(R0 + (n - 1 - i) * RS - el) + '">' +
-      '<span class="cg-rpos">' + (['🥇', '🥈', '🥉'][p.place - 1] || p.place) + '</span>' + av(p.name, tv ? 'md' : 'sm') + '<b>' + esc(p.name) + '</b><em>' + fmt(p.score) + '</em></li>').join('') + '</ol>';
+      '<span class="cg-rpos">' + (p.place && p.place <= 3 ? rosette(p.place) : p.place) + '</span>' + av(p.name, tv ? 'md' : 'sm') + '<b>' + esc(p.name) + '</b><em>' + fmt(p.score) + '</em></li>').join('') + '</ol>';
     const after = R0 + n * RS + 300;
     const best = sto.best ? '<div class="cg-best" style="' + dl(after - el) + '"><h4>' + tz('end.best') + '</h4><small>' + esc(sto.best.q) + '</small><p>“' + esc(sto.best.text) + '”</p><span>' + av(sto.best.name, 'xs') + '<b>' + esc(sto.best.name) + '</b> · ' + tz(sto.best.final ? 'end.roses' : 'end.votes', { n: sto.best.votes }) + (sto.best.sweep ? ' · 💐 ' + tz('end.bravo') : '') + '</span></div>' : '';
     const hl = [];

@@ -5,7 +5,7 @@
     global: 'Palette', ui: 'PaletteUI', prefix: 'bm',
     state: 'bm', opts: 'bmOpts',
     icon: '🎨', players: [3, 10], cap: 10,
-    scripts: ['engine.js', 'strings.js', 'ui.js'], css: ['palette.css'], v: '202612061900',
+    scripts: ['engine.js', 'strings.js', 'ui.js'], css: ['palette.css'], v: '202612062300',
     art: ['palette'], cover: 6,
     scenes: true, rec: 'palrec'
   };

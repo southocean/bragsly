@@ -9,16 +9,17 @@
   Object.keys(LABEL).concat('hidden').forEach(k => { L[k] = I18N.has('brew.label.' + k) ? tbs('label.' + k) : LABEL[k]; });
   const tb = (k, v) => tbs(k, v ? Object.assign({}, L, v) : L);
 
-  // One colour per family of cards: the title strip, the corner and the placeholder glass.
+  // One colour per family of cards: the title strip, the corner and the placeholder glass. Steps of the art's five flat
+  // inks (bottle green, copper, poison lime, black, cream): no purple, no blue (docs/GAME-MOTIFS.md).
   const FAM = {
-    danger: '#b3261e',     // Boom Potion, Big Cauldron
-    save: '#2e7d4f',       // Cork, Lucky Charm
-    block: '#7b3fa0',      // Not Today
-    dodge: '#c8641e',      // cards that end or move turns
-    take: '#9a7224',       // cards aimed at another player
-    fate: '#2f62a8',       // peeking and rearranging
-    stir: '#1f8a7a',       // cards that move the deck around
-    ingredient: '#5f7f2e', // the five ingredients and Dragon Pepper
+    danger: '#1d1d1b',     // Boom Potion, Big Cauldron: black
+    save: '#2d5e3e',       // Cork, Lucky Charm: bottle green
+    block: '#a13c1c',      // Not Today: rust copper
+    dodge: '#c8692a',      // cards that end or move turns: copper
+    take: '#7a5426',       // cards aimed at another player: dark copper
+    fate: '#1e3d30',       // peeking and rearranging: deep bottle green
+    stir: '#3d7a4a',       // cards that move the deck around: light bottle green
+    ingredient: '#6f8f1c', // the five ingredients and Dragon Pepper: dark lime
     hidden: '#555555'
   };
 

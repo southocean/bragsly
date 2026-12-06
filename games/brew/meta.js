@@ -5,7 +5,7 @@
     id: 'brew',
     base: true,               // the lobby engine: window.Engine, and the game when the room has no other
     icon: '🧪', players: [2, 8], cap: 8,
-    scripts: ['engine.js', 'strings.js', 'cards.js', 'tutorial.js'], css: [], v: '202612061900',
+    scripts: ['engine.js', 'strings.js', 'cards.js', 'tutorial.js'], css: [], v: '202612062300',
     art: ['brew', 'brewcards'], cover: 7, // art/<dir> folders the build ships; cover: art/brew/cover.webp?v=
     tutorial: true
   };

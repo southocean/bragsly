@@ -159,7 +159,8 @@ body.tv { overflow: hidden; height: 100vh; }
 .fx-cap.huge { font-size: clamp(36px, 5.5vw, 110px); color: var(--gold); }
 .fx-big { font-size: clamp(80px, 14vw, 260px); line-height: 1; }
 .fx-stamp { font-size: clamp(80px, 12vw, 240px); font-weight: 800; color: #fff; background: var(--red); padding: 0 .3em; border: .06em solid #fff; border-radius: .15em; transform: rotate(-10deg); animation: stamp .3s cubic-bezier(.2, 2, .5, 1); }
-#fx.fx-explode { background: radial-gradient(circle, #ffd60a, #ff6d00 30%, #9d0208 70%, #000); animation: flash .3s 3; }
+#fx.fx-explode { background: #1f4d36; animation: flash .3s 3; } /* the big screen's boom: the same flat bottle-green field */
+#fx.fx-explode .fx-cap { color: #c6ec3a; text-shadow: 0 5px 0 #1d1d1b; }
 .fx-boom { font-size: clamp(150px, 25vw, 500px); line-height: 1; animation: boom .6s ease-out; }
 .shake { animation: shake .12s infinite; }
 .fx-shuffle { display: flex; }
@@ -432,9 +433,9 @@ body.out .ph-status .ph-turn { opacity: .75; }
 .hist li, .board li { margin: .3em 0; }
 .hist small, .board span { opacity: .75; }
 /* tutorial */
-.tutorial { position: fixed; inset: 0; z-index: 90; background: radial-gradient(circle at 50% 30%, #5c1520, #1a0508 75%); overflow: auto; color: var(--ink); }
+.tutorial { position: fixed; inset: 0; z-index: 90; background: #1f4d36; overflow: auto; color: #f6ecd4; } /* a flat bottle-green page (the art's world) */
 .tt-in { max-width: 1100px; min-height: 100%; margin: 0 auto; padding: 3vh 4vw 2vh; display: flex; flex-direction: column; align-items: center; text-align: center; box-sizing: border-box; }
-.tt-top h1 { font-size: clamp(2em, 6vw, 4em); margin: 0; color: var(--gold); text-shadow: 0 4px 0 #8a1c1c; line-height: 1.05; animation: pop .5s; }
+.tt-top h1 { font-size: clamp(2em, 6vw, 4em); margin: 0; color: #c6ec3a; text-shadow: 0 4px 0 #1d1d1b; line-height: 1.05; animation: pop .5s; }
 .tt-sub { font-size: clamp(1em, 2.6vw, 1.6em); opacity: .8; }
 .tt-step { opacity: .6; }
 .tt-stage { position: relative; flex: 1; min-height: 34vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2vh; margin: 2vh 0; width: 100%; }
@@ -1056,10 +1057,15 @@ body.quake-s .table { animation: quakeS .36s ease; }
 @keyframes bfGhost { 0% { opacity: 0; transform: translate(-50%, -30%) scale(.6); } 40% { opacity: 1; transform: translate(-50%, -50%) scale(1.05); } 100% { opacity: 1; transform: translate(-50%, -62%) scale(1); } }
 @keyframes bfBurst { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.2) rotate(-20deg); } 25% { opacity: 1; } 60% { opacity: 1; transform: translate(-50%, -50%) scale(1.15) rotate(5deg); } 100% { opacity: 0; transform: translate(-50%, -50%) scale(1.35) rotate(10deg); } }
 .boomfx.big { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; --bs: min(64vw, 300px);
-  background: radial-gradient(circle, #8a3a14, #17142b 62%); animation: bfBg 3.2s ease both; }
-@keyframes bfBg { 0% { opacity: 0; } 6% { opacity: 1; filter: brightness(2.2); } 16% { filter: none; } 85% { opacity: 1; } 100% { opacity: 0; } }
+  background: #1f4d36; animation: bfBg 3.2s ease both; } /* one flat field: a cream flash, then bottle green (no glow, no vignette) */
+@keyframes bfBg { 0% { opacity: 0; } 4% { opacity: 1; background-color: #f6ecd4; } 14% { background-color: #1f4d36; } 85% { opacity: 1; } 100% { opacity: 0; } }
+.boomfx.big .bf-burst, .boomfx.tvboom .bf-burst { animation-name: bfBurstStay; } /* the lime starburst stays, behind the frog */
+@keyframes bfBurstStay { 0% { opacity: 0; z-index: 3; transform: translate(-50%, -50%) scale(.2) rotate(-20deg); } 25% { opacity: 1; } 60% { z-index: 3; transform: translate(-50%, -50%) scale(1.15) rotate(5deg); } 61% { z-index: 0; } 100% { opacity: 1; z-index: 0; transform: translate(-50%, -50%) scale(1.05) rotate(3deg); } }
+.boomfx .bf-ghost { z-index: 1; }
 .boomfx.big .bf-cap { display: flex; flex-direction: column; align-items: center; text-align: center; color: var(--ink); animation: bfCap .5s cubic-bezier(.3, 1.6, .5, 1) both .5s; }
-.boomfx.big .bf-cap b { font: 800 clamp(2.6em, 12vw, 4.5em)/1 'Baloo 2', sans-serif; color: var(--gold); text-shadow: 0 5px 0 #8a1c1c; }
+.boomfx.big .bf-cap b { font: 800 clamp(2.6em, 12vw, 4.5em)/1 'Baloo 2', sans-serif; color: #c6ec3a; text-shadow: 0 5px 0 #1d1d1b; }
+.boomfx.big .bf-cap span { color: #f6ecd4; }
+.boomfx.big .bf-cap { width: min(92vw, 640px); } /* a set width: the caption must not shrink to its own min-content */
 .boomfx.big .bf-cap span { font-weight: 700; font-size: 1.15em; padding: 0 16px; }
 @keyframes bfCap { from { transform: scale(2.2); opacity: 0; } }
 .boomfx.small { position: fixed; left: 50%; top: 64px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; --bs: 64px;
@@ -1644,8 +1650,8 @@ body.pk-on .pk-act:has(.btn.timed .tring) .tbar { display: none; }
    Boom Brew: the alchemy card frame, painted art and placeholders, card back, cover, cauldron meter (Dec 2026)
    ===================================================================== */
 /* Card frame: warm parchment inside a copper border, a thin family-coloured line inside it */
-.card.bb-card { background: radial-gradient(ellipse at 50% 30%, #fffaf0, #f6ead2 80%); border-color: #b87333; box-shadow: inset 0 0 0 calc(var(--w) * .018) var(--c), 0 6px 14px rgba(0, 0, 0, .35); }
-.card.bb-card .ct { background: linear-gradient(180deg, color-mix(in srgb, var(--c) 88%, #fff), var(--c)); text-shadow: 0 1px 1px rgba(0, 0, 0, .35); }
+.card.bb-card { background: #f8efd9; border-color: #1d1d1b; box-shadow: 0 3px 0 rgba(0, 0, 0, .4); } /* flat cream, black ink rim (the art's frame) */
+.card.bb-card .ct { background: var(--c); text-shadow: none; }
 .card.bb-card .cd { color: #3b2f22; }
 .card .ca .art-img, .corner .ci .art-img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .card .ca .art-img { filter: drop-shadow(0 2px 2px rgba(40, 30, 10, .28)); }
@@ -1708,7 +1714,7 @@ body.pk-on .pk-act:has(.btn.timed .tring) .tbar { display: none; }
   animation: cdBub calc(2.6s - var(--lvl) * .45s) ease-in infinite var(--dl); }
 .cauldron.lvl-0 .cd-bubs i:nth-child(n+5) { display: none; }
 .cd-steam { position: absolute; left: 20%; right: 20%; top: -10%; height: 40%; display: flex; justify-content: space-around; z-index: 1; opacity: calc(.2 + var(--lvl) * .2); }
-.cd-steam span { width: 18%; height: 100%; border-radius: 50%; background: radial-gradient(ellipse, rgba(220, 255, 230, .55), transparent 70%); animation: cdSteam 3s ease-in-out infinite; }
+.cd-steam span { width: 18%; aspect-ratio: 1; height: auto; align-self: flex-end; border-radius: 50%; background: #f6ecd4; border: 2px solid #1d1d1b; box-sizing: border-box; animation: cdSteam 3s ease-in-out infinite; } /* flat cream puffs, ink line */
 .cd-steam span:nth-child(2) { animation-delay: .9s; } .cd-steam span:nth-child(3) { animation-delay: 1.7s; }
 @keyframes cdBub { 0% { transform: translateY(0) scale(.6); opacity: 0; } 15% { opacity: .95; } 100% { transform: translateY(calc(-40px - var(--lvl) * 14px)) scale(1.1); opacity: 0; } }
 @keyframes cdSteam { 0% { transform: translateY(10px) scale(.7); opacity: 0; } 40% { opacity: 1; } 100% { transform: translateY(-24px) scale(1.3); opacity: 0; } }

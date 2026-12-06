@@ -48,6 +48,12 @@
     bobble: c => sh('M90 96Q90 46 128 46Q166 46 166 96Z', c) + '<path d="M93 84H163" stroke="' + INK + '" stroke-width="5.25" stroke-linecap="round"/>' + ov(128, 38, 13, 12, c),
     boater: c => sh('M100 88L101 58L155 58L156 88Z', c) + band(102, 154, 71, 79) + ov(128, 89, 54, 9, c)
   };
+  // the winner's rays: thin ink strokes round the mascot, uneven lengths like a quick pen sketch (static)
+  const RAYS = '<svg class="bm-rays" viewBox="0 0 100 100" aria-hidden="true">' + Array.from({ length: 14 }, (_, i) => {
+    const a = (i / 14) * Math.PI * 2 + .11, r0 = 37 + (i % 3) * 1.5, r1 = 42.5 + ((i * 5) % 4) * 1.2;
+    const f = n => n.toFixed(1);
+    return '<path d="M' + f(50 + Math.cos(a) * r0) + ' ' + f(50 + Math.sin(a) * r0) + 'L' + f(50 + Math.cos(a) * r1) + ' ' + f(50 + Math.sin(a) * r1) + '" stroke="' + INK + '" stroke-width="1.3" stroke-linecap="round"/>';
+  }).join('') + '</svg>';
   function pawnSvg(pawn, cls) {
     const c = HAT[pawn] || HAT.beret, hat = (HATS[pawn] || HATS.beret)(c);
     return '<svg class="bm-pimg ' + (cls || '') + '" viewBox="0 0 256 256" aria-hidden="true"><g transform="translate(20.5 47) scale(.84)">' +
@@ -380,10 +386,10 @@
     const W = v.winners || [], names = W.map(n => nameOf(v, n)), me = meOf(v), won = W.indexOf(v.me) >= 0;
     const title = names.length > 1 ? tp('end.many', { names: names.slice(0, -1).join(', '), last: names[names.length - 1] }) : won ? tp('end.you') : W.length ? tp('end.wins', { name: W[0] }) : tp('end.over');
     const sub = v.why === 'host' ? tp('end.host') : tp('end.rounds', { n: v.hist.length });
-    const ago = born('end' + v.game + (tv ? 't' : '')), n = ranked.length, MED = ['🥇', '🥈', '🥉'], tEnd = 500 + n * 240;
+    const ago = born('end' + v.game + (tv ? 't' : '')), n = ranked.length, tEnd = 500 + n * 240;
     // the ranking rolls in from the bottom up; the winner lands last, then the title stamps
     const rows = ranked.map((p, i) => '<li class="' + (p.name === v.me ? 'me' : '') + (p.place === 1 ? ' first' : '') + '" style="animation-delay:' + (300 + (n - 1 - i) * 240 - ago) + 'ms">' +
-      '<span class="bm-med">' + (MED[p.place - 1] || p.place) + '</span>' + pawnImg(p.pawn) + '<b>' + esc(p.name) + '</b><em>' + p.score + '</em></li>').join('');
+      '<span class="bm-med">' + (p.place <= 3 ? '<i class="m' + p.place + '">' + p.place + '</i>' : p.place) + '</span>' + pawnImg(p.pawn) + '<b>' + esc(p.name) + '</b><em>' + p.score + '</em></li>').join('');
     const st = story(v), hl = [];
     if (st.eye) hl.push('<li><span>' + tp('hl.eye') + '</span><b>' + esc(st.eye.n) + '</b><small>' + tp('hl.eyeN', { n: st.eye.x }) + '</small></li>');
     if (st.best) hl.push('<li><span>' + tp('hl.best') + '</span><b>' + esc(st.best.h.giver) + '</b><small>' + tp('hl.bestN', { cue: st.best.h.cues[0], n: st.best.gain }) + '</small></li>');
@@ -403,7 +409,7 @@
     const more = many ? '<div class="bm-hmore"><button data-act="bm-hist" aria-expanded="' + !!bm.histOpen + '">' + (bm.histOpen ? tp('hist.less') : tp('hist.more', { n: v.hist.length - maxRows })) + '</button></div>' : '';
     // the board with every round's square ringed, its number on a tag beside it (the colour stays visible)
     const mini = '<div class="bm-emini"><div class="bm-board"' + (!tv && bm.miniH ? ' style="width:' + Math.round(bm.miniH * 1.875) + 'px;margin:0 auto"' : '') + '>' + grid(false) + '<div class="bm-over">' + v.hist.map(h => '<span class="bm-emk" style="' + pos(h.target, 0, 0, COLS, ROWS) + '"><b>' + (h.round + 1) + '</b></span>').join('') + '</div></div></div>';
-    const head = '<div class="bm-ehead"><span class="bm-eart"><i class="bm-rays"></i><img src="' + ART + 'mascot-cheer.webp' + AV + '" alt="" onerror="this.remove()"></span><div class="bm-etx"><h2 class="bm-etitle" style="animation-delay:' + (tEnd - ago) + 'ms">' + title + '</h2><p>' + sub + '</p>' +
+    const head = '<div class="bm-ehead"><span class="bm-eart">' + RAYS + '<img src="' + ART + 'mascot-cheer.webp' + AV + '" alt="" onerror="this.remove()"></span><div class="bm-etx"><h2 class="bm-etitle" style="animation-delay:' + (tEnd - ago) + 'ms">' + title + '</h2><p>' + sub + '</p>' +
 '</div>' + (tv ? '' : '<i class="fab-spot end-ok" aria-hidden="true"></i>') + '</div>';
     const wrap = '<div class="bm-end' + (tv ? ' tv' : '') + (bm.histOpen && !tv ? ' open' + (bm.openTight ? ' tight' : '') : '') + (bm.fill && !tv && !bm.histOpen ? ' fill' : '') + (ago > tEnd + 1500 ? ' calm' : '') + '">';
     const hist = '<section class="bm-ehist"><h4>' + tp('hist.title') + '</h4><ol>' + sum + list + '</ol>' + more + '</section>';

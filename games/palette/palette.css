@@ -1,11 +1,12 @@
-/* Palette: a sunlit painters' studio in Montmartre. The colour board is the hero: it sits on a dark easel frame so every hue reads true;
-   everything else is warm grey plaster, ink and a gold accent. Phone sizes in px, the big screen in vh/vw. */
+/* Palette: ink on paper. The colour board is the hero: it sits on a dark ink frame so every hue reads true;
+   everything else is flat paper, ink lines and a gold accent. No shading, no soft shadows or glows (at most a hard 1-2px ink line).
+   Phone sizes in px, the big screen in vh/vw. */
 .pk-ph.bm, .bm-tv { --bm-ink: #1d1712; --bm-ink2: #2c241c; --bm-paper: #fbf3e2; --bm-plaster: #d9d0c3; --bm-gold: #ffc94a; --bm-wood: #6b4a2b; }
 
 /* ---------- the phone ---------- */
 .pk-ph.bm { position: relative; display: flex; flex-direction: column; gap: 8px; padding: 8px 8px 0; border-radius: 18px; box-sizing: border-box; color: var(--bm-ink);
   container-type: inline-size;
-  background: linear-gradient(180deg, rgba(241, 233, 220, .82), rgba(222, 211, 196, .9)), radial-gradient(120% 50% at 90% 0%, rgba(255, 214, 140, .45), transparent 70%), linear-gradient(180deg, #efe6d8, #ddd0bd); }
+  background: #f3efe6; }
 .pk-ph.bm > * { flex: none; }
 .pk-ph.bm.over { min-height: 0; padding-bottom: 0; }
 /* the page ends with the button bar: the panel is exactly the space between the header and the bar (§4b) */
@@ -18,7 +19,7 @@ body.pk-on .pk-ph.bm:not(.over) { height: calc(100dvh - 62px - var(--pk-act-h, 8
 .bm-seats { flex: 1; min-width: 0; display: flex; gap: 3px; }
 .bm-seat { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; padding: 2px 0 3px; border-radius: 10px; line-height: 1; }
 .bm-seat.me { background: rgba(255, 201, 74, .35); box-shadow: inset 0 0 0 2px rgba(181, 128, 20, .55); }
-.bm-seat.giver .bm-sp { filter: drop-shadow(0 0 4px rgba(255, 255, 255, .9)); }
+.bm-seat.giver .bm-sp { filter: drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 1.5px 0 #fff) drop-shadow(0 -1.5px 0 #fff); }
 .bm-seat.gone { opacity: .4; }
 .bm-sp { position: relative; width: 30px; height: 30px; }
 .bm-sp .bm-pimg { width: 100%; height: 100%; object-fit: contain; }
@@ -67,16 +68,16 @@ body.pk-on .pk-ph.bm:not(.over) { height: calc(100dvh - 62px - var(--pk-act-h, 8
 /* the foot: a disc in the pawn's colour on the very square it stands on (the doll rises above it) */
 .bm-foot { position: absolute; left: 50%; top: var(--base, 84%); width: 62%; height: 24%; translate: -50% -50%; border-radius: 50%; background: rgba(29, 23, 18, .55); box-shadow: 0 0 0 1.5px var(--hat, #fff); z-index: -1; }
 .bm-pin { position: relative; z-index: 0; display: block; width: 100%; height: 100%; animation: bmDrop .62s cubic-bezier(.3, 1.5, .5, 1) both; }
-.bm-pimg { display: block; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .45)); }
+.bm-pimg { display: block; width: 100%; height: 100%; object-fit: contain; }
 .bm-pawn.k2 { z-index: 3; }
 .bm-pawn.old { opacity: .78; }
-.bm-pawn.me .bm-pimg { filter: drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1.5px #fff) drop-shadow(0 1px 1px rgba(0, 0, 0, .5)); }
+.bm-pawn.me .bm-pimg { filter: drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 1.5px 0 #fff) drop-shadow(0 -1.5px 0 #fff); }
 @keyframes bmDrop { 0% { transform: translateY(-180%) scale(1.25); opacity: 0; } 55% { transform: translateY(5%) scale(1, .9); opacity: 1; } 75% { transform: translateY(-8%); } 100% { transform: none; opacity: 1; } }
 /* the ghost (picked, not placed): a dashed ring round the square, the square's colour stays in full view */
 .bm-ghost { position: absolute; z-index: 4; width: 3.333%; height: 6.25%; translate: -50% -50%; box-sizing: border-box; border: 2px dashed #fff; border-radius: 2px; box-shadow: 0 0 0 1px var(--bm-ink), inset 0 0 0 1px var(--bm-ink); animation: bmGhost .9s ease-in-out infinite alternate; }
 .bm-ghost.big { width: calc(var(--lcw) - 2px); height: calc(var(--lc) - 2px); border-width: 3px; border-radius: 4px; box-shadow: 0 0 0 2px var(--bm-ink), inset 0 0 0 2px var(--bm-ink); }
 .bm-gdoll { position: absolute; right: -52%; top: -62%; width: 82%; height: 82%; opacity: .75; }
-.bm-gdoll .bm-pimg { filter: grayscale(.3) drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff); }
+.bm-gdoll .bm-pimg { filter: grayscale(.3) drop-shadow(1px 0 0 #fff) drop-shadow(-1px 0 0 #fff) drop-shadow(0 1px 0 #fff) drop-shadow(0 -1px 0 #fff); }
 @keyframes bmGhost { to { scale: 1.12; } }
 
 /* the frame: the scoring square (gold over ink), the ring that touches it (dashed), the target ringed */
@@ -86,16 +87,16 @@ body.pk-on .pk-ph.bm:not(.over) { height: calc(100dvh - 62px - var(--pk-act-h, 8
 .bm-ring { position: absolute; inset: calc(-33.333% - var(--fw, 3px)); border: var(--fr, 2px) dashed rgba(255, 255, 255, .95); border-radius: 4px; box-shadow: 0 0 0 1px rgba(29, 23, 18, .6); }
 .bm-tgt { position: absolute; left: calc(33.333% - var(--fw, 3px)); top: calc(33.333% - var(--fw, 3px)); width: 33.333%; height: 33.333%; border: var(--fi, 2px) solid #fff; border-radius: 2px; box-shadow: 0 0 0 1px var(--bm-ink), inset 0 0 0 1px var(--bm-ink); animation: bmPulse 1.2s ease-in-out infinite alternate; }
 @keyframes bmFrame { 0% { transform: scale(3) rotate(-8deg); opacity: 0; } 55% { transform: scale(.92); opacity: 1; } 75% { transform: scale(1.05); } 100% { transform: none; opacity: 1; } }
-@keyframes bmPulse { to { box-shadow: 0 0 0 1px var(--bm-ink), 0 0 10px 3px rgba(255, 255, 255, .85); } }
+@keyframes bmPulse { to { box-shadow: 0 0 0 2.5px var(--bm-ink), inset 0 0 0 1px var(--bm-ink); } }
 .bm-ov .bm-frame { --fw: 2px; --fi: 1px; --fr: 1px; }
 
 /* points: a small badge on the pawn's own square, ringed in the pawn's colour, stacked up when hits share a square;
    it pops, holds, and fades as a copy flies to the seat */
-.bm-pop { position: absolute; z-index: 6; translate: -50% calc(-10% - var(--j, 0) * 105%); padding: 0 5px; border-radius: 99px; font-size: 11px; line-height: 15px; font-weight: 900; color: var(--bm-ink); background: #fff; box-shadow: 0 0 0 2px var(--hat, var(--bm-ink)), 0 2px 4px rgba(0, 0, 0, .4); white-space: nowrap; pointer-events: none;
+.bm-pop { position: absolute; z-index: 6; translate: -50% calc(-10% - var(--j, 0) * 105%); padding: 0 5px; border-radius: 99px; font-size: 11px; line-height: 15px; font-weight: 900; color: var(--bm-ink); background: #fff; box-shadow: 0 0 0 2px var(--hat, var(--bm-ink)), 0 2px 0 2px var(--bm-ink); white-space: nowrap; pointer-events: none;
   animation: bmPoint 1.5s cubic-bezier(.2, 1.4, .5, 1) both; }
 .bm-pop.p2 { background: #bff0cf; } .bm-pop.p3 { background: var(--bm-gold); font-size: 13px; line-height: 17px; }
 @keyframes bmPoint { 0% { scale: .2; opacity: 0; } 14% { scale: 1.25; opacity: 1; } 22% { scale: 1; } 62% { opacity: 1; scale: 1; } 100% { opacity: 0; scale: .7; } }
-.bm-fly { position: fixed; z-index: 70; pointer-events: none; padding: 1px 7px; border-radius: 99px; border: 2px solid #1d1712; background: #fff; color: #1d1712; font-weight: 900; font-size: 14px; box-shadow: 0 3px 8px rgba(0, 0, 0, .35); }
+.bm-fly { position: fixed; z-index: 70; pointer-events: none; padding: 1px 7px; border-radius: 99px; border: 2px solid #1d1712; background: #fff; color: #1d1712; font-weight: 900; font-size: 14px; box-shadow: 0 2px 0 #1d1712; }
 .bm-fly.p2 { background: #bff0cf; } .bm-fly.p3 { background: #ffc94a; }
 @keyframes bmPopIn { from { transform: scale(0); } }
 
@@ -104,7 +105,7 @@ body.pk-on .pk-ph.bm:not(.over) { height: calc(100dvh - 62px - var(--pk-act-h, 8
 .pk-ph.bm { --lcw: clamp(26px, calc((min(100vw, 560px) - 66px) / 9), 46px); --lc: clamp(26px, min(var(--lcw), calc((100dvh - 540px) / 6)), 46px); }
 .bm-low { display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: calc(var(--lc) * 6 + 28px); }
 .bm-lens { display: grid; grid-template-columns: 12px auto; grid-template-rows: 13px auto; gap: 2px 4px; padding: 5px 8px 8px 5px; border-radius: 12px; background: var(--bm-ink); --pw: calc(var(--lc) * .95); --base: 76%; outline: 2px solid transparent; transition: outline-color .2s; }
-/* the lens wears the same white as its box on the board; a first-timer's lens glows twice */
+/* the lens wears the same white as its box on the board; a first-timer's lens flashes a hard white ring twice */
 .st-guess1 .bm-lens:not(.ont), .st-guess2 .bm-lens:not(.ont) { outline-color: #fff; box-shadow: 0 0 0 4px var(--bm-ink); }
 .bm-lens.hint { animation: bmHint 1.1s ease-in-out 2; }
 @keyframes bmHint { 50% { box-shadow: 0 0 0 4px var(--bm-ink), 0 0 0 9px rgba(255, 255, 255, .55); } }
@@ -126,7 +127,7 @@ body.pk-on .pk-ph.bm:not(.over) { height: calc(100dvh - 62px - var(--pk-act-h, 8
 .bm-card .bm-sw { position: relative; width: 100%; aspect-ratio: 3 / 4; border-radius: 9px; box-shadow: inset 0 0 0 2px rgba(0, 0, 0, .12); }
 .bm-card .bm-sw i { position: absolute; left: 5px; top: 4px; font-style: normal; font-size: 11px; font-weight: 900; width: 17px; height: 17px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, .85); }
 .bm-card b { font-size: 16px; font-weight: 800; }
-.bm-card.on { transform: translateY(-6px); box-shadow: 0 0 0 3px var(--bm-ink), 0 0 0 6px var(--bm-gold), 0 8px 14px rgba(0, 0, 0, .25); }
+.bm-card.on { transform: translateY(-6px); box-shadow: 0 0 0 3px var(--bm-ink), 0 0 0 6px var(--bm-gold), 0 6px 0 3px var(--bm-ink); }
 .bm-ctip { margin: 10px 0 0; font-size: 14px; font-weight: 700; color: #4a3f34; text-align: center; }
 .bm-think { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .bm-think img { width: min(150px, calc(var(--lc) * 4)); animation: bmSway 2.4s ease-in-out infinite alternate; }
@@ -143,7 +144,7 @@ body.pk-on .pk-ph.bm:not(.over) { height: calc(100dvh - 62px - var(--pk-act-h, 8
 .pk-btns.cols1 { grid-template-columns: 1fr; }
 
 /* a word over the board ("Trúng phóc!") */
-.bm-float { position: fixed; z-index: 60; pointer-events: none; transform: translate(-50%, -100%); padding: 4px 12px; border-radius: 99px; font-weight: 900; font-size: 18px; color: var(--bm-ink, #1d1712); background: #ffc94a; box-shadow: 0 0 0 3px #1d1712, 0 6px 16px rgba(0, 0, 0, .4); white-space: nowrap;
+.bm-float { position: fixed; z-index: 60; pointer-events: none; transform: translate(-50%, -100%); padding: 4px 12px; border-radius: 99px; font-weight: 900; font-size: 18px; color: var(--bm-ink, #1d1712); background: #ffc94a; box-shadow: 0 0 0 3px #1d1712, 0 3px 0 3px #1d1712; white-space: nowrap;
   animation: bmFloat 1.7s cubic-bezier(.2, 1.4, .5, 1) both; }
 @keyframes bmFloat { 0% { transform: translate(-50%, -40%) scale(.3); opacity: 0; } 18% { transform: translate(-50%, -110%) scale(1.15); opacity: 1; } 80% { opacity: 1; } 100% { transform: translate(-50%, -170%) scale(1); opacity: 0; } }
 
@@ -154,7 +155,7 @@ body.pk-on .pk-ph.bm:not(.over) { height: calc(100dvh - 62px - var(--pk-act-h, 8
 .bm-rex { display: flex; justify-content: center; gap: 14px; margin: 8px 0; }
 .bm-rex > span { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .bm-rsw { width: 46px; height: 46px; border-radius: 8px; display: grid; place-items: center; box-shadow: 0 0 0 2px #1d1712; }
-.bm-rsw b { font-size: 20px; font-weight: 900; color: #fff; text-shadow: 0 1px 2px #000; }
+.bm-rsw b { font-size: 20px; font-weight: 900; color: #fff; text-shadow: 0 1px 0 #000; }
 .bm-rex small { font-size: 12px; color: var(--muted); }
 
 /* ---------- the end ---------- */
@@ -162,8 +163,8 @@ body.pk-on .pk-ph.bm:not(.over) { height: calc(100dvh - 62px - var(--pk-act-h, 8
 .bm-ehead { display: flex; align-items: center; gap: 10px; }
 .bm-eart { position: relative; flex: none; width: 92px; height: 92px; }
 .bm-eart img { position: relative; width: 100%; height: 100%; object-fit: contain; animation: bmBounce 1.6s ease-in-out infinite alternate; }
-.bm-rays { position: absolute; inset: -20%; border-radius: 50%; background: repeating-conic-gradient(rgba(255, 201, 74, .55) 0 10deg, transparent 10deg 24deg); -webkit-mask: radial-gradient(circle, #000 30%, transparent 70%); mask: radial-gradient(circle, #000 30%, transparent 70%); animation: bmSpin 14s linear infinite; }
-@keyframes bmSpin { to { transform: rotate(1turn); } }
+/* the winner's rays: thin ink strokes on the paper, still (drawn in ui.js, RAYS) */
+.bm-rays { position: absolute; inset: -16%; width: 132%; height: 132%; overflow: visible; pointer-events: none; }
 @keyframes bmBounce { to { transform: translateY(-5px) rotate(3deg); } }
 .bm-etx { min-width: 0; }
 .bm-etitle { margin: 0; font-size: 26px; line-height: 1.1; font-weight: 800; color: var(--bm-ink); animation: bmStamp .5s cubic-bezier(.3, 1.6, .5, 1) both; }
@@ -172,9 +173,13 @@ body.pk-on .pk-ph.bm:not(.over) { height: calc(100dvh - 62px - var(--pk-act-h, 8
 @keyframes bmStamp { 0% { transform: scale(2.2); opacity: 0; } 100% { transform: none; opacity: 1; } }
 .bm-rank { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
 .bm-rank li { display: flex; align-items: center; gap: 8px; padding: 3px 12px 3px 8px; border-radius: 12px; background: rgba(255, 255, 255, .6); animation: bmRow .45s cubic-bezier(.25, .9, .35, 1) both; }
-.bm-rank li.first { background: linear-gradient(90deg, #ffe08a, #fff3c9); box-shadow: inset 0 0 0 2px #c99412; }
+.bm-rank li.first { background: #fbf9f4; box-shadow: inset 0 0 0 2px var(--bm-ink); }
 .bm-rank li.me b { text-decoration: underline 2px rgba(181, 128, 20, .7); text-underline-offset: 3px; }
 .bm-rank .bm-med { width: 24px; text-align: center; font-size: 18px; font-weight: 800; }
+/* the podium: a number in a hand-drawn ink circle on paper; first place gets the heavier ring */
+.bm-med i { box-sizing: border-box; display: grid; place-items: center; width: 1.6em; height: 1.6em; margin: 0 auto; font-size: .78em; font-style: normal; font-weight: 900; line-height: 1;
+  color: #1d1d1b; background: #fbf9f4; border: .12em solid #1d1d1b; border-radius: 48% 52% 46% 54% / 54% 46% 52% 48%; }
+.bm-med i.m1 { border-width: .2em; rotate: -6deg; } .bm-med i.m2 { rotate: 4deg; } .bm-med i.m3 { rotate: -2deg; }
 .bm-rank .bm-pimg { width: 34px; height: 34px; }
 .bm-rank b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 17px; font-weight: 800; }
 .bm-rank em { font-style: normal; font-size: 20px; font-weight: 800; }
@@ -233,7 +238,7 @@ body.pk-on .pk-ph.bm.over { height: calc(100dvh - 62px - 8px); overflow: hidden;
 .bm-bg img { width: 100%; height: 100%; object-fit: cover; }
 .bm-tv > *:not(.bm-bg):not(.tv-clock) { position: relative; z-index: 1; }
 .bm-thead { grid-column: 1 / -1; display: flex; align-items: center; gap: 1.4vw; min-height: 10vh; padding: .8vh 1.4vw .8vh .6vw; border-radius: 2vh; background: rgba(29, 23, 18, .88); color: var(--bm-paper); }
-.bm-tmascot { width: 10vh; height: 10vh; object-fit: contain; margin: -2.6vh 0; filter: drop-shadow(0 .4vh .6vh rgba(0, 0, 0, .4)); }
+.bm-tmascot { width: 10vh; height: 10vh; object-fit: contain; margin: -2.6vh 0; }
 .bm-cue.tv { flex: 1; min-width: 0; gap: 1vw; background: none; padding: 0; min-height: 0; }
 .bm-cue.tv .bm-rnd { font-size: 2.4vh; }
 .bm-cue.tv .bm-giver { gap: .6vw; font-size: 2.6vh; } .bm-cue.tv .bm-giver .av { width: 5vh; height: 5vh; font-size: 2.2vh; }
@@ -246,7 +251,7 @@ body.pk-on .pk-ph.bm.over { height: calc(100dvh - 62px - 8px); overflow: hidden;
 .bm-tclock { width: 100%; font-size: 1.8vh; }
 .bm-tclock .tbar { margin: 0; }
 .bm-tboard { display: grid; place-items: center; min-height: 0; }
-.bm-tbin { display: grid; grid-template-columns: 2.2vw auto; grid-template-rows: 2.6vh auto; gap: .3vh .4vw; padding: 1vh 1.2vw 1.4vh .6vw; border-radius: 1.8vh; background: var(--bm-ink); box-shadow: 0 1.2vh 3vh rgba(0, 0, 0, .35), inset 0 0 0 .5vh var(--bm-wood); }
+.bm-tbin { display: grid; grid-template-columns: 2.2vw auto; grid-template-rows: 2.6vh auto; gap: .3vh .4vw; padding: 1vh 1.2vw 1.4vh .6vw; border-radius: 1.8vh; background: var(--bm-ink); box-shadow: inset 0 0 0 .5vh var(--bm-wood); }
 .bm-tbin .bm-ctop, .bm-tbin .bm-rleft { font-size: 1.6vh; line-height: 2.6vh; }
 .bm-tbin .bm-board { width: calc(var(--tc) * 30); height: calc(var(--tc) * 16); aspect-ratio: auto; --pw: calc(var(--tc) * 1.6); }
 .bm-tbin .bm-grid { gap: .25vh; }
@@ -270,7 +275,7 @@ body.pk-on .pk-ph.bm.over { height: calc(100dvh - 62px - 8px); overflow: hidden;
 /* the end on the big screen */
 .bm-tv.over { display: block; padding: 3vh 3vw; }
 .bm-end.tv { height: 100%; display: grid; grid-template-columns: 1fr 1.15fr; gap: 3vw; align-items: center; font-size: 2.2vh; }
-.bm-end.tv .bm-el, .bm-end.tv .bm-er { display: flex; flex-direction: column; gap: 2vh; padding: 2.4vh 1.8vw; border-radius: 2.4vh; background: rgba(251, 243, 226, .92); box-shadow: 0 1vh 3vh rgba(0, 0, 0, .25); }
+.bm-end.tv .bm-el, .bm-end.tv .bm-er { display: flex; flex-direction: column; gap: 2vh; padding: 2.4vh 1.8vw; border-radius: 2.4vh; background: #fbf9f4; box-shadow: inset 0 0 0 .2vh var(--bm-ink); }
 .bm-end.tv .bm-eart { width: 16vh; height: 16vh; }
 .bm-end.tv .bm-etitle { font-size: 6vh; } .bm-end.tv .bm-etx p { font-size: 2.4vh; }
 .bm-end.tv .bm-rank li { padding: .5vh 1vw; border-radius: 1.4vh; } .bm-end.tv .bm-rank .bm-pimg { width: 5vh; height: 5vh; } .bm-end.tv .bm-rank b { font-size: 3vh; } .bm-end.tv .bm-rank em { font-size: 3.4vh; } .bm-end.tv .bm-med { font-size: 3vh; width: 4vh; }
@@ -284,7 +289,7 @@ body.pk-on .pk-ph.bm.over { height: calc(100dvh - 62px - 8px); overflow: hidden;
 .bm-end.tv .bm-ehist li { font-size: 2.1vh; gap: .8vw; } .bm-end.tv .bm-hsw { width: 4vh; height: 3vh; } .bm-end.tv .bm-hsw b { font-size: 1.5vh; } .bm-end.tv .bm-ehist .av { width: 3vh; height: 3vh; font-size: 1.4vh; } .bm-end.tv .bm-pimg.xs { width: 3vh; height: 3vh; }
 
 @media (prefers-reduced-motion: reduce) {
-  .bm-pin, .bm-frame, .bm-pop, .bm-ghost, .bm-think img, .bm-rays, .bm-eart img, .bm-rank li, .bm-etitle, .bm-gain, .bm-tick, .bm-tgt { animation: none !important; }
+  .bm-pin, .bm-frame, .bm-pop, .bm-ghost, .bm-think img, .bm-eart img, .bm-pawn.bull::after, .bm-rank li, .bm-etitle, .bm-gain, .bm-tick, .bm-tgt { animation: none !important; }
 }
 
 /* ---------- persona pass 1 ---------- */
@@ -333,9 +338,9 @@ body.pk-on .pk-ph.bm.over { height: calc(100dvh - 62px - 8px); overflow: hidden;
 
 /* ---------- persona pass 2 ---------- */
 /* the answer: the true colour on the target square, above the dolls, once the frame has dropped */
-.bm-ans { position: absolute; z-index: 7; width: 3.333%; height: 6.25%; translate: -50% -50%; border-radius: 3px; box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px var(--bm-ink), 0 3px 8px rgba(0, 0, 0, .5); pointer-events: none; animation: bmAns .5s cubic-bezier(.2, 1.6, .5, 1) both; }
-.bm-lens .bm-ans { width: calc(var(--lcw) * 1.05); height: calc(var(--lc) * 1.05); border-radius: 5px; box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--bm-ink), 0 4px 10px rgba(0, 0, 0, .5); }
-.bm-tbin .bm-ans { box-shadow: 0 0 0 .35vh #fff, 0 0 0 .6vh var(--bm-ink), 0 .6vh 1.4vh rgba(0, 0, 0, .5); }
+.bm-ans { position: absolute; z-index: 7; width: 3.333%; height: 6.25%; translate: -50% -50%; border-radius: 3px; box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px var(--bm-ink); pointer-events: none; animation: bmAns .5s cubic-bezier(.2, 1.6, .5, 1) both; }
+.bm-lens .bm-ans { width: calc(var(--lcw) * 1.05); height: calc(var(--lc) * 1.05); border-radius: 5px; box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--bm-ink); }
+.bm-tbin .bm-ans { box-shadow: 0 0 0 .35vh #fff, 0 0 0 .6vh var(--bm-ink); }
 @keyframes bmAns { 0% { scale: 2.2; opacity: 0; } 60% { scale: .92; opacity: 1; } 100% { scale: 1; opacity: 1; } }
 .bm-pawn.aside { animation: bmAside .45s ease-out both; animation-delay: var(--fd, 0ms); }
 @keyframes bmAside { to { opacity: .35; translate: 0 -22%; } }
@@ -377,28 +382,22 @@ body.pk-on .pk-ph.bm.over { height: calc(100dvh - 62px - 8px); overflow: hidden;
   .bm-ov .bm-board { width: min(100cqw - 25px, (100dvh - var(--pk-act-h, 86px) - 246px - 6 * var(--lc)) * 1.875); }
 }
 
-/* ---------- placeholders until the studio art lands (art/palette/WISHLIST.md) ---------- */
-/* the TV wall: warm plaster, a window's light falling from the right, a plank floor */
-.bm-bg.ph { background:
-  radial-gradient(60% 70% at 88% 18%, rgba(255, 210, 130, .55), transparent 70%),
-  linear-gradient(180deg, #ddd2c2 0%, #cfc1ad 82%, #8a5a33 82.3%, #a06b3d 88%, #7d4f2c 100%); }
-.bm-bg.ph .bm-win { position: absolute; right: 4vw; top: 8vh; width: 16vw; height: 46vh; opacity: .22;
-  background: repeating-linear-gradient(90deg, transparent 0 calc(50% - .4vw), #fff8e6 calc(50% - .4vw) calc(50% + .4vw), transparent calc(50% + .4vw) 100%),
-    repeating-linear-gradient(180deg, transparent 0 calc(33.3% - .4vw), #fff8e6 calc(33.3% - .4vw) 33.3%), rgba(255, 236, 190, .9);
-  transform: skewY(-8deg); filter: blur(.3vh); }
+/* ---------- pawns and the rules cover ---------- */
 /* the SVG hat pawns draw inside the same box as the art */
 svg.bm-pimg { overflow: visible; }
 /* the cover on top of the rules sheet: a 16:9 band (set here, the shared rules-cover style is not guaranteed) */
 .bm-rules .rules-cover { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; margin: 0 0 8px; }
 
 /* ---------- Nam Int pass 1 ---------- */
-/* the bullseye: the pawn on the answer stands on top of the answer square, full colour, gold-ringed */
-/* pass 2: the ring and glow start at that pawn's own pop (--fd), never before the frame lands; the owner's pawn stands in front */
+/* the bullseye: the pawn on the answer stands on top of the answer square, full colour, circled in thick ink like the cover's hand-drawn ring */
+/* pass 2: the ring starts at that pawn's own pop (--fd), never before the frame lands; the owner's pawn stands in front */
 .bm-pawn.bull { opacity: 1; --bz: 8; animation: bmBull .3s ease-out both; animation-delay: var(--fd, 0ms); }
 .bm-pawn.bull.me { --bz: 9; }
-.bm-pawn.bull .bm-foot { animation: bmBullFoot .3s ease-out both; animation-delay: var(--fd, 0ms); }
-@keyframes bmBull { from { z-index: 2; filter: none; } to { z-index: var(--bz); filter: drop-shadow(0 0 2px #ffc94a) drop-shadow(0 0 4px #ffc94a); } }
-@keyframes bmBullFoot { from { } to { background: rgba(255, 201, 74, .7); box-shadow: 0 0 0 2.5px #ffc94a, 0 0 10px 3px rgba(255, 201, 74, .85); } }
+.bm-pawn.bull::after { content: ""; position: absolute; left: 50%; top: var(--base, 84%); width: 140%; height: 132%; translate: -50% -50%; z-index: -1; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M52 7C78 6 95 25 94 51C93 77 73 94 48 93C22 92 5 74 6 48C7 24 27 7 57 9' fill='none' stroke='%231d1d1b' stroke-width='3.2' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center / 100% 100% no-repeat; animation: bmBullRing .35s cubic-bezier(.2, 1.5, .5, 1) both; animation-delay: var(--fd, 0ms); }
+.bm-tbin .bm-pawn.bull::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M52 7C78 6 95 25 94 51C93 77 73 94 48 93C22 92 5 74 6 48C7 24 27 7 57 9' fill='none' stroke='%231d1d1b' stroke-width='4.5' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"); }
+@keyframes bmBull { from { z-index: 2; } to { z-index: var(--bz); } }
+@keyframes bmBullRing { from { opacity: 0; scale: .4; rotate: -40deg; } to { opacity: 1; scale: 1; rotate: 0deg; } }
 /* the ghost doll stands on the picked square (see-through, so it never reads as a placed pawn), base on the square's lower half */
 .bm-gdoll { right: auto; top: auto; left: 50%; bottom: 30%; width: 84%; height: 84%; translate: -50% 0; opacity: .7; }
 /* the lens column and row labels stay readable above tall hats */
@@ -419,7 +418,7 @@ svg.bm-pimg { overflow: visible; }
 .bm-rdia { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 0 0 10px; }
 .bm-rgrid { position: relative; display: grid; grid-template-columns: repeat(5, 22px); grid-auto-rows: 22px; gap: 1px; padding: 3px; border-radius: 6px; background: var(--bm-ink, #1d1712); flex: none; }
 .bm-rgrid i { display: grid; place-items: center; border-radius: 2px; }
-.bm-rgrid i b { font-size: 11px; font-weight: 900; color: #fff; text-shadow: 0 1px 2px #000; }
+.bm-rgrid i b { font-size: 11px; font-weight: 900; color: #fff; text-shadow: 0 1px 0 #000; }
 .bm-rframe { position: absolute; left: calc(3px + 23px - 2px); top: calc(3px + 23px - 2px); width: calc(23px * 3 + 3px); height: calc(23px * 3 + 3px); box-sizing: border-box; border: 3px solid #ffc94a; border-radius: 3px; }
 .bm-rring { position: absolute; left: 1px; top: 1px; right: 1px; bottom: 1px; box-sizing: border-box; border: 2px dashed #fff; border-radius: 5px; }
 .bm-rdia ul { list-style: none; margin: 0; padding: 0; font-size: 13px; line-height: 1.5; }

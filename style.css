@@ -1894,6 +1894,20 @@ body.pk-on .pk-act:has(.btn.timed .tring) .tbar { display: none; }
 .gp-tile { all: unset; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 6px; border-radius: 16px; border: 2px solid var(--line); background: rgba(255, 248, 231, .04); text-align: center; }
 .gp-tile.on { border-color: var(--gold); background: rgba(242, 193, 78, .12); box-shadow: 0 0 14px rgba(242, 193, 78, .25); }
 .gp-ico { font-size: 28px; line-height: 1.1; } .gp-ico .sym { width: 32px; height: 32px; }
+/* picker tiles show a crop of each game's cover; the phone waiting room shows the current one as a single row with Change */
+.gp-cov { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; margin-bottom: 4px; background: rgba(0, 0, 0, .25); display: grid; place-items: center; }
+.gp-cov img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.gp-cur { display: flex; align-items: center; gap: 12px; padding: 8px 10px 8px 8px; border-radius: 16px; border: 2px solid var(--line); background: rgba(255, 248, 231, .04); }
+.gp-cur .gp-cov { width: 104px; flex: none; margin: 0; }
+.gpc-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.gpc-t b { font-size: 1.1em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gpc-t small { color: var(--muted); } .gpc-t small em { font-style: normal; color: #ffb38a; font-weight: 800; }
+.gp-cur > .btn { flex: none; }
+.gp-cur.open { border-color: var(--gold); margin-bottom: 8px; }
+.gp-cur + .gp-wrap .game-pick { grid-template-columns: repeat(3, 1fr); gap: 6px; } /* opened from Change: three small covers a row, so 13 games stay a short scroll */
+.gp-cur + .gp-wrap .gp-tile { padding: 6px 4px 8px; border-radius: 14px; font-size: .86em; } .gp-cur + .gp-wrap .gp-cov { border-radius: 8px; }
+/* Odd One Out's black cover has no edge of its own on a dark card: a gold hairline, like its card back's engraved border */
+.cover-oddone { outline: 1px solid rgba(201, 162, 74, .75); outline-offset: -1px; }
 .gp-tile small { color: var(--muted); }
 .tv .game-pick { max-width: 640px; margin: 0 auto 1em; }
 @media (prefers-reduced-motion: reduce) { .pc.deal, .pk-s-cards.deal .pc, .pk-ring, .ps-t { animation: none; } }

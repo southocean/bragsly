@@ -36,7 +36,7 @@ I18N.add('', {
 
   // waiting room
   'lobby.who': 'Who are you?', 'lobby.namePh': 'Your name', 'lobby.join': 'Join', 'lobby.newName': 'New name: tap Join to start a profile.',
-  'lobby.youAre': 'You are {=name}', 'lobby.game': 'Game', 'lobby.inRoom': 'In this room',
+  'lobby.youAre': 'You are {=name}', 'lobby.game': 'Game', 'lobby.change': 'Change', 'lobby.changeDone': 'Close', 'lobby.inRoom': 'In this room',
   'lobby.you': 'you', 'lobby.bot': 'bot', 'lobby.here': 'here', 'lobby.offline': 'offline', 'lobby.takeover': 'offline · tap to take over', 'lobby.host': 'host',
   'lobby.nobody': 'Nobody yet. Check the code: <b>{code}</b>', 'lobby.addBot': 'Add a bot', 'lobby.notMe': 'Not me · pick again',
   'lobby.start': 'Start game', 'lobby.waitHost': 'Waiting for {=crown} <b>{name}</b> to start',

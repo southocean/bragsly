@@ -604,11 +604,20 @@
   const gRange = k => GAMES[k].players ? window.GAME_META[k].players : [1, 99];
   const fitOf = (k, n) => { if (!n) return ''; const r = gRange(k); return n < r[0] ? t('fit.needs', { n: r[0] }) : n > r[1] ? t('fit.max', { n: r[1] }) : ''; };
   // the game switcher in the lobby (any phone in the room, or the TV): every game, each saying whether it fits the people seated
+  // a small crop of the game's cover (art/<id>/cover.webp); a missing one falls back to the game's emoji
+  const gpCover = k => '<span class="gp-cov cover-' + k + '"><img src="art/' + k + '/cover.webp?v=' + (GAMES[k].cover || 1) + '" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'gp-ico\',textContent:\'' + GAMES[k].icon + '\'}))"></span>';
   function gamePickHTML(v, attr) {
     const cur = gameOf(v), n = (v.claims || []).length;
     const tile = k => { const fit = fitOf(k, n); return '<button class="gp-tile' + (k === cur ? ' on' : '') + (fit ? ' unfit' : '') + '" ' + attr + '="game" data-arg="' + k + '"' + (k === cur ? ' aria-pressed="true"' : '') + '>' +
-      '<span class="gp-ico">' + GAMES[k].icon + '</span><b>' + GAMES[k].name + '</b><small>' + (fit ? '<em>' + fit + '</em>' : t('players', { range: GAMES[k].players })) + '</small></button>'; };
+      gpCover(k) + '<b>' + GAMES[k].name + '</b><small>' + (fit ? '<em>' + fit + '</em>' : t('players', { range: GAMES[k].players })) + '</small></button>'; };
     return '<div class="gp-wrap"><div class="game-pick">' + ORDER.map(tile).join('') + '</div></div>';
+  }
+  // the phone waiting room's compact choice: the current game as one row (cover, name, fit) and Change, which opens the picker
+  function gameCurHTML(v, open) {
+    const k = gameOf(v), n = (v.claims || []).length; if (!GAMES[k]) return gamePickHTML(v, 'data-act');
+    const fit = fitOf(k, n);
+    return '<div class="gp-cur' + (open ? ' open' : '') + '">' + gpCover(k) + '<div class="gpc-t"><b>' + GAMES[k].name + '</b><small>' + (fit ? '<em>' + fit + '</em>' : t('players', { range: GAMES[k].players })) + '</small></div>' +
+      '<button class="btn sm ghost" data-act="gpopen" aria-expanded="' + !!open + '">' + t(open ? 'lobby.changeDone' : 'lobby.change') + '</button></div>' + (open ? gamePickHTML(v, 'data-act') : '');
   }
   /* Desktop notifications: waiting in a room with the tab in the background, you hear about it when someone joins.
      The browser only asks for permission after a tap, so the waiting room has a button for it. */
@@ -1345,7 +1354,8 @@
       const pre = prefixOf(a.split('-')[0]);
       if (pre && a.indexOf('-') > 0) { MODS()[pre].onAct(a, el, pkCtx()); return; }
       if (a === 'gopts') { const o = {}; el.dataset.arg.split(';').forEach(kv => { const p = kv.split('|'); o[p[0]] = p[1]; }); send({ type: 'admin', kind: 'gopts', arg: o }); return; }
-      if (a === 'game') { send({ type: 'admin', kind: 'game', arg: el.dataset.arg }); return; }
+      if (a === 'game') { gpOpen = false; send({ type: 'admin', kind: 'game', arg: el.dataset.arg }); return; }
+      if (a === 'gpopen') { gpOpen = !gpOpen; render(); return; }
       if (a === 'pkopts') { const p = el.dataset.arg.split('|'); send({ type: 'admin', kind: 'pkopts', arg: { [p[0]]: p[1] } }); return; }
       if (a === 'claim') {
         const n = el.dataset.name;
@@ -1706,6 +1716,7 @@
       return hits.slice(0, 12).map(n => '<button class="bubble' + (prof.name && prof.name.toLowerCase() === n.toLowerCase() ? ' mine' : '') + '" data-act="claim" data-name="' + esc(n) + '"' +
         (prof.name && prof.name.toLowerCase() === n.toLowerCase() ? ' data-mine="1"' : '') + (here.indexOf(n.toLowerCase()) >= 0 && bots.indexOf(n.toLowerCase()) < 0 ? ' data-takeover="1"' : '') + '>' + av(n, 'sm') + esc(n) + '</button>').join('');
     }
+    let gpOpen = false; // the waiting room's game picker, opened by Change
     function phLobby() {
       const me = view.me, on = view.online || [], bots = view.bots || [];
       const canBot = !!me && (view.host === me || !!view.demo); // the host seats bots (anyone in the demo room)
@@ -1715,7 +1726,6 @@
         h += '<h2>' + t('lobby.who') + '</h2><form id="namef" class="namef"><input id="newname" maxlength="14" placeholder="' + t('lobby.namePh') + '" autocomplete="off" autocapitalize="words"><button class="btn">' + t('lobby.join') + '</button></form>' +
           '<div class="sugg" id="sugg">' + suggHTML('') + '</div>';
       } else h += '<h2>' + t('lobby.youAre', { name: '<span style="color:' + colorOf(me) + '">' + esc(me) + '</span>' }) + ' 🎉</h2>';
-      h += '<h3 class="sec">' + t('lobby.game') + '</h3>' + gamePickHTML(view, 'data-act');
       h += '<h3 class="sec">' + t('lobby.inRoom') + ' <small>' + view.claims.length + ' / ' + (view.seatCap || 8) + '</small></h3>' +
         (view.claims.length ? '<div class="ph-names">' + view.claims.map(n => {
           const mine = n === me, bot = bots.indexOf(n) >= 0, live = !bot && on.indexOf(n) >= 0, takeover = !mine && !live && !bot;
@@ -1724,6 +1734,7 @@
             (bot && canBot ? '<span class="bot-x" data-act="botrm" data-name="' + esc(n) + '" title="' + t('menu.remove') + '">✕</span>' : '') + '</button>';
         }).join('') + '</div>' : '<p class="hint">' + t('lobby.nobody', { code }) + '</p>') +
         (canBot && view.phase !== 'play' && view.claims.length < (view.seatCap || 8) ? '<button class="btn ghost add-bot" data-act="botadd">🤖 ' + t('lobby.addBot') + '</button>' : '');
+      h += '<h3 class="sec">' + t('lobby.game') + '</h3>' + gameCurHTML(view, gpOpen);
       h += shareHTML();
       // Start (or who it is waiting for) is pinned in the bottom row, like the game screens: the host never hunts for it
       if (me) {

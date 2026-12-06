@@ -38,9 +38,9 @@ for (let n = 2; n <= 8; n++) {
   assert.strictEqual(all.length, box * boxes); assert.strictEqual(new Set(all.map(c => c.id)).size, all.length);
   assert(s.pc.deck.length >= 2 * n * H, 'enough cards for rounds 2 and 3 at ' + n);
 }
-assert.strictEqual(Object.values(G.KINDS).reduce((a, k) => a + k.n, 0), 108);
+assert.strictEqual(Object.values(G.KINDS).reduce((a, k) => a + k.n, 0), 109);
 assert.deepStrictEqual([2, 3, 4, 5, 6, 7, 8].map(n => G.HAND[n]), [12, 10, 9, 8, 8, 7, 6]);
-ok('hands 12/10/9/8/8/7/6, a 108-card crate (two at 5–8), enough for three rounds');
+ok('hands 12/10/9/8/8/7/6, a 109-card crate (two at 5–8), enough for three rounds');
 
 // picking: your own hand only, mark then pick, change your mind until the last pick is in; picks stay private
 { const s = room(3); assert.strictEqual(s.pc.stage, 'intro'); assert(G.act(s, 'A', { type: 'pick', id: s.pc.hands.A[0].id })); run(s);

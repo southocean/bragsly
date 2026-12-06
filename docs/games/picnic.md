@@ -49,7 +49,7 @@ Id `picnic` (state `s.pc`, options `s.pcOpts`, prefix `pc`) works for any of the
 - The **gull** flies across the TV from the thief's blanket to the victim's and back with the card: the big laugh of the game, staged on both screens (§4c).
 - Majorities as living props: an olive jar and a chocolate box by each blanket that fill up; a small crown on the current leader of each.
 
-## The cards (one crate, 108 cards; two crates at 5–8 players)
+## The cards (one crate, 109 cards; two crates at 5–8 players)
 
 Re-tuned 6 Dec 2026 (Nam Int pass 1, Batch A): the first draft copied Sushi Go!'s numbers, counts and hand sizes 1:1. The
 family *shapes* (a growing pile, pairs, triples, a majority, a counter, a long race) are the genre's mechanics and stay; every
@@ -57,7 +57,7 @@ value, every count and the hand sizes are now our own, and the lemon is a differ
 
 | Card | Count | Scores | Family shape |
 |---|---|---|---|
-| Strawberries | 15 | 1 / 3 / 5 / 8 / 12 for 1 / 2 / 3 / 4 / 5+ | a growing pile |
+| Strawberries | 16 | 1 / 3 / 5 / 8 / 12 for 1 / 2 / 3 / 4 / 5+ | a growing pile |
 | Baguette | 13 | every 2 = 4 | pairs |
 | Cheese | 15 | every 3 = 9 | triples |
 | Olives (1 / 2 / 3 olives) | 7 / 10 / 7 | most olives in the round 5, second 2 | majority |
@@ -173,8 +173,11 @@ What is ours:
   Mackerel), rules text and art.
 - Every number: strawberries 1/3/5/8/12 (not 1/3/6/10/15), baguette pairs 4, cheese triples 9, olive majority 5/2, fish
   1/2/4, chocolate ±5.
-- Every count and the crate: 108 cards (15/13/15, olives 7/10/7, fish 8/7/4, 5 lemons, 9 chocolate, 8 gulls), a second
-  crate from 5 players.
+- Every count and the crate: 109 cards (16/13/15, olives 7/10/7, fish 8/7/4, 5 lemons, 9 chocolate, 8 gulls), a second
+  crate from 5 players. The 16th strawberry (pass 2) takes the crate off 108, the genre's classic total; nothing
+  else needed it. Hand sizes still coincide with a published table at 3, 4 and 6 players (10/9/8), and no chocolate
+  penalty at 2 players is the genre's habit too: neither is protected expression, and both are the natural answers
+  to "how many cards for three rounds" and "at 2 players the −5 would only double the same 5-point swing".
 - Hand sizes 12/10/9/8/8/7/6 (not 10/9/8/7).
 - A different family: the lemon is a cross-family bonus (+1 per fish in the basket, in any order), not a "next card ×3"
   multiplier placed before a card.

@@ -29,7 +29,7 @@ export default [
   ['pc20-tally-ready', G, 'Scores: ready', 'After Next: the wait slot with the chip; ✓ on the rows.', 'pctallyme', P, ME, ['WAIT:300']],
   ['pc21-intro2', G, 'Round 2 goes right', 'The round card flips the direction.', 'pcintro2', P, ME, ['WAIT:600']],
   ['pc22-round2', G, 'Round 2: holding a gull', 'The gull’s target follows the pass: now the player before me.', 'pcround2', P, ME, []],
-  ['pc23-final', G, 'The chocolate count', 'My chocolate bars, the prize (+6 most, −6 fewest), the ribbon and the rain cloud.', 'pcfinalend', P, ME, ['WAIT:300']],
+  ['pc23-final', G, 'The chocolate count', 'My chocolate bars, the prize (+5 most, −5 least), the ribbon and the rain cloud.', 'pcfinalend', P, ME, ['WAIT:300']],
   ['pc24-end', G, 'The end', 'Who wins the picnic, every round as a bar, the highlights; Back to room and Play again.', 'pcend', P, ME, ['WAIT:300']],
   ['pc25-noclock', G, 'No clock', 'Picking time off: Pick has no ring.', 'pcnoclock', P, ME, []],
   ['pc26-left', G, 'A player left', 'Mateo’s row greys out; the gulls pick for him.', 'pcleft', P, ME, []],
@@ -46,7 +46,7 @@ export default [
   ['pc36-8-tally', G8, '8 players: scores', '', 'pc8tally', P, ME, ['WAIT:300']],
   ['pc37-8-final', G8, '8 players: chocolate', '', 'pc8final', P, ME, ['WAIT:300']],
   ['pc38-8-end', G8, '8 players: the end', '', 'pc8end', P, ME, ['WAIT:300']],
-  ['pc39-2-pick', G8, '2 players: ten cards, five a row', '', 'pc2pick', P, ME, []],
+  ['pc39-2-pick', G8, '2 players: twelve cards, three rows of four', '', 'pc2pick', P, ME, []],
   ['pc40-2-end', G8, '2 players: the end', '', 'pc2end', P, ME, ['WAIT:300']],
   ['pc41-5-pick', G8, '5 players: the pick', '', 'pc5pick', P, ME, []],
   // the big screen

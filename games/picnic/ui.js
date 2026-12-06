@@ -119,7 +119,7 @@
     const st = v.stage, dots = '<span class="pc-dots">' + [1, 2, 3].map(r => '<i class="' + (r < v.round ? 'past' : r === v.round ? 'on' : '') + '"></i>').join('') + '</span>';
     let txt = '';
     if (st === 'intro') txt = t('roundSub', { dir: dirWord(v) }) + ' ' + (v.dir > 0 ? '→' : '←');   // the dots already say which round
-    else if (st === 'pick') txt = v.beat ? t('st.allIn') : (v.hand.length === 1 ? t('st.last') : t('st.pick'));
+    else if (st === 'pick') txt = v.hand.length === 1 ? t('st.last') : v.beat ? t('st.allIn') : t('st.pick');   // the last card drops in by itself (the beat follows at once)
     else if (st === 'reveal') txt = t('st.reveal');
     else if (st === 'tally') txt = t('st.tally', { r: v.round });
     else if (st === 'final') txt = t('st.final');

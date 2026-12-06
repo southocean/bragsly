@@ -53,7 +53,7 @@ body.pk-on .pk-ph.pc .pk-act, body.pk-on.myturn .pk-ph.pc .pk-act { padding: 12p
 .pc-tc em { font-style: normal; font-weight: 800; font-variant-numeric: tabular-nums; animation: pcPop .45s cubic-bezier(.2, 1.4, .5, 1) both; }
 .pc-tc.nil em { opacity: .22; animation: none; }
 .pc-tc.crown::after { content: '♛'; position: absolute; top: 50%; right: -3px; margin-top: -9px; font-size: 10px; line-height: 1; color: var(--pc-red); }
-.pc-ts { text-align: right; padding-right: 2px; }
+.pc-ts { text-align: right; padding-right: 5px; }
 .pc-ts b { font-weight: 800; font-variant-numeric: tabular-nums; }
 .pc-tp { display: grid; place-items: center; height: 100%; }
 .pc-tr.me { height: calc(var(--rh) + 6px); background: var(--pc-yel); margin: 2px -4px 0; padding: 0 4px; border-radius: 0 0 9px 9px; border-top: 1.5px solid var(--pc-ink); border-bottom: 0; }
@@ -70,7 +70,7 @@ body.pk-on .pk-ph.pc .pk-act, body.pk-on.myturn .pk-ph.pc .pk-act { padding: 12p
 .pc-empty { display: block; width: 14px; height: 19px; border-radius: 3px; border: 1.5px dashed rgba(42, 36, 32, .35); box-sizing: border-box; }
 .pc-face { position: relative; z-index: 3; display: block; width: 21px; height: 17px; animation: pcFacePop .9s cubic-bezier(.2, 1.3, .5, 1) both; }
 .pc-face.robbed > .pc-ico { opacity: .3; }
-.pc-gmark { position: absolute; right: -1px; bottom: -6px; width: 14px; height: 11px; }
+.pc-gmark { position: absolute; left: -4px; bottom: 0; width: 14px; height: 11px; }   /* bottom-left: well inside the slot, clear of the frame and the row line */
 .pc-face.robbed .pc-gmark { opacity: 1; }
 .pc-ready { font-style: normal; font-weight: 900; color: var(--pc-olv); }
 
@@ -372,6 +372,10 @@ body:has(.pc-tv) { background: #2F5D8C; }
 .pc-end > .pc-ebox:not(.pc-ehl) { flex: 1 0 auto; display: flex; flex-direction: column; }
 .pc-end .pc-erank { flex: 1 1 auto; justify-content: center; }
 .pc-end .pc-erank li { flex: 1 0 auto; max-height: 56px; }
+/* 2–3 players: too few rows to fill the room; big rows, the whole end centred instead of a hollow card */
+.pc-end:has(.pc-erank:is(.n2, .n3)) { justify-content: center; }
+.pc-end > .pc-ebox:has(.pc-erank:is(.n2, .n3)) { flex: none; }
+.pc-end .pc-erank:is(.n2, .n3) li { height: 56px; font-size: 18px; }
 .pc-end.tv > .pc-ebox:not(.pc-ehl) { flex: 0 1 auto; }
 .pc-end.tv .pc-erank li { flex: none; max-height: none; }
 /* short phones, 7–8 players: the scores screens squeeze the table and the ranking so nothing scrolls */

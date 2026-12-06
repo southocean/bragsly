@@ -19,7 +19,7 @@ window.MORE_SCENES.push(rig => {
   const bots = skip => S.players.forEach(p => { if ((skip || []).indexOf(p.name) >= 0 || g().picks[p.name] != null) return; const m = Gm.botMove(S, p.name); if (m) A(p.name, m); });
   const turn = () => { bots(); tk(); tk(); };                                   // everyone picks, the reveal, the hands move on
   const toTurn = (o, n) => { start(o); tk(); for (let i = 1; i < n; i++) turn(); }; // the pick of turn n of round 1
-  const round = () => { for (let guard = 0; guard < 12 && g().stage !== 'tally'; guard++) { if (g().stage === 'intro') tk(); else turn(); } };
+  const round = () => { for (let guard = 0; guard < 20 && g().stage !== 'tally'; guard++) { if (g().stage === 'intro') tk(); else turn(); } };
   const handK = (n, k) => g().hands[n].find(c => c.k === k);
   // make sure player n holds a card of kind k (the first card that is not already one becomes it)
   const give = (n, k, avoid) => { const h = g().hands[n]; let c = handK(n, k); if (!c) { c = h.find(x => (avoid || []).indexOf(x.k) < 0 && x.k !== k) || h[0]; c.k = k; } return c; };
@@ -47,7 +47,7 @@ window.MORE_SCENES.push(rig => {
     pcgull: () => { toTurn({}, 3); give('Sofia', 'gull'); bots(['Sofia', 'Lukas']); hold(20000); done(); },
     pcgull1: () => { toTurn({}, 1); give('Sofia', 'gull'); hold(25000); done(); },
     pcbeat: () => { toTurn({}, 2); bots(); hold(); done(); },
-    pclast: () => { toTurn({}, 8); hold(); done(); },
+    pclast: () => { toTurn({}, window.Picnic.HAND[4]); hold(); done(); },          // the last turn: one card left, it drops in
     // reveals, played live by the row (window.__pcGo): Sofia's gull, a gull on Sofia, two gulls
     pcsteal: () => steal({}, 'Sofia', 'Lukas'),
     pcrobbed: () => steal({}, 'Amara', 'Sofia'),

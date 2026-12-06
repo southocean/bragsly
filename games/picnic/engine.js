@@ -19,7 +19,7 @@
   /* ---------- the market crate (one box; 5–8 players use two) ---------- */
   // fam: the scoring family. art: the art key (art/picnic/<art>.webp; the UI draws a placeholder until it exists).
   const KINDS = {
-    straw:    { fam: 'straw',  n: 15, art: 'straw' },                  // strawberries: 1 / 3 / 5 / 8 / 12 for 1–5+
+    straw:    { fam: 'straw',  n: 16, art: 'straw' },                  // strawberries: 1 / 3 / 5 / 8 / 12 for 1–5+
     bag:      { fam: 'bag',    n: 13, art: 'bag' },                    // baguette: every 2 = 4
     cheese:   { fam: 'cheese', n: 15, art: 'cheese' },                 // cheese: every 3 = 9
     olive1:   { fam: 'olive',  n: 7,  art: 'olive1', olives: 1 },      // olives: the most olives 5, second 2

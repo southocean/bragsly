@@ -18,8 +18,11 @@
    No player-visible text here: log lines are { k, p } (string keys in games/mutiny/strings.js) and the UI draws them with t(). */
 (function (root) {
   'use strict';
+  // the hidden-roles kit (games/kits/hidden/hidden.js): the same line in Node, the Worker bundle and the browser
+  const HK = (typeof require === 'function' && typeof module !== 'undefined') ? require('../kits/hidden/hidden.js') : root.HiddenKit;
 
   function make(E) {
+    const H = HK(E);
     const DEFAULTS = { talkSec: 90, whispers: 1 };
     const OPTS_OK = { talkSec: [60, 90, 120, 0], whispers: [1, 0] };   // talkSec 0 = no clock anywhere; whispers 1/0 (numbers: the lobby's setOpts only takes numbers or strings)
     const MIN = 5, MAX = 10, LEGS = 5, WIN = 3, TRIES = 3;
@@ -31,19 +34,18 @@
     const SIZES_OFF = { 5: [3, 2, 3, 2, 3], 7: [2, 2, 2, 4, 4], 9: [3, 3, 4, 5, 5] };
     const needOf = (n, leg) => (leg === 4 && n >= 7 ? 2 : 1);    // cuts that lose the leg
     const DEAL_SEC = 25, VOTE_SEC = 20, SAIL_SEC = 15;           // only when the table plays with a clock
-    const DONE_MS = 900;             // the last ✓ shows before the next show (NAM-NGU §5b)
+    const DONE_MS = H.DONE_MS;       // the last ✓ shows before the next show (NAM-NGU §5b)
     const REVEAL_MS = 3200;          // the votes turn over
     const FLIP_BASE = 1300, FLIP_CARD = 1000, FLIP_END = 2600;   // the cards turn one by one, then the stamp
 
-    const rnd = n => Math.floor(Math.random() * n);
-    const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const rnd = H.rnd, shuffle = a => H.shuffle(a);
     const byName = (s, n) => s.players.find(p => p.name === n);
     const live = s => s.players.filter(p => !p.gone);
     const names = s => s.players.map(p => p.name);
-    function log(s, k, p) { s.log.push({ k: 'mutiny.log.' + k, p: p || {} }); if (s.log.length > 60) s.log.shift(); }
-    function ev(s, e) { e.seq = ++s.seq; s.events.push(e); if (s.events.length > 30) s.events.shift(); }
+    const log = (s, k, p) => H.log(s, 'mutiny', k, p), ev = H.ev;
     const opts = s => Object.assign({}, DEFAULTS, s.muOpts || {});
-    const hostOf = s => (s.host && s.claims && s.claims[s.host] ? s.host : (E.seatOrder(s)[0] || null));
+    const hostOf = H.hostOf;
+    const MOVES = ['seen', 'mark', 'propose', 'vote', 'card'];
     const isMut = (s, n) => s.mu.roles[n] === 'mut';
     const muts = s => names(s).filter(n => isMut(s, n));
     const sizesOf = (s, n) => (!opts(s).whispers && SIZES_OFF[n]) || SIZES[n] || [];
@@ -55,15 +57,9 @@
 
     /* ---------- the game ---------- */
     function start(s) {
-      if (s.phase === 'play') return 'Game already running';
-      const ns = E.seatOrder(s);
-      if (ns.length < MIN) return 'Mutiny needs at least 5 players';
-      if (ns.length > MAX) return 'Mutiny is for 5–10 players';
-      s.game = (s.game || 0) + 1;
-      s.phase = 'play'; s.winner = null; s.awards = null; s.log = []; s.events = []; s.stats = {};
-      s.players = ns.map(nm => ({ name: nm, chips: 0, score: 0, alive: true, place: null, hand: [] }));
-      const roles = {}, bad = shuffle(ns.slice()).slice(0, MUT[ns.length]);
-      ns.forEach(n => { roles[n] = bad.indexOf(n) >= 0 ? 'mut' : 'crew'; });
+      const ns = H.begin(s, { min: MIN, max: MAX, msgMin: 'Mutiny needs at least 5 players', msgMax: 'Mutiny is for 5–10 players' });
+      if (typeof ns === 'string') return ns;
+      const roles = H.deal(ns, { mut: MUT[ns.length] }, 'crew');
       s.mu = { stage: 'deal', roles, whisper: {}, cover: {}, leg: 1, tries: 0, captain: null, marks: [], team: [], forced: false, auto: false,
         votes: {}, cards: {}, seen: [], results: [], hist: [], reveal: null, flip: null, beat: null, deadline: null, stageAt: 0,
         side: null, winners: [], why: null, stats: {} };
@@ -85,22 +81,19 @@
       });
       bad.forEach(n => { g.cover[n] = shuffle(crew.slice()).slice(0, 2); });
     }
-    function again(s) { if (s.phase === 'play') return 'Game still running'; s.mu = null; return E.again(s); }
+    const again = s => H.again(s, 'mu');
 
     function nextCaptain(s) {
-      const g = s.mu, k = s.players.length;
-      let i = g.captain == null ? rnd(k) : (s.players.findIndex(p => p.name === g.captain) + 1) % k;
-      for (let j = 0; j < k && s.players[i].gone; j++) i = (i + 1) % k;
-      g.captain = s.players[i].name;
+      const g = s.mu;
+      g.captain = H.rotate(s, g.captain);
     }
-    function beat(s, now, then) { const g = s.mu; g.beat = { at: now, until: now + DONE_MS, then }; g.deadline = g.beat.until; }
+    const beat = (s, now, then) => H.beat(s.mu, now, then);
 
     function toPick(s, now) {
       const g = s.mu;
       nextCaptain(s); g.tries++;
-      g.stage = 'pick'; g.beat = null; g.stageAt = now; g.marks = []; g.team = []; g.votes = {}; g.cards = {}; g.reveal = null; g.flip = null;
+      H.stage(g, 'pick', now, clockOn(s) ? opts(s).talkSec * 1000 : 0); g.marks = []; g.team = []; g.votes = {}; g.cards = {}; g.reveal = null; g.flip = null;
       g.forced = g.tries >= TRIES; g.auto = false;
-      g.deadline = clockOn(s) ? now + opts(s).talkSec * 1000 : null;
       ev(s, { type: 'pick', leg: g.leg, tries: g.tries, captain: g.captain, forced: g.forced });
       if (byName(s, g.captain).gone) propose(s, g.captain, botTeam(s, g.captain), now, true);
     }
@@ -121,26 +114,24 @@
     }
     function toVote(s, now) {
       const g = s.mu;
-      g.stage = 'vote'; g.beat = null; g.stageAt = now; g.votes = {};
-      g.deadline = clockOn(s) ? now + VOTE_SEC * 1000 : null;
+      H.stage(g, 'vote', now, clockOn(s) ? VOTE_SEC * 1000 : 0); g.votes = {};
       s.players.forEach(p => { if (p.gone) g.votes[p.name] = botVote(s, p.name); });
       if (allVoted(s)) beat(s, now, 'votes');
     }
     const allVoted = s => s.players.every(p => s.mu.votes[p.name] != null);
     function toVotes(s, now) {
       const g = s.mu, ns = names(s);
-      const ayes = ns.filter(n => g.votes[n]), nays = ns.filter(n => !g.votes[n]), ok = ayes.length > nays.length;
+      const { ok, ayes, nays } = H.yesNo(g.votes, ns, { rule: 'strict', tie: 'no' });
       g.reveal = { votes: Object.assign({}, g.votes), ayes, nays, ok };
       ns.forEach(n => { g.reveal.votes[n] = !!g.votes[n]; });
       g.hist.push({ leg: g.leg, try: g.tries, captain: g.captain, team: g.team.slice(), nays: nays.slice(), ayes: ayes.slice(), ok, forced: false, auto: g.auto });
-      g.stage = 'votes'; g.beat = null; g.stageAt = now; g.deadline = now + REVEAL_MS;
+      H.stage(g, 'votes', now, REVEAL_MS);
       log(s, ok ? 'sails' : 'rejected', { captain: g.captain, n: nays.length, of: ns.length, tries: g.tries });
       ev(s, { type: 'votes', ok, ayes: ayes.length, nays: nays.length });
     }
     function toSail(s, now) {
       const g = s.mu;
-      g.stage = 'sail'; g.beat = null; g.stageAt = now; g.cards = {};
-      g.deadline = clockOn(s) ? now + SAIL_SEC * 1000 : null;
+      H.stage(g, 'sail', now, clockOn(s) ? SAIL_SEC * 1000 : 0); g.cards = {};
       ev(s, { type: 'sail', team: g.team.slice() });
       g.team.forEach(n => { if (byName(s, n).gone) g.cards[n] = botCard(s, n) ? 'cut' : 'hold'; });
       if (allPlayed(s)) beat(s, now, 'flip');
@@ -150,12 +141,11 @@
       const g = s.mu, cards = g.team.map(n => g.cards[n]);
       const cuts = cards.filter(c => c === 'cut').length, holds = cards.length - cuts, nd = need(s), ok = cuts < nd;
       // bad news last (§5c): holds first, then the cuts; now and then one hold after the first cut so the last card isn't a given
-      const order = Array(holds).fill('hold').concat(Array(cuts).fill('cut'));
-      if (cuts && holds >= 2 && Math.random() < 0.35) { order.splice(holds - 1, 1); order.splice(holds, 0, 'hold'); }
+      const order = H.flipOrder(cards, c => c === 'cut', { trailing: 0.35 });
       g.flip = { order, cuts, need: nd, ok, t: { end: FLIP_BASE + FLIP_CARD * order.length + FLIP_END } };
       g.results.push({ leg: g.leg, team: g.team.slice(), captain: g.captain, cuts, need: nd, ok, forced: g.forced });
       g.team.forEach(n => { if (g.cards[n] === 'cut') stat(s, n, 'cuts'); stat(s, n, 'legs'); });
-      g.stage = 'flip'; g.beat = null; g.stageAt = now; g.deadline = now + g.flip.t.end;
+      H.stage(g, 'flip', now, g.flip.t.end);
       log(s, ok ? 'made' : 'lost', { leg: g.leg, n: cuts });
       ev(s, { type: 'flip', leg: g.leg, ok, cuts });
     }
@@ -167,7 +157,7 @@
       log(s, 'leg', { leg: g.leg });
       toPick(s, now);
     }
-    const stat = (s, n, k, v) => { const st = s.mu.stats[n] || (s.mu.stats[n] = {}); st[k] = (st[k] || 0) + (v == null ? 1 : v); };
+    const stat = (s, n, k, v) => H.stat(s.mu, n, k, v);
     function endStats(s) {
       const g = s.mu;
       g.hist.forEach(h => {
@@ -179,28 +169,18 @@
       });
     }
     function finish(s, side, why) {
-      const g = s.mu; g.stage = 'end'; g.beat = null; g.deadline = null; g.why = why || side || null; g.stageAt = Date.now();
-      g.side = side || null;
       endStats(s);
-      const won = n => (side === 'crew' ? !isMut(s, n) : side === 'mut' ? isMut(s, n) : false);
-      // a player who left can't win; their side still does
-      g.winners = side ? s.players.filter(p => !p.gone && won(p.name)).map(p => p.name) : [];
-      s.players.forEach(p => { p.place = side ? (won(p.name) ? 1 : 2) : null; p.score = won(p.name) ? 1 : 0; p.chips = p.score; });
-      s.phase = 'over'; s.winner = g.winners[0] || null;
-      log(s, side ? 'win.' + side : 'ended', { names: g.winners.slice() });
-      ev(s, { type: 'gameover', side: g.side, winners: g.winners.slice(), why: g.why });
+      // a player who left can't win; their side still does (the kit sees to that)
+      H.finish(s, s.mu, { id: 'mutiny', side, why, wins: n => (side === 'crew' ? !isMut(s, n) : side === 'mut' ? isMut(s, n) : false) });
     }
 
     /* ---------- moves ---------- */
     function act(s, name, msg, now) {
       now = now || Date.now();
-      const g = s.mu, p = byName(s, name);
-      if (!g || s.phase !== 'play') return 'No game running';
-      if (!p || p.gone) return 'You are not in this game';
+      const g = s.mu;
+      const gr = H.guard(s, g, name, msg, MOVES, () => finish(s, null, 'host'));
+      if (gr) return gr === 'done' ? null : gr;
       msg = msg || {};
-      if (msg.type === 'endgame') { if (name !== hostOf(s) && s.players.some(q => q.name === hostOf(s))) return 'Only the host (' + hostOf(s) + ') can end the game'; finish(s, null, 'host'); return null; }
-      if (['seen', 'mark', 'propose', 'vote', 'card'].indexOf(msg.type) < 0) return 'Not a move';
-      if (g.beat) return 'One moment';
       if (msg.type === 'seen') {
         if (g.stage !== 'deal') return 'Nothing to see';
         if (g.seen.indexOf(name) < 0) { g.seen.push(name); ev(s, { type: 'seen', who: name }); }
@@ -219,17 +199,17 @@
       }
       if (msg.type === 'vote') {
         if (g.stage !== 'vote') return 'Not time to vote';
-        if (g.votes[name] != null) return 'Already voted';
-        g.votes[name] = !!msg.aye; ev(s, { type: 'voted', who: name });
+        if (H.collect(g, 'votes', name, !!msg.aye)) return 'Already voted';
+        ev(s, { type: 'voted', who: name });
         if (allVoted(s)) beat(s, now, 'votes');
         return null;
       }
       if (msg.type === 'card') {
         if (g.stage !== 'sail') return 'Not time to sail';
         if (g.team.indexOf(name) < 0) return 'You are not on the watch';
-        if (g.cards[name] != null) return 'Already played';
-        if (msg.cut && !isMut(s, name)) return 'Crew can only hold';
-        g.cards[name] = msg.cut ? 'cut' : 'hold'; ev(s, { type: 'played', who: name });
+        if (g.cards[name] == null && msg.cut && !isMut(s, name)) return 'Crew can only hold';
+        if (H.collect(g, 'cards', name, msg.cut ? 'cut' : 'hold')) return 'Already played';
+        ev(s, { type: 'played', who: name });
         if (allPlayed(s)) beat(s, now, 'flip');
         return null;
       }
@@ -241,7 +221,7 @@
       const g = s.mu;
       if (s.phase !== 'play' || !g || !g.deadline || now < g.deadline) return false;
       if (g.beat) {
-        const then = g.beat.then; g.beat = null;
+        const then = H.tickBeat(g, now);
         if (then === 'deal') toPick(s, now); else if (then === 'votes') toVotes(s, now); else toFlip(s, now);
         return true;
       }
@@ -252,24 +232,23 @@
         propose(s, g.captain, team, now, true); return true;
       }
       if (g.stage === 'vote') {
-        let n = 0; s.players.forEach(p => { if (g.votes[p.name] == null) { g.votes[p.name] = true; n++; } });
+        const n = H.fill(g, 'votes', names(s), true);
         if (n) log(s, 'timeup', { n }); toVotes(s, now); return true;
       }
       if (g.stage === 'votes') { if (g.reveal.ok) toSail(s, now); else toPick(s, now); return true; }
       if (g.stage === 'sail') {
-        let n = 0; g.team.forEach(m => { if (g.cards[m] == null) { g.cards[m] = 'hold'; n++; } });
+        const n = H.fill(g, 'cards', g.team, 'hold');
         if (n) log(s, 'timeup', { n }); toFlip(s, now); return true;
       }
       if (g.stage === 'flip') { afterFlip(s, now); return true; }
       return false;
     }
-    const due = s => (s.phase === 'play' && s.mu && s.mu.deadline ? [s.mu.deadline] : []);
+    const due = s => H.due(s, s.mu);
     function needed(s) {
-      const g = s.mu; if (!g || s.phase !== 'play' || g.beat) return [];
+      const g = s.mu, plain = H.needed(s, g, { deal: 'seen', vote: 'votes' });
+      if (plain) return plain;
       const L = live(s).map(p => p.name);
-      if (g.stage === 'deal') return L.filter(n => g.seen.indexOf(n) < 0);
       if (g.stage === 'pick') return L.indexOf(g.captain) >= 0 ? [g.captain] : [];
-      if (g.stage === 'vote') return L.filter(n => g.votes[n] == null);
       if (g.stage === 'sail') return g.team.filter(n => L.indexOf(n) >= 0 && g.cards[n] == null);
       return [];
     }
@@ -354,9 +333,7 @@
       return crewVote(s, n, worlds(s, n));
     }
     function nextName(s, cap) {
-      const k = s.players.length; let i = (s.players.findIndex(p => p.name === cap) + 1) % k;
-      for (let j = 0; j < k && s.players[i].gone; j++) i = (i + 1) % k;
-      return s.players[i].name;
+      return H.rotate(s, cap);
     }
     // does mutineer n cut? Mutineers on the same watch share the work: the first `need` on the watch list cut, the others hold.
     function botCard(s, n) {
@@ -380,60 +357,45 @@
     }
     // a player who leaves keeps the seat: the hat skips them, and the bots vote and sail for them; they can't win
     function kick(s, name) {
-      const g = s.mu, p = byName(s, name);
-      if (s.phase !== 'play' || !p || !g || p.gone) return 'Cannot remove';
-      p.gone = true; log(s, 'left', { name });
-      if (live(s).length < 2) { finish(s, null, 'empty'); return null; }
-      if (g.beat) return null;
-      const now = Date.now();
-      if (g.stage === 'deal') { if (g.seen.indexOf(name) < 0) g.seen.push(name); if (s.players.every(q => g.seen.indexOf(q.name) >= 0)) beat(s, now, 'deal'); }
-      else if (g.stage === 'pick' && g.captain === name) propose(s, name, botTeam(s, name, g.marks), now, true);
-      else if (g.stage === 'vote' && g.votes[name] == null) { g.votes[name] = botVote(s, name); if (allVoted(s)) beat(s, now, 'votes'); }
-      else if (g.stage === 'sail' && g.team.indexOf(name) >= 0 && g.cards[name] == null) { g.cards[name] = botCard(s, name) ? 'cut' : 'hold'; if (allPlayed(s)) beat(s, now, 'flip'); }
-      return null;
+      return H.leave(s, s.mu, name, Date.now(), { id: 'mutiny', finish: why => finish(s, null, why), onLeave: (g, now) => {
+        if (g.stage === 'deal') { if (g.seen.indexOf(name) < 0) g.seen.push(name); if (s.players.every(q => g.seen.indexOf(q.name) >= 0)) beat(s, now, 'deal'); }
+        else if (g.stage === 'pick' && g.captain === name) propose(s, name, botTeam(s, name, g.marks), now, true);
+        else if (g.stage === 'vote' && g.votes[name] == null) { g.votes[name] = botVote(s, name); if (allVoted(s)) beat(s, now, 'votes'); }
+        else if (g.stage === 'sail' && g.team.indexOf(name) >= 0 && g.cards[name] == null) { g.cards[name] = botCard(s, name) ? 'cut' : 'hold'; if (allPlayed(s)) beat(s, now, 'flip'); }
+      } });
     }
 
     /* ---------- view ---------- */
     // Never a role, a vote or a card that isn't the viewer's own (or already public). Roles turn over at the end.
-    function view(s, name, now) {
-      now = now || Date.now();
-      const g = s.mu || { roles: {}, whisper: {}, cover: {}, results: [], hist: [], marks: [], team: [], votes: {}, cards: {}, seen: [], stats: {}, winners: [] };
-      const me = name ? byName(s, name) : null, st = g.stage, over = s.phase === 'over', o = opts(s), n = s.players.length;
-      const mine = me && s.mu ? me.name : null, role = mine ? g.roles[mine] : null;
-      const total = { deal: clockOn(s) ? DEAL_SEC * 1000 : 0, pick: o.talkSec * 1000, vote: clockOn(s) ? VOTE_SEC * 1000 : 0, votes: REVEAL_MS,
-        sail: clockOn(s) ? SAIL_SEC * 1000 : 0, flip: g.flip ? g.flip.t.end : 0 }[st] || 0;
-      const done = p => (st === 'deal' ? g.seen.indexOf(p) >= 0 : st === 'vote' ? g.votes[p] != null : st === 'sail' ? g.cards[p] != null : false);
-      return {
-        gameId: 'mutiny', phase: s.phase, game: s.game, me: name || null, host: hostOf(s), claims: Object.keys(s.claims), seats: E.seatOrder(s), opts: o,
-        players: s.players.map((p, i) => ({ name: p.name, seat: i, gone: !!p.gone, alive: !p.gone, place: p.place, score: p.score, chips: p.score,
-          captain: g.captain === p.name, done: done(p.name), onTeam: (g.team.length ? g.team : g.marks || []).indexOf(p.name) >= 0,
-          vote: st === 'votes' && g.reveal ? g.reveal.votes[p.name] : null,
-          role: over ? g.roles[p.name] || null : null })),
-        // mine only
-        role, mates: role === 'mut' ? names(s).filter(x => g.roles[x] === 'mut') : [],
-        whisper: role === 'crew' && g.whisper[mine] ? g.whisper[mine].slice() : null,
-        cover: role === 'mut' && g.cover[mine] ? g.cover[mine].slice() : null,
-        myVote: mine && g.votes[mine] != null ? !!g.votes[mine] : null,
-        myCard: mine && g.cards[mine] != null ? g.cards[mine] : null,
-        seen: !!(mine && g.seen.indexOf(mine) >= 0),
-        // the table
-        stage: st || null, leg: g.leg || 0, legs: LEGS, sizes: sizesOf(s, n), needs: [1, 2, 3, 4, 5].map(l => needOf(n, l)), mutCount: MUT[n] || 0, whisperCount: s.mu && opts(s).whispers ? WHISPERS[n] : 0,
-        tries: g.tries || 0, maxTries: TRIES, forced: !!g.forced, captain: g.captain || null, size: s.mu && g.leg ? sizeOf(s) : 0,
-        marks: (g.marks || []).slice(), team: (g.team || []).slice(), auto: !!g.auto,
-        made: s.mu ? made(s) : 0, lost: s.mu ? lost(s) : 0,
-        results: JSON.parse(JSON.stringify(g.results)),
-        hist: JSON.parse(JSON.stringify(g.hist)),
-        reveal: st === 'votes' && g.reveal ? { ayes: g.reveal.ayes.slice(), nays: g.reveal.nays.slice(), ok: g.reveal.ok } : null,
-        flip: st === 'flip' && g.flip ? JSON.parse(JSON.stringify(g.flip)) : null,
-        beat: !!g.beat, beatAgo: g.beat ? now - g.beat.at : null,
-        ms: g.deadline ? Math.max(0, g.deadline - now) : null, msTotal: g.beat ? DONE_MS : total, stageAgo: g.stageAt ? now - g.stageAt : 0,
-        side: g.side || null, winners: g.winners || [], why: g.why || null,
-        roles: over ? Object.assign({}, g.roles) : null, whispers: over ? JSON.parse(JSON.stringify(g.whisper)) : null,
-        stats: over ? JSON.parse(JSON.stringify(g.stats)) : {},
-        inGame: !!me, canEnd: !!(me && (me.name === hostOf(s) || !s.players.some(q => q.name === hostOf(s)))),
-        log: s.log.slice(-30), events: s.events.slice(), winner: s.winner, awards: s.awards || null, notices: []
-      };
-    }
+    // the kit's H.view does the filtering (roles public only at the end, private fields only for the viewer, shell fields the same for every game)
+    const VIEW = {
+      id: 'mutiny', key: 'mu', leaverSees: true,
+      empty: () => ({ roles: {}, whisper: {}, cover: {}, results: [], hist: [], marks: [], team: [], votes: {}, cards: {}, seen: [], stats: {}, winners: [] }),
+      opts: s => opts(s),
+      total: (st, g, s) => { const o = opts(s); return { deal: clockOn(s) ? DEAL_SEC * 1000 : 0, pick: o.talkSec * 1000, vote: clockOn(s) ? VOTE_SEC * 1000 : 0, votes: REVEAL_MS, sail: clockOn(s) ? SAIL_SEC * 1000 : 0, flip: g.flip ? g.flip.t.end : 0 }[st]; },
+      done: (g, p, st) => (st === 'deal' ? g.seen.indexOf(p) >= 0 : st === 'vote' ? g.votes[p] != null : st === 'sail' ? g.cards[p] != null : false),
+      player: (g, p) => ({ alive: !p.gone, place: p.place, score: p.score, chips: p.score, captain: g.captain === p.name, done: false,
+        onTeam: (g.team.length ? g.team : g.marks || []).indexOf(p.name) >= 0, vote: g.stage === 'votes' && g.reveal ? g.reveal.votes[p.name] : null, role: null }),
+      blank: { role: null, mates: [], whisper: null, cover: null, myVote: null, myCard: null, seen: false },
+      mine: (g, me, s) => { const mine = me.name, role = g.roles[mine];
+        return { role, mates: role === 'mut' ? names(s).filter(x => g.roles[x] === 'mut') : [],
+          whisper: role === 'crew' && g.whisper[mine] ? g.whisper[mine].slice() : null,
+          cover: role === 'mut' && g.cover[mine] ? g.cover[mine].slice() : null,
+          myVote: g.votes[mine] != null ? !!g.votes[mine] : null, myCard: g.cards[mine] != null ? g.cards[mine] : null,
+          seen: g.seen.indexOf(mine) >= 0 }; },
+      table: (g, me, s) => { const st = g.stage, n = s.players.length;
+        return { stage: st || null, leg: g.leg || 0, legs: LEGS, sizes: sizesOf(s, n), needs: [1, 2, 3, 4, 5].map(l => needOf(n, l)), mutCount: MUT[n] || 0, whisperCount: s.mu && opts(s).whispers ? WHISPERS[n] : 0,
+          tries: g.tries || 0, maxTries: TRIES, forced: !!g.forced, captain: g.captain || null, size: s.mu && g.leg ? sizeOf(s) : 0,
+          marks: (g.marks || []).slice(), team: (g.team || []).slice(), auto: !!g.auto,
+          made: s.mu ? made(s) : 0, lost: s.mu ? lost(s) : 0,
+          results: JSON.parse(JSON.stringify(g.results)), hist: JSON.parse(JSON.stringify(g.hist)),
+          reveal: st === 'votes' && g.reveal ? { ayes: g.reveal.ayes.slice(), nays: g.reveal.nays.slice(), ok: g.reveal.ok } : null,
+          flip: st === 'flip' && g.flip ? JSON.parse(JSON.stringify(g.flip)) : null }; },
+      end: (g, over) => ({ side: g.side || null, winners: g.winners || [], why: g.why || null,
+        roles: over ? Object.assign({}, g.roles) : null, whispers: over ? JSON.parse(JSON.stringify(g.whisper)) : null, stats: over ? JSON.parse(JSON.stringify(g.stats)) : {} })
+    };
+    // Never a role, a vote or a card that isn't the viewer's own (or already public). Roles turn over at the end.
+    const view = (s, name, now) => H.view(s, name, now || Date.now(), VIEW);
 
     return { DEFAULTS, OPTS_OK, MIN, MAX, LEGS, WIN, TRIES, MUT, WHISPERS, SIZES, SIZES_OFF, needOf, DEAL_SEC, VOTE_SEC, SAIL_SEC, DONE_MS, REVEAL_MS, FLIP_BASE, FLIP_CARD, FLIP_END,
       worlds, suspicion, pClean, botTeam, botVote, botCard,

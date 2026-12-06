@@ -4,16 +4,12 @@
 // string keys, and thousands of bot games at every count that all end, with the win rate of each side by table size.
 const E = require('../games/brew/engine.js');
 const G = require('../games/mutiny/engine.js')(E);
+const K = require('./kits/hidden-sim.js');            // the hidden-roles kit's sim templates
 const assert = require('assert');
 const fs = require('fs'), path = require('path');
 const ok = m => console.log('OK ' + m);
 const NAMES = ['A', 'B', 'C', 'D', 'F', 'H', 'I', 'J', 'K', 'L', 'M'];
-function room(n, o) {
-  const s = E.newRoom(); s.gameId = 'mutiny'; s.muOpts = Object.assign({}, o || {});
-  NAMES.slice(0, n).forEach((nm, i) => assert.ifError(E.claim(s, 'c' + i, nm)));
-  assert.ifError(G.start(s));
-  return s;
-}
+const room = (n, o) => K.room(G, E, { id: 'mutiny', optsKey: 'muOpts' }, n, o);
 const act = (s, n, m) => assert.ifError(G.act(s, n, m, Date.now()));
 const names = s => s.players.map(p => p.name);
 const run = s => assert(G.tick(s, s.mu.deadline));
@@ -26,11 +22,10 @@ const propose = (s, team) => act(s, s.mu.captain, { type: 'propose', team });
 const voteAll = (s, aye) => { names(s).forEach(n => { if (s.mu.votes[n] == null && !s.players.find(p => p.name === n).gone) act(s, n, { type: 'vote', aye: typeof aye === 'function' ? aye(n) : aye }); }); };
 const sailAll = (s, cut) => { s.mu.team.forEach(n => { if (s.mu.cards[n] == null) act(s, n, { type: 'card', cut: !!(cut && cut(n)) }); }); };
 // view without the moving parts (timers), for privacy comparisons
-const still = v => { const c = JSON.parse(JSON.stringify(v)); delete c.ms; delete c.stageAgo; delete c.beatAgo; delete c.events; return JSON.stringify(c); };
+const still = K.still;
 
 // seats: 5–10
-{ for (const n of [4, 11]) { const s = E.newRoom(); s.gameId = 'mutiny'; NAMES.slice(0, n).forEach((nm, i) => E.claim(s, 'c' + i, nm)); if (Object.keys(s.claims).length === n) assert(G.start(s), 'refuses ' + n); } }
-for (let n = 5; n <= 10; n++) { const s = room(n); assert.strictEqual(s.players.length, n); }
+K.seats(G, E, { id: 'mutiny', key: 'mu', min: 5, max: 10 });
 ok('5–10 players; 4 and 11 refused');
 
 // the deal: mutineer counts, whispers (the public count; one mutineer and one crew, never yourself), covers (two crew, never yourself)
@@ -53,27 +48,24 @@ function privacy(s) {
   muts(s).forEach(n => { const x = v(n); assert.strictEqual(x.role, 'mut'); assert.deepStrictEqual(x.mates.slice().sort(), muts(s).slice().sort()); assert.strictEqual(x.whisper, null); });
   crew(s).forEach(n => { const x = v(n); assert.strictEqual(x.role, 'crew'); assert.deepStrictEqual(x.mates, []); assert.strictEqual(x.cover, null);
     assert.deepStrictEqual(x.whisper, s.mu.whisper[n] || null); assert(x.players.every(p => p.role === null)); assert.strictEqual(x.roles, null); assert.strictEqual(x.whispers, null);
-    // swap the roles of two other players (one crew, one mutineer): this crew member's view must not change
-    const a = crew(s).find(y => y !== n), b = muts(s)[0];
-    if (a && b) { const before = still(x), R = s.mu.roles, C = s.mu.cover, W = s.mu.whisper, Ca = s.mu.cards;
-      s.mu.roles = Object.assign({}, R, { [a]: 'mut', [b]: 'crew' }); s.mu.cover = {}; s.mu.whisper = W[n] ? { [n]: W[n] } : {};
-      // the cards in play follow the roles (a crew card can't be a cut): hide that too
-      s.mu.cards = Object.assign({}, Ca);
-      const after = still(v(n)); s.mu.roles = R; s.mu.cover = C; s.mu.whisper = W; s.mu.cards = Ca;
-      assert.strictEqual(after, before, 'crew ' + n + ' learns nothing at ' + s.mu.stage); }
   });
-  const sp = v(null); assert.strictEqual(sp.role, null); assert.deepStrictEqual(sp.mates, []); assert.strictEqual(sp.whisper, null); assert.strictEqual(sp.cover, null);
-  assert(sp.players.every(p => p.role === null));
+  // swap the roles of two other players (one crew, one mutineer): a crew member's view must not change (the cards in play follow the
+  // roles, a crew card can't be a cut, so hide that too)
+  K.privacy(G, s, { key: 'mu', viewers: crew, pair: (s, n) => [crew(s).find(y => y !== n), muts(s)[0]],
+    swap: (s, g, a, b, n) => { const R = g.roles, C = g.cover, W = g.whisper, Ca = g.cards;
+      g.roles = Object.assign({}, R, { [a]: 'mut', [b]: 'crew' }); g.cover = {}; g.whisper = W[n] ? { [n]: W[n] } : {}; g.cards = Object.assign({}, Ca);
+      return () => { g.roles = R; g.cover = C; g.whisper = W; g.cards = Ca; }; } });
+  K.spectator(G, s, { blank: { role: null, mates: [], whisper: null, cover: null } });
 }
 { const s = room(7); privacy(s); allSeen(s); assert.strictEqual(s.mu.stage, 'pick'); privacy(s);
   propose(s, G.botTeam(s, s.mu.captain)); assert.strictEqual(s.mu.stage, 'vote'); privacy(s);
   // votes are secret until all are in: changing someone else's vote does not change my view
-  const [x, y] = names(s); act(s, x, { type: 'vote', aye: true }); const b4 = still(G.view(s, y)); s.mu.votes[x] = false; assert.strictEqual(still(G.view(s, y)), b4); s.mu.votes[x] = true;
+  const [x, y] = names(s); act(s, x, { type: 'vote', aye: true }); K.blind(G, s, y, s => { s.mu.votes[x] = false; return () => { s.mu.votes[x] = true; }; });
   assert.strictEqual(G.view(s, x).myVote, true); assert.strictEqual(G.view(s, y).myVote, null); assert(G.view(s, y).players[0].done);
   voteAll(s, true); run(s); assert.strictEqual(s.mu.stage, 'votes'); privacy(s); run(s); assert.strictEqual(s.mu.stage, 'sail'); privacy(s);
   // cards are secret: another's card is not in my view
   const t = s.mu.team, m0 = t.find(n => s.mu.roles[n] === 'mut'), c0 = names(s).find(n => s.mu.roles[n] === 'crew' && n !== m0);
-  if (m0) { act(s, m0, { type: 'card', cut: true }); const b5 = still(G.view(s, c0)); s.mu.cards[m0] = 'hold'; assert.strictEqual(still(G.view(s, c0)), b5); s.mu.cards[m0] = 'cut'; assert.strictEqual(G.view(s, m0).myCard, 'cut'); }
+  if (m0) { act(s, m0, { type: 'card', cut: true }); K.blind(G, s, c0, s => { s.mu.cards[m0] = 'hold'; return () => { s.mu.cards[m0] = 'cut'; }; }); assert.strictEqual(G.view(s, m0).myCard, 'cut'); }
   sailAll(s, n => s.mu.roles[n] === 'mut'); run(s); assert.strictEqual(s.mu.stage, 'flip'); privacy(s);
   // the flip shows the cards, never whose they were
   const f = G.view(s, c0).flip; assert(f && f.order.length === t.length); assert(!JSON.stringify(f).match(/"[A-M]"/));
@@ -217,25 +209,13 @@ ok('reserved message types are not moves; again returns to the lobby');
 // strings: every log key the engine writes exists in strings.js; the engine writes no prose
 // load the table with a stand-in I18N; every value is a string or a { one, other } pair
 const TABLE = {}; new Function('I18N', fs.readFileSync(path.join(__dirname, '../games/mutiny/strings.js'), 'utf8'))({ add: (id, t) => { assert.strictEqual(id, 'mutiny'); Object.assign(TABLE, t); } });
-Object.keys(TABLE).forEach(k => { const v = TABLE[k]; assert(typeof v === 'string' || (v && typeof v.one === 'string' && typeof v.other === 'string'), 'string ' + k); });
 const hasKey = k => Object.prototype.hasOwnProperty.call(TABLE, k);
 const logKeys = new Set();
 
 // bot games: thousands at every count (timeouts, no-clock games, leavers) all end; the win rate of each side by table size
 function botGame(n, o, g) {
-  const s = room(n, o); let t = Date.now(), steps = 0;
-  const leaver = g % 7 === 3 ? names(s)[g % n] : null;
-  while (s.phase === 'play' && steps < 3000) {
-    steps++;
-    if (leaver && steps === 25 && !s.players.find(p => p.name === leaver).gone) G.kick(s, leaver);
-    const need = G.needed(s);
-    const lazy = s.mu.deadline ? need.filter(x => (x.charCodeAt(0) + g + steps) % 17 === 0) : [];
-    const n0 = need.find(x => lazy.indexOf(x) < 0);
-    if (n0) { const m = G.botMove(s, n0); assert(m, 'bot has a move at ' + s.mu.stage); assert.ifError(G.act(s, n0, m, t)); continue; }
-    const d = G.due(s)[0]; assert(d, 'a clock while nobody can move: ' + s.mu.stage); t = Math.max(t, d); assert(G.tick(s, t));
-  }
-  assert.strictEqual(s.phase, 'over', 'game ended (' + n + ' players, ' + steps + ' steps)');
-  s.log.forEach(l => { assert(l.k && l.p && typeof l.k === 'string'); logKeys.add(l.k); });
+  const s = K.botLoop(G, E, room(n, o), { key: 'mu', leaver: g % 7 === 3 ? NAMES[g % n] : null, lazy: (x, step) => (x.charCodeAt(0) + g + step) % 17 === 0 });
+  K.logsOk(s, logKeys);
   return s;
 }
 {
@@ -251,7 +231,7 @@ function botGame(n, o, g) {
   ok(NG + ' bot games (5–10 players, every clock, a leaver in one game of seven, lazy players timing out) all ended; ' +
     (stats.legs / stats.games).toFixed(1) + ' legs, ' + (stats.props / stats.games).toFixed(1) + ' proposals (' + (stats.rej / stats.games).toFixed(1) + ' turned down, ' + (stats.forced / stats.games).toFixed(1) + ' third calls) a game');
 }
-[...logKeys].forEach(k => { assert(k.indexOf('mutiny.log.') === 0, k); assert(hasKey(k.slice('mutiny.'.length)), 'strings.js has ' + k); });
+K.strings(G, TABLE, 'mutiny', logKeys);
 for (const k of ['name', 'desc', 'role.crew', 'role.mut', 'whisper.line', 'btn.aye', 'btn.nay', 'btn.hold', 'btn.cut', 'btn.propose', 'btn.seen', 'clock.pick', 'clock.vote', 'clock.sail', 'clock.deal', 'rules.1', 'rules.4', 'log.timeup', 'log.left', 'log.ended']) assert(hasKey(k), 'strings.js has ' + k);
 const ENG = fs.readFileSync(path.join(__dirname, '../games/mutiny/engine.js'), 'utf8');
 assert(!/log\(s, '[a-z.]+', '/.test(ENG), 'log params are objects');
@@ -261,25 +241,14 @@ ok('every log key (' + logKeys.size + ' seen) is in strings.js (' + Object.keys(
 {
   const NG = 2000, NO = 1000, lines = [], band = [0.40, 0.62];
   // seeded (mulberry32) so the rates are the same on every run: a band check on unseeded games fails now and then by chance
-  const R0 = Math.random; let sd = 0x5eed;
-  Math.random = () => { sd = (sd + 0x6d2b79f5) | 0; let x = Math.imul(sd ^ (sd >>> 15), 1 | sd); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
-  for (let n = 5; n <= 10; n++) {
-    let crew = 0, crewOff = 0;
-    for (let g = 0; g < NG; g++) { const s = botGame(n, { talkSec: 90 }, g * 7 + 1); if (s.mu.side === 'crew') crew++; }
-    for (let g = 0; g < NO; g++) { const s = botGame(n, { talkSec: 90, whispers: false }, g * 7 + 1); if (s.mu.side === 'crew') crewOff++; }
-    const r = crew / NG; lines.push('   ' + n + ' players: crew ' + Math.round(100 * r) + '% · mutineers ' + Math.round(100 * (1 - r)) + '%   (whispers off: crew ' + Math.round(100 * crewOff / NO) + '%)');
-    assert(r >= band[0] && r <= band[1], n + ' players: crew win ' + r);
-    assert(crewOff / NO >= band[0] && crewOff / NO <= band[1], n + ' players, whispers off: crew win ' + crewOff / NO);
-  }
-  Math.random = R0;
+  const rows = K.fairness(G, { sizes: [5, 6, 7, 8, 9, 10], band, side: 'crew', sideOf: s => s.mu.side, label: 'crew win',
+    variants: [{ key: 'main', games: NG, play: (n, g) => botGame(n, { talkSec: 90 }, g * 7 + 1) },
+      { key: 'whispers off', games: NO, play: (n, g) => botGame(n, { talkSec: 90, whispers: false }, g * 7 + 1) }] });
+  rows.forEach(({ n, rates }) => { const r = rates.main; lines.push('   ' + n + ' players: crew ' + Math.round(100 * r) + '% · mutineers ' + Math.round(100 * (1 - r)) + '%   (whispers off: crew ' + Math.round(100 * rates['whispers off']) + '%)'); });
   ok('fairness (' + NG + ' seeded bot games per table size, ' + NO + ' with whispers off; crew win rate within ' + band.map(x => Math.round(100 * x) + '%').join('–') + ')');
   lines.forEach(l => console.log(l));
 }
 // game length: a 7-player game where every choice takes its full clock would be the slowest; a quick table
-{ const mins = [];
-  for (let g = 0; g < 40; g++) { const s = room(7, { talkSec: 90 }); let t = Date.now(); const t0 = t;
-    while (s.phase === 'play') { const need = G.needed(s); if (need.length) { const think = s.mu.stage === 'pick' ? 45000 : s.mu.stage === 'deal' ? 10000 : 6000; t += think; need.forEach(n => { const m = G.botMove(s, n); if (m) assert.ifError(G.act(s, n, m, t)); }); continue; } t = Math.max(t, G.due(s)[0]); G.tick(s, t); }
-    mins.push((t - t0) / 60000); }
-  mins.sort((a, b) => a - b);
-  ok('a 7-player game with 45 s of talk per watch: median ' + Math.round(mins[20]) + ' minutes (40 games, ' + Math.round(mins[0]) + '–' + Math.round(mins[39]) + ')'); }
+{ const L = K.length(G, { n: 7, key: 'mu', games: 40, make: n => room(n, { talkSec: 90 }), think: st => (st === 'pick' ? 45000 : st === 'deal' ? 10000 : 6000) });
+  ok('a 7-player game with 45 s of talk per watch: median ' + Math.round(L.median) + ' minutes (40 games, ' + Math.round(L.lo) + '–' + Math.round(L.hi) + ')'); }
 console.log('ALL OK');

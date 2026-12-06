@@ -23,7 +23,6 @@ I18N.add('surething', {
   'show.title': 'Sure Thing!',
   'show.sub': 'Live from Studio 4',
   'show.bet': '⭐ Sure Thing? Bet before the answers show: right ×2, wrong −1,000.',
-  'board.title': 'After round {r}',
   'board.final': 'Next: the last round',
 
   // the button row
@@ -88,8 +87,8 @@ I18N.add('surething', {
   'end.you': 'You win the show!',
   'end.tie': '{=names} share the trophy!',
   'end.none': 'That’s the show!',
-  'end.host': 'The host ended the show early',
-  'end.empty': 'Everyone else went home',
+  'end.host': 'The host ended the show early.',
+  'end.empty': 'Everyone else went home.',
   'end.chart': 'Question by question',
   // the moment that decided it (the end screen, under the title)
   'd.wire': '{name} led from the first question to the last.',

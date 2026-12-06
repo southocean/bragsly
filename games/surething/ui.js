@@ -451,7 +451,7 @@
       }
       else if (e.type === 'sure') { if (tv) A.sfx(e.on ? 'coin' : 'tick', 0.5); }
       else if (e.type === 'ask') { A.sfx('flip', tv ? 0.5 : 0.4); buzz([30]); }
-      else if (e.type === 'locked') { if (tv) A.sfx('tick', 0.35); }
+      else if (e.type === 'locked') { if (tv) { A.sfx('tick', 0.35); if (e.n >= e.of) at(120, () => A.sfx('chips', 0.5)); } } // the last one in: the applause beat (a stand-in until the kit has applause)
       else if (e.type === 'reveal') {
         const mine = !tv && v.mine && v.mine.res, burnt = (e.sure || []).filter(x => !x.ok), won = (e.sure || []).filter(x => x.ok);
         at(R.rightAt, () => {

@@ -290,7 +290,7 @@ body.pk-on .pk-ph.qz .pk-act, body.pk-on.myturn .pk-ph.qz .pk-act { background: 
 .qz-desk .av { width: 6vh; height: 6vh; margin: 0; font-size: 2.8vh; box-shadow: 0 0 0 .35vh var(--qk); }
 .qz-desk.bad .av { filter: saturate(.35); }
 .qz-dav .qz-crown { position: absolute; left: 50%; top: -2.4vh; width: 3.6vh; height: 2.6vh; transform: translateX(-50%); }
-.qz-desk .qz-b { width: 2.8vh; height: 2.8vh; border-radius: 50%; font-size: 1.8vh; font-weight: 800; right: -1vh; top: -.8vh; }
+.qz-desk .qz-b { width: 2.8vh; height: 2.8vh; border-radius: 50%; font-size: 1.8vh; font-weight: 800; left: -1vh; bottom: -.6vh; }
 .qz-desk .qz-b.qzs { right: auto; bottom: auto; left: -2.4vh; top: -2.8vh; width: 5.4vh; height: 5.4vh; background: var(--qc); box-shadow: 0 0 0 .35vh var(--qk), .4vh .5vh 0 .35vh rgba(42, 28, 20, .3); animation: qzPop .45s cubic-bezier(.2, 1.6, .5, 1) both; }
 .qz-desk .qz-b.qzs .qz-star { width: 4.2vh; height: 4.2vh; stroke-width: 1.6; }
 .qz-desk .qz-b.qzs.burnt { background: var(--qr); animation: qzBurst .6s cubic-bezier(.2, 1.6, .5, 1) both; }
@@ -300,7 +300,7 @@ body.pk-on .pk-ph.qz .pk-act, body.pk-on.myturn .pk-ph.qz .pk-act { background: 
 .qz-desk.burn { animation: qzShake .5s ease-out both; z-index: 2; }
 .qz-desk.burn::before { background: #ffd8d1; border-top-color: var(--qr); animation: qzFlash .7s ease-out both; }
 .qz-desk.win { z-index: 2; } .qz-desk.win::before { background: #e3f1ec; border-top-color: var(--qt); }
-.qz-desks.r2 .qz-desk.r1y.burn .qz-dpts, .qz-desks.r2 .qz-desk.r1y.win .qz-dpts { top: 1.2vh; right: auto; left: 1.4vw; z-index: 4; }
+.qz-desks.r2 .qz-desk.r1y.burn .qz-dpts, .qz-desks.r2 .qz-desk.r1y.win .qz-dpts { top: 4.6vh; right: .6vw; left: auto; z-index: 4; font-size: 3.4vh; }
 .qz-desk.burn .qz-dpts, .qz-desk.win .qz-dpts { top: -5vh; right: .6vw; font-size: 4.2vh; padding: .3vh 1.6vh; box-shadow: .5vh .5vh 0 var(--qk); animation: qzSlamD .55s cubic-bezier(.3, 1.6, .5, 1) both; }
 .qz-dname { align-self: end; min-width: 0; color: var(--qk); font-size: 2.6vh; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 1vh; }
 .qz-dsc { align-self: start; color: var(--qk); font-style: normal; font-size: 2.6vh; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }

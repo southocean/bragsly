@@ -190,7 +190,7 @@
     ['nat22', 'nature', 2, 'Koalas mainly eat the leaves of which tree?', 'Eucalyptus', 'Bamboo', 'Oak', 'Acacia'],
     ['nat23', 'nature', 2, 'Which bird lays the largest eggs?', 'Ostrich', 'Emu', 'Albatross', 'Swan'],
     ['nat24', 'nature', 2, 'Which of these mammals lays eggs?', 'Platypus', 'Kangaroo', 'Koala', 'Wombat'],
-    ['nat25', 'nature', 2, 'In which hemisphere do almost all wild penguins live?', 'Southern', 'Northern', 'Both equally', 'Neither'],
+    ['nat25', 'nature', 2, 'In which of these countries do penguins live in the wild?', 'South Africa', 'Norway', 'Canada', 'Iceland'],
     ['nat26', 'nature', 2, 'What is the largest fish in the sea?', 'Whale shark', 'Great white shark', 'Manta ray', 'Bluefin tuna'],
     ['nat27', 'nature', 2, 'Which bird can hover and even fly backwards?', 'Hummingbird', 'Swallow', 'Pigeon', 'Robin'],
     ['nat28', 'nature', 2, 'How many compartments does a cow’s stomach have?', '4', '2', '3', '1'],

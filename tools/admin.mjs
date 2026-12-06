@@ -82,6 +82,12 @@ h1{margin:0;font-size:clamp(1.6rem,4vw,2.4rem);color:var(--gold)}
 .tabs button .cnt{font-weight:500;font-size:.8rem;color:var(--mut);margin-left:6px}
 .tabs button[aria-selected=true]{background:var(--gold);color:#1a1206;border-color:var(--gold)}
 .tabs button[aria-selected=true] .cnt{color:#5a4210}
+.tabs.mini{padding:6px 0}
+.tabs.mini:not(.open) button:not([aria-selected=true]){display:none}
+.tabs.mini:not(.open) button[aria-selected=true]::after{content:'  ▾ all tabs';font-weight:500;font-size:.8rem;color:#5a4210}
+.tabs.mini.open{position:fixed;top:0;left:0;right:0;padding:10px 12px;max-height:75vh;overflow:auto;box-shadow:0 12px 24px rgba(0,0,0,.5)}
+body{overflow-anchor:none}
+.tabs-at{height:1px}
 section{margin-top:26px}
 h2{font-size:1.3rem;color:var(--gold);margin:0 0 12px;border-bottom:1px solid var(--line);padding-bottom:4px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:18px;align-items:start}
@@ -104,7 +110,7 @@ th{color:var(--gold);position:sticky;top:0;background:var(--bg)}td:first-child{f
 .lb img{max-width:100%;max-height:100%;border-radius:10px}
 </style></head><body><div class="wrap">
 <h1>Bragsly: every screen</h1>
-<nav class="tabs" role="tablist">${tabs}</nav>
+<div class="tabs-at"></div><div class="tabs-sp"></div><nav class="tabs" role="tablist">${tabs}</nav>
 ${panes}
 </div>
 <div class="lb" hidden><img alt=""></div>
@@ -113,6 +119,15 @@ const tabs=[...document.querySelectorAll('.tabs button')];
 function show(id){tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.t===id));document.querySelectorAll('.pane').forEach(p=>p.hidden=p.id!=='p-'+id);history.replaceState(null,'','#'+id);}
 tabs.forEach(b=>b.onclick=()=>show(b.dataset.t));
 if(location.hash&&document.getElementById('p-'+location.hash.slice(1)))show(location.hash.slice(1));
+/* scrolled down: the tab bar shrinks to the selected tab; tap it for all tabs (mobile: the full bar covered the screen).
+   A spacer above the bar keeps the page from jumping when the bar changes height; the open list floats over the page. */
+const nav=document.querySelector('.tabs'),at=document.querySelector('.tabs-at'),sp=document.querySelector('.tabs-sp');let fullH=0,y0=0;
+function layout(){if(!nav.classList.contains('mini')){sp.style.height='0px';fullH=nav.offsetHeight;return;}sp.style.height=Math.max(0,fullH-(nav.classList.contains('open')?0:nav.offsetHeight))+'px';}
+function mini(){const m=at.getBoundingClientRect().top<0;if(m!==nav.classList.contains('mini')){if(m)fullH=nav.offsetHeight;nav.classList.toggle('mini',m);nav.classList.remove('open');layout();}}
+nav.addEventListener('click',e=>{if(!nav.classList.contains('mini'))return;if(!nav.classList.contains('open')){e.stopPropagation();e.preventDefault();y0=scrollY;nav.classList.add('open');layout();return;}nav.classList.remove('open');layout();scrollTo(0,0);},true);
+addEventListener('scroll',()=>{if(nav.classList.contains('open')&&Math.abs(scrollY-y0)>30){nav.classList.remove('open');layout();}mini();},{passive:true});
+document.addEventListener('click',e=>{if(nav.classList.contains('open')&&!nav.contains(e.target)){nav.classList.remove('open');layout();}});
+addEventListener('resize',()=>{if(!nav.classList.contains('mini'))layout();});mini();
 const lb=document.querySelector('.lb'),li=lb.querySelector('img');
 document.addEventListener('click',e=>{const f=e.target.closest('.frame');if(f){li.src=f.querySelector('img').src;lb.hidden=false;}});
 lb.onclick=()=>{lb.hidden=true;li.removeAttribute('src');};

@@ -293,9 +293,8 @@ Other choices:
   ×2"). The board after round 1 opens on the standings; the end fills the phone and says the moment that decided it.
   The question card is a rounded CRT screen in a cream bezel, tiles carry a halftone corner, "Everyone's in!" is the
   applause sign.
-- **The read clock** (3–6 s) and the board clock (6.5 s) would be red almost from their first frame under the shell's last-5-s rule; surething.css keeps them
-  gold on those two stages. The shell would need a short-stage option (e.g. `A.clock({ urgentAt: 1500 })` and the ticker
-  reading it from a data attribute) for the chip to turn red only in their last 1.5 s.
+- **The read clock** (3–6 s) and the board clock (6.5 s) pass the shell's `urgentAt: 1500` (NAM-NGU D12), so they turn red only
+  in their last 1.5 s; the answer clock keeps the default 5 s.
 - **Sounds:** the shell kit has no ding, buzzer, trombone, clink or applause yet; the UI uses the existing sounds
   (knock, nope, coin, gong and the like). Add the new ones to the kit later and swap them in `events()`.
 - **Art:** the cover is a code-drawn placeholder (the cabinet TV with a cream star on a tangerine screen, teal field,

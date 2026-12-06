@@ -37,17 +37,6 @@ body.pk-on .pk-ph.qz .pk-act, body.pk-on.myturn .pk-ph.qz .pk-act { background: 
 .qz-sure .qz-tick { font-style: normal; font-size: 18px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--qk); color: var(--qc); }
 .qz-star.pop { animation: qzPop .35s cubic-bezier(.2, 1.4, .5, 1); }
 
-/* the read clock lasts 3–6 s, so the shell's "last 5 s = red" would make every question open in alarm red: while reading
-   the chip and the plate keep their calm gold (the answer clock keeps the D12 rule). */
-:is(body:has(.pk-ph.qz.st-read), body:has(.pk-ph.qz.st-board)) .cchip.urgent { border-color: var(--line); animation: none; }
-:is(body:has(.pk-ph.qz.st-read), body:has(.pk-ph.qz.st-board)) .cchip.urgent .cc-pie { background: conic-gradient(var(--gold) var(--p), rgba(255, 248, 231, .14) 0); }
-:is(body:has(.pk-ph.qz.st-read), body:has(.pk-ph.qz.st-board)) .cchip.urgent .cc-s { background: none; color: var(--ink); padding: 0; margin-right: 0; }
-:is(body:has(.pk-ph.qz.st-read), body:has(.pk-ph.qz.st-board)) .timed.urgent .tring { background: conic-gradient(#fff8e7 var(--p), rgba(255, 248, 231, .12) 0); }
-:is(.qz-tv.st-read, .qz-tv.st-board) .tvc-plate.urgent { border-color: rgba(242, 193, 78, .55); animation: none; }
-:is(.qz-tv.st-read, .qz-tv.st-board) .tvc-plate.urgent .tvc-s { color: var(--gold); }
-:is(.qz-tv.st-read, .qz-tv.st-board) .tvc-plate.urgent .tvc-bar i { background: var(--gold); }
-:is(.qz-tv.st-read, .qz-tv.st-board) .tvc-plate.urgent .tvc-bar { animation: none; }
-
 /* ---------- status line ---------- */
 .qz-top { display: flex; align-items: center; gap: 8px; min-height: 28px; padding: 0 2px; }
 .qz-st { flex: 1; min-width: 0; font-size: 16px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

@@ -124,7 +124,8 @@
     if (v.beat || v.ms == null) return null;
     const rcv = v.receivedAt || Date.now();
     if (v.stage === 'ask') return v.msAnswer != null && v.askMs ? { end: rcv + v.msAnswer, total: v.askMs, zero } : null;
-    return v.msTotal ? { end: rcv + v.ms, total: v.msTotal, zero } : null;
+    // read (3–6 s) and board (6.5 s) are short stages: red only in their last 1.5 s (NAM-NGU D12 urgentAt)
+    return v.msTotal ? { end: rcv + v.ms, total: v.msTotal, zero, urgentAt: v.stage === 'read' || v.stage === 'board' ? 1500 : 5000 } : null;
   }
   const zeroOf = v => (v.stage === 'read' ? t('clock.open') : v.stage === 'ask' ? t('clock.lock') : v.stage === 'board' ? t('clock.round', { r: v.nextRound }) : '');
 

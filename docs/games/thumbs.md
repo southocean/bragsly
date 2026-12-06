@@ -87,7 +87,7 @@ Why this world: Rome is understood everywhere, the arena gives the twist (the cr
 5. **Reach.** Seats round the living table, the short way. Everyone reaches 2 (the Archer 4); the Charioteer counts as one seat further away. The fallen close the gap.
 6. **The fall and the crowd** (above). Lions can fell several at once; they go to the vote one at a time, and the turn clock waits.
 7. **The showdown.** With two fighters left, Shields stop working.
-8. **Winning.** The Emperor and the Guards win when every Rebel and the Usurper are out. The Rebels win when the Emperor is out (dead or alive), unless the Usurper is the only one left, who then wins alone.
+8. **Winning.** The Emperor and the Guards win when every Rebel and the Usurper are out. The Rebels win when the Emperor is out (dead or alive), with two exceptions where the Usurper wins alone: the Usurper is the only one left, or **the coup**. In the coup, the Usurper's own blow (a Sword or the Lions) brings the Emperor down while few enough are left with him: 1 at 5 players, 2 at 6, 3 at 7, 4 at 8, the Usurper included.
 9. Leavers keep their seat; a bot plays their turns and thumbs at once, and they can't win. The host can end the game from the rules sheet.
 
 ### Heroes
@@ -98,7 +98,7 @@ Why this world: Rome is understood everywhere, the arena gives the twist (the cr
 | Brute | One more life. |
 | Trident | Your Sword takes two Shields to block. |
 | Medic | Your Bread heals 2. |
-| Darling | The crowd can spare you twice, back on 2 life. |
+| Darling | The crowd counts one extra thumb up for you, and can spare you twice, back on 2 life. |
 | Veteran | Draw 3 a turn. |
 | Charioteer | You count as one seat further away. |
 | Lion Tamer | Lions never hurt you. |
@@ -159,7 +159,7 @@ With the clock off, nothing is timed except the verdict; leavers are played at o
 Bots know their own role, the Emperor and the roles of the fallen, and read the public record: every Sword, Lions hit and thumb moves a "lean" score per player (hitting the Emperor, or someone who looks loyal, looks rebel; voting the Emperor down looks very rebel).
 - **Rebels** strike the Emperor whenever he's in reach, otherwise whoever looks most loyal.
 - **Guards and the Emperor** strike whoever looks least loyal (only once someone does, now and then at random before), and the least loyal-looking survivor once no Rebel is left.
-- **The Usurper** backs the weaker side and leaves the Emperor for last.
+- **The Usurper** backs the weaker side and leaves the Emperor for last, but takes the coup when it is on (the Emperor at 1 life, in reach).
 - Everyone eats Bread when low, releases the Lions when they hit more foes than friends, and gives thumbs by side.
 - A player who times out gets the clock's default (End turn, a thumb down). A leaver keeps the seat; the bots play it at once.
 
@@ -168,19 +168,23 @@ Bots know their own role, the Emperor and the roles of the fallen, and read the 
 - **Privacy:** at every stage, for every player, swapping two hidden roles among the others (or another player's cards) leaves the view byte-identical; nobody sees another hand or an unrevealed role; thumbs are secret until the verdict; spectators see nothing private; roles turn over on a fall and at the end.
 - Reach (short way round, Archer, Charioteer, the fallen closing the gap); every card; every hero skill; the hand keeping 5; the reshuffle; Bread at 0; the thumbs (secret, the fallen can't vote, the stands can, missing = down, tie = down, once a game, the Darling twice and on a tie, off in the lobby); two falls in a row; the showdown; all three wins (Rebels win dead or alive); clocks and timeouts; leavers; the host; reserved message types.
 - **1000 mixed bot games** (4–8 players, every clock, the crowd on and off, leavers, lazy players): all end, every card conserved; about 29 turns, 3.8 falls and 0.5 spares a game.
-- **Fairness and length** (1500 seeded bot games per size; the test asserts Emperor's side and Rebels 38–58%, Usurper 2–20%, median length ≤ 16 minutes at 20 s a turn):
+- **Fairness and length** (1500 seeded bot games per size; the test asserts Emperor's side and Rebels 38–58%, Usurper 5–28%, median length ≤ 16 minutes at 20 s a turn):
 
 | Players | Emperor's side | Rebels | Usurper | Median turns | Median minutes (90% under) |
 |---|---|---|---|---|---|
 | 4 | 54% | 46% | none | 16 | 6 (9) |
-| 5 | 46% | 39% | 15% | 25 | 10 (15) |
-| 6 | 42% | 47% | 11% | 29 | 11 (17) |
-| 7 | 48% | 45% | 6% | 30 | 12 (19) |
-| 8 | 50% | 44% | 6% | 33 | 14 (21) |
+| 5 | 46% | 42% | 13% | 25 | 10 (15) |
+| 6 | 42% | 40% | 18% | 32 | 13 (19) |
+| 7 | 39% | 44% | 17% | 27 | 11 (18) |
+| 8 | 39% | 42% | 18% | 32 | 13 (21) |
 
 - **The crowd (pass 1):** with "more ups than downs" the bots spared about 1 fall in 22 (a tie and a missing thumb both went down), so the ritual nearly always ended Out. A tie now spares: about 1 fall in 7 overall (a quarter to a third of falls at 5 and 7 players, where the voters are even; rarer at 4, 6 and 8). That shifted the odd tables towards the Emperor's side, so his bonus there dropped (5 players +1 → +0, 7 players +2 → +1). Humans who vote with their hearts will spare more often; watch it in real games.
-- Heroes win 34–54% (the Lion Tamer highest, the Archer and Darling lowest); the test asserts 30–60%.
-- **Caveats:** bots don't talk, bluff thumbs or read faces. The Usurper is the genre's hardest role and our bots play it plainly (5–11%); human Usurpers do better. If the Emperor's side runs away with real games, lower its bonus at that size first. A "Usurper bonus life" was tried and dropped: life is public, so it would name the Usurper.
+- Heroes win 33–52%: the Lion Tamer is highest and the Archer lowest, with the Darling now at 44%. The test asserts 30–60%.
+- **Balance pass (8 Dec 2026):** the Usurper won only 6% of games at 7–8 players, and the Darling won 34%. There are two rule changes:
+  - **The coup** (above). It brings the Usurper to 13–18% at 5–8 players, and to 17–18% at 7–8. Bots now strike, or release the Lions, on an Emperor at 1 life once the coup is on.
+  - **The Darling's extra thumb up**, which takes the Darling from 34% to 44%.
+  - The coup took wins from both sides at 6, so the Emperor's bonus there went from +4 to +5. The thresholds are in the engine's `TUNE.coupMax`; the test covers the coup, the too-early case and a Rebel's blow.
+- **Caveats:** bots don't talk, bluff thumbs or read faces. The Usurper is the genre's hardest role and our bots play it plainly; the coup gives it a real late-game shot. If the Emperor's side runs away with real games, lower its bonus at that size first. A "Usurper bonus life" was tried and dropped: life is public, so it would name the Usurper.
 
 ## Engine interface
 - `require('games/thumbs/engine.js')(E)` / `window.ThumbsDown`; the standard set `start, again, act, tick, due, needed, botMove, kick, view`, plus `DEFAULTS` (`turnSec: 30, thumbs: 1`), `OPTS_OK` (`turnSec: [20, 30, 45, 0]`, `thumbs: [1, 0]`), `ROLES`, `LIFE`, `EMP_BONUS`, `DECK`, `HEROES`, `HAND_MAX`, `REACH`, the timing constants and `dist`, `inReach`, `reachOf`.

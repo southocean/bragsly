@@ -224,10 +224,10 @@ ok('the fall: Bread saves by itself; the thumbs (secret, the fallen can’t vote
   ['B', 'C', 'D'].forEach(x => { F(s, x).out = true; s.td.order.push(x); });
   turnTo(s, 'A'); act(s, 'A', { type: 'play', card: 's1', target: 'F' }); assert.strictEqual(F(s, 'F').life, F(s, 'F').max - 1, 'showdown: shields stop working'); assert.deepStrictEqual(F(s, 'F').hand, ['h1', 'h2']);
 }
-function endWith(roles, kill, who) {
+function endWith(roles, kill, who, by0) {
   const s = room(roles.length, { thumbs: 0 }); allSeen(s); rig(s, roles, null, roles.map(() => []));
   kill.forEach(x => { F(s, x).out = true; s.td.order.push(x); });
-  const by = names(s).find(x => !F(s, x).out && x !== who); turnTo(s, by); F(s, by).hand = ['s1']; F(s, who).life = 1;
+  const by = by0 || names(s).find(x => !F(s, x).out && x !== who); turnTo(s, by); F(s, by).hand = ['s1']; F(s, who).life = 1;
   s.td.lean = {}; F(s, by).hero = 'archer';
   act(s, by, { type: 'play', card: 's1', target: who }); run(s); return s;
 }
@@ -235,6 +235,12 @@ function endWith(roles, kill, who) {
   s = endWith(['emp', 'guard', 'rebel', 'rebel', 'usurper'], ['B'], 'A'); assert.strictEqual(s.td.side, 'rebel'); assert.deepStrictEqual(s.td.winners.sort(), ['C', 'D'], 'rebels win, dead or alive');
   s = endWith(['emp', 'guard', 'rebel', 'rebel', 'usurper'], ['B', 'C', 'D'], 'A'); assert.strictEqual(s.td.side, 'usurper'); assert.deepStrictEqual(s.td.winners, ['F']);
   s = endWith(['emp', 'guard', 'rebel', 'rebel'], ['C'], 'D'); assert.strictEqual(s.td.side, 'emp');
+  // the coup: the Usurper's own blow on the Emperor wins once the arena is small enough (8 players: 4 left after him)
+  const R8 = ['emp', 'guard', 'guard', 'rebel', 'rebel', 'rebel', 'rebel', 'usurper'];
+  s = endWith(R8, ['B', 'C', 'D'], 'A', 'J'); assert.strictEqual(s.td.side, 'usurper', 'coup at 8'); assert.deepStrictEqual(s.td.winners, ['J']);
+  s = endWith(R8, ['B', 'C'], 'A', 'J'); assert.strictEqual(s.td.side, 'rebel', 'too many left: no coup');
+  s = endWith(R8, ['B', 'C', 'D'], 'A', 'F'); assert.strictEqual(s.td.side, 'rebel', 'a Rebel blow is no coup');
+  s = endWith(['emp', 'guard', 'rebel', 'rebel', 'usurper'], ['B'], 'A', 'F'); assert.strictEqual(s.td.side, 'rebel', '5 players: the coup needs one left');
   assert.strictEqual(s.phase, 'over'); assert(G.view(s, 'C').roles);
 }
 ok('the showdown (two left: Shields stop working); the Emperor’s side, the Rebels (dead or alive) and the Usurper (last standing) each win');
@@ -296,7 +302,7 @@ ok('every log key (' + logKeys.size + ' seen) is in strings.js (' + Object.keys(
   const NG = +(process.env.NG || 1500), lines = [], heroW = {}, heroG = {};
   const R0 = Math.random; let sd = 0x5eed;
   Math.random = () => { sd = (sd + 0x6d2b79f5) | 0; let x = Math.imul(sd ^ (sd >>> 15), 1 | sd); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
-  const BAND = { emp: [0.38, 0.58], rebel: [0.36, 0.58], usurper: [0.02, 0.2] };
+  const BAND = { emp: [0.38, 0.58], rebel: [0.36, 0.58], usurper: [0.05, 0.28] };
   for (let n = 4; n <= 8; n++) {
     const w = { emp: 0, rebel: 0, usurper: 0 }, T = [], mins = [];
     for (let g = 0; g < NG; g++) {
@@ -320,7 +326,7 @@ ok('every log key (' + logKeys.size + ' seen) is in strings.js (' + Object.keys(
     assert(mins[NG >> 1] <= 16, n + ' players: median ' + mins[NG >> 1] + ' minutes');
   }
   Math.random = R0;
-  ok('fairness (' + NG + ' seeded bot games per table size; Emperor’s side and Rebels within 38–58%, the Usurper 2–20%) and length (median at most 16 minutes)');
+  ok('fairness (' + NG + ' seeded bot games per table size; Emperor’s side and Rebels within 38–58%, the Usurper 5–28%) and length (median at most 16 minutes)');
   lines.forEach(l => console.log(l));
   console.log('   heroes: ' + G.HEROES.map(h => G.HEROES && (h + ' ' + Math.round(100 * (heroW[h] || 0) / heroG[h]) + '%')).join(', '));
   G.HEROES.forEach(h => assert(heroW[h] / heroG[h] > 0.3 && heroW[h] / heroG[h] < 0.6, 'hero ' + h + ' ' + heroW[h] / heroG[h]));

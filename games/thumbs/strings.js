@@ -14,6 +14,7 @@ I18N.add('thumbs', {
   'goal.guard': 'Keep the Emperor alive. Knock out the Rebels and the Usurper.',
   'goal.rebel': 'Knock out the Emperor. The other Rebels are hidden too.',
   'goal.usurper': 'Be the last one standing, with the Emperor out last.',
+  'goal.coup': { one: 'Or strike the Emperor down yourself when only you are left with him.', other: 'Or strike the Emperor down yourself when {n} or fewer are left with him, you included.' },
 
   // heroes: the name, and the one skill (it fires by itself)
   'hero.twin': 'Twin Blades', 'skill.twin': 'Two Swords a turn.',
@@ -21,7 +22,7 @@ I18N.add('thumbs', {
   'hero.brute': 'Brute', 'skill.brute': 'One more life.',
   'hero.trident': 'Trident', 'skill.trident': 'Your Sword takes two Shields to block.',
   'hero.medic': 'Medic', 'skill.medic': 'Your Bread heals 2.',
-  'hero.fav': 'Darling', 'skill.fav': 'The crowd can spare you twice, back on 2 life.',
+  'hero.fav': 'Darling', 'skill.fav': 'The crowd counts one extra thumb up for you, and can spare you twice, back on 2 life.',
   'hero.veteran': 'Veteran', 'skill.veteran': 'Draw 3 a turn.',
   'hero.chariot': 'Charioteer', 'skill.chariot': 'You count as one seat further away.',
   'hero.tamer': 'Lion Tamer', 'skill.tamer': 'Lions never hurt you.',
@@ -179,5 +180,6 @@ I18N.add('thumbs', {
   'rules.3': 'Reach is counted in seats round the arena, the short way. Everyone reaches 2.',
   'rules.4': 'At 0 life you fall. Everyone else votes, thumbs up or down: at least as many ups as downs and you are spared on 1 life, once a game. Otherwise you are out, and your role turns over.',
   'rules.5': 'Two fighters left: the showdown. Shields stop working.',
+  'rules.6': 'The coup: if the Usurper’s own blow brings the Emperor down late in the game (at 8 players: 4 or fewer left with him), the Usurper takes the throne.',
   'rules.hero': 'Every fighter has one skill. It works by itself.'
 });

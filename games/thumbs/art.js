@@ -123,13 +123,46 @@
       return R() < 0.22 ? RED2 : RED;
     };
     let out = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '"><rect width="' + W + '" height="' + H + '" fill="#5E201B"/>';
+    // andamento: near the figure the stones turn and follow its outline (rows at set distances), the grid fills the rest
+    const D = (x, y) => Math.min(fist(x, y), thumb(x, y), sleeve(x, y));
+    // inside, a union's distance is only a bound: keep a row only where the outline really is that close
+    const edge = (x, y, r) => { for (let k = 0; k < 24; k++) { const a = k * Math.PI / 12; if (D(x + Math.cos(a) * (r + T * 0.35), y + Math.sin(a) * (r + T * 0.35)) > 0) return true; } return false; };
+    const BAND = [-1.6 * T, 2.6 * T], inBand = (x, y) => { const d = D(x, y); return d > BAND[0] && d < BAND[1] && y < sandTop - T * 0.7 && (d > 0 || edge(x, y, -d)); };
     for (let row = 0, y = 0; y < H; row++, y += T) {
       const off = (row % 2) * T * 0.35;   // rows lie a little offset, as laid by hand
       for (let x = -off; x < W; x += T) {
-        const cx = x + T / 2, cy = y + T / 2, c = pick(cx, cy), j = (R() - 0.5) * 1.6, k = (R() - 0.5) * 1.6, sz = T - 1.8 - R() * 1.2;
+        const cx = x + T / 2, cy = y + T / 2;
+        if (inBand(cx, cy) && !groove(cx, cy)) continue;
+        const c = pick(cx, cy), j = (R() - 0.5) * 1.6, k = (R() - 0.5) * 1.6, sz = T - 1.8 - R() * 1.2;
         out += '<rect x="' + f1(x + 0.9 + j) + '" y="' + f1(y + 0.9 + k) + '" width="' + f1(sz) + '" height="' + f1(sz) + '" fill="' + c + '"/>';
       }
     }
+    // the contour rows: inside the hand a row of shade, then the black outline, then three rows of ground hugging it
+    const rows = [
+      { d: -1.5 * T, col: (x, y) => (sleeve(x, y) < Math.min(fist(x, y), thumb(x, y)) ? LIME2 : nail(x, y) ? LIME2 : HAND2) },
+      { d: -0.5 * T, col: () => INK },
+      { d: 0.5 * T, col: () => (R() < 0.5 ? RED2 : RED) },
+      { d: 1.5 * T, col: () => (R() < 0.22 ? RED2 : RED) },
+      { d: 2.5 * T, col: () => (R() < 0.22 ? RED2 : RED) }];
+    const STEP = 2, cand = rows.map(() => []);
+    for (let y = 0; y < sandTop - T * 0.7; y += STEP) for (let x = 600; x < 1400; x += STEP) {
+      const d = D(x, y); rows.forEach((r, i) => { if (Math.abs(d - r.d) < STEP * 0.6 && (r.d > 0 || edge(x, y, -r.d))) cand[i].push([x, y]); });
+    }
+    rows.forEach((r, i) => {
+      const C = cand[i], got = [], grid = {}, key = (x, y) => Math.floor(x / T) + ',' + Math.floor(y / T), min = T * 0.98;
+      for (let n = C.length - 1; n > 0; n--) { const m = Math.floor(R() * (n + 1)); const t0 = C[n]; C[n] = C[m]; C[m] = t0; }
+      C.sort((a, b) => a[1] - b[1] || a[0] - b[0]);   // laid in order, top to bottom, so the row closes up without gaps
+      for (const [x, y] of C) {
+        let ok = true;
+        for (let gx = -1; gx <= 1 && ok; gx++) for (let gy = -1; gy <= 1 && ok; gy++) for (const [px, py] of grid[(Math.floor(x / T) + gx) + ',' + (Math.floor(y / T) + gy)] || []) if (Math.hypot(px - x, py - y) < min) { ok = false; break; }
+        if (!ok) continue;
+        (grid[key(x, y)] = grid[key(x, y)] || []).push([x, y]); got.push([x, y]);
+      }
+      got.forEach(([x, y]) => {
+        const gx = D(x + 1, y) - D(x - 1, y), gy = D(x, y + 1) - D(x, y - 1), a = Math.atan2(gy, gx) * 180 / Math.PI, sz = T - 1.8 - R() * 1.2;
+        out += '<rect x="' + f1(x - sz / 2) + '" y="' + f1(y - sz / 2) + '" width="' + f1(sz) + '" height="' + f1(sz) + '" fill="' + r.col(x, y) + '" transform="rotate(' + f1(a + (R() - 0.5) * 6) + ' ' + f1(x) + ' ' + f1(y) + ')"/>';
+      });
+    });
     return out + '</svg>';
   }
   // the end art: the Emperor's laurel, the rebels' broken chain or the usurper's dagger, big, on a plain stone ground

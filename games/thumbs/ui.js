@@ -52,6 +52,7 @@
     const L = (v.log || []).slice(); while (L.length && /log\.(out|outNoVote|spared)$/.test(String(L[L.length - 1].k || ''))) L.pop(); w.log = L;
     return w;
   }
+  const coupN = v => { const E = T(); return E && E.TUNE && v && v.players ? E.TUNE.coupMax[v.players.length] || 0 : 0; };
   const nextOf = v => { const n = v.players.length, i = v.players.findIndex(p => p.name === v.turn); for (let k = 1; k < n; k++) { const p = v.players[(i + k) % n]; if (!p.out) return p.name; } return null; };
 
   /* ---------- my selection while it is my turn: a card, and for a Sword a target ---------- */
@@ -196,7 +197,7 @@
   /* ---------- my bar: the held role card, my hero, my reach ---------- */
   function cardFace(v) {
     const r = v.role;
-    return '<div class="td-cf r-' + r + '">' + icon(r, 'td-cfart') + '<h3>' + t('role.' + r) + '</h3><p class="td-cfl">' + t('goal.' + r) + '</p>' +
+    return '<div class="td-cf r-' + r + '">' + icon(r, 'td-cfart') + '<h3>' + t('role.' + r) + '</h3><p class="td-cfl">' + t('goal.' + r) + (r === 'usurper' && coupN(v) ? ' ' + t('goal.coup', { n: coupN(v) }) : '') + '</p>' +
       (v.hero ? '<div class="td-cfh">' + icon(v.hero) + '<p><b>' + t('hero.' + v.hero) + '</b>' + t('skill.' + v.hero) + '</p></div>' : '') + '</div>';
   }
   function mineHTML(v) {
@@ -333,7 +334,7 @@
     return '<div class="pk-rules td-rules"><img class="rules-cover" src="art/thumbs/cover.webp?v=1" alt="" onerror="this.remove()">' +
       '<p>' + t('rules.1') + '</p><p>' + t('rules.2') + '</p>' +
       '<ul class="td-rcards">' + ['s', 'h', 'b', 'l'].map(k => '<li class="k-' + k + '"><span class="td-card k-' + k + '">' + icon({ s: 'sword', h: 'shield', b: 'bread', l: 'lions' }[k]) + '<b>' + t('card.' + k) + '</b></span><small>' + t('cardFx.' + k) + '</small></li>').join('') + '</ul>' +
-      '<p>' + t('rules.3') + '</p><p class="td-rthumb">' + icon('down') + '<span>' + t('rules.4') + '</span></p><p>' + t('rules.5') + '</p>' +
+      '<p>' + t('rules.3') + '</p><p class="td-rthumb">' + icon('down') + '<span>' + t('rules.4') + '</span></p><p>' + t('rules.5') + '</p><p>' + t('rules.6') + '</p>' +
       '<h4>' + t('rules.hero') + '</h4><ul class="td-rheroes">' + heroes.map(h => '<li>' + icon(h) + '<span><b>' + t('hero.' + h) + '</b> ' + t('skill.' + h) + '</span></li>').join('') + '</ul></div>';
   }
   function phoneModal(v) {

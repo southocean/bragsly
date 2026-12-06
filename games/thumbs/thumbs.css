@@ -436,3 +436,8 @@ body.pk-on .pk-ph.td .pk-act > * { max-width: 536px; margin: 0 auto; }
 .pk-ph.td .td-table.n8 .td-empname .td-i { width: 20px; height: 20px; }
 .pk-ph.td > .td-end { flex: 1 1 auto; }
 .td-table.tv .td-plate.st-verdict { gap: .8vh; top: 45%; }
+/* pass 3: on a short phone the ring is width-bound; trim its height so the bottom seat ("You") stays clear at 5 to 7 */
+@media (max-height: 700px) {
+  .pk-ph.td .td-table:not(.n4):not(.n8) .td-ring { top: 13%; bottom: 25%; left: 17%; right: 17%; }
+  .pk-ph.td .td-table:not(.n4):not(.n8) .td-plate { top: 44%; }
+}

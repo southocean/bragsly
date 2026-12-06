@@ -28,7 +28,7 @@
       8: ['emp', 'guard', 'guard', 'rebel', 'rebel', 'rebel', 'rebel', 'usurper']
     };
     const LIFE = 3;                                          // every fighter (the Brute 4)
-    const EMP_BONUS = { 4: 2, 5: 0, 6: 4, 7: 1, 8: 5 };     // the Emperor's extra life by table size (public, like his role)
+    const EMP_BONUS = { 4: 2, 5: 0, 6: 5, 7: 1, 8: 5 };     // the Emperor's extra life by table size (public, like his role)
     const DECK = { s: 20, h: 11, b: 7, l: 3 };               // Sword, Shield, Bread, Lions: 41 cards
     const HEROES = ['twin', 'archer', 'brute', 'trident', 'medic', 'fav', 'veteran', 'chariot', 'tamer', 'thief', 'hothead'];
     const DEAL_SEC = 20, VOTE_SEC = 10;
@@ -227,7 +227,8 @@
       const g = G(s), who = g.fallen, f = F(s, who);
       const ups = voted ? Object.keys(g.votes).filter(x => g.votes[x] === true) : [], downs = voted ? Object.keys(g.votes).filter(x => g.votes[x] === false) : [];
       // a tie spares (the crowd likes a fighter who got up); missing thumbs were counted down at zero
-      const spared = voted && ups.length > 0 && ups.length >= downs.length;
+      const fu = f.hero === 'fav' ? TUNE.favUp : 0;   // the Darling: the crowd's favourite, a thumb up of their own
+      const spared = voted && ups.length + fu > 0 && ups.length + fu >= downs.length;
       g.verdict = { who, ups, downs, spared, voted: !!voted, votes: Object.assign({}, voted ? g.votes : {}), role: spared ? null : g.roles[who], fav: spared && f.hero === 'fav' };
       g.falls.shift();
       g.verdicts = g.verdicts || []; g.verdicts.push({ who, ups: ups.slice(), downs: downs.slice(), spared, voted: !!voted, turn: g.turns });
@@ -253,7 +254,12 @@
     }
     function winCheck(s) {
       const g = G(s), L = aliveN(s);
-      if (F(s, g.emp).out) return L.length === 1 && g.roles[L[0]] === 'usurper' ? 'usurper' : 'rebel';
+      if (F(s, g.emp).out) {
+        // the coup: the Usurper whose own blow brings the Emperor down takes the throne; otherwise only as the last one standing
+        const k = (g.kills || []).filter(x => x.who === g.emp).pop(), u = L.find(x => g.roles[x] === 'usurper');
+        if (TUNE.coup && u && k && k.by === u && L.length <= coupMax(s)) return 'usurper';
+        return L.length === 1 && g.roles[L[0]] === 'usurper' ? 'usurper' : 'rebel';
+      }
       if (!L.some(x => g.roles[x] === 'rebel' || g.roles[x] === 'usurper')) return 'emp';
       return null;
     }
@@ -350,7 +356,10 @@
       if (x === n) return r[n] === 'guard' || r[n] === 'emp' ? 5 : -5;
       return ((g.lean || {})[x] || 0);
     }
-    const BOT = { guardShy: 0.35, empShy: 0.4, usurpTurn: 0.5, usurpLow: 99 };
+    const TUNE = { favUp: 1, coup: true, coupMax: { 5: 1, 6: 2, 7: 3, 8: 4 } };
+    // the coup counts once the arena is down to this many (the Usurper and the rest, the Emperor gone)
+    const coupMax = s => TUNE.coupMax[s.players.length] || 0;
+    const BOT = { guardShy: 0.35, empShy: 0.4, usurpTurn: 0.5, usurpLow: 99, coupAt: 1 };
     // the target bot n strikes this turn (or null: no strike)
     function botTarget(s, n) {
       const g = G(s), r = g.roles[n], L = aliveN(s).filter(x => x !== n && inReach(s, n, x));
@@ -366,12 +375,13 @@
       if (r === 'usurper') {
         const rebels = rest.filter(x => g.roles[x] === 'rebel').length, loyal = rest.filter(x => g.roles[x] === 'guard' || x === g.emp).length;
         // keep the sides even; leave the Emperor for last
+        if (TUNE.coup && rest.length <= coupMax(s) && L.indexOf(g.emp) >= 0 && lifeOf(g.emp) <= BOT.coupAt) return g.emp;   // the coup: the last blow is mine
         if (rest.length >= BOT.usurpLow && Math.random() < 0.7) return null;   // lie low while the arena is full
         const cand = L.filter(x => x !== g.emp || (rest.length <= 2 && Math.random() < BOT.usurpTurn));
         if (!cand.length) return null;
         const wantRebel = rebels >= loyal;
         const pick = cand.slice().sort((a, b) => (wantRebel ? score[a] - score[b] : score[b] - score[a]))[0];
-        if (pick === g.emp && lifeOf(g.emp) <= 1 && rest.length > 1) return null;
+        if (!TUNE.coup && pick === g.emp && lifeOf(g.emp) <= 1 && rest.length > 1) return null;
         return Math.random() < 0.8 ? pick : null;
       }
       return null;
@@ -381,7 +391,7 @@
       const foes = L.filter(x => (r === 'rebel' ? looks(s, n, x) > 0.4 : r === 'usurper' ? true : looks(s, n, x) < -0.4)).length;
       const friends = L.length - foes;
       if (r !== 'rebel' && r !== 'usurper' && F(s, g.emp).life <= 1 && count(s, g.emp, 'h') === 0 && n !== g.emp) return false;
-      if (r === 'usurper') return (F(s, g.emp).life > 1 && aliveN(s).length - 1 < BOT.usurpLow) || aliveN(s).length <= 2;
+      if (r === 'usurper') return (TUNE.coup && aliveN(s).length - 1 <= coupMax(s) && F(s, g.emp).life <= BOT.coupAt && F(s, g.emp).hero !== 'tamer') || (F(s, g.emp).life > 1 && aliveN(s).length - 1 < BOT.usurpLow) || aliveN(s).length <= 2;
       return foes >= friends || Math.random() < 0.25;
     }
     // the thumb bot n gives fallen `who`
@@ -479,7 +489,7 @@
       return { all: out, left };
     }
 
-    return { DEFAULTS, OPTS_OK, MIN, MAX, HAND_MAX, DRAW, START_HAND, REACH, ROLES, LIFE, EMP_BONUS, DECK, HEROES, DEAL_SEC, VOTE_SEC, DONE_MS, VERDICT_MS, MAX_ROUNDS, BOT,
+    return { TUNE, DEFAULTS, OPTS_OK, MIN, MAX, HAND_MAX, DRAW, START_HAND, REACH, ROLES, LIFE, EMP_BONUS, DECK, HEROES, DEAL_SEC, VOTE_SEC, DONE_MS, VERDICT_MS, MAX_ROUNDS, BOT,
       dist, inReach, reachOf, botTarget, botThumb,
       start, again, act, tick, due, needed, botMove, kick, view };
   }

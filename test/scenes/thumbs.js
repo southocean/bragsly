@@ -33,6 +33,7 @@ window.MORE_SCENES.push(rig => {
       Object.assign(f(nm), { hero, max, life: max });
     });
     g().emp = names.find(nm => R[nm] === 'emp'); g().turn = g().emp;
+    (S.log || []).forEach(l => { if (l && l.p && l.p.emp) l.p.emp = g().emp; });
     done();
   }
   const seeAll = () => { S.players.forEach(p => { if (g().seen.indexOf(p.name) < 0) A(p.name, { type: 'seen' }); }); if (g().beat) tk(); };
@@ -55,7 +56,7 @@ window.MORE_SCENES.push(rig => {
   const toTurn = (names, o) => { start(names, o); seeAll(); };
   // a fall: n on 1 life with nothing in hand, struck by `by` (it is by's turn)
   // whoever can reach n strikes (the preferred striker when they can)
-  const striker = (by, n) => (Gm.inReach(S, by, n) && !f(by).out ? by : S.players.map(p => p.name).find(x => x !== n && !f(x).out && Gm.inReach(S, x, n)));
+  const striker = (by, n) => (window.ThumbsDown.inReach(S, by, n) && !f(by).out ? by : S.players.map(p => p.name).find(x => x !== n && !f(x).out && window.ThumbsDown.inReach(S, x, n)));
   function fell(by, n) { by = striker(by, n); turnOf(by); f(n).life = 1; hand(n, ''); play(by, 's', n); }
   // a few rounds in: some hurt, some cards in hands
   function mid(names, o) {
@@ -92,9 +93,9 @@ window.MORE_SCENES.push(rig => {
     tdthumbsvoted: () => { mid(); fell('Erik', 'Amara'); [ME, 'Lukas'].forEach(n => A(n, { type: 'thumb', up: true })); hold(6000); done(); },
     tdthumbsme: () => { mid(); fell('Erik', ME); ['Lukas', 'Noah'].forEach(n => A(n, { type: 'thumb', up: n !== 'Noah' })); hold(7000); done(); },
     // the verdict: the thumbs turned over; spared 4–2 / out 2–4 (a Guard turns over)
-    tdspared: () => { mid(); fell('Erik', 'Amara'); S.players.forEach(p => A(p.name, { type: 'thumb', up: ['Erik', 'Noah'].indexOf(p.name) < 0 })); tk(); g().deadline = later(20000); g().stageAt = now() - 2400; done(); },
-    tdout: () => { mid(); fell('Erik', 'Amara'); S.players.forEach(p => A(p.name, { type: 'thumb', up: ['Lukas', ME].indexOf(p.name) >= 0 })); tk(); g().deadline = later(20000); g().stageAt = now() - 2400; done(); },
-    tdverdictmid: () => { mid(); fell('Erik', 'Amara'); S.players.forEach(p => A(p.name, { type: 'thumb', up: ['Lukas', ME].indexOf(p.name) >= 0 })); tk(); g().deadline = later(20000); g().stageAt = now() - 700; done(); },
+    tdspared: () => { mid(); fell('Erik', 'Amara'); S.players.forEach(p => p.name !== 'Amara' && A(p.name, { type: 'thumb', up: ['Erik', 'Noah'].indexOf(p.name) < 0 })); tk(); g().deadline = later(20000); g().stageAt = now() - 2400; done(); },
+    tdout: () => { mid(); fell('Erik', 'Amara'); S.players.forEach(p => p.name !== 'Amara' && A(p.name, { type: 'thumb', up: ['Lukas', ME].indexOf(p.name) >= 0 })); tk(); g().deadline = later(20000); g().stageAt = now() - 2400; done(); },
+    tdverdictmid: () => { mid(); fell('Erik', 'Amara'); S.players.forEach(p => p.name !== 'Amara' && A(p.name, { type: 'thumb', up: ['Lukas', ME].indexOf(p.name) >= 0 })); tk(); g().deadline = later(20000); g().stageAt = now() - 700; done(); },
     // mid-game at 8: two out (roles shown), Chloé on her turn
     tdmid8: () => { mid(N8); out('Erik', 'Amara'); out('Lukas', 'Noah'); turnOf('Chloé'); hold(22000); done(); },
     // I am out, watching from the stands (and voting)

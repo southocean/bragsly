@@ -27,6 +27,17 @@ Globals: `window.OddOne`, `OddOneWords`, `OddOneUI` (the old `SpyUI` alias is go
 ## Packs (12 packs, 188 pairs)
 Food 16 · Drinks 14 · Places 16 · Animals 16 · Jobs 15 · Sport 15 · Films & TV 16 · Music 16 · Travel 15 · Around the house 18 · Nature 16 · Party night 15. All original English pairs, European and international (Croissant/Pain au chocolat, Sauna/Steam room, Tram/Bus, Fjord/Lake, Fondue/Raclette, Stag do/Hen do). No Vietnamese foods, places or festivals; the old Tết, school and brand packs are gone. `test/oddone-sim.js` checks ≥150 pairs and that no pair's two words normalise to the same guess.
 
+## Art direction
+*(6 Dec 2026, replaces the candlelit chibi ballroom set.)*
+- **Mood:** sneaky, elegant, suspicious.
+- **Style reference:** a 19th-century copperplate engraving (fine parallel hatching and cross-hatching in gold) printed on black, set like a 1920s Art Deco theatre poster: one small subject in a lot of dark space.
+- **Palette:** near-black (#0e1114), deep teal (#14484a), matte gold leaf / ochre (#c9a24a), with ivory (#efe6d2) only for the Blank Mask and the odd highlight. No crimson, no plum, no candle orange.
+- **Light:** no light source drawn. Form is told by the engraved hatching alone; no glow, no candles, no chandeliers, no bokeh.
+- **Empty space:** about two thirds of every picture is plain black or flat deep teal. Cards hold one small subject in the upper-middle; the TV background is nearly empty (a thin gold engraved arch at the edges) so the UI sits on black.
+- **People:** hardly any. Masks, hands, a gondola prow, eyes behind eye-holes. Faces, when shown, are a few engraved lines, slightly uneven.
+- **Cover's single subject:** one gold eye mask held on a stick, small and off-centre on a black field, with one eye behind it glancing sideways at the viewer; a thin teal shape echoes it behind like a shadow (the odd one).
+- **Pieces:** all opaque (no transparency): the cards are 2:3 pictures shown with object-fit, the card frame is CSS.
+
 ## Theme and art
 - Look: candlelit ballroom, midnight plum, gold, crimson, ivory. Guests' tag violet, Odd One Out crimson, Blank Mask ivory.
 - **Every old picture was Vietnamese-coded** (Saigon café, conical hats, scooters) and was deleted.

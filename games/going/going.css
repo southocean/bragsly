@@ -52,7 +52,7 @@ body.pk-on .pk-ph.ggp .pk-act, body.pk-on.myturn .pk-ph.ggp .pk-act { padding: 1
 /* Compliments: the sage card with its brass fan, the icon over a small label (one line, it fits by data-fit) */
 .pk-ph.ggp .btn.gg-gift { flex-direction: column; gap: 1px; background: var(--gg-sage); color: var(--gg-ebony); border: 2px solid var(--gg-brass); box-shadow: 0 0 0 1.5px var(--gg-ebony); padding: 4px 6px; }
 .pk-ph.ggp .btn.gg-gift .gg-fan { width: 30px; height: 18px; }
-.pk-ph.ggp .btn.gg-gift .gg-gl { font-size: 12.5px; padding: 0 2px; box-sizing: border-box; font-weight: 800; line-height: 1.1; max-width: 100%; overflow: hidden; }
+.pk-ph.ggp .btn.gg-gift .gg-gl { font-size: 12.5px; padding: 0; letter-spacing: -.02em; box-sizing: border-box; font-weight: 800; line-height: 1.1; max-width: 100%; overflow: hidden; }
 .pk-ph.ggp .btn.gg-send { flex-direction: row; background: var(--gg-sage); color: var(--gg-ebony); border: 2px solid var(--gg-brass); box-shadow: 0 0 0 1.5px var(--gg-ebony); }
 .pk-ph.ggp .btn.gg-send .gg-fan { width: 30px; height: 18px; }
 .pk-ph.ggp .btn.gg-send:disabled { opacity: .45; }
@@ -238,8 +238,8 @@ body.pk-on .pk-ph.ggp .pk-act, body.pk-on.myturn .pk-ph.ggp .pk-act { padding: 1
 .pk-ph.ggp .gg-erk { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
 .gg-story { margin: 0 4px; font-size: 15px; font-weight: 800; font-style: italic; line-height: 1.25; color: var(--gg-brass); animation: ggRiseIn .4s cubic-bezier(.25, .9, .35, 1) both; }
 .gg-erank { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
-.pk-ph.ggp .gg-erank { flex: 1 1 auto; justify-content: space-between; }
-.gg-erank li { display: flex; align-items: center; gap: 6px; min-height: 36px; flex: 1 1 auto; max-height: 62px; padding-top: 2px !important; padding-bottom: 2px !important; border-left: 4px solid var(--sc, transparent); font-size: 15px; font-weight: 800; border-radius: 8px; padding: 0 4px; animation: ggRiseIn .35s cubic-bezier(.25, .9, .35, 1) both; }
+.pk-ph.ggp .gg-erank { flex: 1 1 auto; justify-content: space-evenly; }
+.gg-erank li { display: flex; align-items: center; gap: 6px; min-height: 40px; flex: 0 0 auto; padding-top: 2px !important; padding-bottom: 2px !important; border-left: 4px solid var(--sc, transparent); font-size: 15px; font-weight: 800; border-radius: 8px; padding: 0 4px; animation: ggRiseIn .35s cubic-bezier(.25, .9, .35, 1) both; }
 .gg-erank li.win { background: var(--gg-sage); }
 .gg-erank li.gone { opacity: .5; }
 .gg-erank .av.sm { width: 21px; height: 21px; font-size: 11px; margin: 0; box-shadow: 0 0 0 1.5px var(--gg-ebony); }
@@ -369,8 +369,8 @@ body:has(.gg-tv) { background: var(--gg-wall2); }
 @keyframes ggSticker { 0% { transform: translate(-50%, -50%) scale(.4); opacity: 0; } 15% { transform: translate(-50%, -50%) scale(1.1); opacity: 1; } 25% { transform: translate(-50%, -50%) scale(1); } 80% { opacity: 1; transform: translate(-50%, -70%); } 100% { opacity: 0; transform: translate(-50%, -90%); } }
 @media (prefers-reduced-motion: reduce) { .gg-c.new, .gg-lot.rise, .gg-pc, .gg-stamp, .gg-gwho, .gg-story, .gg-sticker, .gg-ebox, .gg-erank li, .gg-rcoin, .gg-rbill { animation: none; } .gg-lot.sold { animation: none; opacity: 0; } }
 /* a full table on the big screen: smaller lot cards and rows, so seven rows and the catalogue strip fit */
-.gg-end.tv.n6 .gg-erank .gg-sets > .gg-set, .gg-end.tv.n7 .gg-erank .gg-sets > .gg-set { --cw: clamp(2.4vh, calc((100cqi - var(--gs, 0px)) / var(--u, 4) - .1vh), 3.3vh); }
-.gg-end.tv.n6 .gg-erank li, .gg-end.tv.n7 .gg-erank li { min-height: 4.4vh; max-height: 5.2vh; flex: 0 0 auto; font-size: 2.7vh; }
+.gg-end.tv.n6 .gg-erank .gg-sets > .gg-set, .gg-end.tv.n7 .gg-erank .gg-sets > .gg-set { --cw: clamp(2.4vh, calc((100cqi - var(--gs, 0px)) / var(--u, 4) - .1vh), 3.8vh); }
+.gg-end.tv.n6 .gg-erank li, .gg-end.tv.n7 .gg-erank li { min-height: 4.4vh; max-height: 5.4vh; flex: 0 0 auto; font-size: 2.7vh; }
 .gg-end.tv.n6 .gg-erank, .gg-end.tv.n7 .gg-erank { gap: .3vh; }
 /* a short phone (390 x 650): the end folds tighter; at 6-7 players the highlights give way to the rows */
 @media (max-height: 700px) {

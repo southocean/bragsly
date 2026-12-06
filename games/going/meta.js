@@ -5,7 +5,7 @@
     global: 'GoingGone', ui: 'GoingGoneUI', prefix: 'gg', // window.<global> = the engine, window.<ui> = the screens; data-act="gg-…"
     state: 'gg', opts: 'ggOpts',                         // where the game keeps its state and its lobby settings on the room
     icon: '🔨', players: [3, 7], cap: 7,                 // turns go round the seats, so seat order is turn order
-    scripts: ['engine.js', 'strings.js', 'ui.js'], css: ['going.css'], v: '202612061800',
+    scripts: ['engine.js', 'strings.js', 'ui.js'], css: ['going.css'], v: '202612062000',
     art: ['going'], cover: 1,
     scenes: true                                         // test/scenes/going.js; the recording scene is goingrec
   };

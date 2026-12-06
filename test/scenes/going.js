@@ -78,7 +78,7 @@ window.MORE_SCENES.push(rig => {
     ggnohint: () => { start({ opts: { hints: 'off' } }); toMe(8); put(29); pot(2); hold(12000); done(); },
     // a lot that went round the room: the pot is fat
     gglap: () => { start(); toOther(9, 'Lukas'); put(33); for (let k = 0; k < 6; k++) { const n = cur(); if (g().coins[n] <= 0) g().coins[n] = 2; A(n, { type: 'pass' }); } hold(12000); done(); },
-    // live: Lukas takes the lot (it flies to his seat with its coins; Gone!)
+    // live: Lukas takes the lot (it flies to his seat with its coins; Sold!)
     ggtake: () => { start(); toOther(8, 'Lukas'); put(27); pot(0); A('Lukas', { type: 'pass' }); A('Erik', { type: 'pass' }); A('Amara', { type: 'pass' }); A('Mateo', { type: 'pass' }); A(ME, { type: 'pass' }); hold(12000); done(); live(() => A('Lukas', { type: 'take' })); },
     // live: Lukas sends me lot 33 with compliments (my phone: red edge, buzz)
     gggift: () => { start(); toOther(10, 'Lukas'); put(33); hold(12000); done(); live(() => A('Lukas', { type: 'gift', to: ME })); },

@@ -115,7 +115,7 @@
       const h = { i: g.sold, lot: c, pot, to, by, how, delta: d, passes: g.passRun };
       g.hist.push(h); g.last = Object.assign({}, h);
       statMax(s, to, 'bigPot', pot);
-      statMax(s, to, 'worst', d - pot);
+      if (how !== 'gift') statMax(s, to, 'worst', d - pot);   // a worst *buy*: a lot sent with compliments wasn't bought
       statMax(s, to, 'longSet', Math.max.apply(null, sets(g.lots[to]).map(r => r.length)));
       if (d <= 0) stat(s, to, 'fits');
       g.lot = null; g.pot = 0; g.passRun = 0; g.stageAt = now;

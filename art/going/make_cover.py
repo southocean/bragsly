@@ -1,6 +1,6 @@
 """Sold! placeholder cover, drawn in code (no image generation): art deco marquetry (docs/games/going.md, Art direction).
-One absurd lot on a stepped plinth: a taxidermy gilded garden gnome, three-quarter view, cut flat at the chest and
-standing on the top step, off-centre right, with a blank brass lot tag on a string; a single brass coin beside it; a half-sunburst inlay rising from the lower-left corner in
+One absurd lot on a stepped plinth: a gilded garden gnome on a low socle, deadpan, standing on the top step, off-centre
+right, with a blank brass lot tag on an ebony string from his hat tip; a single brass coin beside it; a half-sunburst inlay rising from the lower-left corner in
 two wood tones; plain macassar above. Every piece is one flat veneer tone with a faint even grain, joined to its neighbours by
 thin ivory stringing. No text, no people, no gavel, no gradients, no glow, no gloss.
 Writes art/going/src/cover.svg and renders it with headless Edge (2x, then downscaled) to art/going/cover.webp.
@@ -39,6 +39,8 @@ def cover():
     # the lot: a gilded garden gnome on a low socle on the top step, deadpan, a little too proud of himself;
     # the blank brass lot tag hangs from the tip of his hat (no ivory, no taxidermy: a harmless absurd lot)
     BX = 1235                                   # the gnome's centre line
+    # the gnome is the gag: drawn a size up from the socle's foot so he outweighs the sunburst at thumbnail size
+    p.append('<g transform="translate(%d 640) scale(1.22) translate(%d -640)">' % (BX, -BX))
     p.append('<rect x="%d" y="606" width="300" height="34" fill="%s" %s/>' % (BX - 150, WOOD1, S))
     # boots, peeping out under the coat
     for bx in (BX - 50, BX + 50):
@@ -82,11 +84,12 @@ def cover():
     p.append('<rect x="%d" y="%d" width="40" height="34" fill="none" stroke="%s" stroke-width="2.5"/>' % (TX + 18, TY + 6, BRASS2))
     p.append('<circle cx="%d" cy="%d" r="5" fill="%s" stroke="%s" stroke-width="2"/>' % (TX + 9, TY + 23, WALL, EBONY))
     p.append('</g>')
+    p.append('</g>')
     # one brass coin on the top step beside the bust, a flat disc seen edge-on with a stepped rim
-    CX = BX - 210
-    p.append('<ellipse cx="%d" cy="634" rx="40" ry="11" fill="%s" stroke="%s" stroke-width="3"/>' % (CX, BRASS2, EBONY))
-    p.append('<ellipse cx="%d" cy="628" rx="40" ry="11" fill="%s" stroke="%s" stroke-width="3"/>' % (CX, BRASS, EBONY))
-    p.append('<ellipse cx="%d" cy="628" rx="27" ry="6.5" fill="none" stroke="%s" stroke-width="2.5"/>' % (CX, BRASS2))
+    CX = BX - 250
+    p.append('<ellipse cx="%d" cy="630" rx="56" ry="15" fill="%s" stroke="%s" stroke-width="3"/>' % (CX, BRASS2, EBONY))
+    p.append('<ellipse cx="%d" cy="622" rx="56" ry="15" fill="%s" stroke="%s" stroke-width="3"/>' % (CX, BRASS, EBONY))
+    p.append('<ellipse cx="%d" cy="622" rx="38" ry="9" fill="none" stroke="%s" stroke-width="2.5"/>' % (CX, BRASS2))
     # the frame: one ivory stringing line, inset (drawn last so the plinth and the bust run under it to the edge)
     p.append('<rect x="22" y="22" width="%d" height="%d" fill="none" stroke="%s" stroke-width="4"/>' % (W - 44, H - 44, IVORY))
     p.append('<path d="M0 0 H%d V%d H0 Z M22 22 V%d H%d V22 Z" fill="%s" fill-rule="evenodd"/>' % (W, H, H - 22, W - 22, WALL2))

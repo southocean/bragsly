@@ -281,19 +281,21 @@
     const out = (v.out || []).length ? '<div class="gg-ebox gg-eout" style="' + dl(after - el) + '"><h4>' + t('end.out') + '</h4>' + strip(v, tv, true) + '</div>' : '';
     const st = v.stats || {}, nm = Object.keys(st);
     const best = key => { let b = 0, w = []; nm.forEach(x => { const y = (st[x] || {})[key] || 0; if (y > b) { b = y; w = [x]; } else if (y === b && y > 0) w.push(x); }); return b ? { w, n: b } : null; };
+    const told = {}, story = storyHTML(v, ps, W, tv, R0 + n * RS - el, told);
     const hl = [], live = ps.filter(p => !p.gone).length, nmz = x => names2(x.w.slice(0, 2).map(q => who(v, q)));
     const say = (x, key, min) => { if (x && x.n >= (min || 1) && x.w.length < live) hl.push('<li>' + t(key, { name: nmz(x), n: x.n }) + '</li>'); };
-    say(best('bestGift'), 'hl.gift', 1); say(best('bigPot'), 'hl.pot', 3); say(best('longSet'), 'hl.set', 3); say(best('worst'), 'hl.ouch', 10); say(best('passes'), 'hl.tight', 1);
+    if (!told.gift) say(best('bestGift'), 'hl.gift', 1);
+    say(best('bigPot'), 'hl.pot', 3); say(best('longSet'), 'hl.set', 3); if (!told.ouch) say(best('worst'), 'hl.ouch', 10); say(best('passes'), 'hl.tight', 1);
     const cap = tv ? 4 : n >= 7 ? 1 : n >= 5 ? 2 : 3;
     const hls = hl.length ? '<div class="gg-ebox gg-ehl" style="' + dl(after + 250 - el) + '"><h4>' + t('hl.title') + '</h4><ul>' + hl.slice(0, cap).join('') + '</ul></div>' : '';
     return '<div class="gg-end' + (tv ? ' tv' : '') + ' n' + n + '" data-key="' + k + '" data-keep="' + k + '">' +
-      '<div class="gg-ehead">' + GAVEL + '<div><h2>' + title + '</h2><p>' + sub + '</p></div></div>' + storyHTML(v, ps, W, tv, R0 + n * RS - el) +
+      '<div class="gg-ehead">' + GAVEL + '<div><h2>' + title + '</h2><p>' + sub + '</p></div></div>' + story +
       '<div class="gg-ebox gg-erk"><h4>' + t('end.title') + '</h4>' + rows + '</div><div class="gg-eside">' + (tv ? '' : out) + hls + '</div>' + (tv ? out : '') + '</div>';
   }
 
   // the one line that decided the game: compliments to the winner that didn't stop them, a loser's worst buy, a winning
   // bridge, or how close it was
-  function storyHTML(v, ps, W, tv, d) {
+  function storyHTML(v, ps, W, tv, d, told) {
     const H = v.hist || [], live = ps.filter(p => !p.gone), win = W[0];
     let line = '';
     const gw = H.filter(h => h.how === 'gift' && W.indexOf(h.to) >= 0).sort((a, b) => (b.delta - b.pot) - (a.delta - a.pot))[0];
@@ -301,6 +303,7 @@
     const br = H.filter(h => h.to === win && h.delta < -1).sort((a, b) => a.delta - b.delta)[0];
     const mine = n => !tv && n === v.me;
     const nm = (n, cap) => (mine(n) ? (cap ? t('you') : t('you.low')) : n);
+    told.gift = !!(gw || (bad && bad.how === 'gift')); told.ouch = !gw && !!bad && bad.how !== 'gift';
     if (gw) line = t('story.giftWon', { by: nm(gw.by, true), to: nm(gw.to), lot: gw.lot });
     else if (bad) line = bad.how === 'gift' ? t('story.gift', { by: nm(bad.by, true), to: nm(bad.to), lot: bad.lot, d: bad.delta - bad.pot })
       : t(mine(bad.to) ? 'story.ouchYou' : 'story.ouch', { name: bad.to, lot: bad.lot, n: bad.pot, d: bad.delta - bad.pot });

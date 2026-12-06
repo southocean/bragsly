@@ -338,8 +338,8 @@ body.pk-on .pk-ph.hb .pk-act > * { max-width: 536px; margin: 0 auto; }
 .pk-ph.hb .hb-tw .hb-c.dup, .hb-towers .hb-tw .hb-c.dup { position: relative; top: auto; right: auto; bottom: auto; z-index: 2; }
 .hb-end .hb-rows li { grid-template-columns: 20px 32px minmax(0, 1fr) 22px 0 128px 40px; }
 .hb-tv .hb-end .hb-rows li { grid-template-columns: 3vh 6vh minmax(0, 1fr) 4vh 0 1.4fr 7vh; }
-.hb-towers.n1 .hb-tw .hb-c, .hb-towers.n2 .hb-tw .hb-c { --w: 50px; --h: 32px; font-size: 19px; }
-.hb-towers.n1 .hb-slot, .hb-towers.n2 .hb-slot { width: 46px; height: 30px; }
+.pk-ph.hb .hb-towers.n1 .hb-tw .hb-c, .pk-ph.hb .hb-towers.n2 .hb-tw .hb-c { --w: 50px; --h: 32px; font-size: 19px; }
+.pk-ph.hb .hb-towers.n1 .hb-slot, .pk-ph.hb .hb-towers.n2 .hb-slot { width: 46px; height: 30px; }
 @media (min-height: 701px) {
   .pk-ph.hb .hb-towers.n5 .hb-tw .hb-c, .pk-ph.hb .hb-towers.n6 .hb-tw .hb-c, .pk-ph.hb .hb-towers.n7 .hb-tw .hb-c { --h: 23px; font-size: 14px; }
   .pk-ph.hb .hb-towers.n5 .hb-slot, .pk-ph.hb .hb-towers.n6 .hb-slot, .pk-ph.hb .hb-towers.n7 .hb-slot { height: 21px; }
@@ -376,3 +376,8 @@ body.pk-on .pk-ph.hb .pk-act > * { max-width: 536px; margin: 0 auto; }
 .pk-ph.hb .hb-rows.hb-few .av { width: 40px; height: 40px; font-size: 17px; }
 .pk-ph.hb .hb-rows.hb-few .hb-rn, .pk-ph.hb .hb-rows.hb-few .hb-rt { font-size: 20px; }
 .pk-ph.hb .hb-end .hb-rows li { grid-template-columns: 20px 40px minmax(0, 1fr) 22px 0 128px 44px; }
+
+/* ---------- 2-3 players on the big screen: columns no wider than a tower, bigger cards ---------- */
+.hb-towers.hb-tvm:is(.n1, .n2, .n3) { grid-auto-columns: minmax(0, 34vh); justify-content: space-evenly; }
+.hb-towers.hb-tvm:is(.n1, .n2, .n3) .hb-tw .hb-c { --w: 9vh; --h: 6.2vh; font-size: 4.2vh; }
+.hb-towers.hb-tvm:is(.n1, .n2, .n3) .hb-slot { width: 8vh; height: 5.8vh; font-size: 2.2vh; }

@@ -80,7 +80,7 @@ window.MORE_SCENES.push(rig => {
     g().stageAt = now() - 3000; F.lobbyIn = 24000; done();
   }
   return {
-    hblobby: () => { S.gameId = 'highboard'; claimAll(N5); S.hbOpts = { goal: 150, turnSec: 15 }; done(); },
+    hblobby: () => { S.gameId = 'highboard'; claimAll(N5); S.hbOpts = { goal: 0, turnSec: 15 }; done(); },
     hblobby8: () => { S.gameId = 'highboard'; claimAll(N8); S.hbOpts = { goal: 180, turnSec: 0 }; done(); },
     // round 1, my turn with nothing yet: Climb wears the clock
     hbfirst: () => { start(N5); turnTo(ME); done(); },
@@ -114,6 +114,14 @@ window.MORE_SCENES.push(rig => {
     hbgive: () => { mid5(); lay('Amara', [12, 6]); lay(ME, [8, 11, 6], { ring: true }); turnTo(ME); onTop(C('ring')); A(ME, { type: 'climb' }); tk(); hold(13000); done(); },
     // Mateo whistles me: I must dive
     hbwhistled: () => { mid5(); turnTo('Mateo'); onTop(C('whistle')); A('Mateo', { type: 'climb' }); tk(); A('Mateo', { type: 'target', to: ME }); holdFlip(500); done(); },
+    // the deck runs out on my climb: the discard (numbers I don't hold, no specials) is shuffled back in
+    hbreshuffle: () => { mid5(); const G = g(); G.disc = G.deck.filter(c => c.k === 'n' && [8, 11, 6].indexOf(c.v) < 0); G.deck = []; turnTo(ME); A(ME, { type: 'climb' }); holdFlip(1000); done(); },
+    // I hold a Ring and flip a second, but every other climber holds one already: it is lost
+    hbringlost: () => { mid5(); lay('Mateo', [5, 8, 3, 1], { dbl: true, ring: true }); lay(ME, [8, 11, 6], { ring: true }); turnTo(ME); onTop(C('ring')); A(ME, { type: 'climb' }); holdFlip(1000); done(); },
+    // Mateo splashes me and my first card is a Whistle: it waits until the Splash is done
+    hbsplashwait: () => { mid5(); turnTo('Mateo'); onTop(C('splash'), C('whistle'), C('n', 3)); A('Mateo', { type: 'climb' }); tk(); A('Mateo', { type: 'target', to: ME }); holdFlip(1000); done(); },
+    // then the second card lands and the Whistle is mine to blow
+    hbsplashpick: () => { mid5(); turnTo('Mateo'); onTop(C('splash'), C('whistle'), C('n', 3)); A('Mateo', { type: 'climb' }); tk(); A('Mateo', { type: 'target', to: ME }); tk(); tk(); hold(13000); done(); },
     // two players, round 2: Lukas dived for 31; my turn
     hbturn2: () => { start(['Sofia', 'Lukas']); playTo(2); fresh(); lay('Lukas', [12, 9, 10], { st: 'dove' }); lay(ME, [5, 7]); turnTo(ME); done(); },
     // the round scored

@@ -123,7 +123,7 @@
 
     // flip the top card for `who` (a climb, or a card of a Splash). The result is applied at once; the beat lets it be seen.
     function flip(s, who, now, by) {
-      const g = s.hb, r = g.rows[who], c = draw(s);
+      const g = s.hb, r = g.rows[who], shuf = !g.deck.length && g.disc.length, c = draw(s);
       if (!c) { endRound(s, now); return; }   // can't happen with 53 cards and 8 rows of at most 6 rungs; never stall
       r.cards.push(c);
       let res = 'add', pend = null;
@@ -148,6 +148,7 @@
       if (g.splash && g.splash.who === who) g.splash.left--;
       g.pick = pend;
       g.last = { who, c: { k: c.k, v: c.v }, res, by: by || null, n: ++g.seqFlip, score: scoreOf(r) };
+      if (shuf) g.last.shuf = g.deck.length + 1;   // this card came off a reshuffled deck: the screens say so
       g.stage = 'flip'; g.stageAt = now;
       ev(s, { type: 'flip', who, k: c.k, v: c.v, res, by: by || null });
       beat(s, now, FLIP_MS);

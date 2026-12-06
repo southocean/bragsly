@@ -4,7 +4,7 @@ const G = 'High Board — phone', GE = 'High Board — the end', GT = 'High Boar
 const click = sel => `(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) throw new Error('missing ${sel}'); e.click(); })()`;
 const opts = `document.querySelector('.pk-opts') && document.querySelector('.pk-opts').scrollIntoView({ block: 'center' })`;
 export default [
-  ['hb01-lobby', G, 'Waiting room set to High Board', 'Goal (100 / 150 / 180) and the turn clock (10 / 15 / 20 s / off).', 'hblobby', P, ME, [opts]],
+  ['hb01-lobby', G, 'Waiting room set to High Board', 'Goal (Auto · 150 here, 120 at 7–8 players / 100 / 150 / 180) and the turn clock (10 / 15 / 20 s / off).', 'hblobby', P, ME, [opts]],
   ['hb02-rules', G, 'Rules', 'The cover, four lines, a flop as the cards look in play, the four specials.', 'hbturn', P, ME, [click('[data-act=hb-guide]'), 'WAIT:300']],
   ['hb03-first', G, 'Round 1: my turn, nothing yet', 'Climb wears the clock (you must climb once); Dive is off.', 'hbfirst', P, ME, []],
   ['hb04-turn', G, 'Round 3: climb or dive?', 'Three rungs on my ladder; the flop odds; Dive wears the clock. Lukas dived, Erik flopped (his repeat 10 in coral), Amara holds a Ring, Mateo has the Twist.', 'hbturn', P, ME, []],
@@ -25,6 +25,10 @@ export default [
   ['hb26-give', G, 'A second Ring: give it away', 'Pick a climber without a Ring; Give wears the clock.', 'hbgive', P, ME, []],
   ['hb27-whistled', G, 'Mateo whistles me', 'I dive with what I have.', 'hbwhistled', P, ME, ['WAIT:300']],
   ['hb28-turn-2', G, 'Two players: Gold to beat', 'Lukas banked 31: my ladder says what Gold needs.', 'hbturn2', P, ME, []],
+  ['hb29-reshuffle', G, 'The deck runs out on my climb', 'The discard is shuffled back in; the caption says so.', 'hbreshuffle', P, ME, ['WAIT:500']],
+  ['hb30-ring-lost', G, 'A second Ring nobody can take', 'Every other climber holds a Ring: it is lost.', 'hbringlost', P, ME, ['WAIT:500']],
+  ['hb31-splash-wait', G, 'Splashed: my first card is a Whistle', 'It waits until the Splash is done.', 'hbsplashwait', P, ME, ['WAIT:500']],
+  ['hb32-splash-pick', G, 'The Splash done: now I blow the Whistle', '', 'hbsplashpick', P, ME, []],
   ['hb20-result', G, 'Round 3 scored', 'Rows by total, the round’s gain growing on the bar, Gold for the best dive, the goal line. Next round wears the clock.', 'hbresult', P, ME, ['WAIT:900']],
   ['hb21-result-ready', G, 'Ready: waiting for the rest', '', 'hbresultready', P, ME, ['WAIT:900']],
   ['hb22-result-tuck', G, 'The result tucked away (tap)', 'The towers as the round ended.', 'hbresult', P, ME, [click('.hb-res'), 'WAIT:200']],
@@ -45,6 +49,8 @@ export default [
   ['hb56-tv-splash', GT, 'Splash', '', 'hbsplash', T, TV, []],
   ['hb57-tv-result', GT, 'Round scored', '', 'hbresult', T, TV, ['WAIT:900']],
   ['hb58-tv-result-8', GT, 'Round scored, eight players', '', 'hbresult8', T, TV, ['WAIT:900']],
+  ['hb61-tv-turn-2', GT, 'Two players', '', 'hbturn2', T, TV, []],
+  ['hb62-tv-splash-wait', GT, 'A Whistle waits for the Splash', '', 'hbsplashwait', T, TV, ['WAIT:500']],
   ['hb59-tv-end', GT, 'The end', '', 'hbend', T, TV, ['WAIT:600']],
   ['hb60-tv-end-8', GT, 'The end, eight players', '', 'hbend8', T, TV, ['WAIT:600']]
 ];

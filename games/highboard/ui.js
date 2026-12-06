@@ -125,7 +125,7 @@
     const k = 'fl' + v.game + '-' + L.n;
     if (L.act === 'whistle') return '<div class="hb-moment" data-key="' + k + 'w"><span class="hb-cap hb-pop">' + icon('whistle', 'hb-capi') + '<b>' + t('mid.whistle') + '</b><small>' + t('mid.whistleOn', { name: who(v, L.tgt, tv) }) + '</small></span></div>';
     const up = L.who !== v.me || tv;
-    const cap = L.res === 'flop' ? ['flop', t('mid.flop'), t('mid.flopSub', { name: who(v, L.who, tv), v: L.c.v })]
+    let cap = L.res === 'flop' ? ['flop', t('mid.flop'), t('mid.flopSub', { name: who(v, L.who, tv), v: L.c.v })]
       : L.res === 'saved' ? ['saved', t('mid.saved'), '']
       : L.res === 'top' ? ['hb-ontop', t('mid.top', { n: v.consts.TOP_BONUS }), '']
       : L.res === 'wait' ? ['', t('card.name.' + L.c.k), t('mid.wait')]
@@ -133,6 +133,7 @@
       : L.res === 'pick' ? ['', t('card.name.' + L.c.k), '']
       : L.res === 'give' ? ['', t('card.name.ring'), '']
       : L.c.k !== 'n' ? ['', t('card.name.' + L.c.k), ''] : null;
+    if (L.shuf) cap = cap ? [cap[0], cap[1], cap[2] || t('mid.reshuffleN', { n: L.shuf })] : ['', t('mid.reshuffle'), t('mid.reshuffleN', { n: L.shuf })];
     return '<div class="hb-moment" data-key="' + k + '">' +
       '<span class="hb-fly' + (up ? ' hb-up' : ' hb-down') + (L.res === 'flop' ? ' flop' : '') + '" style="' + dl(-a) + '">' + card(L.c, { cls: 'hb-big' }) + '</span>' +
       (cap ? '<span class="hb-cap ' + cap[0] + '" style="' + dl(LAND - 150 - a) + '"><b>' + cap[1] + '</b>' + (cap[2] ? '<small>' + cap[2] + '</small>' : '') + '</span>' : '') + '</div>';

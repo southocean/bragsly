@@ -72,6 +72,7 @@ I18N.add('highboard', {
   'mid.dive': '{name} dives: {n}',
   'mid.gold': 'Gold +{n}',
   'mid.reshuffle': 'Deck reshuffled',
+  'mid.reshuffleN': '{n} cards shuffled back in',
 
   // my zone
   'me.top': '+{n}',

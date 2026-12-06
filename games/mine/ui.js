@@ -2,7 +2,7 @@
    saffron counter, the 57 lost things as Isotype pictograms (games/mine/symbols.js). Design: docs/games/mine.md.
    Phone (D11 zones): top strip (round dots, the moment, Rules) · the table: the counter disc top left and MY disc bottom
      right, diagonal so both are as big as the screen allows; the others sit in the two free corners (me first, by my disc) ·
-     the button row ([💬] [wait slot "Tap the thing on both discs" + the disc clock chip], Next round on the board).
+     the button row ([💬] [wait slot "Tap the match on either disc" + the disc clock chip], Next round on the board).
    Big screen: the counter disc huge on the saffron field, every player's own disc as a mini on the sides; a Showdown slides the
      crown holder's disc in beside it. The clock plate bottom centre (D12).
    Taps: a pointerdown on a symbol goes straight to the server (no render first); the phone sends its own ms since the disc
@@ -25,6 +25,8 @@
     photoMs: 150     // the "Photo finish!" sticker when the runner-up was this close (ms)
   };
   const FLY_AT = 420;   // the win beat: the match glows, then the counter disc flies to the winner
+  const SEAT_W = 100;    // the phone's seat column beside a disc (a compact pill is 92 px)
+  const SKIP_OFF = 1450; // a skip: everyone's match shows on the counter disc this long before it slides off (the beat is 2 s)
   const mn = { guide: false, seen: 0, ctx: null, v: null, cache: {}, cacheGame: null, vis: { key: '', at: 0 }, local: { c: null, ok: false, frz: 0 }, prevMine: null, frzT: 0 };
 
   /* ---------- small helpers ---------- */
@@ -32,6 +34,7 @@
   const since = (v, ago) => (ago || 0) + (Date.now() - (v.receivedAt || Date.now()));
   const dl = ms => 'animation-delay:' + Math.round(ms) + 'ms';
   const who = (v, n, tv) => (n === v.me && !tv ? t('you') : esc(n));
+  const whoObj = (v, n, tv) => (n === v.me && !tv ? t('you.obj') : esc(n));   // "took one from you"
   const crownSVG = cls => '<svg class="mn-crown' + (cls ? ' ' + cls : '') + '" viewBox="0 0 100 92" aria-hidden="true">' + ART().CROWN + '</svg>';
   function remember(v) {
     if (mn.cacheGame !== v.game) { mn.cache = {}; mn.cacheGame = v.game; }
@@ -64,6 +67,8 @@
       const at = ' cx="' + L.x + '" cy="' + L.y + '" r="' + (L.r * 1.1).toFixed(3) + '"';
       return (cls === 'win' ? '<circle class="win-o"' + at + '/>' : '') + '<circle class="' + cls + '"' + at + '/>'; }).join('') + '</svg>';
   }
+  // the Lost & Found cue: a luggage claim tag ("No. 12") tied to the counter disc's rim, in the slot's free corner
+  const claimTag = v => (v.i ? '<span class="mn-tag" aria-hidden="true">' + t('tag.no', { n: v.i }) + '</span>' : '');
   const back = (k, cls) => '<div class="mn-back' + (cls ? ' ' + cls : '') + '"' + (k ? ' data-key="' + k + '"' : '') + '><i></i></div>';
 
   /* ---------- seats ---------- */
@@ -75,8 +80,8 @@
     const cls = (me ? ' me' : '') + (p.crown ? ' crown' : '') + (got ? ' got' : '') + (frz ? ' frz' : '') + (p.gone ? ' gone' : '') + (won ? ' won' : '');
     return '<div class="mn-seat' + cls + '" data-seat="' + esc(p.name) + '" data-pname="' + esc(p.name) + '">' +
       '<span class="mn-sav">' + K().av(p.name, o.tv ? 'md' : 'sm') + (p.crown ? crownSVG() : '') + (got ? '<i class="mn-tick">✓</i>' : frz ? '<i class="mn-x">✗</i>' : '') + '</span>' +
-      '<b class="mn-sn">' + who(v, p.name, o.tv) + '</b><em class="mn-sc">' + p.score + '</em>' +
-      (head ? '<small class="mn-head">' + t('seat.head', { s: (p.head / 1000).toFixed(1) }) + '</small>' : '') + '</div>';
+      '<b class="mn-sn">' + who(v, p.name, o.tv) + '</b><em class="mn-sc">' + p.score +
+      (head ? '<small class="mn-head">' + t('seat.head', { s: (p.head / 1000).toFixed(2) }) + '</small>' : '') + '</em></div>';
   }
 
   /* ---------- the phone table ---------- */
@@ -104,8 +109,8 @@
       if (beat && matchMine && (!res.sym || res.sym !== matchMine || res.who !== v.me)) marks.push([matchMine, 'mine']);
       const gotSym = live && (my.got || (mn.local.c === v.centre && mn.local.ok)) ? matchMine : null;
       cHTML = (beat && v.next != null ? back('nx' + v.next) : '') +
-        '<div class="mn-dw' + leave + '" data-key="cwk' + v.centre + '" data-keep="' + ck + '" style="' + (st === 'won' ? dl(FLY_AT - el) : st === 'skip' ? dl(900 - el) : fresh ? dl(-flipAgo) : '') + '">' +
-        discSVG(v, v.centre, { tap }) + rings(v, v.centre, marks.concat(gotSym ? [[gotSym, 'got']] : [])) + '</div>' +
+        '<div class="mn-dw' + leave + '" data-key="cwk' + v.centre + '" data-keep="' + ck + '" style="' + (st === 'won' ? dl(FLY_AT - el) : st === 'skip' ? dl(SKIP_OFF - el) : fresh ? dl(-flipAgo) : '') + '">' +
+        discSVG(v, v.centre, { tap }) + rings(v, v.centre, marks.concat(gotSym ? [[gotSym, 'got']] : [])) + claimTag(v) + '</div>' +
         (live && CHOICE.veil && my.head > 0 && flipAgo < my.head ? '<div class="mn-veil" data-key="veil' + v.centre + '" data-keep="veil' + v.centre + '" style="animation-duration:' + Math.max(0, my.head - flipAgo) + 'ms"><span>' + t('me.head') + '</span></div>' : '');
       // my slot: my disc, or the crown holder's in a Showdown; on my own win the old disc stays until the counter disc lands on it
       let mid = show && !iAmCrown ? show.card : my.card;
@@ -115,18 +120,17 @@
       else if (beat && matchMine) mMarks.push([matchMine, 'mine']);
       if (gotSym) mMarks.push([gotSym, 'got']);
       mHTML = '<div class="mn-dw mine' + (frz ? ' frz' : '') + '" data-key="mw' + mid + '">' + discSVG(v, mid, { tap }) + rings(v, mid, mMarks) + '</div>' +
-        (show && !iAmCrown ? '<span class="mn-rim">' + K().av(show.crown, 'sm') + crownSVG() + '</span>' : '') +
+        (show && !iAmCrown ? '<span class="mn-rim">' + K().av(show.crown, 'sm') + '<b>' + esc(show.crown) + '</b>' + crownSVG() + '</span>' : '') +
         (frz ? '<div class="mn-frzbar" data-keep="frz' + v.centre + (my.frozen > 0 ? 's' : 'l') + '" style="animation-duration:' + Math.max(300, my.frozen || (mn.local.frz - performance.now())) + 'ms"><b>' + t('me.frozen') + '</b><i></i></div>' : '');
       if (live && frz) cHTML = cHTML.replace('class="mn-dw', 'class="mn-dw frz');
     }
     // the seats: me first by my disc (bottom left), the others split over the two free corners
     const others = v.players.filter(p => p.name !== v.me), half = Math.ceil(others.length / 2);
     const tr = others.slice(0, half), bl = (me ? [me] : []).concat(others.slice(half));
-    const mini = show && !iAmCrown && my.card != null && (live || beat) ? '<div class="mn-minime" title="' + t('me.disc') + '"><div class="mn-dw">' + discSVG(v, my.card, { mini: true }) + '</div></div>' : '';
     const big = '';
     return '<div class="mn-table st-' + st + (show ? ' show' : '') + '">' +
       '<div class="mn-slot c' + (show ? ' showring' : '') + '">' + cHTML + '</div>' +
-      '<div class="mn-slot m' + (show && !iAmCrown ? ' showring' : '') + '">' + mHTML + mini + '</div>' +
+      '<div class="mn-slot m' + (show && !iAmCrown ? ' showring' : '') + '">' + mHTML + '</div>' +
       '<div class="mn-seats mn-tr' + big + '">' + tr.map(p => seatHTML(v, p)).join('') + '</div>' +
       '<div class="mn-seats mn-bl' + big + '">' + bl.map(p => seatHTML(v, p)).join('') + '</div></div>';
   }
@@ -138,7 +142,6 @@
     if (st === 'intro') return { a: t('st.intro', { r: v.round, n: v.rounds }) };
     if (st === 'race') {
       const left = t('st.left', { n: v.left });
-      if (!tv && (my.got || (mn.local.c === v.centre && mn.local.ok))) return { a: t('me.got'), cls: 'ok' };
       if (v.show) return { a: v.show.crown === v.me && !tv ? t('st.showMe') : t('st.show', { name: v.show.crown }), b: left, cls: 'show' };
       return { a: t('st.race'), b: left };
     }
@@ -154,6 +157,10 @@
   }
 
   /* ---------- the board between rounds ---------- */
+  function boardStory(v) {
+    const r = v.rstat; if (!r || !r.sd) return '';
+    return '<p class="mn-bstory">' + t('bd.story', { r: v.round, sd: t('bd.sd', { n: r.sd }), st: t('bd.steals', { n: r.steals }) }) + '</p>';
+  }
   function boardHTML(v, tv) {
     const ps = v.players.slice(), el = since(v, v.stageAgo), k = 'bd' + v.game + '-' + v.round + (tv ? 't' : '');
     const now = ps.slice().sort((a, b) => b.score - a.score || a.seat - b.seat), old = ps.slice().sort((a, b) => b.before - a.before || a.seat - b.seat);
@@ -163,9 +170,10 @@
         const o = old.indexOf(p), pos = now.findIndex(q => q.score === p.score) + 1;
         return '<li class="' + (p.name === v.me && !tv ? 'me' : '') + (p.crown ? ' crown' : '') + '" style="--dy:' + (o - i) + ';' + dl(SLIDE - el) + '">' +
           '<span class="mn-bpos">' + pos + '</span>' + K().av(p.name, tv ? 'md' : 'sm') + '<b>' + who(v, p.name, tv) + (p.crown ? crownSVG('in') : '') + '</b>' +
-          (p.gain ? '<i class="mn-bgain" style="' + dl(400 + o * 90 - el) + '">' + t('pop.plus', { n: p.gain }) + '</i>' : '<i class="mn-bgain zero"></i>') +
+          (p.done ? '<i class="mn-bok">✓</i>' : '<i class="mn-bok no"></i>') +
+          (p.gain && p.gain !== p.score ? '<i class="mn-bgain" style="' + dl(400 + o * 90 - el) + '">' + t('pop.plus', { n: p.gain }) + '</i>' : '<i class="mn-bgain zero"></i>') +
           '<em>' + p.score + '</em></li>';
-      }).join('') + '</ol></div>';
+      }).join('') + '</ol>' + boardStory(v) + '</div>';
   }
 
   /* ---------- the end ---------- */
@@ -173,15 +181,34 @@
   // (avatar colours repeat across a table, so they cannot tell ten players apart)
   const SEATC = ['#E0442A', '#1F8A65', '#2A4BA0', '#1A1A1A', '#8E5BB5', '#4FA3C7', '#B23A6B', '#7A8B2E', '#8A5A2E', '#9AA0A6'];
   const seatC = (v, n) => { const p = v.players.find(q => q.name === n); return SEATC[(p ? p.seat : 0) % SEATC.length]; };
+  // every disc in order, a cell each in the claimer's seat colour with their initial; a small crown on Showdown discs, a red
+  // corner where a Showdown was a steal; grey for discs nobody found. post() sizes the cells to fill the free space.
+  const initial = n => esc(Array.from(String(n || '?'))[0].toUpperCase());
   function strip(v, tv) {
     const H = v.hist || []; if (!H.length) return '';
-    const rounds = {}; H.forEach(h => { (rounds[h.r] = rounds[h.r] || []).push(h); });
-    return '<div class="mn-strip' + (tv ? ' tv' : '') + '"><h4>' + t('end.strip') + '</h4>' + Object.keys(rounds).map(r => '<div class="mn-srow"><b>' + r + '</b><span>' +
-      rounds[r].map(h => '<i class="' + (h.skip ? 'skip' : '') + (h.show ? ' sd' : '') + (h.stole ? ' stole' : '') + '" style="' + (h.skip ? '' : 'background:' + seatC(v, h.who)) + '" title="' + esc(h.who || '') + '"></i>').join('') + '</span></div>').join('') + '</div>';
+    let last = null, cells = '';
+    H.forEach(h => {
+      if (h.r !== last) { cells += '<b class="rl">' + h.r + '</b>'; last = h.r; }
+      cells += '<i class="' + (h.skip ? 'skip' : '') + (h.show ? ' sd' : '') + (h.stole ? ' stole' : '') + '"' + (h.skip ? '' : ' style="background:' + seatC(v, h.who) + '"') + ' title="' + esc(h.who || '') + '">' +
+        (h.skip ? '' : '<span>' + initial(h.who) + '</span>') + (h.show ? crownSVG('sc') : '') + '</i>';
+    });
+    return '<div class="mn-strip' + (tv ? ' tv' : '') + '"><h4>' + t('end.strip') + '</h4><div class="mn-cells" data-n="' + (H.length + new Set(H.map(h => h.r)).size) + '">' + cells + '</div></div>';
+  }
+  // the one line the table will retell: the decisive Showdown, else the best run, else the margin
+  function storyLine(v, tv) {
+    const H = v.hist || [], W = v.winners || []; if (!H.length || !W.length) return '';
+    const sds = H.filter(h => h.show && !h.skip), lastSd = sds[sds.length - 1];
+    if (lastSd && W.indexOf(lastSd.who) >= 0 && lastSd.stole) return t('end.story.steal', { by: who(v, lastSd.who, tv), from: whoObj(v, lastSd.stole, tv) });
+    if (lastSd && W.indexOf(lastSd.who) >= 0 && lastSd.who === lastSd.show && W.length === 1) return t('end.story.defend', { name: who(v, lastSd.who, tv) });
+    let best = null, cur = null, n = 0, r = 0;
+    H.forEach(h => { if (h.skip || h.r !== r) { cur = null; n = 0; r = h.r; } if (h.skip) return; if (h.who === cur) n++; else { cur = h.who; n = 1; } if (n >= 4 && (!best || n > best.n)) best = { name: cur, n, r: h.r }; });
+    if (best) return t('end.story.streak', { name: who(v, best.name, tv), n: best.n, r: best.r });
+    const sc = v.players.map(p => p.score).sort((a, b) => b - a);
+    return sc.length > 1 && sc[0] > sc[1] ? t('end.story.close', { n: sc[0] - sc[1] }) : '';
   }
   function highlights(v, tv) {
     const st = v.stats || {}, names = v.players.map(p => p.name), out = [];
-    const best = (key, low, min) => { let b = null, l = []; names.forEach(n => { const x = (st[n] || {})[key]; if (x == null || x < (min || 1)) return; if (b == null || (low ? x < b : x > b)) { b = x; l = [n]; } else if (x === b) l.push(n); }); return b != null && l.length <= 2 ? { l, n: b } : null; };
+    const best = (key, low, min) => { let b = null, l = []; names.forEach(n => { const x = (st[n] || {})[key]; if (x == null || x < (min || 1)) return; if (b == null || (low ? x < b : x > b)) { b = x; l = [n]; } else if (x === b) l.push(n); }); return b != null && l.length <= 2 && l.length < names.length ? { l, n: b } : null; };   // a tie naming the whole table says nothing
     const nm = l => l.map(n => who(v, n, tv)).join(', ');
     const f = best('fastest', true, 1); if (f) out.push(t('hl.fastest', { name: nm(f.l), s: (f.n / 1000).toFixed(1) }));
     const s = best('bestStreak', false, 3); if (s) out.push(t('hl.streak', { name: nm(s.l), n: s.n }));
@@ -193,14 +220,16 @@
   function endHTML(v, tv) {
     const ranked = v.players.slice().sort((a, b) => (a.place || 99) - (b.place || 99) || b.score - a.score), W = v.winners || [], n = ranked.length;
     const el = since(v, v.stageAgo), k = 'end' + v.game + (tv ? 't' : '');
-    const title = W.length ? t('end.win', { n: W.length, names: W.map(x => (x === v.me && !tv ? t('you') : x)).join(' & ') }) : '';
+    const title = !W.length ? '' : W.length === 1 && W[0] === v.me && !tv ? t('end.winMe') : t('end.win', { n: W.length, names: W.map(x => who(v, x, tv)).join(' & ') });
     const sub = v.why === 'host' ? t('end.early') : v.why === 'empty' ? t('end.empty') : '';
     const R0 = 400, RS = 160;
     const rows = '<ol class="mn-rank' + (n > 5 ? ' two' : '') + '" style="--rows:' + (n > 5 ? Math.ceil(n / 2) : n) + '">' + ranked.map((p, i) => '<li class="' + (p.place === 1 ? 'first' : '') + (p.name === v.me && !tv ? ' me' : '') + '" style="' + dl(R0 + (n - 1 - i) * RS - el) + '">' +
       '<span class="mn-rpos">' + (p.place === 1 ? crownSVG('in') : p.place) + '</span>' + K().av(p.name, tv ? 'md' : 'sm') + '<b>' + who(v, p.name, tv) + '</b><i class="mn-sw" style="background:' + seatC(v, p.name) + '"></i><em>' + p.score + '</em></li>').join('') + '</ol>';
     const after = R0 + n * RS + 200;
-    const head = '<div class="mn-endhead">' + crownSVG('big') + '<div><h2 data-fit>' + title + '</h2>' + (sub ? '<p>' + sub + '</p>' : '') + '</div></div>';
-    const story = '<div class="mn-story" style="' + dl(after - el) + '">' + strip(v, tv) + highlights(v, tv) + '</div>';
+    const face = W.length ? '<span class="mn-wface">' + W.slice(0, 2).map(n => K().av(n, 'lg')).join('') + crownSVG('big') + '</span>' : crownSVG('big');
+    const line = storyLine(v, tv);
+    const head = '<div class="mn-endhead">' + face + '<div><h2 data-fit>' + title + '</h2>' + (sub ? '<p>' + sub + '</p>' : line ? '<p class="mn-line">' + line + '</p>' : '') + '</div></div>';
+    const story = '<div class="mn-story" style="' + dl(after - el) + '">' + highlights(v, tv) + strip(v, tv) + '</div>';
     const wrap = '<div class="mn-end' + (tv ? ' tv' : '') + '" data-key="' + k + '" data-keep="' + k + '">';
     if (tv) return wrap + '<div class="mn-endl">' + head + rows + '</div><div class="mn-endr">' + story + '</div></div>';
     return wrap + head + rows + story + '</div>';
@@ -209,6 +238,7 @@
   /* ---------- phone ---------- */
   function phone(v, ctx) {
     sprite(); remember(v); mn.ctx = ctx; mn.v = v;
+    if (v.phase === 'over') { Promise.resolve().then(() => post(v)); setTimeout(() => post(v), 450); }   // again once the fitted title has settled
     if (v.phase === 'over') return '<section class="pk-ph mn over">' + endHTML(v, false) + '<div class="pk-act"><div class="pk-turn mn-endbar">' + K().backBtn(v, v.receivedAt || Date.now(), true) + '</div></div></section>';
     // the moment this phone first shows a counter disc (plus my head start): taps are timed from it
     if (v.stage === 'race' && v.centre != null) {
@@ -225,10 +255,10 @@
     if (!me || me.gone) return '';
     const end = (v.receivedAt || Date.now()) + (v.ms || 0);
     const clk = (zero, more) => v.ms != null && v.msTotal ? Object.assign({ end, total: v.msTotal, zero }, more || {}) : null;
-    const wait = (txt, o) => '<div class="pk-turn"><div class="pk-btns cols1">' + A.clockIn('<div class="pk-wait-row mn-wait"><span data-fit>' + txt + '</span></div>', o) + '</div></div>';
+    const wait = (txt, o, cls) => '<div class="pk-turn"><div class="pk-btns cols1">' + A.clockIn('<div class="pk-wait-row mn-wait' + (cls ? ' ' + cls : '') + '"><span data-fit>' + txt + '</span></div>', o) + '</div></div>';
     const st = v.stage;
     if (st === 'intro') return wait(t('wait.intro'));
-    if (st === 'race') return wait(t('wait.race'), clk(t('clock.card')));
+    if (st === 'race') { const ina = (v.my && v.my.got) || (mn.local.c === v.centre && mn.local.ok); return wait(ina ? t('me.got') : t('wait.race'), clk(t('clock.card')), ina ? 'ok' : ''); }
     if (st === 'won' || st === 'skip') return wait(v.res && v.res.last ? t('pop.last') : t('wait.next'));
     if (st === 'board') {
       if (!me.done) return '<div class="pk-turn"><div class="pk-btns cols1"><button class="btn timed mn-next" data-act="mn-next">' + A.clock(clk(t('clock.round', { r: v.round + 1 }), { ring: true, pending: true, urgentAt: 3000 })) + '<span data-fit>' + t('btn.next') + '</span></button></div></div>';
@@ -242,10 +272,19 @@
     const tb = document.querySelector('.pk-ph.mn .mn-table') || document.querySelector('.mn-tv .mn-stage');
     if (tb && tb.classList.contains('mn-table')) {
       const W = tb.clientWidth, H = tb.clientHeight; if (!W || !H) return;
-      // two equal circles in opposite corners of a W × H box, touching: d = W + H − √(2WH); a gap, and room for a seat column
-      let d = W + H - Math.sqrt(2 * W * H) - 10; d = Math.max(120, Math.min(d, W - 120, H - 62, 420)); // a column of seats beside each disc
-      const b = document.body.style; b.setProperty('--mn-d', Math.floor(d) + 'px');
+      // two equal circles in opposite corners of a W × H box, at least `gap` apart: the largest d with (W−d)² + (H−d)² ≥ (d + gap)².
+      // A Showdown rings both discs (8 px of chalk and ink outside the rim): they move in by `inset` and keep the rings apart too.
+      const show = tb.classList.contains('show'), inset = show ? 10 : 0, gap = show ? 26 : 10, W2 = W - 2 * inset, H2 = H - 2 * inset;
+      let lo = 60, hi = Math.min(W2, H2);
+      for (let i = 0; i < 24; i++) { const m = (lo + hi) / 2; if ((W2 - m) * (W2 - m) + (H2 - m) * (H2 - m) >= (m + gap) * (m + gap)) lo = m; else hi = m; }
+      const d = Math.max(120, Math.min(lo, W - SEAT_W - 2 * inset, H - 62, 420)); // a column of compact seats beside each disc
+      const b = document.body.style; b.setProperty('--mn-d', Math.floor(d) + 'px'); b.setProperty('--mn-in', inset + 'px');
     }
+    document.querySelectorAll('.mn-cells').forEach(box => {   // re-measured on every render: the head and highlights settle late
+      const N = +box.getAttribute('data-n') || 1, W = box.clientWidth, H = box.clientHeight; if (!W || !H) return;
+      let cs = box.closest('.mn-end.tv') ? Math.round(innerHeight * .07) : 40; const g = parseFloat(getComputedStyle(box).rowGap) || 2; while (cs > 6 && Math.ceil(N / Math.max(1, Math.floor((W + g) / (cs + g)))) * (cs + g) - g > H) cs--;
+      box.style.setProperty('--cs', cs + 'px'); box.classList.toggle('lit', cs >= 15);
+    });
     document.querySelectorAll('.mn-dw.fly:not([data-aim])').forEach(el => {
       const res = v && v.res; if (!res || !res.who) return;
       const scope = el.closest('.pk-ph.mn, .mn-tv'); if (!scope) return;
@@ -310,7 +349,9 @@
   }
   function lobbyOptsHTML(v, attr) {
     const E = T(), o = Object.assign({}, E ? E.DEFAULTS : { rounds: 3, deck: 8, cardSec: 30, head: 1 }, v.mnOpts || {}), n = (v.claims || []).length;
-    const line = '<p class="mn-lobline">' + (n >= 2 && n <= 10 ? t('opt.line', { n }) : t('opt.needs')) + '</p>';
+    // about 4 s a disc (the sim): rounds x the pile (a round deals at most 45, fewer from the easy deck's 31 discs)
+    const discs = o.deck * o.deck - o.deck + 1, mins = Math.max(2, Math.round(o.rounds * Math.min((E && E.PILE_MAX) || 45, discs - Math.max(2, n)) * 4 / 60));
+    const line = '<p class="mn-lobline">' + (n >= 2 && n <= 10 ? t('opt.line', { n, m: mins }) : t('opt.needs')) + '</p>';
     return '<div class="pk-opts">' + line +
       optsRow(attr, 'rounds', t('opt.rounds'), [[2, '2'], [3, '3'], [4, '4']], o) +
       optsRow(attr, 'deck', t('opt.deck'), [[8, t('opt.deck.8')], [6, t('opt.deck.6')]], o) +
@@ -335,13 +376,15 @@
     const leave = st === 'won' ? ' fly' : st === 'skip' ? ' off' : fresh ? ' flipin' : '';
     const ck = 'tcw' + v.game + '-' + v.centre + (st === 'won' ? 'f' : st === 'skip' ? 'o' : fresh ? 'i' : '');
     const marks = st === 'won' && res.sym ? [[res.sym, 'win']] : st === 'skip' && show && res.matches ? [[res.matches[show.crown], 'mine']] : [];
-    const counter = '<div class="mn-big c">' + (st !== 'race' && v.next != null ? back('tnx' + v.next) : '') + '<div class="mn-dw' + leave + '" data-key="tcwk' + v.centre + '" data-keep="' + ck + '" style="' + (st === 'won' ? dl(FLY_AT - el) : st === 'skip' ? dl(900 - el) : fresh ? dl(-flipAgo) : '') + '">' + discSVG(v, v.centre) + rings(v, v.centre, marks) + '</div></div>';
+    const counter = '<div class="mn-big c">' + (st !== 'race' && v.next != null ? back('tnx' + v.next) : '') + '<div class="mn-dw' + leave + '" data-key="tcwk' + v.centre + '" data-keep="' + ck + '" style="' + (st === 'won' ? dl(FLY_AT - el) : st === 'skip' ? dl(SKIP_OFF - el) : fresh ? dl(-flipAgo) : '') + '">' + discSVG(v, v.centre) + rings(v, v.centre, marks) + claimTag(v) + '</div>' +
+      (show ? '<span class="mn-plate">' + t('tv.counter') + '</span>' : '') + '</div>';
     if (!show) return counter;
     const sm = st === 'won' && res.sym ? [[res.sym, 'win']] : st === 'skip' && res.matches ? [[res.matches[show.crown], 'mine']] : [];
-    return counter + '<div class="mn-big sd" data-key="tsd' + show.card + '"><div class="mn-dw">' + discSVG(v, show.card) + rings(v, show.card, sm) + '</div><span class="mn-rim">' + K().av(show.crown, 'md') + crownSVG() + '</span></div>';
+    return counter + '<div class="mn-big sd" data-key="tsd' + show.card + '"><div class="mn-dw">' + discSVG(v, show.card) + rings(v, show.card, sm) + '</div><span class="mn-plate sd">' + K().av(show.crown, 'md') + '<b>' + esc(show.crown) + '</b>' + crownSVG() + '</span></div>';
   }
   function tvHTML(v) {
     sprite(); remember(v);
+    if (v.phase === 'over') { Promise.resolve().then(() => post(v)); setTimeout(() => post(v), 450); }   // again once the fitted title has settled
     if (v.phase === 'over') return '<main class="mn-tv over">' + endHTML(v, true) + '</main>';
     const A = K(), st = v.stage, ps = v.players, half = Math.ceil(ps.length / 2), s = statusText(v, true);
     let clock = null;
@@ -357,11 +400,24 @@
   }
 
   /* ---------- moments: sound, stickers, the flight ---------- */
-  function popAt(el, text, cls) {
+  // above: the pop settles just over the element (a seat), so it never hides the name or score it is about
+  function popAt(el, text, cls, above, ms) {
     if (!el) return; const r = el.getBoundingClientRect(); if (!r.width) return;
-    const d = document.createElement('div'); d.className = 'mn-pop' + (cls ? ' ' + cls : ''); d.innerHTML = text;
-    Object.assign(d.style, { left: Math.round(Math.max(60, Math.min(innerWidth - 60, r.left + r.width / 2))) + 'px', top: Math.round(Math.max(40, r.top + r.height / 2)) + 'px' });
-    document.body.appendChild(d); setTimeout(() => d.remove(), 1500);
+    // a seat high on the phone would push the pop into the status line and Rules: it settles beside the seat, towards the table
+    const bar = document.querySelector('.pk-ph.mn .mn-top'), side = above && bar && r.top - 44 < bar.getBoundingClientRect().bottom;
+    const d = document.createElement('div'); d.className = 'mn-pop' + (cls ? ' ' + cls : '') + (side ? ' side' : above ? ' above' : ''); d.innerHTML = text;
+    Object.assign(d.style, side ? { left: Math.round(r.left - 6) + 'px', top: Math.round(r.top + r.height / 2) + 'px' } :
+      { left: Math.round(Math.max(60, Math.min(innerWidth - 60, r.left + r.width / 2))) + 'px', top: Math.round(above ? Math.max(30, r.top - 4) : Math.max(40, r.top + r.height / 2)) + 'px' });
+    if (ms) d.style.animationDuration = ms + 'ms';
+    document.body.appendChild(d); setTimeout(() => d.remove(), (ms || 1400) + 100);
+  }
+  // the crown slides from its old holder's seat to the new one
+  function flyCrown(from, to) {
+    if (!from || !to) return; const a = from.getBoundingClientRect(), z = to.getBoundingClientRect(); if (!a.width || !z.width) return;
+    const d = document.createElement('div'); d.className = 'mn-crownfly'; d.innerHTML = crownSVG();
+    Object.assign(d.style, { left: Math.round(a.left + a.width / 2) + 'px', top: Math.round(a.top) + 'px' });
+    document.body.appendChild(d);
+    d.animate([{ transform: 'translate(-50%, -50%) scale(1)' }, { transform: 'translate(calc(-50% + ' + Math.round(z.left + z.width / 2 - a.left - a.width / 2) + 'px), calc(-50% + ' + Math.round(z.top - a.top) + 'px)) scale(1.5)', offset: .6 }, { transform: 'translate(calc(-50% + ' + Math.round(z.left + z.width / 2 - a.left - a.width / 2) + 'px), calc(-50% + ' + Math.round(z.top - a.top) + 'px)) scale(1)' }], { duration: 700, easing: 'cubic-bezier(.25, .9, .35, 1)' }).onfinish = () => d.remove();
   }
   function redEdge() { const d = document.createElement('div'); d.className = 'ct-hit me'; document.body.appendChild(d); d.animate([{ opacity: 0 }, { opacity: 1, offset: 0.15 }, { opacity: 0 }], { duration: 800, easing: 'ease-out' }).onfinish = () => d.remove(); }
   function events(evs, v, ctx, first, tv) {
@@ -386,21 +442,37 @@
         if (mine) buzz([30, 30, 60]);
         later(FLY_AT + 480, () => {
           const at = mine ? document.querySelector(base + ' .mn-slot.m') : seat(e.who);
-          popAt(at, t('pop.mine') + '<small>' + t('pop.plus', { n: e.stole ? 2 : 1 }) + '</small>', 'mine');
+          popAt(at, t('pop.mine') + ' <small>' + t('pop.plus', { n: e.stole ? 2 : 1 }) + '</small>', 'mine', !mine);
           if (loud || mine) A.sfx('thump', 0.5);
         });
-        if (mine && e.t != null) later(160, () => popAt(document.querySelector(base + ' .mn-slot.c'), t('pop.time', { s: (e.t / 1000).toFixed(1) }), 'time'));
-        if (e.runner && e.runner.gap <= CHOICE.photoMs) later(220, () => popAt(document.querySelector(base + (tv ? ' .mn-stage' : ' .mn-slot.c')), t('pop.photo', { gap: Math.max(1, Math.round(e.runner.gap)), name: e.runner.who === v.me && !tv ? t('you') : esc(e.runner.who) }), 'photo'));
+        if (mine && e.t != null) later(160, () => popAt(document.querySelector(base + ' .mn-slot.c'), t('pop.time', { s: (e.t / 1000).toFixed(1) }), 'time', false, e.show ? 700 : 0));   // short in a Showdown: the steal or defence line follows on the same spot
+        if (e.runner && e.runner.gap <= CHOICE.photoMs) later(220, () => popAt(document.querySelector(base + (tv ? ' .mn-stage' : ' .mn-slot.c')), (e.runner.gap < 10 ? t('pop.photoTie', { name: whoObj(v, e.runner.who, tv) }) : t('pop.photo', { gap: Math.round(e.runner.gap), name: whoObj(v, e.runner.who, tv) })), 'photo', false, e.show ? 750 : 0));
+        const stage = () => document.querySelector(base + (tv ? ' .mn-stage' : ' .mn-slot.c'));
         if (e.stole) later(FLY_AT + 520, () => {
-          popAt(seat(e.stole) || (e.stole === v.me ? document.querySelector(base + ' .mn-slot.m') : null), t('pop.minus'), 'minus');
+          popAt(seat(e.stole), t('pop.minus'), 'minus', true);
+          popAt(stage(), t('pop.stole', { by: who(v, e.who, tv), from: whoObj(v, e.stole, tv) }), 'big steal', false, 1500);
+          if (CT && tv) CT.shake(2);
           if (!tv && e.stole === v.me) { redEdge(); buzz([300, 100, 300]); A.sfx('miss', 0.7); }
           else if (loud) A.sfx('steal', 0.6);
         });
-        else if (e.show && loud) later(FLY_AT + 520, () => A.sfx('coin', 0.5));
+        else if (e.show && e.who === e.show) later(FLY_AT + 520, () => {
+          popAt(stage(), t('pop.defend', { name: who(v, e.who, tv) }), 'big defend', false, 1400);
+          if (loud) A.sfx('coin', 0.5);
+        });
         if (e.last && loud) later(FLY_AT + 600, () => A.sfx('chips', 0.5));
       }
       else if (e.type === 'skip') { if (loud) A.sfx('fizz', 0.4); }
-      else if (e.type === 'crown') { if (e.who && loud) later(FLY_AT + 700, () => { A.sfx('coin', 0.6); const s = seat(e.who); if (s) s.classList.add('crownin'); }); }
+      else if (e.type === 'crown') {
+        // the crown slides seat to seat; a change without a steal gets its own line (a steal already said it)
+        const stole = evs.some(x => x.type === 'won' && x.stole);
+        if (e.who) later(FLY_AT + 1050, () => {
+          const to = seat(e.who), from = e.from ? seat(e.from) : null;
+          if (from && to) flyCrown(from.querySelector('.mn-sav') || from, to.querySelector('.mn-sav') || to);
+          if (to) to.classList.add('crownin');
+          if (!stole) popAt(to, t('pop.crown', { name: who(v, e.who, tv) }), 'crown', true, 1300);
+          if (loud) A.sfx('coin', 0.6);
+        });
+      }
       else if (e.type === 'board') { if (loud) A.sfx('chips', 0.5); }
       else if (e.type === 'ready') { if (tv) A.sfx('tick', 0.3); }
       else if (e.type === 'gameover') {

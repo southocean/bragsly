@@ -36,11 +36,11 @@
   // The symbols, as keys (names in strings.js as sym.<key>; drawn in SVG by the UI). The first 31 are the easy deck: the boldest,
   // most different silhouettes. Order matters only for that split.
   const SYMS = [
-    'umbrella', 'key', 'duck', 'anchor', 'apple', 'fish', 'cat', 'dog', 'hat', 'boot', 'glasses', 'teapot', 'bicycle', 'guitar',
-    'cactus', 'balloon', 'star', 'heart', 'moon', 'sun', 'tree', 'house', 'car', 'sailboat', 'bell', 'scissors', 'trumpet', 'snail',
-    'bulb', 'candle', 'ghost',
-    'glove', 'sock', 'suitcase', 'book', 'camera', 'teddy', 'kite', 'drum', 'clock', 'mug', 'bottle', 'pear', 'banana', 'carrot',
-    'mushroom', 'leaf', 'flower', 'snowman', 'rocket', 'plane', 'hammer', 'pencil', 'bone', 'cherries', 'padlock', 'frog'
+    'umbrella', 'key', 'duck', 'passport', 'apple', 'fish', 'cat', 'dog', 'hat', 'boot', 'glasses', 'teapot', 'bicycle', 'guitar',
+    'handbag', 'balloon', 'ball', 'teeth', 'headphones', 'sandal', 'backpack', 'phone', 'car', 'sailboat', 'bell', 'scissors', 'trumpet', 'wallet',
+    'watch', 'lipstick', 'scarf',
+    'glove', 'sock', 'suitcase', 'book', 'camera', 'teddy', 'kite', 'drum', 'clock', 'mug', 'bottle', 'pear', 'banana', 'ticket',
+    'mushroom', 'leaf', 'ring', 'wig', 'rocket', 'plane', 'hammer', 'pencil', 'toothbrush', 'cherries', 'padlock', 'comb'
   ];
   const SYM_IX = {}; SYMS.forEach((k, i) => { SYM_IX[k] = i; });
 
@@ -101,6 +101,7 @@
     const INTRO_MS = 3000;          // the round card and its 3·2·1 (own discs face down)
     const WIN_MS = 1000;            // the match glows, the disc flies (NAM-NGU §5b)
     const LAST_MS = 1900;           // the round's last disc holds longer
+    const SHOW_MS = 1900;           // a Showdown won: time for the room to read the steal / the defence and see the crown move
     const SKIP_MS = 2000;           // nobody found it: everyone's match shows
     const BOARD_MS = 8000;          // the standings between rounds (or everyone taps Next)
     const FREEZE_MS = 1200;         // a wrong tap
@@ -208,7 +209,7 @@
       g.res = { who, sym: SYMS[sym], t: b.t, card, from, show: g.show ? g.show.crown : null, stole, runner, skip: false, last };
       g.hist.push({ r: g.round, i: g.idx, card, who, t: b.t, show: g.show ? g.show.crown : null, stole, runner, skip: false });
       g.next = last ? null : g.pile[0];
-      g.stage = 'won'; g.stageAt = at; g.deadline = at + (last ? LAST_MS : WIN_MS); g.settleAt = null; g.plan = {};
+      g.stage = 'won'; g.stageAt = at; g.deadline = at + (last ? LAST_MS : g.show ? SHOW_MS : WIN_MS); g.settleAt = null; g.plan = {};
       ev(s, { type: 'won', who, sym: SYMS[sym], t: b.t, card, show: g.res.show, stole, runner, last });
       if (g.crown !== crownBefore) { if (g.crown) log(s, 'crown', { name: g.crown }); ev(s, { type: 'crown', who: g.crown, from: crownBefore }); }
     }
@@ -399,7 +400,7 @@
       const put = id => { if (s.mn && id != null && !(id in cards)) cards[id] = symsOf(g, id); };
       if (s.mn && st !== 'end') { if (st !== 'intro') put(g.centre); if (reveal) { put(g.next); if (g.res) put(g.res.from); } s.players.forEach(p => put(g.hand[p.name])); if (g.show) put(g.show.card); }
       const styles = STYLES[g.rounds || o.rounds];
-      const total = { intro: INTRO_MS, race: g.cardEnd ? o.cardSec * 1000 : 0, won: g.res && g.res.last ? LAST_MS : WIN_MS, skip: SKIP_MS, board: BOARD_MS }[st] || 0;
+      const total = { intro: INTRO_MS, race: g.cardEnd ? o.cardSec * 1000 : 0, won: g.res && g.res.last ? LAST_MS : g.res && g.res.show ? SHOW_MS : WIN_MS, skip: SKIP_MS, board: BOARD_MS }[st] || 0;
       return {
         gameId: 'mine', phase: s.phase, game: s.game, me: name || null, host: hostOf(s), claims: Object.keys(s.claims), seats: E.seatOrder(s), opts: o,
         players: s.players.map((p, i) => ({ name: p.name, score: p.score, chips: p.score, gone: !!p.gone, alive: !p.gone, place: p.place, seat: i,
@@ -418,6 +419,8 @@
         res: reveal && g.res ? JSON.parse(JSON.stringify(g.res)) : null,
         ms: racing ? (g.cardEnd ? Math.max(0, g.cardEnd - now) : null) : g.deadline ? Math.max(0, g.deadline - now) : null, msTotal: total,
         stageAgo: g.stageAt ? now - g.stageAt : 0, flipAgo: racing ? now - g.flipAt : null,
+        // the board's one-line story: this round's Showdowns, steals and defences
+        rstat: st === 'board' ? (g.hist || []).filter(h => h.r === g.round).reduce((a, h) => { if (h.show) { a.sd++; if (h.stole) a.steals++; else if (h.who === h.show) a.defends++; } return a; }, { sd: 0, steals: 0, defends: 0 }) : null,
         hist: over ? JSON.parse(JSON.stringify(g.hist)) : [], stats: over ? JSON.parse(JSON.stringify(g.stats)) : {},
         winners: g.winners || [], why: g.why || null,
         inGame: !!me, canEnd: !!(me && (me.name === hostOf(s) || !s.players.some(x => x.name === hostOf(s)))),
@@ -425,7 +428,7 @@
       };
     }
 
-    return { DEFAULTS, OPTS_OK, MIN_P, MAX_P, PILE_MAX, SHOW_EVERY, INTRO_MS, WIN_MS, LAST_MS, SKIP_MS, BOARD_MS, FREEZE_MS, LAG_MS, GRACE_MS, HEAD, BOT,
+    return { DEFAULTS, OPTS_OK, MIN_P, MAX_P, PILE_MAX, SHOW_EVERY, INTRO_MS, WIN_MS, LAST_MS, SHOW_MS, SKIP_MS, BOARD_MS, FREEZE_MS, LAG_MS, GRACE_MS, HEAD, BOT,
       SYMS, PLANES, PACKS, STYLES, plane, layout, matchOf, deckFor,
       start, again, act, tick, due, needed, botMove, kick, view };
   }

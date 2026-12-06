@@ -259,6 +259,10 @@ body.quake .tv-wrap { animation: shake .1s 8; }
 /* ---------- phone: whose turn ---------- */
 .ph-turn { margin-top: 8px; display: flex; align-items: center; gap: 10px; background: var(--pc, #555); color: #17142b; border-radius: 16px; padding: 8px 12px; }
 .ph-turn .pt-big { font-size: 1.35em; font-weight: 800; line-height: 1.05; }
+/* one-line labels that shrink to fit (app.js fitText) instead of wrapping in long languages */
+[data-fit][data-fit] { white-space: nowrap; text-wrap-mode: nowrap; overflow: hidden; } /* doubled: beats text-wrap: balance (a shorthand that turns wrapping back on) */
+/* a card in the hand fan shows only its title strip: one line, ending in … when the name is long */
+.fan-hand .card.in-fan .ct, .fan-hand .card.in-fan .ct small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ph-turn .pt-sub { font-size: .8em; font-weight: 600; opacity: .8; }
 .ph-turn.mine { color: #17142b; display: block; text-align: center; background: linear-gradient(90deg, #ffd60a, #ffb703, #ffd60a); background-size: 200% 100%; padding: 12px; box-shadow: 0 0 0 3px #fff8e7, 0 0 30px rgba(255, 214, 10, .7); animation: shine 1.5s linear infinite, pop .5s; }
 .ph-turn.mine .pt-big { font-size: 2em; }
@@ -1456,7 +1460,8 @@ h4 small { color: var(--muted); font-weight: 600; font-size: .75em; margin-left:
 .again-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; align-items: stretch; }
 .again-row .btn { margin: 0; width: 100%; min-width: 0; white-space: nowrap; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding-left: 10px; padding-right: 10px; }
 .again-row .btn.timed { position: relative; }
-.again-row .more-l { display: inline-flex; align-items: center; gap: 6px; }
+.again-row .more-l { display: flex; justify-content: safe center; align-items: center; gap: 6px; min-width: 0; max-width: 100%; }
+.again-row > .btn { min-width: 0; } /* long labels shrink (data-fit) instead of pushing the pair off the row */
 body:has(.again-row):not(:has(.pk-act)) .phone { padding-bottom: 80px; }
 .more-btn:not(.on) { background: var(--gold); color: #221a3f; }
 .more-btn.on { background: #2e9e5b; color: #fff; box-shadow: 0 4px 0 #1d6b3c; }
@@ -2385,6 +2390,10 @@ body.modal-open .react-tray { display: none; }
 @keyframes ccPop { 50% { transform: scale(1.18); } }
 /* at zero: "0s" stays in red; a wait-slot chip fades out; a button the clock pressed plays its pressed animation */
 .cchip.wait.zero { animation: ccFade .2s ease-out forwards; }
+/* a prompt modal with no confirm button: the chip in its title row (app.js modal) */
+.modal-head { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: .4em; }
+.modal-head h3 { margin: 0; }
+.modal-head .cchip { position: static; flex: none; }
 @keyframes ccFade { to { opacity: 0; } }
 .btn.timed.zero { animation: ccPress .3s ease-out 1; }
 @keyframes ccPress { 40% { transform: translateY(3px) scale(.97); box-shadow: none; } }

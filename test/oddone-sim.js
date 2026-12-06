@@ -120,4 +120,19 @@ ok('the history records each round: who, role, votes, the last guess');
 // the last guess always has a clock (30 s), even with no describe clock
 { const s = room(6, { blank: 1 }); seeAll(s); speakAll(s); voteOut(s, role(s, 'blank')[0]); assert.strictEqual(s.sp.stage, 'guess'); assert(s.sp.deadline); Y.tick(s, s.sp.deadline); assert.strictEqual(s.sp.stage, 'out'); }
 ok('the last guess runs on a 30 s clock by default');
+// D13: the engine writes no text: its errors and log lines are string-table keys ({ k, p }) that all exist and fill in
+{ global.I18N = require('../i18n.js'); require('../games/oddone/strings.js');
+  const said = m => { assert(m && typeof m === 'object' && /^oddone\.(err|log)\./.test(m.k), JSON.stringify(m)); assert(I18N.has(m.k), 'missing ' + m.k); const txt = I18N.msg(m); assert(txt && !/\{=?\w+\}/.test(txt), m.k + ': ' + txt); return txt; };
+  const s = room(5); seeAll(s); speakAll(s);
+  assert.strictEqual(said(Y.act(s, 'A', { type: 'vote', target: 'A' })), 'You cannot vote for yourself');
+  assert.strictEqual(Y.act(s, 'A', { type: 'vote', target: 'A' }).k, 'oddone.err.self');
+  said(Y.act(s, 'A', { type: 'done' })); said(Y.act(s, 'A', { type: 'nope' })); said(Y.act(s, 'Z', { type: 'seen' })); said(Y.act(s, 'A', { type: 'guess', text: 'x' })); said(Y.start(s)); said(Y.again(s));
+  const s3 = E.newRoom(); s3.gameId = 'oddone'; ['A', 'B', 'C'].forEach((n, i) => E.claim(s3, 'c' + i, n)); assert.strictEqual(said(Y.start(s3)), 'Odd One Out needs at least 4 players');
+  const lines = []; for (let g = 0; g < 15; g++) { const r = room(8, { blank: 1 }); let now = Date.now(), steps = 0;
+    while (r.phase === 'play' && steps++ < 3000) { let moved = false; for (const n of Y.needed(r)) { const m = Y.botMove(r, n); if (m) { assert.ifError(Y.act(r, n, m, now)); moved = true; break; } } if (!moved) { now = Math.max(now, Y.due(r)[0]); Y.tick(r, now); } }
+    lines.push.apply(lines, r.log); }
+  const r = room(5); Y.kick(r, 'A'); lines.push.apply(lines, r.log);
+  lines.forEach(said); assert(lines.some(l => l.k === 'oddone.log.left') && lines.some(l => /^oddone\.log\.win\./.test(l.k)));
+  assert.strictEqual(I18N.msg({ k: 'oddone.log.out.civ', p: { name: '<b>' } }), '🎭 &lt;b&gt; unmasked: Guest'); }
+ok('errors and log lines are string-table keys; every one exists and renders (names escaped)');
 console.log('all Odd One Out checks passed');

@@ -39,9 +39,9 @@
       due: s => (G(s).due ? G(s).due(s) : []),
       // the host switches the room to another game between games
       setGame(s, g) {
-        if (LIST.indexOf(g) < 0) return 'Unknown game';
-        if (s.phase === 'play') return 'Finish this game first';
-        if (Object.keys(s.claims || {}).length > cap(g)) return 'Too many at the table for this game (' + cap(g) + ' at most)';
+        if (LIST.indexOf(g) < 0) return { k: 'err.unknownGame', p: {} };
+        if (s.phase === 'play') return { k: 'err.finishFirst', p: {} };
+        if (Object.keys(s.claims || {}).length > cap(g)) return { k: 'err.tooMany', p: { n: cap(g) } };
         if (s.phase === 'over') G(s).again(s);
         s.gameId = g;
         return null;
@@ -49,8 +49,8 @@
       // lobby settings of the current game (only the values each game lists in OPTS_OK are accepted)
       setOpts(s, o, g) {
         g = g || id(s);
-        if (s.phase === 'play') return 'Change this between games';
-        if (!OPTS[g]) return 'This game has no settings';
+        if (s.phase === 'play') return { k: 'err.changeBetween', p: {} };
+        if (!OPTS[g]) return { k: 'err.noSettings', p: {} };
         o = o || {};
         const cur = Object.assign({}, MOD[g].DEFAULTS, s[OPTS[g]] || {});
         const ok = MOD[g].OPTS_OK || {};

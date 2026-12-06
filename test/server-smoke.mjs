@@ -3,6 +3,10 @@
 const BASE = process.argv[2] || 'ws://127.0.0.1:8787';
 const code = Array.from({ length: 4 }, () => 'ABCDEFGHJKMNPQRSTUVWXYZ'[Math.floor(Math.random() * 23)]).join('');
 const wait = ms => new Promise(r => setTimeout(r, ms));
+// errors arrive as { k, p } (D13): render them in English
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+globalThis.I18N = require('../i18n.js'); require('../strings.js'); require('../games/brew/strings.js');
 
 function client(role, cid) {
   const ws = new WebSocket(`${BASE}/room/${code}?role=${role}&cid=${cid}`);
@@ -10,7 +14,7 @@ function client(role, cid) {
   ws.onmessage = e => {
     const m = JSON.parse(e.data);
     if (m.type === 'state') c.view = m.view;
-    else if (m.type === 'error') c.errors.push(m.msg);
+    else if (m.type === 'error') c.errors.push(I18N.msg(m.msg));
     else if (m.type === 'pong') c.pongs++;
   };
   c.ready = new Promise((res, rej) => { ws.onopen = res; ws.onerror = rej; });

@@ -223,6 +223,8 @@ body.pk-on.myturn .pk-ph.sp .pk-act { padding-left: 22px; padding-right: 22px; p
 /* the strip: English step names are longer, so everything packs tighter and the topic gives way first */
 .sp-strip { gap: 6px; min-width: 0; } .sp-round { white-space: nowrap; flex: none; }
 .sp-steps { gap: 2px; min-width: 0; flex: 0 1 auto; } .sp-steps i { font-size: .74em; padding: 2px 7px; }
+/* long step names (other languages) stay on one line: the steps not on shrink to an ellipsis, the one on keeps its name */
+.sp-steps i { white-space: nowrap; min-width: 0; flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; } .sp-steps i.on { flex: none; }
 .sp-theme { font-size: .76em; padding: 3px 8px; min-width: 0; flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; }
 .sp-strip .pk-guide-btn { flex: none; }
 .sp-rc .oo-ph > .oo-mask { width: 88%; }

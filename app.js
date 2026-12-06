@@ -85,8 +85,20 @@
      is new. To force a fresh element, give it a different data-key (or id). data-keep="x": left untouched entirely.
      data-own: its children are drawn by script (a QR code), so they are not cleared when the HTML leaves it empty. */
   function morph(el, html) {
-    const t = document.createElement('div'); t.innerHTML = html; morphKids(el, t);
+    const t = document.createElement('div'); t.innerHTML = html; morphKids(el, t); fitText(el);
   }
+  /* data-fit: a one-line label (a banner title, a big button) that shrinks its font until it fits its box instead of
+     wrapping, for long languages (?lang=xx-long). Runs after every morph; the morph drops the old inline size first. */
+  function fitText(root) {
+    root.querySelectorAll('[data-fit]').forEach(el => {
+      el.style.fontSize = '';
+      const w = el.clientWidth, sw = el.scrollWidth;
+      if (w > 0 && sw > w + 1) el.style.fontSize = Math.max(parseFloat(getComputedStyle(el).fontSize) * w / sw * .97, 9).toFixed(1) + 'px';
+    });
+  }
+  // the web fonts arrive after the first paint and change every width: fit again then, and when the window changes size
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fitText(document.body));
+  addEventListener('resize', () => fitText(document.body));
   const mKey = n => n.nodeType === 1 ? (n.id || n.getAttribute('data-key') || '') : '';
   function morphKids(o, n) {
     const nk = Array.from(n.childNodes);
@@ -115,8 +127,8 @@
      the row. Keys travel (reactions.js; the server checks them): standard emoji, or a gamer phrase drawn from the string
      table as a text chip. Everyone's reaction floats up on every screen; a 👋 floats by itself when someone joins. */
   const RX = window.Reactions;
-  // a log entry is either a ready string (Boom Brew's engine, English) or { k, p }: a string-table key and its values (newer engines)
-  const logLine = l => !l ? '' : typeof l === 'string' ? esc(l) : t(l.k, l.p);
+  // a log entry, notice, error or highlight is either a ready string (escaped) or { k, p }: a string-table key and its values
+  const logLine = I18N.msg;
   const rxFace = k => RX.EMOJI[k] || RX.LOCAL[k] || '';
   function flyReact(m, big) {
     const phrase = RX.PHRASES.indexOf(m.e) >= 0, face = rxFace(m.e);
@@ -193,23 +205,23 @@
     const chips = (h.table || []).map(p => '<span class="hp-chip' + (p.name === sh.pov ? ' me' : '') + (p.alive ? '' : ' out') + '">' + av(p.name, 'sm') + esc(p.name) + ' <b>' + (p.alive ? (p.name === sh.pov ? n : p.count) : '🐸') + '</b></span>').join('');
     return '<div class="hp"><div class="hp-head"><span class="brand">🧪 ' + L.game + '</span><span class="hp-me">' + av(sh.pov, 'sm') + esc(sh.pov) + '</span></div>' +
       '<div class="hp-chips">' + chips + '</div>' +
-      (sh.banner ? '<div class="hp-banner">👉 ' + esc(sh.banner) + '</div>' : '') +
+      (sh.banner ? '<div class="hp-banner">👉 ' + logLine(sh.banner) + '</div>' : '') +
       '<div class="hp-deck">' + C.back('hp-back') + tb('hl.inDeck', { n: h.deck }) + '</div>' +
       '<div class="hp-fan">' + (n ? fan : '<p class="hint center">' + tb('hl.noCards') + '</p>') + '</div></div>';
   }
   // The highlight slaps down once: later re-renders pick the animation up where it is, and leave it still once it has landed.
   const hlShown = {};
   function hlStyle(h) {
-    const k = (h.turnNo || 0) + ':' + (h.text || ''), t = hlShown[k] || (hlShown[k] = Date.now()), el = Date.now() - t;
+    const k = (h.turnNo || 0) + ':' + JSON.stringify(h.text || ''), t = hlShown[k] || (hlShown[k] = Date.now()), el = Date.now() - t;
     return ' style="' + (el > 1100 ? 'animation:none' : 'animation-delay:' + (300 - el) + 'ms') + '"';
   }
   function highlightHTML(h) {
     if (!h) return '';
     const st = hlStyle(h);
-    if (!h.shot) return '<figure class="hl2"' + st + '><div class="hl-tape">' + t('hl.tape') + '</div><figcaption>' + esc(h.text || '') + '</figcaption></figure>';
+    if (!h.shot) return '<figure class="hl2"' + st + '><div class="hl-tape">' + t('hl.tape') + '</div><figcaption>' + logLine(h.text) + '</figcaption></figure>';
     return '<figure class="hl2"' + st + '><div class="hl-tape">' + t('hl.tape') + '</div><div class="hl2-row">' +
       '<button class="hl-thumb" data-hl-zoom title="' + t('hl.seeBig') + '" aria-label="' + t('hl.seeBig') + '">' + hlPhoneHTML(h) + '<i class="hl-zoom-ico" aria-hidden="true">⤢</i></button>' +
-      '<figcaption><b>' + esc(h.text || '') + '</b><small>' + tb('hl.phoneLeft', { name: h.shot.pov, n: h.deck }) + '</small></figcaption></div></figure>';
+      '<figcaption><b>' + logLine(h.text) + '</b><small>' + tb('hl.phoneLeft', { name: h.shot.pov, n: h.deck }) + '</small></figcaption></div></figure>';
   }
   // Tap the highlight screenshot (phone or TV) to see it full size; tap again to close.
   document.addEventListener('click', e => {
@@ -628,8 +640,8 @@
     const more = v.more || [], mine = more.indexOf(v.me) >= 0;
     const pile = more.length ? '<span class="more-pile">' + more.slice(0, 6).map(p => av(p, 'sm')).join('') + (more.length > 6 ? '<em>+' + (more.length - 6) + '</em>' : '') + '</span>' : '';
     return '<div class="again-row rxr">' + (v.me ? rxBtn() : '') +
-      '<button class="btn ' + (big ? 'big ' : '') + 'ghost' + (v.lobbyIn != null ? ' timed' : '') + '" data-act="again">' + (v.lobbyIn != null ? clock({ end: rcv + v.lobbyIn, total: 30000, zero: t('clock.toRoom'), ring: true }) : '') + '<span class="more-l">' + icon('again') + ' ' + t('end.back') + '</span></button>' +
-      '<button class="btn ' + (big ? 'big ' : '') + 'more-btn' + (mine ? ' on' : '') + '" data-act="more">' + pile + '<span class="more-l">' + (mine ? '✓ ' : icon('play') + ' ') + t('end.again') + '</span></button></div>';
+      '<button class="btn ' + (big ? 'big ' : '') + 'ghost' + (v.lobbyIn != null ? ' timed' : '') + '" data-act="again">' + (v.lobbyIn != null ? clock({ end: rcv + v.lobbyIn, total: 30000, zero: t('clock.toRoom'), ring: true }) : '') + '<span class="more-l" data-fit>' + icon('again') + ' ' + t('end.back') + '</span></button>' +
+      '<button class="btn ' + (big ? 'big ' : '') + 'more-btn' + (mine ? ' on' : '') + '" data-act="more">' + pile + '<span class="more-l" data-fit>' + (mine ? '✓ ' : icon('play') + ' ') + t('end.again') + '</span></button></div>';
   }
   // the 3 s countdown to a new game, over whatever screen this device shows
   // "New game starting": the wait slot with its chip (phone); on the big screen, the clock plate
@@ -770,7 +782,7 @@
 
     // The room lives on the server now: this screen just watches it (any number of TVs can).
     const link = roomLink(code, 'tv', 'tv', m => {
-      if (m.type === 'error') { toast('⚠️ ' + esc(m.msg)); return; }
+      if (m.type === 'error') { toast('⚠️ ' + logLine(m.msg)); return; }
       if (m.type === 'react') { flyReact(m, true); return; }
       if (m.type === 'hold') { tbl.holds = { name: m.name, idx: m.idx || [] }; rerender(); return; }
       if (m.type !== 'state') return;
@@ -1183,8 +1195,8 @@
       if (m.type === 'hold') { phHold = { name: m.name, idx: m.idx || [] }; if (view && !view.tvs) render(); return; }
       if (m.type === 'cheat-peek') { ui = { kind: 'peek', cards: m.cards, cheat: m.count }; render(); return; }
       if (m.type === 'error') {
-        if (Date.now() - nopeSentAt < 3000 && /block|Not Today/i.test(m.msg)) { nudgeNope(); return; }
-        toast('⚠️ ' + esc(m.msg)); return;
+        if (Date.now() - nopeSentAt < 3000 && m.msg && /^brew\.err\.block/.test(m.msg.k || '')) { nudgeNope(); return; }
+        toast('⚠️ ' + logLine(m.msg)); return;
       }
       if (m.type !== 'state') return;
       const prev = view;
@@ -1223,7 +1235,7 @@
         if (n.seq <= lastNotice) return;
         lastNotice = n.seq;
         if (n.kind === 'peek') { ui = { kind: 'peek', cards: n.cards }; sfx('peek', 0.7); }
-        else { sfx(n.kind === 'lost' ? 'miss' : n.kind === 'miss' ? 'miss' : n.kind === 'got' ? 'give' : 'draw', 0.6); toast('<div class="nt">' + C.card(n.cards[0], { cls: 'mini-card', noDesc: true }) + '<span>' + esc(n.text) + ' <b>' + C.DEFS[n.cards[0]].name + '</b></span></div>', 3200); }
+        else { sfx(n.kind === 'lost' ? 'miss' : n.kind === 'miss' ? 'miss' : n.kind === 'got' ? 'give' : 'draw', 0.6); toast('<div class="nt">' + C.card(n.cards[0], { cls: 'mini-card', noDesc: true }) + '<span>' + (typeof n.text === 'string' ? esc(n.text) + ' <b>' + C.DEFS[n.cards[0]].name + '</b>' : t(n.text.k, Object.assign({}, n.text.p, { card: '<b>' + C.DEFS[n.cards[0]].name + '</b>' }))) + '</span></div>', 3200); }
       });
       // public events → light toasts + buzz
       const evs = view.events || [];
@@ -1289,14 +1301,14 @@
         if (t === E.WILD) return { ok: false, label: tb('sel.pepper') };
         return { ok: false, label: tb('sel.tapGlow') };
       }
-      const ct = cards.length <= 3 ? E.comboType(cards) : 'x';
-      if (typeof ct !== 'string') {
+      const ct = cards.length <= 3 ? E.comboType(cards) : { k: 'x' };
+      if (!ct.k) {
         if (cards.length === 2) return { ok: true, kind: 'pair', label: tb('sel.pair'), needTarget: true };
         return { ok: true, kind: 'triple', label: tb('sel.three'), needTarget: true, needNamed: true };
       }
       const distinct = new Set(cards.map(c => c.t)).size === cards.length;
       if (distinct && fiveOK()) return cards.length === 5 ? { ok: true, kind: 'five', label: tb('sel.five') } : { ok: false, label: tb('sel.more', { n: 5 - cards.length }) };
-      return { ok: false, label: cards.length <= 3 ? ct : tb('sel.combos') }; // ct: the engine's own reason (English, engine-side)
+      return { ok: false, label: cards.length <= 3 ? logLine(ct) : tb('sel.combos') }; // ct: the engine's own reason, a { k, p }
     }
 
     // ---------- combos: once a card is selected, matching cards join with one tap ----------
@@ -1308,7 +1320,7 @@
     function fits(c) {
       const cards = selCards();
       if (!c || !cards.length || sel.has(c.id) || c.t === 'hidden') return false;
-      if (cards.length < 3 && typeof E.comboType(cards.concat([c])) !== 'string') return true;
+      if (cards.length < 3 && !E.comboType(cards.concat([c])).k) return true;
       const types = cards.map(x => x.t);
       return cards.length < 5 && fiveOK() && new Set(types).size === types.length && types.indexOf(c.t) < 0 && NO_FIVE.indexOf(c.t) < 0 && types.every(t => NO_FIVE.indexOf(t) < 0);
     }
@@ -1743,7 +1755,7 @@
       const tbox = !myTurn && playing && !v.tvs;
       h += tbox ? tableBoxHTML(v, !!v.prompt || (v.pending && (v.pending.instant || v.pending.by !== v.turn))) // the wait slot or the plate says it: no log echo
         : myTurn
-        ? '<div class="ph-turn mine"><div class="pt-big">👉 ' + tb(v.again ? 'turn.extra' : 'turn.yours') + (v.turnsLeft > 1 ? ' ×' + v.turnsLeft : '') + '</div><div class="pt-sub">' +
+        ? '<div class="ph-turn mine"><div class="pt-big" data-fit>👉 ' + tb(v.again ? 'turn.extra' : 'turn.yours') + (v.turnsLeft > 1 ? ' ×' + v.turnsLeft : '') + '</div><div class="pt-sub">' +
           (v.pending ? tb('turn.waitNope') : v.again ? tb('turn.owe', { n: v.turnsLeft }) : tb('turn.sub')) + '</div></div>'
         : '';
       h += '<div class="ph-deck"><span class="pd-line">' + deckLine(v) + '</span><button class="pk-guide-btn" data-act="rules">' + t('land.rules') + '</button></div>' +
@@ -1798,7 +1810,7 @@
       const waitRow = (txt, end, total, zero) => '<div class="pk-wait-row ab-wait' + (end ? ' timed' : '') + '">' + (end ? clock({ end, total: total || 30000, zero, wait: true }) : '') + '<span class="aw-t">' + txt + '</span></div>';
       let row;
       if (pd && haveNope && !nopeErr) row = '<button class="btn nope-btn timed" data-act="nope">' + clock({ end: receivedAt + pd.ms, total: E.NOPE_MS, zero: tb('clock.goes'), pending: true }) + '✋ ' + L.nopeStamp + '</button>';
-      else if (pd) row = waitRow(nopeErr && pd.nopes ? '✓ ' + esc(nopeErr) : myTurn ? tb('wait.nopeWindow') : nopeErr ? esc(nopeErr) : tb('wait.noNope'), receivedAt + pd.ms, E.NOPE_MS, tb('clock.goes'));
+      else if (pd) row = waitRow(nopeErr && pd.nopes ? '✓ ' + logLine(nopeErr) : myTurn ? tb('wait.nopeWindow') : nopeErr ? logLine(nopeErr) : tb('wait.noNope'), receivedAt + pd.ms, E.NOPE_MS, tb('clock.goes'));
       else if (pr && !canAct) row = (pr.kind === 'garbage' ? (pr.waiting || []).indexOf(me) >= 0 : pr.player === me || pr.from === me || (pr.kind === 'pick' && pr.to === me))
         ? '<div class="pk-slot ab-slot solo" aria-hidden="true"></div>' // your own prompt: its modal carries the clock (one clock per screen)
         : waitRow(describePrompt(pr), receivedAt + pr.ms, pr.total || 30000, tb('clock.pick'));
@@ -2140,7 +2152,8 @@
       const o = timer && { end: timer.end, total: timer.total, zero: timer.zero || tb('clock.pick'), pending: true };
       const confirm = o && /data-act="(arr-done|adone)"/.test(body);
       if (confirm) body = body.replace(/<button class="btn( big)?" data-act="(arr-done|adone)">/, (m0, big, act) => '<button class="btn' + (big || '') + ' timed" data-act="' + act + '">' + clock(Object.assign({ ring: true }, o)));
-      return '<div class="modal-bg"><div class="modal' + (o && !confirm ? ' timed' : '') + '">' + (o && !confirm ? clock(o) : '') + '<h3>' + title + '</h3>' + body +
+      // no confirm button to ring: the chip sits in the title row, beside what you are asked to do (D12)
+      return '<div class="modal-bg"><div class="modal">' + (o && !confirm ? '<div class="modal-head"><h3>' + title + '</h3>' + clock(o) + '</div>' : '<h3>' + title + '</h3>') + body +
         (closable ? '<button class="btn ghost" data-act="close">' + (closeLabel || t('cancel')) + '</button>' : '') + '</div></div>';
     }
 

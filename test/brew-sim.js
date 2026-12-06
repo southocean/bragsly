@@ -1,6 +1,9 @@
 // Random-bot simulation: checks card conservation, the deadly-card invariant, and that games finish.
 // Runs both the base game and the expansion.
 const E = require('../games/brew/engine.js');
+// messages are { k, p } (D13): render them in English to check what players read
+global.I18N = require('../i18n.js'); require('../strings.js'); require('../games/brew/strings.js');
+const R = x => I18N.msg(x).replace(/&#39;/g, "'").replace(/&amp;/g, '&');
 
 function deadly(s) {
   return s.deck.filter(c => c.t === 'bomb' || c.t === 'mega').length + (s.prompt && s.prompt.bomb ? 1 : 0) +
@@ -8,9 +11,23 @@ function deadly(s) {
 }
 
 let games = 0, maxSteps = 0, ghostUses = 0, held = 0;
+// D13: every message (error, log line, notice, highlight) is a key that exists, with every placeholder filled
+const d13 = { n: 0 };
+function chk(x, where) {
+  if (x == null) return;
+  if (typeof x === 'string' || !x.k || !I18N.has(x.k)) throw 'D13 ' + where + ': not a known key ' + JSON.stringify(x);
+  const txt = I18N.t(x.k, Object.assign({ card: '<b>X</b>' }, x.p));
+  if (/\{=?\w+\}|undefined|ord\./.test(txt)) throw 'D13 ' + where + ': unfilled ' + x.k + ' → ' + txt;
+  d13.n++;
+}
+const act0 = E.act;
+E.act = function () { const r = act0.apply(this, arguments); if (r) chk(r, 'error'); return r; };
+let prevRoom = null;
 const NAMES8 = E.NAMES;
 for (let g = 0; g < 6000; g++) {
-  const s = E.newRoom();
+  if (prevRoom && g < 600) { prevRoom.log.forEach(l => chk(l, 'log')); prevRoom.players.forEach(p => p.notices.forEach(n => chk(n.text, 'notice')));
+    (prevRoom.moments || []).forEach(m => { chk(m.text, 'moment'); if (m.shot && m.shot.banner) chk(m.shot.banner, 'banner'); }); if (prevRoom.highlight) chk(prevRoom.highlight.text, 'highlight'); }
+  const s = prevRoom = E.newRoom();
   E.setExpansion(s, g % 2 === 0);
   E.setPack(s, 'charms', g % 3 === 0);
   const n = 2 + (g % 7);
@@ -199,7 +216,7 @@ console.log('OK first draw is fair for 2–6 players, base and expansion');
   const bi = s.deck.findIndex(c => c.t === 'bomb'); s.deck.unshift(s.deck.splice(bi, 1)[0]);
   E.act(s, 'Emma', { type: 'draw' }, 0);
   if (!emma.alive || !emma.hand.some(c => c.t === 'bomb')) throw 'charm should hold the Boom Potion';
-  if (s.log.some(l => /Boom Potion/.test(l) && /Emma/.test(l))) throw 'holding a Boom Potion must stay secret';
+  if (s.log.some(l => /Boom Potion/.test(R(l)) && /Emma/.test(R(l)))) throw 'holding a Boom Potion must stay secret';
   // Lukas steals the charm from Emma → Emma has no Cork → frog
   s.turn = 1; lukas.hand.push({ id: 802, t: 'toad' }, { id: 803, t: 'toad' });
   E.act(s, 'Lukas', { type: 'play', ids: [802, 803], target: 'Emma' }, 0); E.tick(s, 99999);
@@ -215,7 +232,7 @@ console.log('OK first draw is fair for 2–6 players, base and expansion');
   if (E.act(s, 'Emma', { type: 'ghost', power: 'bomb' }, 99999) !== null) throw 'ghost bomb';
   if (s.deck[0].t !== 'bomb') throw 'frog should put a Boom Potion on top';
   const e = s.events[s.events.length - 1];
-  if (e.type !== 'ghost' || e.power || /top|Boom/.test(s.log[s.log.length - 1])) throw 'ghost power must stay anonymous';
+  if (e.type !== 'ghost' || e.power || /top|Boom/.test(R(s.log[s.log.length - 1]))) throw 'ghost power must stay anonymous';
   if (E.act(s, 'Emma', { type: 'ghost', power: 'peek' }, 99999) === null) throw 'one ghost power per turn';
   if (E.act(s, 'Emma', { type: 'ghost', power: 'bomb' }, 99999) === null) throw 'each power once';
   // Boil Over: every Boom Potion on top.
@@ -280,14 +297,14 @@ console.log('OK first draw is fair for 2–6 players, base and expansion');
   const A = s.players[0];
   A.hand = [{ id: 901, t: 'toad' }, { id: 902, t: 'mandrake' }, { id: 903, t: 'skip' }, { id: 904, t: 'batwing' }, { id: 905, t: 'shuffle' }, { id: 906, t: 'toad' }];
   s.discard = [{ id: 950, t: 'defuse' }, { id: 951, t: 'bomb' }];
-  assert.match(E2.act(s, 'A', { type: 'play', ids: [901, 906, 902, 903, 904] }, 0), /different/);
+  assert.match(R(E2.act(s, 'A', { type: 'play', ids: [901, 906, 902, 903, 904] }, 0)), /different/);
   assert.strictEqual(E2.act(s, 'A', { type: 'play', ids: [901, 902, 903, 904, 905] }, 0), null);
   assert.strictEqual(s.pending.kind, 'five');
   E2.tick(s, E2.NOPE_MS + 1);
   assert.strictEqual(s.prompt.kind, 'dig');
   const v = E2.view(s, 'A', E2.NOPE_MS + 2);
   assert.deepStrictEqual(Object.keys(v.digCards).sort(), ['defuse']); // own 5 cards and the Boom Potion can't be taken
-  assert.match(E2.act(s, 'A', { type: 'dig', t: 'bomb' }, 0), /isn/);
+  assert.match(R(E2.act(s, 'A', { type: 'dig', t: 'bomb' }, 0)), /isn/);
   assert.strictEqual(E2.act(s, 'A', { type: 'dig', t: 'defuse' }, 0), null);
   assert(A.hand.some(c => c.id === 950) && !s.prompt);
   // first ghost only
@@ -299,10 +316,11 @@ console.log('OK first draw is fair for 2–6 players, base and expansion');
   assert.strictEqual(g.firstGhost, P[0].name);
   assert.strictEqual(P[0].ghost.bomb, 1);
   assert.strictEqual(P[1].ghost.bomb, 0);
-  assert.match(E2.act(g, P[1].name, { type: 'ghost', power: 'bomb' }, 0), /first frog/);
+  assert.match(R(E2.act(g, P[1].name, { type: 'ghost', power: 'bomb' }, 0)), /first frog/);
   assert(E2.view(g, P[1].name, 0).ghost.bombBy === P[0].name);
   boom(P[2]);
   assert.strictEqual(g.phase, 'over');
   assert(g.highlight && g.highlight.text && g.highlight.table.length === 5, 'highlight picked');
-  console.log('OK 5 different → dig the discard; first frog only has the Frog Trap; highlight of the game');
+  console.log('OK D13: ' + d13.n + ' engine messages checked (errors, log lines, notices, highlights): known keys, every placeholder filled');
+console.log('OK 5 different → dig the discard; first frog only has the Frog Trap; highlight of the game');
 }

@@ -1,7 +1,7 @@
 /* Boom Brew: its string table (NAM-NGU D13), English. Drawn with tb('key', vars) = I18N.scope('brew') (app.js, cards.js,
    tutorial.js). {name} is escaped, {=x} goes in raw, { one, other } plurals pick by vars.n ('=2' matches exactly).
    Card names are label.<id> (cards.js builds Cards.L from them); in card texts {bomb}, {defuse}, … are those names.
-   Still English, engine-side: the play-by-play log lines, notices, and the reasons a combo can't be played. */
+   The engine's messages (errors, play-by-play, notices, highlights) are at the end, with the hook that names cards. */
 I18N.add('brew', {
   name: 'Boom Brew',
   desc: 'Draw cards, dodge the Boom Potions, cork the ones you can. Blow up and you turn into a frog. Last alchemist standing wins.',
@@ -209,3 +209,138 @@ I18N.add('brew', {
   'tut.s10.text': 'Grab your phone, scan the code, pick your name. And whatever you do… don’t be the one who goes boom.',
   'tut.play': 'Play', 'tut.pause': 'Pause', 'tut.done': 'Done', 'tut.close': 'Close'
 });
+
+/* The engine's messages (D13): errors, the play-by-play, private notices and highlight moments travel as { k, p }.
+   In them {c} is a card (its name), {cs} a card's plural ("a pair of Mandrakes"), {nth} a position ("3rd"); the hook below
+   fills those in, plus every card name by its id ({bomb}, {defuse}, …). Notices end with {=card}: the card, in bold. */
+I18N.add('brew', {
+  // errors
+  'err.need2': 'Need at least 2 players',
+  'err.frog': 'You’re a frog now 🐸. Use your frog powers',
+  'err.waitNope': 'Wait a moment: players can still {nope} that', 'err.waitResolve': 'Wait: an action is resolving',
+  'err.waitFavor': 'Waiting for {name} to choose a card to give', 'err.waitArrange': 'Waiting for {name} to arrange their hand',
+  'err.waitPick': 'Waiting for {name} to pick a card', 'err.waitAlter': 'Waiting for {name} to rewrite the brew',
+  'err.waitGarbage': 'Waiting for everyone to throw a card in', 'err.waitDig': 'Waiting for {name} to take a card from the discard pile',
+  'err.waitPut': 'Waiting for {name} to put the {c} back',
+  'err.comboMatch': 'Combo cards must all match', 'err.comboNo': 'That card cannot be used in a combo', 'err.comboPepper': '{pepper} only matches ingredients',
+  'err.pickCards': 'Pick cards from your hand', 'err.blindOne': 'You are blindfolded: play one card at a time',
+  'err.blindWas': '🙈 That was {c}. It can’t be played alone. Back in your hand, shuffled.',
+  'err.nopeAlone': '{nope} is played when someone else acts', 'err.defuseAlone': 'The {defuse} is used automatically when you draw a {bomb}',
+  'err.bombHeld': 'You’re holding a {bomb} with your {charm}: it can’t be played',
+  'err.charmAlone': '{charm} works by itself: keep it, and a {bomb} you draw stays safe in your hand',
+  'err.foodAlone': '{c} has no power alone. Play 2 or 3 matching',
+  'err.fiveDiff': 'The 5 cards must all be different', 'err.fiveBomb': 'A {bomb} can’t be played', 'err.fiveEmpty': 'The discard pile has nothing to take yet',
+  'err.count': 'Play 1, 2, 3 or 5 different cards', 'err.pickPlayer': 'Pick another player', 'err.noCards': '{name} has no cards', 'err.name': 'Name the card you want',
+  'err.blockNothing': 'Nothing to block right now', 'err.blockNoCard': 'You have no {nope} card',
+  'err.blockMine': 'Your {nope} is already blocking it', 'err.blockOwn': 'You can’t block your own card',
+  'err.deckEmpty': 'The deck is empty', 'err.nothingPut': 'Nothing to put back', 'err.nothingAlter': 'Nothing to rearrange',
+  'err.orderAll': 'Put all {n} cards in order', 'err.noPicker': 'Nobody is picking from you', 'err.orderHand': 'Put all your cards in order',
+  'err.notPicking': 'You are not picking', 'err.pickOne': 'Pick one of the cards', 'err.liftFirst': 'Pull the card up first', 'err.gone': 'That card is gone',
+  'err.nothingTake': 'Nothing to take', 'err.notInDiscard': 'That card isn’t in the discard pile', 'err.noAsk': 'Nobody asked you for a card',
+  'err.pickCard': 'Pick a card from your hand', 'err.nothingThrow': 'Nothing to throw in',
+  'err.frogOnly': 'Frog powers are for players who are out', 'err.unknownPower': 'Unknown power',
+  'err.trapTaken': '{ghostBomb} was claimed by the first frog', 'err.trapTakenBy': '{ghostBomb} was claimed by the first frog ({name})',
+  'err.powerUsed': 'You already used that power', 'err.powerTurn': 'One frog power per turn. Wait for the next turn', 'err.calm': 'Wait until the table is calm',
+  'err.noBombLeft': 'There is no {bomb} left in the deck', 'err.pickLiving': 'Pick a living player', 'err.noFood': 'No ingredients in the discard pile yet',
+
+  // the play-by-play ({p}: players, n picks the plural)
+  'log.newGame': { one: '🧪 New game! {p} players, {n} {bomb} hidden in the deck.', other: '🧪 New game! {p} players, {n} {bombs} hidden in the deck.' },
+  'log.newGameMega': { one: '🧪 New game! {p} players, {n} {bomb} + 1 {mega} hidden in the deck.', other: '🧪 New game! {p} players, {n} {bombs} + 1 {mega} hidden in the deck.' },
+  'log.first': '{name} goes first.', 'log.seeAgain': '👀 {name} can see again',
+  'log.owes': { one: '↪ {name} still owes {n} more turn', other: '↪ {name} still owes {n} more turns' },
+  'log.win': '🏆 {name} is the last one standing!',
+  'log.bigBoom': '🌋 BIG BOOM! {name} drew the face-up {mega}. No {defuse} can help. Ribbit!',
+  'log.boom': '💥 BOOM! {name}’s cauldron blows! {name} is a frog now 🐸',
+  'log.play': '{name} plays {c}', 'log.playFive': '{name} plays 5 different cards to take one from the discard pile',
+  'log.playPair': '{name} plays a pair of {cs} to steal from {to}', 'log.playThree': '{name} plays three {cs} and secretly names a card to take from {to}',
+  'log.playFavor': '{name} plays {favor} on {to} 🤏', 'log.playTargeted': '{name} plays {targeted} on {to} 👉',
+  'log.playMark': '{name} plays {mark} on {to} 👁️', 'log.playBlind': '{name} plays {blind} on {to} 🙈',
+  'log.nope': '✋ {name} plays {nope}', 'log.nopeAgain': '✋ {name} plays {nope} (blocking the block!)',
+  'log.undone': '🚫 {by}’s {c} is undone. Back to {name}', 'log.reblock': '↩️ The block was blocked: {c} works again',
+  'log.charmOut': '🍀 The deck is empty: {name}’s {charm} gives out and the {bomb} goes off!',
+  'log.megaDrawn': '🌋 {name} drew the {mega}! It goes back in FACE-UP, so everyone will see where.',
+  'log.megaDrawnBottom': '🌋 {name} drew the {mega} from the bottom! It goes back in FACE-UP, so everyone will see where.',
+  'log.draws': '{name} draws a card', 'log.drawsBottom': '{name} draws a card from the bottom',
+  'log.drewBomb': '🧪 {name} drew a {bomb}…', 'log.drewBombBottom': '🧪 {name} drew a {bomb} from the bottom…',
+  'log.cork': '🍾 {name} slams in a {defuse}!',
+  'log.charmLost': '🍀 {name} lost the {charm}: the {bomb} in their hand goes off!',
+  'log.liveBomb': '🧪 {to} got a live {bomb} from {from}!',
+  'log.megaBack': '🌋 {name} put the {mega} back FACE-UP, {nth} from the top. Draw it and you’re a frog!',
+  'log.megaBackBottom': '🌋 {name} put the {mega} back FACE-UP, at the bottom. Draw it and you’re a frog!',
+  'log.hid': '🤫 {name} secretly hid the {bomb} back in the deck',
+  'log.rewrote': '🔮 {name} rewrote the brew (rearranged the top {n} cards)',
+  'log.holdsOut': '🃏 {name} holds out {n} cards. {to}, pick one!',
+  'log.takes': '🫳 {name} takes the {nth} card from {from}',
+  'log.dug': '♻️ {name} takes a {c} from the discard pile',
+  'log.gives': '🤏 {from} gives {to} a card',
+  'log.blocked': '🚫 {by}’s {c} was blocked!', 'log.blockedCombo': '🚫 {by}’s combo was blocked!',
+  'log.reblockGo': '↩️ The block was blocked: it goes through!',
+  'log.mustTake': '⏩ {name} must take {n} turns in a row!', 'log.mustTakeWand': '👉 {name} must take {n} turns in a row!',
+  'log.sneak': '👣 {by} sneaks out: turn ends without drawing',
+  'log.reverse': '🔄 {reverse}! Turn order is reversed and {by}’s turn ends',
+  'log.shuffled': '🔀 The deck has been shuffled',
+  'log.peek3': '🔮 {by} peeks at the top 3 cards', 'log.peek5': '🔮 {by} peeks at the top 5 cards',
+  'log.rewriting': '🔮 {by} is rewriting the brew…', 'log.rewriting5': '🌀 {by} is rewriting the brew (top 5)…',
+  'log.chooses': '🤏 {name} chooses a card to give {by}…',
+  'log.arranges': '🫳 {name} arranges their hand face-down, then {by} picks one',
+  'log.lastCard': '🫳 {by} picks {name}’s last card…',
+  'log.hadIt': '🎯 {name} had it: {by} takes the card!', 'log.hadNot': '🙅 {name} didn’t have it, so {by} gets nothing',
+  'log.digs': '♻️ {by} looks through the discard pile…', 'log.digNothing': '♻️ Nothing in the discard pile to take',
+  'log.vanish': '💨 {by} vanishes: every turn they owe is gone',
+  'log.swap': '🔃 {swap}! The top and bottom cards swap places',
+  'log.boilOver': '♨️ {catomic}! All {n} {bombs} are now on TOP of the deck. {by}’s turn ends',
+  'log.snitch': '👁️ {by} snitches: {name} is holding a {c}. Everyone can see it now',
+  'log.blind': '🙈 {name} is blindfolded: they play their next turn without seeing their cards',
+  'log.garbage': '🗑️ {garbage}! Everyone throws one card of their choice into the deck…',
+  'log.throws': '🗑️ {name} throws a card in', 'log.garbageShuffled': '🔀 The deck is shuffled with everyone’s cards in it',
+  'log.charmThrown': '🍀 {name} threw away the {charm}: the {bomb} in their hand goes off!',
+  'log.frogGift': '🐸🎁 {name} the frog sends {to} a {c} from the pond', 'log.frogPower': '🐸 A frog used one of their secret powers…',
+  'log.slowFavor': '⏰ {name} took too long: a random card is given', 'log.slowArrange': '⏰ {name} took too long: their hand is held out as it is',
+  'log.slowPick': '⏰ {name} took too long: the card they reached for is taken',
+  'log.slowGarbage': '⏰ Time is up: a random card is thrown in for whoever didn’t choose',
+  'log.slowDig': '⏰ {name} took too long: a random card is taken', 'log.slowAlter': '⏰ {name} took too long: the brew stays as it is',
+  'log.slowPut': '⏰ Time is up: it goes back at random', 'log.left': '🚪 {name} left the game',
+
+  // private notices on the phone ({=card}: the card's name, in bold)
+  'nt.charmHeld': 'You drew a {bomb}. Your {charm} keeps it safe in your hand. Lose the charm and it goes off! {=card}',
+  'nt.drew': 'You drew {=card}', 'nt.drewBlind': 'You drew a card (you can’t see it: blindfolded!) {=card}',
+  'nt.tookFrom': 'You took from {name} {=card}', 'nt.tookYour': '{name} took your {=card}',
+  'nt.fromDiscard': 'From the discard pile: {=card}', 'nt.gaveYou': '{name} gave you {=card}', 'nt.youGave': 'You gave {name} {=card}',
+  'nt.doesntHave': '{name} doesn’t have a {=card}', 'nt.frogGave': '{name} the frog gave you {=card}',
+  'nt.top3': 'Top 3 cards (top first)', 'nt.top5': 'Top 5 cards (top first)', 'nt.topCard': 'The top card (only you know)',
+
+  // highlight moments (the caption under the screenshot)
+  'mo.outlast': '{name} outlasts everyone',
+  'mo.boom': 'BOOM! {name} blows up', 'mo.boomDuel': 'BOOM! {name} blows up in the final duel',
+  'mo.boomLeft': { one: 'BOOM! {name} blows up with {n} card left', other: 'BOOM! {name} blows up with {n} cards left' },
+  'mo.boomDuelLeft': { one: 'BOOM! {name} blows up in the final duel with {n} card left', other: 'BOOM! {name} blows up in the final duel with {n} cards left' },
+  'mo.boomBig': 'BIG BOOM! {name} blows up', 'mo.boomBigDuel': 'BIG BOOM! {name} blows up in the final duel',
+  'mo.boomBigLeft': { one: 'BIG BOOM! {name} blows up with {n} card left', other: 'BIG BOOM! {name} blows up with {n} cards left' },
+  'mo.boomBigDuelLeft': { one: 'BIG BOOM! {name} blows up in the final duel with {n} card left', other: 'BIG BOOM! {name} blows up in the final duel with {n} cards left' },
+  'mo.lastWord': '{name} gets the last word after {n} {nope} in a row',
+  'mo.pocket': '{name} quietly pockets a live {bomb} with the {charm}',
+  'mo.cork': '{name} corks a {bomb}', 'mo.corkMid': '{name} corks a {bomb} they didn’t even draw',
+  'mo.corkLast': '{name} corks a {bomb} with their last {defuse}', 'mo.corkMidLast': '{name} corks a {bomb} they didn’t even draw with their last {defuse}',
+  'mo.steal': '{name} pulls the {c} out of {from}’s hand', 'mo.dig': '{name} digs a {defuse} out of the discard pile',
+  'mo.stack': '{by} stacks it up: {name} owes {n} turns', 'mo.yourTurnX': 'YOUR TURN ×{n}',
+  'mo.snipe': '{name} names {c} and {to} had it', 'mo.boilOver': '{by} sends all {n} {bombs} to the top of the deck',
+  'mo.frogGift': '{name} the frog sends {to} a gift from the pond'
+});
+
+// the hook (I18N.vars): every brew key gets the card names by id, and c / cs / nth turned into words
+(function () {
+  let names = null, busy = false, ordR = null;
+  const label = id => I18N.t(I18N.has('brew.label.' + id) ? 'brew.label.' + id : 'brew.label.hidden');
+  I18N.vars('brew', p => {
+    if (busy) return p; // drawing a card name itself
+    busy = true;
+    try {
+      if (!names) { names = {}; I18N.keysOf('brew.label.').forEach(k => { names[k] = label(k); }); }
+      const o = Object.assign({}, names, p);
+      if (p.c != null) o.c = label(p.c);
+      if (p.cs != null) o.cs = I18N.has('brew.plural.' + p.cs) ? I18N.t('brew.plural.' + p.cs) : label(p.cs);
+      if (p.nth != null) { let f = 'other'; try { ordR = ordR || new Intl.PluralRules(I18N.lang, { type: 'ordinal' }); f = ordR.select(p.nth); } catch (e) { /* old browser */ } o.nth = I18N.t('ord.' + f, { n: p.nth }); }
+      return o;
+    } finally { busy = false; }
+  });
+})();

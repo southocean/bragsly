@@ -3,6 +3,8 @@
 const E = require('../games/brew/engine.js');
 const G = require('../games/zingers/engine.js')(E);
 const assert = require('assert');
+global.I18N = require('../i18n.js'); require('../games/zingers/strings.js'); // the engine writes { k, p } messages (D13)
+const say = x => (x == null ? x : I18N.msg(x));
 const ok = m => console.log('OK ' + m);
 const NAMES = ['A', 'B', 'C', 'D', 'F', 'H', 'I', 'J', 'K', 'L', 'M'];
 function room(n, o) {
@@ -167,7 +169,7 @@ ok('a player who leaves: canned answers, not waited for in the vote; the game en
 ok('the host ends early');
 
 // reserved message types are never moves
-{ const s = room(4); run(s); for (const t of ['claim', 'release', 'start', 'again', 'back', 'more', 'bot', 'admin', 'react', 'hold', 'ping']) assert.strictEqual(G.act(s, 'A', { type: t }), 'Not a move'); }
+{ const s = room(4); run(s); for (const t of ['claim', 'release', 'start', 'again', 'back', 'more', 'bot', 'admin', 'react', 'hold', 'ping']) assert.strictEqual(say(G.act(s, 'A', { type: t })), 'Not a move'); }
 ok('reserved message types are not moves');
 
 // bots: sensible answers (the canned lines of their prompt), never identical to the other answer
@@ -247,4 +249,16 @@ ok('🎲 offers your own slot line (never the other author\'s) and the answer is
     const r2 = s.cg.final.res.seq; assert.strictEqual(r2[r2.length - 1].who, 'C'); assert.deepStrictEqual(r2.filter(x => x.top).map(x => x.who), ['C']);
   } }
 ok('the final reveal: canned lines go first in a tie, a written line is unveiled last and only it is crowned');
+
+// D13: every error and log line is a string-table key that exists, and renders in English
+{ const s0 = E.newRoom(); s0.gameId = 'zingers'; ['A', 'B'].forEach((n, i) => E.claim(s0, 'c' + i, n)); const e = G.start(s0);
+  assert.strictEqual(e.k, 'zingers.err.few'); assert.strictEqual(say(e), 'Zingers needs at least 3 players');
+  const s = room(4); assert.strictEqual(say(G.act(s, 'B', { type: 'endgame' })), 'Only the host (A) can end the game');
+  assert.strictEqual(say(G.start(s)), 'Game already running'); assert.strictEqual(say(s.log[0]), '🎤 Zingers · 4 players');
+  const seen = {}, chk = x => { if (x && typeof x === 'object') { assert(I18N.has(x.k), 'missing string ' + x.k); seen[x.k] = 1; assert(!/\{\w+\}/.test(I18N.msg(x)), 'unfilled ' + x.k); } };
+  for (let g = 0; g < 40; g++) { const r = room(3 + (g % 8)); let t = Date.now(), steps = 0; if (g % 5 === 0) G.kick(r, 'B');
+    while (r.phase === 'play' && steps++ < 5000) { const need = G.needed(r); if (need.length) { const m = G.botMove(r, need[0]); chk(G.act(r, need[0], { type: 'nope' })); chk(G.act(r, need[0], m, t)); t += 1500; continue; } t = Math.max(t, G.due(r)[0]); G.tick(r, t); }
+    r.log.forEach(chk); }
+  ['log.start', 'log.round', 'log.finale', 'log.win', 'log.fwin', 'log.star', 'err.notMove'].forEach(k => assert(seen['zingers.' + k], 'never logged ' + k)); }
+ok('errors and log lines are string-table keys (D13)');
 console.log('ALL OK');

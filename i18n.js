@@ -41,7 +41,13 @@
     if (v == null) v = TABLES.en[key];
     return v;
   }
+  // vars(ns, fn): a game prepares the values of its own keys before they are filled in (Boom Brew turns card ids into
+  // card names); fn(vars) returns the values to use
+  const HOOK = {};
+  function vars(ns, fn) { HOOK[ns] = fn; }
   function t(key, vars) {
+    const ns = key.slice(0, key.indexOf('.'));
+    if (HOOK[ns]) vars = HOOK[ns](vars || {});
     let v = raw(key);
     if (v == null) { if (!missing[key]) { missing[key] = 1; if (root.console) console.warn('i18n: missing string', key); } return key; }
     if (typeof v === 'object') { const n = +(vars && vars.n); v = v['=' + n] != null ? v['=' + n] : v[form(n)] != null ? v[form(n)] : v.other; }
@@ -49,10 +55,15 @@
     return vars ? v.replace(/\{(=?)(\w+)\}/g, (m, r, k) => vars[k] == null ? m : r ? String(vars[k]) : esc(vars[k])) : v;
   }
   const has = key => raw(key) != null;
+  // keysOf('brew.label.'): the key endings under a prefix (English table)
+  const keysOf = pre => Object.keys(TABLES.en).filter(k => k.indexOf(pre) === 0).map(k => k.slice(pre.length));
+  // msg(x): a message from an engine or the server, either a ready string (older engines, English: escaped) or
+  // { k, p }: a string-table key and its values. Log lines, notices, errors and highlights all go through here.
+  const msg = x => x == null ? '' : typeof x === 'string' ? esc(x) : x.k ? t(x.k, x.p) : '';
   // a game's own t(): its keys first, then the shell's
   const scope = ns => (key, vars) => t(has(ns + '.' + key) ? ns + '.' + key : key, vars);
   function setLang(l) { try { root.localStorage.setItem('bragsly-lang', l); } catch (e) { /* private mode */ } root.location.reload(); }
 
-  const api = { t, add, has, scope, lang, LANGS, LONG, setLang, form };
+  const api = { t, msg, vars, keysOf, add, has, scope, lang, LANGS, LONG, setLang, form };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.I18N = api;
 })(this);

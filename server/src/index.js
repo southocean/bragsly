@@ -7,6 +7,7 @@ import E from '../../games/brew/engine.js';
 import makeGames from '../../games/index.js';
 import GAMES from './games.gen.js'; // every game in games/registry.js (written by tools/build.mjs: node tools/build.mjs)
 import Reactions from '../../reactions.js';
+const X = (k, p) => ({ k: 'err.' + k, p: p || {} }); // D13: errors travel as string-table keys (strings.js, err.*)
 const G = makeGames(E, GAMES.map(g => ({ meta: g.meta, engine: g.meta.base ? E : g.engine(E) }))); // the room's current game; the lobby stays E's
 
 const CODE_RE = /^[A-Z]{4}$/;
@@ -97,8 +98,8 @@ export class Room extends DurableObject {
      with no host needed. Bots always agree; a phone that went back to the waiting room ('left') is not waited for. */
   oneMore(name, now, kind) {
     const S = this.S;
-    if (!name || !S.claims[name]) return 'Pick your name first';
-    if (S.phase !== 'over') return 'The game is still on';
+    if (!name || !S.claims[name]) return X('pickName');
+    if (S.phase !== 'over') return X('stillOn');
     S.more = S.more || []; S.left = S.left || [];
     const i = S.more.indexOf(name);
     if (kind === 'left') { if (i >= 0) S.more.splice(i, 1); if (S.left.indexOf(name) < 0) S.left.push(name); }
@@ -243,8 +244,8 @@ export class Room extends DurableObject {
         case 'host': if (S.claims[arg]) S.host = arg; break;
         case 'free': if (S.phase === 'lobby') delete S.claims[arg]; break;
         // removing a player or ending the game for everyone: the big screen, or the host's phone (a guest's stray tap must not end the night)
-        case 'kick': err = m.role === 'player' && E.nameOf(S, m.cid) !== this.hostName() ? 'Only the host can remove players' : G.kick(S, arg); break;
-        case 'abort': if (m.role === 'player' && E.nameOf(S, m.cid) !== this.hostName()) { err = 'Only the host can end the game'; break; } if (S.phase === 'play') { S.phase = 'over'; G.again(S); } break;
+        case 'kick': err = m.role === 'player' && E.nameOf(S, m.cid) !== this.hostName() ? X('hostKick') : G.kick(S, arg); break;
+        case 'abort': if (m.role === 'player' && E.nameOf(S, m.cid) !== this.hostName()) { err = X('hostEnd'); break; } if (S.phase === 'play') { S.phase = 'over'; G.again(S); } break;
         case 'exp': err = E.setExpansion(S, !S.expansion); break;
         case 'pack': err = E.setPack(S, arg && arg.pack, !!(arg && arg.on)); break;
         case 'seat': err = E.seat(S, arg && arg.name, arg && arg.d); break;
@@ -258,29 +259,29 @@ export class Room extends DurableObject {
           const want = E.cleanName(msg.name).toLowerCase();
           const nm = Object.keys(S.claims).find(x => x.toLowerCase() === want) || msg.name;
           const owner = S.claims[nm];
-          if (owner && owner !== m.cid && this.online().indexOf(nm) >= 0) err = nm + ' is already taken';
+          if (owner && owner !== m.cid && this.online().indexOf(nm) >= 0) err = X('taken', { name: nm });
           else err = E.claim(S, m.cid, msg.name, !!owner);
           break;
         }
         case 'release': err = E.release(S, m.cid); break;
         case 'bot': { // the host adds or removes a bot seat between games
-          if (!name || name !== this.hostName()) { err = 'Only the host can add bots'; break; }
-          if (S.phase === 'play') { err = 'Between games'; break; }
+          if (!name || name !== this.hostName()) { err = X('hostBots'); break; }
+          if (S.phase === 'play') { err = X('betweenGames'); break; }
           if (msg.op === 'add') {
-            if (Object.keys(S.claims).length >= G.cap(G.id(S))) { err = 'The table is full (' + G.cap(G.id(S)) + ')'; break; }
+            if (Object.keys(S.claims).length >= G.cap(G.id(S))) { err = X('full', { n: G.cap(G.id(S)) }); break; }
             const nm = BOT_NAMES.find(b => !Object.keys(S.claims).some(c => c.toLowerCase() === b.toLowerCase()));
-            if (!nm) { err = 'No more bots'; break; }
+            if (!nm) { err = X('noBots'); break; }
             const host = S.host; err = E.claim(S, 'bot:' + nm, nm, false); S.host = host;
           } else if (msg.name && isBot(S, msg.name)) { delete S.claims[msg.name]; S.seats = (S.seats || []).filter(n => n !== msg.name); }
           break;
         }
-        case 'start': err = !name ? 'Pick your name first' : name !== this.hostName() ? 'Only ' + this.hostName() + ' (the host) can start the game' : this.startGame(now); break;
+        case 'start': err = !name ? X('pickName') : name !== this.hostName() ? X('hostStart', { name: this.hostName() }) : this.startGame(now); break;
         case 'back': if (S.away) { delete S.away[name]; if (S.wait && S.wait[name]) S.wait[name] = now; } break;
         case 'again': if (S.phase !== 'over') err = G.again(S); else this.oneMore(name, now, 'left'); break; // after a game each phone goes back to the waiting room by itself (see lobbyView)
         case 'more': err = this.oneMore(name, now, 'more'); break; // One more: everyone who stays on the result screen taps it → the next game starts by itself
         default:
-          if (name && S.away && S.away[name]) err = 'A bot is playing for you — tap “I’m back” first';
-          else { err = name ? G.act(S, name, msg, now) : 'Pick your name first'; if (!err && S.wait && S.wait[name]) S.wait[name] = now; }
+          if (name && S.away && S.away[name]) err = X('botPlaying');
+          else { err = name ? G.act(S, name, msg, now) : X('pickName'); if (!err && S.wait && S.wait[name]) S.wait[name] = now; }
       }
     } else return;
 

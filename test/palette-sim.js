@@ -3,6 +3,9 @@
 const E = require('../games/brew/engine.js');
 const G = require('../games/palette/engine.js')(E);
 const assert = require('assert');
+global.I18N = require('../i18n.js'); require('../games/palette/strings.js');
+// the engine's errors are string-table messages ({ k, p }); the checks read them in English
+const say = x => (x == null ? x : I18N.msg(x)), chk = (...a) => say(G.checkCue(...a)), GA = (...a) => say(G.act(...a));
 const ok = m => console.log('OK ' + m);
 const NAMES = ['A', 'B', 'C', 'D', 'F', 'H', 'I', 'J', 'K', 'L', 'M'];
 function room(n, o, mix) {
@@ -20,8 +23,8 @@ const at = (c, r) => r * G.COLS + c;
 // the board
 { assert.strictEqual(G.COLS, 30); assert.strictEqual(G.ROWS, 16); assert.strictEqual(G.COLORS.length, 480); assert(G.COLORS.every(c => /^#[0-9a-f]{6}$/.test(c)));
   assert.strictEqual(new Set(G.COLORS).size, 480); assert.strictEqual(G.coord(0), 'A1'); assert.strictEqual(G.coord(479), 'P30'); assert.strictEqual(G.coord(at(11, 5)), 'F12');
-  assert(G.WORDS.length >= 100); assert(G.WORDS.every(w => G.checkCue({ bm: { used: [] } }, w.w, 1) === null), 'a table word breaks the cue rules');
-  assert(G.WORDS.filter(w => w.n <= 2).every(w => G.checkCue({ bm: { used: [] } }, w.w, 0) === null)); }
+  assert(G.WORDS.length >= 100); assert(G.WORDS.every(w => chk({ bm: { used: [] } }, w.w, 1) === null), 'a table word breaks the cue rules');
+  assert(G.WORDS.filter(w => w.n <= 2).every(w => chk({ bm: { used: [] } }, w.w, 0) === null)); }
 ok('30×16 board, 480 different colours, A1…P30; ' + G.WORDS.length + ' table words, all legal cues');
 
 // setup, rounds
@@ -35,39 +38,39 @@ ok('3–10 players; everyone gives cues twice at 3–6, once at 7–10 (or as se
   assert(G.act(s, other, { type: 'cue', card: 0, word: 'lime' }));
   assert(G.act(s, gv, { type: 'cue', word: 'lime' }), 'no card');
   assert(G.act(s, gv, { type: 'cue', card: 0, word: '' }));
-  assert(/colour name/.test(G.act(s, gv, { type: 'cue', card: 0, word: 'red' })));
-  assert(/colour name/.test(G.act(s, gv, { type: 'cue', card: 0, word: 'Blue' })));
-  assert(/colour name/.test(G.act(s, gv, { type: 'cue', card: 0, word: 'blueberry' })), 'words built on a colour name');
-  assert(/colour name/.test(G.act(s, gv, { type: 'cue', card: 0, word: 'greyish' })));
+  assert(/colour name/.test(GA(s, gv, { type: 'cue', card: 0, word: 'red' })));
+  assert(/colour name/.test(GA(s, gv, { type: 'cue', card: 0, word: 'Blue' })));
+  assert(/colour name/.test(GA(s, gv, { type: 'cue', card: 0, word: 'blueberry' })), 'words built on a colour name');
+  assert(/colour name/.test(GA(s, gv, { type: 'cue', card: 0, word: 'greyish' })));
   assert(G.act(s, gv, { type: 'cue', card: 0, word: 'big fire engine' }), 'cue 1 is one word (≤ 2 tokens)');
-  assert(/number/.test(G.act(s, gv, { type: 'cue', card: 0, word: 'F12' })));
-  assert.strictEqual(G.checkCue(s, 'reduce', 0), null, 'reduce is not red');
-  assert.strictEqual(G.checkCue(s, 'fire engine', 0), null, 'a two-word compound fits hint 1');
-  assert(/one thing/.test(G.checkCue(s, 'dark sea', 0)), 'a describing word + noun is two words');
-  ['rouge', 'blå', 'Grün', 'crimson', 'navy', 'gold'].forEach(x => assert(/colour name/.test(G.checkCue(s, x, 0)), x));
-  assert(/“Green…”/.test(G.checkCue(s, 'Greenland', 0)), 'shown as typed');
-  assert(/emoji/.test(G.checkCue(s, '💙', 0))); assert(/letters or numbers/.test(G.checkCue(s, 'H', 0))); assert(/letters or numbers/.test(G.checkCue(s, 'fourteen', 0)));
-  assert(/places/.test(G.checkCue(s, 'corner', 0))); assert(/comparison/.test(G.checkCue(s, 'darkest', 0)));
-  assert(/two words/.test(G.checkCue(s, 'wet sand at dusk', 1))); assert(/two words/.test(G.checkCue(s, 'sea at night', 1))); assert.strictEqual(G.checkCue(s, 'deep sea', 1), null);
+  assert(/number/.test(GA(s, gv, { type: 'cue', card: 0, word: 'F12' })));
+  assert.strictEqual(chk(s, 'reduce', 0), null, 'reduce is not red');
+  assert.strictEqual(chk(s, 'fire engine', 0), null, 'a two-word compound fits hint 1');
+  assert(/one thing/.test(chk(s, 'dark sea', 0)), 'a describing word + noun is two words');
+  ['rouge', 'blå', 'Grün', 'crimson', 'navy', 'gold'].forEach(x => assert(/colour name/.test(chk(s, x, 0)), x));
+  assert(/“Green…”/.test(chk(s, 'Greenland', 0)), 'shown as typed');
+  assert(/emoji/.test(chk(s, '💙', 0))); assert(/letters or numbers/.test(chk(s, 'H', 0))); assert(/letters or numbers/.test(chk(s, 'fourteen', 0)));
+  assert(/places/.test(chk(s, 'corner', 0))); assert(/comparison/.test(chk(s, 'darkest', 0)));
+  assert(/two words/.test(chk(s, 'wet sand at dusk', 1))); assert(/two words/.test(chk(s, 'sea at night', 1))); assert.strictEqual(chk(s, 'deep sea', 1), null);
   // pass 2: ordinary English words and real compounds pass (N3); the leaks are closed (N4)
-  ['wit', 'sort', 'rot', 'viola', 'ice cream', 'New York', 'Little Mermaid', 'salt & pepper', 'hot chocolate', 'goldfish', 'reduce'].forEach(x => assert.strictEqual(G.checkCue(s, x, 0), null, x));
-  ['rose', 'bluish', 'redhead', 'redwood', 'redcurrant', 'grun', 'blaa', 'bla', 'roed', 'zolty', 'gruen', 'żółty'].forEach(x => assert(/colour name/.test(G.checkCue(s, x, 0)), x));
-  assert(/letters/.test(G.checkCue(s, 'A', 0)), 'a bare row letter'); assert(/one thing/.test(G.checkCue(s, 'Dark Sea', 0)) && /one thing/.test(G.checkCue(s, 'Wet Sand', 0)), 'capitals do not make a describing word a name');
+  ['wit', 'sort', 'rot', 'viola', 'ice cream', 'New York', 'Little Mermaid', 'salt & pepper', 'hot chocolate', 'goldfish', 'reduce'].forEach(x => assert.strictEqual(chk(s, x, 0), null, x));
+  ['rose', 'bluish', 'redhead', 'redwood', 'redcurrant', 'grun', 'blaa', 'bla', 'roed', 'zolty', 'gruen', 'żółty'].forEach(x => assert(/colour name/.test(chk(s, x, 0)), x));
+  assert(/letters/.test(chk(s, 'A', 0)), 'a bare row letter'); assert(/one thing/.test(chk(s, 'Dark Sea', 0)) && /one thing/.test(chk(s, 'Wet Sand', 0)), 'capitals do not make a describing word a name');
   // hint 2: no directions, no feedback, no lone describing word (N1)
-  ['up', 'down', 'north', 'beneath', 'nearby', 'close', 'far', 'next door', 'opposite'].forEach(x => assert(/directions/.test(G.checkCue(s, x, 1)), x));
-  ['yes', 'no', 'nope', 'not sea', 'same', 'again'].forEach(x => assert(/feedback/.test(G.checkCue(s, x, 1)), x));
-  ['dark', 'pale', 'light', 'very dark', 'hot'].forEach(x => assert(/Add a thing/.test(G.checkCue(s, x, 1)), x));
-  assert.strictEqual(G.checkCue(s, 'pale ice cream', 1), null);
+  ['up', 'down', 'north', 'beneath', 'nearby', 'close', 'far', 'next door', 'opposite'].forEach(x => assert(/directions/.test(chk(s, x, 1)), x));
+  ['yes', 'no', 'nope', 'not sea', 'same', 'again'].forEach(x => assert(/feedback/.test(chk(s, x, 1)), x));
+  ['dark', 'pale', 'light', 'very dark', 'hot'].forEach(x => assert(/Add a thing/.test(chk(s, x, 1)), x));
+  assert.strictEqual(chk(s, 'pale ice cream', 1), null);
   // pass 3: everyday compounds are one thing; more places, numbers and foreign yes/no; hint 2 may not point at a seated player or a pawn
-  ['traffic light', 'night light', 'light bulb', 'hot water', 'hot tub', 'old man', 'the sea', 'a lemon', 'top hat', 'tank top', 'spinning top', 'Middle East', 'Left Bank'].forEach(x => assert.strictEqual(G.checkCue(s, x, 0), null, x));
-  ['higher', 'nearest', 'closest', 'inside', 'between', 'behind', 'towards', 'diagonal', 'halfway', 'topmost'].forEach(x => assert(/directions/.test(G.checkCue(s, x, 1)), x));
-  ['sixth', 'tenth', 'XIV', 'XV'].forEach(x => assert(/numbers/.test(G.checkCue(s, x, 1)), x));
-  ['ja', 'nein', 'oui', 'non', 'nej'].forEach(x => assert(/feedback/.test(G.checkCue(s, x, 1)), x));
+  ['traffic light', 'night light', 'light bulb', 'hot water', 'hot tub', 'old man', 'the sea', 'a lemon', 'top hat', 'tank top', 'spinning top', 'Middle East', 'Left Bank'].forEach(x => assert.strictEqual(chk(s, x, 0), null, x));
+  ['higher', 'nearest', 'closest', 'inside', 'between', 'behind', 'towards', 'diagonal', 'halfway', 'topmost'].forEach(x => assert(/directions/.test(chk(s, x, 1)), x));
+  ['sixth', 'tenth', 'XIV', 'XV'].forEach(x => assert(/numbers/.test(chk(s, x, 1)), x));
+  ['ja', 'nein', 'oui', 'non', 'nej'].forEach(x => assert(/feedback/.test(chk(s, x, 1)), x));
   { const t = { bm: { used: [] }, players: [{ name: 'Lukas' }, { name: 'Anna Maria' }] };
-    ['Lukas', 'like Lukas', 'Lukas hat', 'anna maria', 'pawn'].forEach(x => assert(/pointing at pawns/.test(G.checkCue(t, x, 1)), x));
-    assert.strictEqual(G.checkCue(t, 'Lukas', 0), null, 'only hint 2 is checked for names'); assert.strictEqual(G.checkCue(t, 'bowler hat', 1), null, 'hat words stay legal'); }
+    ['Lukas', 'like Lukas', 'Lukas hat', 'anna maria', 'pawn'].forEach(x => assert(/pointing at pawns/.test(chk(t, x, 1)), x));
+    assert.strictEqual(chk(t, 'Lukas', 0), null, 'only hint 2 is checked for names'); assert.strictEqual(chk(t, 'bowler hat', 1), null, 'hat words stay legal'); }
   act(s, gv, { type: 'cue', card: 2, word: 'lime' }); assert.strictEqual(s.bm.stage, 'guess1'); assert.strictEqual(s.bm.target, s.bm.cards[2]);
-  assert(/comparison/.test(G.checkCue(s, 'lighter lime', 1))); assert(/comparison/.test(G.checkCue(s, 'more lime', 1))); assert(/already used/.test(G.checkCue(s, 'Lime', 1))); assert(/already used/.test(G.checkCue(s, 'limes', 1)), 'a plural is a repeat'); assert(/already used/.test(G.checkCue({ bm: { used: ['cherry'] } }, 'cherries', 0)), 'cherry = cherries'); assert.strictEqual(G.checkCue(s, 'pale lime', 1), null); }
+  assert(/comparison/.test(chk(s, 'lighter lime', 1))); assert(/comparison/.test(chk(s, 'more lime', 1))); assert(/already used/.test(chk(s, 'Lime', 1))); assert(/already used/.test(chk(s, 'limes', 1)), 'a plural is a repeat'); assert(/already used/.test(chk({ bm: { used: ['cherry'] } }, 'cherries', 0)), 'cherry = cherries'); assert.strictEqual(chk(s, 'pale lime', 1), null); }
 ok('only the Painter; a card must be picked; one word, then up to two; no colour names (any language), emoji, letters, numbers, places, comparisons or repeats');
 
 // secrecy and placing
@@ -82,7 +85,7 @@ ok('only the Painter; a card must be picked; one word, then up to two; no colour
   assert.strictEqual(s.bm.stage, 'guess1'); assert(G.act(s, gs[0], { type: 'place', i: 3 })); assert.strictEqual(G.botMove(s, gs[0]), null); assert.deepStrictEqual(G.due(s), [s.bm.beatEnd]);
   beatEnd(s); assert.strictEqual(s.bm.stage, 'cue2'); assert.strictEqual(G.view(s, null).pawns[gs[1]][0], 10, 'revealed at cue 2');
   act(s, gv, { type: 'cue', word: 'deep sea' }); assert.strictEqual(s.bm.stage, 'guess2');
-  assert(/another square/.test(G.act(s, gs[0], { type: 'place', i: 10 }))); act(s, gs[0], { type: 'place', i: 40 });
+  assert(/another square/.test(GA(s, gs[0], { type: 'place', i: 10 }))); act(s, gs[0], { type: 'place', i: 40 });
   assert.strictEqual(G.view(s, gs[1]).pawns[gs[0]][1], null); }
 ok('cards and target only on the Painter’s phone; pawns hidden until all are in; the beat holds every ✓; first pawns shown at cue 2; second pawn on another square');
 

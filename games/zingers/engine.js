@@ -440,6 +440,7 @@
     const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
     const byName = (s, n) => s.players.find(p => p.name === n);
     const live = s => s.players.filter(p => !p.gone);
+    const say = (k, p) => (p ? { k: 'zingers.' + k, p } : { k: 'zingers.' + k }); // a string-table message (D13)
     function log(s, m) { s.log.push(m); if (s.log.length > 60) s.log.shift(); }
     function ev(s, e) { e.seq = ++s.seq; s.events.push(e); if (s.events.length > 30) s.events.shift(); }
     const opts = s => Object.assign({}, DEFAULTS, s.cgOpts || {});
@@ -457,20 +458,20 @@
     const stat = (s, n, k, v) => { const st = s.cg.stats[n] || (s.cg.stats[n] = {}); st[k] = (st[k] || 0) + (v == null ? 1 : v); };
 
     function start(s) {
-      if (s.phase === 'play') return 'Game already running';
+      if (s.phase === 'play') return say('err.running');
       const names = E.seatOrder(s);
-      if (names.length < 3) return 'Zingers needs at least 3 players';
-      if (names.length > 10) return 'Zingers is for 3–10 players';
+      if (names.length < 3) return say('err.few', { n: 3 });
+      if (names.length > 10) return say('err.many');
       s.game = (s.game || 0) + 1;
       s.phase = 'play'; s.winner = null; s.awards = null; s.log = []; s.events = []; s.stats = {};
       s.players = names.map(nm => ({ name: nm, chips: 0, score: 0, alive: true, place: null, hand: [] }));
       s.cg = { round: 0, stage: 'intro', used: [], usedF: [], prompts: [], order: [], cur: 0, voters: [], votes: {}, res: null, beat: null,
         deadline: null, stageAt: 0, hist: [], gain: {}, before: {}, final: null, stats: {}, pairs: {}, winners: [], why: null };
-      log(s, '🎤 Zingers · ' + names.length + ' players');
+      log(s, say('log.start', { n: names.length }));
       toIntro(s, Date.now(), 1);
       return null;
     }
-    function again(s) { if (s.phase === 'play') return 'Game still running'; s.cg = null; return E.again(s); }
+    function again(s) { if (s.phase === 'play') return say('err.stillRunning'); s.cg = null; return E.again(s); }
 
     /* ---------- dealing the prompts ---------- */
     function pickPrompt(s, pool, used) {
@@ -519,7 +520,7 @@
       g.round = r; g.stage = 'intro'; g.beat = null; g.stageAt = now; g.deadline = now + INTRO_MS; g.gain = {}; g.res = null; g.votes = {}; g.voters = [];
       g.before = {}; s.players.forEach(p => { g.before[p.name] = p.score; });
       if (r < ROUNDS) deal(s); else dealFinal(s);
-      log(s, r < ROUNDS ? '🎤 Round ' + r : '👑 Grand Finale');
+      log(s, r < ROUNDS ? say('log.round', { n: r }) : say('log.finale'));
       ev(s, { type: 'round', round: r });
     }
     function toWrite(s, now) {
@@ -579,7 +580,7 @@
       g.res = { authors, votes: lists, seq, nv, win, sweep, jinx: !!jinx, pts, t, tomatoes: win < 0 ? 0 : Math.min(6, nv[win] - nv[1 - win]) };
       g.hist.push({ round: r, k: g.cur, text: pr.text, a: [0, 1].map(d => ({ name: authors[d], text: pr.ans[side(pr, d)].text, auto: !!pr.ans[side(pr, d)].auto, dice: !!pr.ans[side(pr, d)].dice, votes: nv[d], pts: pts[d] })), win, sweep, jinx: !!jinx, voters: tot });
       g.stage = 'show'; g.beat = null; g.stageAt = now; g.deadline = now + t.end;
-      log(s, jinx ? '🤝 Jinx: ' + authors.join(' & ') : win < 0 ? '⚖️ Tie ' + nv[0] + '–' + nv[1] : (sweep ? '💐 Bravo! ' : '🌹 ') + authors[win] + ' wins ' + nv[win] + '–' + nv[1 - win]);
+      log(s, jinx ? say('log.jinx', { a: authors[0], b: authors[1] }) : win < 0 ? say('log.tie', { x: nv[0], y: nv[1] }) : say(sweep ? 'log.bravo' : 'log.win', { name: authors[win], x: nv[win], y: nv[1 - win] }));
       ev(s, { type: 'show', k: g.cur, win, sweep, jinx: !!jinx, nv: nv.slice(), authors: authors.slice(), n: seq.length, seq: seq.map(x => x.d) });
     }
     function afterShow(s, now) {
@@ -615,7 +616,7 @@
       f.res = { seq, t, most };
       g.hist.push({ round: ROUNDS, final: true, text: f.text, a: seq.map(x => ({ name: x.who, text: f.ans[x.who].text, auto: !!f.ans[x.who].auto, dice: !!f.ans[x.who].dice, votes: x.roses, pts: x.pts, top: x.top })) });
       g.stage = 'fshow'; g.beat = null; g.stageAt = now; g.deadline = now + t.end;
-      log(s, '👑 Grand Finale: most roses to ' + seq.filter(x => x.top).map(x => x.who).join(', '));
+      log(s, say('log.fwin', { names: seq.filter(x => x.top).map(x => x.who).join(', ') }));
       ev(s, { type: 'fshow', n: seq.length, top: seq.filter(x => x.top).map(x => x.who) });
     }
     function finish(s, why) {
@@ -625,7 +626,7 @@
       ranked.forEach((p, i) => { if (p.score !== last) { place = i + 1; last = p.score; } p.place = place; });
       g.winners = ranked.filter(p => p.place === 1).map(p => p.name);
       s.phase = 'over'; s.winner = g.winners[0] || null;
-      log(s, '🏆 Star of the night: ' + g.winners.join(', '));
+      log(s, say('log.star', { names: g.winners.join(', ') }));
       ev(s, { type: 'gameover', winners: g.winners.slice(), why: why || null });
     }
 
@@ -633,21 +634,21 @@
     function act(s, name, msg, now) {
       now = now || Date.now();
       const g = s.cg, p = byName(s, name);
-      if (!g || s.phase !== 'play') return 'No game running';
-      if (!p || p.gone) return 'You are not in this game';
+      if (!g || s.phase !== 'play') return say('err.noGame');
+      if (!p || p.gone) return say('err.notIn');
       msg = msg || {};
-      if (msg.type === 'endgame') { if (name !== hostOf(s) && s.players.some(q => q.name === hostOf(s))) return 'Only the host (' + hostOf(s) + ') can end the game'; finish(s, 'host'); return null; }
-      if (g.beat) return 'One moment';
+      if (msg.type === 'endgame') { if (name !== hostOf(s) && s.players.some(q => q.name === hostOf(s))) return say('err.hostOnly', { name: hostOf(s) }); finish(s, 'host'); return null; }
+      if (g.beat) return say('err.wait');
       if (msg.type === 'answer') {
-        if (g.stage !== 'write') return 'Not time to write';
-        const t = clean(msg.text); if (!t) return 'Write something first';
+        if (g.stage !== 'write') return say('err.notWrite');
+        const t = clean(msg.text); if (!t) return say('err.empty');
         if (g.round === ROUNDS) {
-          if (g.final.ans[name]) return 'Already sent';
+          if (g.final.ans[name]) return say('err.sent');
           g.final.ans[name] = { text: t, auto: false, dice: !!msg.dice };
         } else {
           const pi = msg.p == null ? todo(s, name)[0] : +msg.p, pr = g.prompts[pi];
-          if (!pr || pr.by.indexOf(name) < 0) return 'Not your prompt';
-          const k = pr.by.indexOf(name); if (pr.ans[k]) return 'Already answered';
+          if (!pr || pr.by.indexOf(name) < 0) return say('err.notYours');
+          const k = pr.by.indexOf(name); if (pr.ans[k]) return say('err.answered');
           pr.ans[k] = { text: t, auto: false, dice: !!msg.dice };
         }
         ev(s, { type: 'answered', who: name, left: todo(s, name).length });
@@ -655,32 +656,32 @@
         return null;
       }
       if (msg.type === 'vote') {
-        if (g.stage !== 'vote') return 'Not time to vote';
-        if (g.voters.indexOf(name) < 0) return 'Your answer is on stage: no voting';
-        const d = +msg.pick; if (d !== 0 && d !== 1) return 'Pick an answer';
+        if (g.stage !== 'vote') return say('err.notVote');
+        if (g.voters.indexOf(name) < 0) return say('err.onStage');
+        const d = +msg.pick; if (d !== 0 && d !== 1) return say('err.pick');
         const first = !(name in g.votes); g.votes[name] = d;
         if (first) ev(s, { type: 'voted', who: name });
         if (g.voters.every(n => n in g.votes)) beat(s, now, 'vote');
         return null;
       }
       if (msg.type === 'rose') {
-        if (g.stage !== 'fvote') return 'Not time for roses';
-        const f = g.final; if (f.sent.indexOf(name) >= 0) return 'Roses already thrown';
-        const i = +msg.i; if (!(i >= 0 && i < f.order.length)) return 'No such answer';
-        if (f.order[i] === name) return 'No roses for yourself';
+        if (g.stage !== 'fvote') return say('err.notRoses');
+        const f = g.final; if (f.sent.indexOf(name) >= 0) return say('err.thrown');
+        const i = +msg.i; if (!(i >= 0 && i < f.order.length)) return say('err.noSuch');
+        if (f.order[i] === name) return say('err.self');
         const mine = f.roses[name] || (f.roses[name] = []), j = mine.indexOf(i);
-        if (j >= 0) mine.splice(j, 1); else { if (mine.length >= f.R) return 'No roses left'; mine.push(i); }
+        if (j >= 0) mine.splice(j, 1); else { if (mine.length >= f.R) return say('err.noneLeft'); mine.push(i); }
         return null;
       }
       if (msg.type === 'send') {
-        if (g.stage !== 'fvote') return 'Not time to send';
+        if (g.stage !== 'fvote') return say('err.notSend');
         const f = g.final; if (f.sent.indexOf(name) >= 0) return null;
-        if ((f.roses[name] || []).length < f.R) return 'Throw all ' + f.R + (f.R === 1 ? ' rose' : ' roses') + ' first';
+        if ((f.roses[name] || []).length < f.R) return say('err.throwAll', { n: f.R });
         f.sent.push(name); ev(s, { type: 'sent', who: name });
         if (allSent(s)) beat(s, now, 'fvote');
         return null;
       }
-      return 'Not a move';
+      return say('err.notMove');
     }
 
     /* ---------- clocks + bots ---------- */
@@ -689,7 +690,7 @@
       if (s.phase !== 'play' || !g || !g.deadline || now < g.deadline) return false;
       if (g.beat) { const then = g.beat.then; g.beat = null; if (then === 'write') afterWrite(s, now); else if (then === 'vote') toShow(s, now, false); else if (then === 'fvote') toFshow(s, now); return true; }
       if (g.stage === 'intro') { toWrite(s, now); return true; }
-      if (g.stage === 'write') { autoFill(s); log(s, '⏰ Time’s up'); afterWrite(s, now); return true; }
+      if (g.stage === 'write') { autoFill(s); log(s, say('log.timeUp')); afterWrite(s, now); return true; }
       if (g.stage === 'vote') { toShow(s, now, false); return true; }
       if (g.stage === 'show') { afterShow(s, now); return true; }
       if (g.stage === 'board') { toIntro(s, now, g.round + 1); return true; }
@@ -743,8 +744,8 @@
     // a player who leaves keeps the seat; their empty answers get a canned line, their vote is not waited for
     function kick(s, name) {
       const g = s.cg, p = byName(s, name);
-      if (s.phase !== 'play' || !p || !g || p.gone) return 'Cannot remove';
-      p.gone = true; log(s, '🚪 ' + name + ' left');
+      if (s.phase !== 'play' || !p || !g || p.gone) return say('err.cantRemove');
+      p.gone = true; log(s, say('log.left', { name }));
       const now = Date.now();
       if (live(s).length < 2) { finish(s, 'empty'); return null; }
       if (g.beat) return null;

@@ -72,6 +72,19 @@ I18N.add('', {
   'tv.fullscreen': 'Fullscreen', 'tv.endGame': 'End game', 'tv.newCode': 'New code', 'tv.clickClose': 'Click anywhere to close',
   'tv.scan': 'Scan to join', 'tv.free': 'Free this seat', 'tv.onPhone': 'on your phone',
 
+  // errors from the room, the server and the shared engine (D13: they travel as { k, p })
+  'err.typeName': 'Type a name', 'err.full': 'The table is full ({n} players)', 'err.taken': '{name} is already taken',
+  'err.running': 'A game is running. You can watch until the next round', 'err.playingAs': 'You are already playing as {name}',
+  'err.inProgress': 'Game in progress', 'err.seatsBetween': 'Change seats between games', 'err.changeBetween': 'Change this between games',
+  'err.unknownPack': 'Unknown pack', 'err.alreadyRunning': 'Game already running', 'err.stillRunning': 'Game still running',
+  'err.notRunning': 'The game is not running', 'err.notInGame': 'You are not in this game', 'err.unknownAction': 'Unknown action',
+  'err.cannotRemove': 'Cannot remove', 'err.notYourTurn': 'It’s not your turn',
+  'err.pickName': 'Pick your name first', 'err.stillOn': 'The game is still on', 'err.hostKick': 'Only the host can remove players',
+  'err.hostEnd': 'Only the host can end the game', 'err.hostBots': 'Only the host can add bots', 'err.betweenGames': 'Between games',
+  'err.noBots': 'No more bots', 'err.hostStart': 'Only {name} (the host) can start the game', 'err.botPlaying': 'A bot is playing for you — tap “I’m back” first',
+  'err.unknownGame': 'Unknown game', 'err.finishFirst': 'Finish this game first', 'err.tooMany': 'Too many at the table for this game ({n} at most)',
+  'err.noSettings': 'This game has no settings',
+
   // reactions (D14): the tray's phrase chips, drawn as text so they translate
   'rx.title': 'React',
   'rx.gg': 'GG', 'rx.nice': 'Nice!', 'rx.oops': 'Oops', 'rx.wp': 'Well played', 'rx.hurry': 'Hurry up!', 'rx.rematch': 'Rematch?', 'rx.noway': 'No way!'

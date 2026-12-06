@@ -28,6 +28,10 @@
   };
   const lab = k => LABEL[k];
   const plural = k => k === 'garlic' ? LABEL[k] : LABEL[k] + 's'; // "a pair of Mandrakes"
+  // D13: every message travels as a string-table key and its values: M = Boom Brew's own (games/brew/strings.js),
+  // X = the shell's errors (strings.js). Card ids go in as c / cs (the plural) and positions as nth; the brew table's
+  // I18N.vars hook turns them into names when the screen draws them.
+  const M = (k, p) => ({ k: 'brew.' + k, p: p || {} }), X = (k, p) => ({ k: 'err.' + k, p: p || {} });
   const GHOST_POWERS = ['peek', 'bomb', 'shuffle', 'gift']; // frog powers, each once per game; the first three are secret
   const NOPE_MS = 4000;     // window for anyone to play Not Today
   const PROMPT_MS = 30000;
@@ -81,15 +85,15 @@
   const setCaps = fn => { capOf = fn; };
   function claim(s, clientId, name, force) {
     name = findName(s, name) || (s.phase === 'play' && s.players.find(p => p.name.toLowerCase() === cleanName(name).toLowerCase()) || {}).name || cleanName(name);
-    if (!name) return 'Type a name';
+    if (!name) return X('typeName');
     const cap = capOf(s.gameId); // seats per game: each game's meta.cap, handed in by the router (games/index.js)
-    if (s.phase === 'lobby' && !s.claims[name] && Object.keys(s.claims).length >= cap) return 'The table is full (' + cap + ' players)';
+    if (s.phase === 'lobby' && !s.claims[name] && Object.keys(s.claims).length >= cap) return X('full', { n: cap });
     const owner = s.claims[name];
-    if (owner && owner !== clientId && !force) return name + ' is already taken';
+    if (owner && owner !== clientId && !force) return X('taken', { name });
     const mine = nameOf(s, clientId);
     if (s.phase !== 'lobby') {
-      if (!byName(s, name)) return 'A game is running. You can watch until the next round';
-      if (mine && mine !== name) return 'You are already playing as ' + mine;
+      if (!byName(s, name)) return X('running');
+      if (mine && mine !== name) return X('playingAs', { name: mine });
     } else if (mine && mine !== name) {
       delete s.claims[mine];
     }
@@ -99,7 +103,7 @@
   }
 
   function release(s, clientId) {
-    if (s.phase !== 'lobby') return 'Game in progress';
+    if (s.phase !== 'lobby') return X('inProgress');
     const n = nameOf(s, clientId);
     if (n) delete s.claims[n];
     if (s.host === n) s.host = seatOrder(s)[0] || null;
@@ -114,7 +118,7 @@
     return seats;
   }
   function seat(s, name, d) {
-    if (s.phase === 'play') return 'Change seats between games';
+    if (s.phase === 'play') return X('seatsBetween');
     const seats = seatOrder(s), i = seats.indexOf(name), j = i + (d < 0 ? -1 : 1);
     if (i < 0 || j < 0 || j >= seats.length) return null;
     seats[i] = seats[j]; seats[j] = name;
@@ -122,29 +126,29 @@
     return null;
   }
   function shuffleSeats(s) {
-    if (s.phase === 'play') return 'Change seats between games';
+    if (s.phase === 'play') return X('seatsBetween');
     s.seats = shuffle(seatOrder(s));
     return null;
   }
 
   function setExpansion(s, on) {
-    if (s.phase === 'play') return 'Change this between games';
+    if (s.phase === 'play') return X('changeBetween');
     s.expansion = !!on;
     return null;
   }
   function setPack(s, k, on) {
-    if (s.phase === 'play') return 'Change this between games';
+    if (s.phase === 'play') return X('changeBetween');
     if (k === 'mega') return setExpansion(s, on);
-    if (!PACKS[k]) return 'Unknown pack';
+    if (!PACKS[k]) return X('unknownPack');
     s.packs = Object.assign({}, s.packs, { [k]: !!on });
     return null;
   }
 
   function start(s) {
-    if (s.phase === 'play') return 'Game already running';
+    if (s.phase === 'play') return X('alreadyRunning');
     const names = seatOrder(s); // turns follow the seating order set in the lobby
     const n = names.length;
-    if (n < 2) return 'Need at least 2 players';
+    if (n < 2) return M('err.need2');
     const big = n >= 5, exp = packOn(s, 'mega'), charms = packOn(s, 'charms');
     const deck = [];
     const add = (t, c) => { for (let i = 0; i < c; i++) deck.push({ id: s.nid++, t }); };
@@ -177,15 +181,15 @@
     s.deck = deck; s.discard = []; s.turn = rnd(n); s.turnsLeft = 1; s.again = false; s.dir = 1; s.turnNo = 1;
     s.pending = null; s.prompt = null; s.winner = null; s.phase = 'play'; s.log = []; s.game++; s.stats = {}; s.awards = null;
     s.firstGhost = null; s.moments = []; s.highlight = null;
-    log(s, '🧪 New game! ' + n + ' players, ' + bombs + ' ' + lab(bombs === 1 ? 'bomb' : 'bombs') + (exp ? ' + 1 ' + lab('mega') : '') + ' hidden in the deck.');
-    log(s, cur(s).name + ' goes first.');
+    log(s, M(exp ? 'log.newGameMega' : 'log.newGame', { p: n, n: bombs }));
+    log(s, M('log.first', { name: cur(s).name }));
     ev(s, { type: 'start' });
     ev(s, { type: 'turn', who: cur(s).name, turns: 1 });
     return null;
   }
 
   function again(s) {
-    if (s.phase === 'play') return 'Game still running';
+    if (s.phase === 'play') return X('stillRunning');
     s.phase = 'lobby'; s.players = []; s.deck = []; s.discard = []; s.pending = null; s.prompt = null; s.winner = null; s.awards = null;
     ev(s, { type: 'lobby' });
     return null;
@@ -201,7 +205,7 @@
 
   function setTurn(s, i, turns) {
     const was = cur(s);
-    if (was && was.blind && was !== s.players[i]) { was.blind = false; log(s, '👀 ' + was.name + ' can see again'); } // a Blindfold lasts one turn
+    if (was && was.blind && was !== s.players[i]) { was.blind = false; log(s, M('log.seeAgain', { name: was.name })); } // a Blindfold lasts one turn
     s.turn = i; s.turnsLeft = turns; s.again = false; s.turnNo = (s.turnNo || 0) + 1;
     ev(s, { type: 'turn', who: cur(s).name, turns });
   }
@@ -212,7 +216,7 @@
     if (s.turnsLeft <= 0) advance(s, 1);
     else {
       s.again = true; // still owes turns from a Double Trouble / Point the Wand
-      log(s, '↪ ' + cur(s).name + ' still owes ' + s.turnsLeft + ' more turn' + (s.turnsLeft > 1 ? 's' : ''));
+      log(s, M('log.owes', { name: cur(s).name, n: s.turnsLeft }));
       ev(s, { type: 'turn', who: cur(s).name, turns: s.turnsLeft, again: true });
     }
   }
@@ -223,9 +227,9 @@
       s.winner = a[0].name; s.phase = 'over'; s.pending = null; s.prompt = null;
       a[0].lastHand = a[0].hand.map(c => c.t);
       const ms = (s.moments || []).slice().sort((x, y) => y.score - x.score || y.turnNo - x.turnNo);
-      s.highlight = ms[0] || { score: 0, kind: 'win', who: a[0].name, text: a[0].name + ' outlasts everyone', cards: ['defuse'], turnNo: s.turnNo, deck: s.deck.length, shot: shot(a[0]),
+      s.highlight = ms[0] || { score: 0, kind: 'win', who: a[0].name, text: M('mo.outlast', { name: a[0].name }), cards: ['defuse'], turnNo: s.turnNo, deck: s.deck.length, shot: shot(a[0]),
         table: s.players.map(p => ({ name: p.name, alive: p.alive, count: p.hand.length })) };
-      log(s, '🏆 ' + s.winner + ' is the last one standing!');
+      log(s, M('log.win', { name: s.winner }));
       ev(s, { type: 'win', who: s.winner });
       return true;
     }
@@ -249,22 +253,22 @@
 
   function explode(s, p, bomb) {
     s.discard.push(bomb);
-    if (bomb.t === 'mega') log(s, '🌋 BIG BOOM! ' + p.name + ' drew the face-up ' + lab('mega') + '. No ' + lab('defuse') + ' can help. Ribbit!');
-    else log(s, '💥 BOOM! ' + p.name + '’s cauldron blows! ' + p.name + ' is a frog now 🐸');
+    if (bomb.t === 'mega') log(s, M('log.bigBoom', { name: p.name }));
+    else log(s, M('log.boom', { name: p.name }));
     ev(s, { type: 'explode', by: p.name, mega: bomb.t === 'mega' });
     const left = s.deck.length, last = alive(s).length === 2;
     moment(s, (bomb.t === 'mega' ? 75 : 50) + (left <= 3 ? 25 : left <= 8 ? 10 : 0) + (last ? 30 : 0), 'boom', p.name,
-      (bomb.t === 'mega' ? 'BIG BOOM! ' : 'BOOM! ') + p.name + (last ? ' blows up in the final duel' : ' blows up') + (left <= 8 ? ' with ' + left + ' card' + (left === 1 ? '' : 's') + ' left' : ''), [bomb.t], null, null, shot(p, [bomb.t], [bomb.t]));
+      M('mo.boom' + (bomb.t === 'mega' ? 'Big' : '') + (last ? 'Duel' : '') + (left <= 8 ? 'Left' : ''), { name: p.name, n: left }), [bomb.t], null, null, shot(p, [bomb.t], [bomb.t]));
     eliminate(s, p);
   }
 
   /* ---------- player actions ---------- */
   function act(s, name, msg, now) {
-    if (s.phase !== 'play') return 'The game is not running';
+    if (s.phase !== 'play') return X('notRunning');
     const p = byName(s, name);
-    if (!p) return 'You are not in this game';
+    if (!p) return X('notInGame');
     if (msg.type === 'ghost') return ghost(s, p, msg, now);
-    if (!p.alive) return 'You’re a frog now 🐸. Use your frog powers';
+    if (!p.alive) return M('err.frog');
     switch (msg.type) {
       case 'junk': return junk(s, p, msg, now);
       case 'play': return play(s, p, msg, now);
@@ -277,72 +281,72 @@
       case 'lift': return lift(s, p, msg);
       case 'take': return take(s, p, msg, now);
       case 'dig': return dig(s, p, msg);
-      default: return 'Unknown action';
+      default: return X('unknownAction');
     }
   }
 
   function busy(s) {
-    if (s.pending) return s.pending.instant ? 'Wait a moment: players can still ' + lab('nope') + ' that' : 'Wait: an action is resolving';
+    if (s.pending) return M(s.pending.instant ? 'err.waitNope' : 'err.waitResolve');
     const pr = s.prompt;
     if (pr) {
-      if (pr.kind === 'favor') return 'Waiting for ' + pr.from + ' to choose a card to give';
-      if (pr.kind === 'arrange') return 'Waiting for ' + pr.from + ' to arrange their hand';
-      if (pr.kind === 'pick') return 'Waiting for ' + pr.to + ' to pick a card';
-      if (pr.kind === 'alter') return 'Waiting for ' + pr.player + ' to rewrite the brew';
-      if (pr.kind === 'garbage') return 'Waiting for everyone to throw a card in';
-      if (pr.kind === 'dig') return 'Waiting for ' + pr.player + ' to take a card from the discard pile';
-      return 'Waiting for ' + pr.player + ' to put the ' + (pr.kind === 'mega' ? lab('mega') : lab('bomb')) + ' back';
+      if (pr.kind === 'favor') return M('err.waitFavor', { name: pr.from });
+      if (pr.kind === 'arrange') return M('err.waitArrange', { name: pr.from });
+      if (pr.kind === 'pick') return M('err.waitPick', { name: pr.to });
+      if (pr.kind === 'alter') return M('err.waitAlter', { name: pr.player });
+      if (pr.kind === 'garbage') return M('err.waitGarbage');
+      if (pr.kind === 'dig') return M('err.waitDig', { name: pr.player });
+      return M('err.waitPut', { name: pr.player, c: pr.kind === 'mega' ? 'mega' : 'bomb' });
     }
     return null;
   }
 
-  /* Validate a 2–3 card combo. Dragon Pepper is wild: it matches any ingredient. Returns {t} or an error string. */
+  /* Validate a 2–3 card combo. Dragon Pepper is wild: it matches any ingredient. Returns {t} or an error { k, p }. */
   function comboType(cards) {
     const plain = cards.filter(c => c.t !== WILD);
     const wilds = cards.length - plain.length;
     if (!plain.length) return { t: WILD };
     const t = plain[0].t;
-    if (plain.some(c => c.t !== t)) return 'Combo cards must all match';
-    if (t === 'nope' || t === 'defuse' || t === 'bomb' || t === 'mega' || t === 'charm') return 'That card cannot be used in a combo';
-    if (wilds && CATS.indexOf(t) < 0) return lab('pepper') + ' only matches ingredients';
+    if (plain.some(c => c.t !== t)) return M('err.comboMatch');
+    if (t === 'nope' || t === 'defuse' || t === 'bomb' || t === 'mega' || t === 'charm') return M('err.comboNo');
+    if (wilds && CATS.indexOf(t) < 0) return M('err.comboPepper');
     return { t };
   }
 
   function play(s, p, msg, now) {
     const b = busy(s); if (b) return b;
-    if (cur(s) !== p) return "It's not your turn";
+    if (cur(s) !== p) return X('notYourTurn');
     // A blindfolded player only knows positions (-1 = 1st card…), never the real card ids.
     const ids = Array.from(new Set((msg.ids || []).map(id => p.blind && id < 0 && p.hand[-id - 1] ? p.hand[-id - 1].id : id)));
     const cards = ids.map(id => p.hand.find(c => c.id === id));
-    if (!cards.length || cards.some(c => !c)) return 'Pick cards from your hand';
-    if (p.blind && cards.length > 1) return 'You are blindfolded: play one card at a time';
+    if (!cards.length || cards.some(c => !c)) return M('err.pickCards');
+    if (p.blind && cards.length > 1) return M('err.blindOne');
     let kind, t;
     if (cards.length === 1) {
       t = cards[0].t;
       if (ACTIONS.indexOf(t) < 0) {
         if (p.blind) { // Blindfold: you find out what it was, and your hand gets mixed again
           shuffle(p.hand);
-          return '🙈 That was ' + lab(t) + '. It can’t be played alone. Back in your hand, shuffled.';
+          return M('err.blindWas', { c: t });
         }
-        if (t === 'nope') return lab('nope') + ' is played when someone else acts';
-        if (t === 'defuse') return 'The ' + lab('defuse') + ' is used automatically when you draw a ' + lab('bomb');
-        if (t === 'bomb') return 'You’re holding a ' + lab('bomb') + ' with your ' + lab('charm') + ': it can’t be played';
-        if (t === 'charm') return lab('charm') + ' works by itself: keep it, and a ' + lab('bomb') + ' you draw stays safe in your hand';
-        return lab(t) + ' has no power alone. Play 2 or 3 matching';
+        if (t === 'nope') return M('err.nopeAlone');
+        if (t === 'defuse') return M('err.defuseAlone');
+        if (t === 'bomb') return M('err.bombHeld');
+        if (t === 'charm') return M('err.charmAlone');
+        return M('err.foodAlone', { c: t });
       }
       kind = t;
     } else if (cards.length <= 3) {
       const ct = comboType(cards);
-      if (typeof ct === 'string') return ct;
+      if (ct.k) return ct;
       t = ct.t;
       kind = cards.length === 2 ? 'pair' : 'triple';
     } else if (cards.length === 5) {
       // 5 different cards (any 5 with different names) -> take any card from the discard pile
-      if (new Set(cards.map(c => c.t)).size !== 5) return 'The 5 cards must all be different';
-      if (cards.some(c => NO_DIG.indexOf(c.t) >= 0)) return 'A ' + lab('bomb') + ' can’t be played';
-      if (!digPool(s).length) return 'The discard pile has nothing to take yet';
+      if (new Set(cards.map(c => c.t)).size !== 5) return M('err.fiveDiff');
+      if (cards.some(c => NO_DIG.indexOf(c.t) >= 0)) return M('err.fiveBomb');
+      if (!digPool(s).length) return M('err.fiveEmpty');
       kind = 'five'; t = 'five';
-    } else return 'Play 1, 2, 3 or 5 different cards';
+    } else return M('err.count');
 
     let target = null, named = null;
     if (TARGETED.indexOf(kind) >= 0) {
@@ -352,12 +356,12 @@
         const pool = s.players.filter(o => o.alive && o !== p && (!needCards || o.hand.length));
         tp = pool.length ? pool[rnd(pool.length)] : null;
       }
-      if (!tp || !tp.alive || tp === p) return 'Pick another player';
-      if (needCards && !tp.hand.length) return tp.name + ' has no cards';
+      if (!tp || !tp.alive || tp === p) return M('err.pickPlayer');
+      if (needCards && !tp.hand.length) return M('err.noCards', { name: tp.name });
       target = tp.name;
     }
     if (kind === 'triple') {
-      if (ALL.indexOf(msg.named) < 0 || msg.named === 'bomb' || msg.named === 'mega') return 'Name the card you want';
+      if (ALL.indexOf(msg.named) < 0 || msg.named === 'bomb' || msg.named === 'mega') return M('err.name');
       named = msg.named;
     }
     p.hand = p.hand.filter(c => ids.indexOf(c.id) < 0);
@@ -365,17 +369,9 @@
     s.discard.push.apply(s.discard, cards);
     stat(s, p.name, 'played', cards.length);
     s.pending = { by: p.name, kind, card: t, count: cards.length, target, named, nopes: 0, nopers: [], ids, deadline: now + NOPE_MS };
-    let line;
-    const what = plural(t === WILD ? 'pepper' : t);
-    if (kind === 'five') line = p.name + ' plays 5 different cards to take one from the discard pile';
-    else if (kind === 'pair') line = p.name + ' plays a pair of ' + what + ' to steal from ' + target;
-    else if (kind === 'triple') line = p.name + ' plays three ' + what + ' and secretly names a card to take from ' + target; // named card stays private
-    else if (kind === 'favor') line = p.name + ' plays ' + lab('favor') + ' on ' + target + ' 🤏';
-    else if (kind === 'targeted') line = p.name + ' plays ' + lab('targeted') + ' on ' + target + ' 👉';
-    else if (kind === 'mark') line = p.name + ' plays ' + lab('mark') + ' on ' + target + ' 👁️';
-    else if (kind === 'blind') line = p.name + ' plays ' + lab('blind') + ' on ' + target + ' 🙈';
-    else line = p.name + ' plays ' + lab(t);
-    log(s, line);
+    // the play-by-play line: the named card of a three stays private
+    const ON = { five: 'log.playFive', pair: 'log.playPair', triple: 'log.playThree', favor: 'log.playFavor', targeted: 'log.playTargeted', mark: 'log.playMark', blind: 'log.playBlind' };
+    log(s, M(ON[kind] || 'log.play', { name: p.name, to: target, c: t, cs: t === WILD ? 'pepper' : t }));
     ev(s, { type: 'play', by: p.name, card: t, count: cards.length, kind, target, cards: cards.map(c => c.t) });
     if (INSTANT.indexOf(kind) >= 0) {
       const pd = s.pending;
@@ -390,18 +386,18 @@
   }
 
   function nope(s, p, msg, now) {
-    if (!s.pending) return 'Nothing to block right now';
+    if (!s.pending) return M('err.blockNothing');
     const err = nopeBlocked(s.pending, p.name); if (err) return err;
     const c = p.hand.find(x => x.id === msg.id && x.t === 'nope') || p.hand.find(x => x.t === 'nope');
-    if (!c) return 'You have no ' + lab('nope') + ' card';
+    if (!c) return M('err.blockNoCard');
     p.hand = p.hand.filter(x => x !== c);
     s.discard.push(c);
     s.pending.nopes++;
     s.pending.nopers.push(p.name);
     s.pending.deadline = now + NOPE_MS;
     stat(s, p.name, 'nopes');
-    if (s.pending.nopes >= 2) moment(s, 18 * s.pending.nopes, 'nope', p.name, p.name + ' gets the last word after ' + s.pending.nopes + ' ' + lab('nope') + ' in a row', Array.from({ length: Math.min(s.pending.nopes, 4) }, () => 'nope'), s.pending.by, null, shot(p, ['nope'], ['nope']));
-    log(s, '✋ ' + p.name + ' plays ' + lab('nope') + (s.pending.nopes > 1 ? ' (blocking the block!)' : ''));
+    if (s.pending.nopes >= 2) moment(s, 18 * s.pending.nopes, 'nope', p.name, M('mo.lastWord', { name: p.name, n: s.pending.nopes }), Array.from({ length: Math.min(s.pending.nopes, 4) }, () => 'nope'), s.pending.by, null, shot(p, ['nope'], ['nope']));
+    log(s, M(s.pending.nopes > 1 ? 'log.nopeAgain' : 'log.nope', { name: p.name }));
     ev(s, { type: 'nope', by: p.name, nopes: s.pending.nopes });
     const pd = s.pending;
     if (pd.instant) {
@@ -414,10 +410,10 @@
       const blocked = pd.nopes % 2 === 1;
       restore(s, blocked ? pd.before : pd.after);
       if (blocked) {
-        log(s, '🚫 ' + pd.by + "'s " + lab(pd.card) + ' is undone. Back to ' + cur(s).name);
+        log(s, M('log.undone', { by: pd.by, c: pd.card, name: cur(s).name }));
         ev(s, { type: 'blocked', by: pd.by, card: pd.card });
       } else {
-        log(s, '↩️ The block was blocked: ' + lab(pd.card) + ' works again');
+        log(s, M('log.reblock', { c: pd.card }));
       }
       ev(s, { type: 'turn', who: cur(s).name, turns: s.turnsLeft, again: !!s.again });
     }
@@ -427,20 +423,20 @@
   /* You can't block your own card, and you can't block your own Not Today (it's already working for you). */
   function nopeBlocked(pd, name) {
     const last = pd.nopers.length ? pd.nopers[pd.nopers.length - 1] : pd.by;
-    if (last === name) return pd.nopes ? 'Your ' + lab('nope') + ' is already blocking it' : "You can't block your own card";
+    if (last === name) return M(pd.nopes ? 'err.blockMine' : 'err.blockOwn');
     return null;
   }
 
   function draw(s, p, now) {
     const b = busy(s); if (b) return b;
-    if (cur(s) !== p) return "It's not your turn";
+    if (cur(s) !== p) return X('notYourTurn');
     if (!s.deck.length) {
       // Only possible when Boom Potions are being held with a charm: the charm gives out and the potion goes off.
       const h = alive(s).find(holdsBomb);
-      if (!h) return 'The deck is empty';
+      if (!h) return M('err.deckEmpty');
       const b = h.hand.find(x => x.t === 'bomb');
       h.hand = h.hand.filter(x => x !== b);
-      log(s, '🍀 The deck is empty: ' + h.name + '’s ' + lab('charm') + ' gives out and the ' + lab('bomb') + ' goes off!');
+      log(s, M('log.charmOut', { name: h.name }));
       defuseOrExplode(s, h, b, now, true);
       return null;
     }
@@ -450,11 +446,11 @@
 
   /* Shared by a normal draw (top) and Scrape the Bottom. */
   function drawCard(s, p, c, now, fromBottom) {
-    const where = fromBottom ? ' from the bottom' : '';
+    const B = fromBottom ? 'Bottom' : ''; // the log says "from the bottom" after a Scrape the Bottom
     if (c.t === 'mega') {
       if (c.up) { ev(s, { type: 'bomb', by: p.name, saved: false, mega: true }); explode(s, p, c); return; }
       s.prompt = { kind: 'mega', player: p.name, bomb: c, deadline: now + PROMPT_MS };
-      log(s, '🌋 ' + p.name + ' drew the ' + lab('mega') + where + '! It goes back in FACE-UP, so everyone will see where.');
+      log(s, M('log.megaDrawn' + B, { name: p.name }));
       ev(s, { type: 'mega', by: p.name });
       return;
     }
@@ -462,22 +458,22 @@
       // Lucky Charm: the Boom Potion goes quietly into your hand. Nobody else is told.
       p.hand.push(c);
       stat(s, p.name, 'held');
-      moment(s, 40, 'held', p.name, p.name + ' quietly pockets a live ' + lab('bomb') + ' with the ' + lab('charm'), ['bomb', 'charm'], null, null, shot(p, ['bomb']));
-      log(s, p.name + ' draws a card' + where);
+      moment(s, 40, 'held', p.name, M('mo.pocket', { name: p.name }), ['bomb', 'charm'], null, null, shot(p, ['bomb']));
+      log(s, M('log.draws' + B, { name: p.name }));
       ev(s, { type: 'draw', by: p.name });
-      notify(s, p, { kind: 'got', text: 'You drew a ' + lab('bomb') + '. Your ' + lab('charm') + ' keeps it safe in your hand. Lose the charm and it goes off!', cards: ['bomb'] });
+      notify(s, p, { kind: 'got', text: M('nt.charmHeld'), cards: ['bomb'] });
       endTurn(s);
       return;
     }
     if (c.t === 'bomb') {
-      log(s, '🧪 ' + p.name + ' drew a ' + lab('bomb') + where + '…');
+      log(s, M('log.drewBomb' + B, { name: p.name }));
       defuseOrExplode(s, p, c, now, false);
       return;
     }
     p.hand.push(c);
-    log(s, p.name + ' draws a card' + where);
+    log(s, M('log.draws' + B, { name: p.name }));
     ev(s, { type: 'draw', by: p.name });
-    notify(s, p, { kind: 'draw', text: p.blind ? 'You drew a card (you can’t see it: blindfolded!)' : 'You drew', cards: [p.blind ? 'hidden' : c.t] });
+    notify(s, p, { kind: 'draw', text: M(p.blind ? 'nt.drewBlind' : 'nt.drew'), cards: [p.blind ? 'hidden' : c.t] });
     endTurn(s);
   }
 
@@ -496,8 +492,8 @@
       stat(s, p.name, 'defused');
       const noneLeft = !p.hand.some(x => x.t === 'defuse');
       moment(s, 28 + (s.deck.length <= 5 ? 20 : 0) + (noneLeft ? 8 : 0) + (midTurn ? 15 : 0), 'save', p.name,
-        p.name + ' corks a ' + lab('bomb') + (midTurn ? ' they didn’t even draw' : '') + (noneLeft ? ' with their last ' + lab('defuse') : ''), ['bomb', 'defuse'], null, null, shot(p, ['bomb', 'defuse'], ['bomb', 'defuse']));
-      log(s, '🍾 ' + p.name + ' slams in a ' + lab('defuse') + '!');
+        M('mo.cork' + (midTurn ? 'Mid' : '') + (noneLeft ? 'Last' : ''), { name: p.name }), ['bomb', 'defuse'], null, null, shot(p, ['bomb', 'defuse'], ['bomb', 'defuse']));
+      log(s, M('log.cork', { name: p.name }));
       ev(s, { type: 'bomb', by: p.name, saved: true });
     } else {
       ev(s, { type: 'bomb', by: p.name, saved: false });
@@ -512,13 +508,13 @@
     if (c.t === 'charm' && holdsBomb(from)) { // the charm left: the Boom Potion it was holding goes off
       const b = from.hand.find(x => x.t === 'bomb');
       from.hand = from.hand.filter(x => x !== b);
-      log(s, '🍀 ' + from.name + ' lost the ' + lab('charm') + ': the ' + lab('bomb') + ' in their hand goes off!');
+      log(s, M('log.charmLost', { name: from.name }));
       to.hand.push(c);
       defuseOrExplode(s, from, b, now, true);
       return;
     }
     if (c.t === 'bomb' && !canHold(to)) {
-      log(s, '🧪 ' + to.name + ' got a live ' + lab('bomb') + ' from ' + from.name + '!');
+      log(s, M('log.liveBomb', { to: to.name, from: from.name }));
       defuseOrExplode(s, to, c, now, true);
       return;
     }
@@ -528,7 +524,7 @@
   /* Put a corked Boom Potion (secretly) or the Big Cauldron (face-up) back into the deck. */
   function hide(s, p, msg) {
     const pr = s.prompt;
-    if (!pr || (pr.kind !== 'defuse' && pr.kind !== 'mega') || pr.player !== p.name) return 'Nothing to put back';
+    if (!pr || (pr.kind !== 'defuse' && pr.kind !== 'mega') || pr.player !== p.name) return M('err.nothingPut');
     let pos;
     if (msg.pos === 'random') pos = rnd(s.deck.length + 1);
     else {
@@ -540,11 +536,10 @@
     s.prompt = null;
     if (pr.kind === 'mega') {
       pr.bomb.up = true;
-      const at = pos === s.deck.length - 1 ? 'at the bottom' : ord(pos + 1) + ' from the top';
-      log(s, '🌋 ' + p.name + ' put the ' + lab('mega') + ' back FACE-UP, ' + at + '. Draw it and you’re a frog!');
+      log(s, M(pos === s.deck.length - 1 ? 'log.megaBackBottom' : 'log.megaBack', { name: p.name, nth: pos + 1 }));
       ev(s, { type: 'megaPlaced', by: p.name, pos });
     } else {
-      log(s, '🤫 ' + p.name + ' secretly hid the ' + lab('bomb') + ' back in the deck');
+      log(s, M('log.hid', { name: p.name }));
       ev(s, { type: 'hide', by: p.name });
     }
     if (!pr.keep) endTurn(s);
@@ -553,14 +548,14 @@
 
   function alter(s, p, msg) {
     const pr = s.prompt;
-    if (!pr || pr.kind !== 'alter' || pr.player !== p.name) return 'Nothing to rearrange';
+    if (!pr || pr.kind !== 'alter' || pr.player !== p.name) return M('err.nothingAlter');
     const n = Math.min(pr.n || 3, s.deck.length);
     const top = s.deck.slice(0, n);
     const order = (msg.order || []).map(id => top.find(c => c.id === id));
-    if (order.length !== n || order.some(c => !c) || new Set(order).size !== n) return 'Put all ' + n + ' cards in order';
+    if (order.length !== n || order.some(c => !c) || new Set(order).size !== n) return M('err.orderAll', { n });
     s.deck.splice(0, n, ...order);
     s.prompt = null;
-    log(s, '🔮 ' + p.name + ' rewrote the brew (rearranged the top ' + n + ' cards)');
+    log(s, M('log.rewrote', { name: p.name, n }));
     ev(s, { type: 'altered', by: p.name });
     return null;
   }
@@ -568,41 +563,41 @@
   /* Steal step 1: the victim puts their hand in the order they want, face-down. */
   function present(s, p, msg, now) {
     const pr = s.prompt;
-    if (!pr || pr.kind !== 'arrange' || pr.from !== p.name) return 'Nobody is picking from you';
+    if (!pr || pr.kind !== 'arrange' || pr.from !== p.name) return M('err.noPicker');
     const ids = (msg.order || []).map(id => realId(p, id));
     const order = ids.map(id => p.hand.find(c => c.id === id));
-    if (order.length !== p.hand.length || order.some(c => !c) || new Set(order).size !== order.length) return 'Put all your cards in order';
+    if (order.length !== p.hand.length || order.some(c => !c) || new Set(order).size !== order.length) return M('err.orderHand');
     p.hand = order;
     s.prompt = { kind: 'pick', from: p.name, to: pr.to, lifted: null, deadline: (now || Date.now()) + PICK_MS };
-    log(s, '🃏 ' + p.name + ' holds out ' + order.length + ' cards. ' + pr.to + ', pick one!');
+    log(s, M('log.holdsOut', { name: p.name, n: order.length, to: pr.to }));
     ev(s, { type: 'present', from: p.name, to: pr.to, n: order.length });
     return null;
   }
   /* Steal step 2: the thief pulls a card up (everyone sees which)… */
   function lift(s, p, msg) {
     const pr = s.prompt;
-    if (!pr || pr.kind !== 'pick' || pr.to !== p.name) return 'You are not picking';
+    if (!pr || pr.kind !== 'pick' || pr.to !== p.name) return M('err.notPicking');
     const n = byName(s, pr.from).hand.length, i = msg.i | 0;
-    if (i < 0 || i >= n) return 'Pick one of the cards';
+    if (i < 0 || i >= n) return M('err.pickOne');
     pr.lifted = i;
     return null;
   }
   /* …step 3: and takes it. Only the card already pulled up can be taken. */
   function take(s, p, msg, now) {
     const pr = s.prompt;
-    if (!pr || pr.kind !== 'pick' || pr.to !== p.name) return 'You are not picking';
+    if (!pr || pr.kind !== 'pick' || pr.to !== p.name) return M('err.notPicking');
     const i = msg.i | 0;
     const from = byName(s, pr.from);
-    if (pr.lifted !== i && from.hand.length > 1 && !msg.force) return 'Pull the card up first'; // one card: just take it
+    if (pr.lifted !== i && from.hand.length > 1 && !msg.force) return M('err.liftFirst'); // one card: just take it
     const c = from.hand[i];
-    if (!c) return 'That card is gone';
+    if (!c) return M('err.gone');
     s.prompt = null;
-    log(s, '🫳 ' + p.name + ' takes the ' + ord(i + 1) + ' card from ' + from.name);
+    log(s, M('log.takes', { name: p.name, nth: i + 1, from: from.name }));
     ev(s, { type: 'steal', by: p.name, from: from.name, hit: true, i });
-    notify(s, p, { kind: 'got', text: 'You took from ' + from.name, cards: [c.t] });
-    notify(s, from, { kind: 'lost', text: p.name + ' took your', cards: [c.t] });
+    notify(s, p, { kind: 'got', text: M('nt.tookFrom', { name: from.name }), cards: [c.t] });
+    notify(s, from, { kind: 'lost', text: M('nt.tookYour', { name: p.name }), cards: [c.t] });
     stat(s, p.name, 'stole');
-    if (c.t === 'defuse' || c.t === 'charm') moment(s, 55, 'steal', p.name, p.name + ' pulls the ' + lab(c.t) + ' out of ' + from.name + '’s hand', [], from.name, [c.t], shot(from, [c.t]));
+    if (c.t === 'defuse' || c.t === 'charm') moment(s, 55, 'steal', p.name, M('mo.steal', { name: p.name, c: c.t, from: from.name }), [], from.name, [c.t], shot(from, [c.t]));
     handOver(s, from, p, c, now);
     return null;
   }
@@ -610,17 +605,17 @@
   /* 5 different cards: take one card (by name) from the discard pile. Everyone sees what it was. */
   function dig(s, p, msg) {
     const pr = s.prompt;
-    if (!pr || pr.kind !== 'dig' || pr.player !== p.name) return 'Nothing to take';
+    if (!pr || pr.kind !== 'dig' || pr.player !== p.name) return M('err.nothingTake');
     const pool = digPool(s, pr.exclude);
     const c = pool.slice().reverse().find(x => x.t === msg.t);
-    if (!c) return 'That card isn’t in the discard pile';
+    if (!c) return M('err.notInDiscard');
     s.discard = s.discard.filter(x => x !== c);
     p.hand.push(moved(c));
     s.prompt = null;
-    log(s, '♻️ ' + p.name + ' takes a ' + lab(c.t) + ' from the discard pile');
+    log(s, M('log.dug', { name: p.name, c: c.t }));
     ev(s, { type: 'dig', by: p.name, card: c.t });
-    notify(s, p, { kind: 'got', text: 'From the discard pile:', cards: [c.t] });
-    if (c.t === 'defuse') moment(s, 50, 'dig', p.name, p.name + ' digs a ' + lab('defuse') + ' out of the discard pile', ['defuse'], null, null, shot(p, ['defuse']));
+    notify(s, p, { kind: 'got', text: M('nt.fromDiscard'), cards: [c.t] });
+    if (c.t === 'defuse') moment(s, 50, 'dig', p.name, M('mo.dig', { name: p.name }), ['defuse'], null, null, shot(p, ['defuse']));
     return null;
   }
 
@@ -639,9 +634,9 @@
 
   function give(s, p, msg, now) {
     const pr = s.prompt;
-    if (!pr || pr.kind !== 'favor' || pr.from !== p.name) return 'Nobody asked you for a card';
+    if (!pr || pr.kind !== 'favor' || pr.from !== p.name) return M('err.noAsk');
     const c = p.hand.find(x => x.id === realId(p, msg.id));
-    if (!c) return 'Pick a card from your hand';
+    if (!c) return M('err.pickCard');
     transferFavor(s, p, c, now);
     return null;
   }
@@ -649,10 +644,10 @@
   function transferFavor(s, from, c, now) {
     const to = byName(s, s.prompt.to);
     s.prompt = null;
-    log(s, '🤏 ' + from.name + ' gives ' + to.name + ' a card');
+    log(s, M('log.gives', { from: from.name, to: to.name }));
     ev(s, { type: 'give', from: from.name, to: to.name });
-    notify(s, to, { kind: 'got', text: from.name + ' gave you', cards: [c.t] });
-    notify(s, from, { kind: 'lost', text: 'You gave ' + to.name, cards: [c.t] });
+    notify(s, to, { kind: 'got', text: M('nt.gaveYou', { name: from.name }), cards: [c.t] });
+    notify(s, from, { kind: 'lost', text: M('nt.youGave', { name: to.name }), cards: [c.t] });
     handOver(s, from, to, c, now);
   }
 
@@ -661,11 +656,11 @@
     s.pending = null;
     if (pd.instant) return; // already in effect (or already undone by a Not Today)
     if (pd.nopes % 2 === 1) {
-      log(s, '🚫 ' + pd.by + "'s " + (pd.count > 1 ? 'combo' : lab(pd.card)) + ' was blocked!');
+      log(s, M(pd.count > 1 ? 'log.blockedCombo' : 'log.blocked', { by: pd.by, c: pd.card }));
       ev(s, { type: 'blocked', by: pd.by, card: pd.card });
       return;
     }
-    if (pd.nopes > 0) log(s, '↩️ The block was blocked: it goes through!');
+    if (pd.nopes > 0) log(s, M('log.reblockGo'));
     effect(s, pd, now);
   }
 
@@ -676,24 +671,24 @@
       case 'attack': {
         const owed = (s.turnsLeft > 1 ? s.turnsLeft : 0) + 2;
         advance(s, owed);
-        log(s, '⏩ ' + cur(s).name + ' must take ' + owed + ' turns in a row!');
-        if (owed >= 4) moment(s, 12 * owed, 'attack', pd.by, pd.by + ' stacks it up: ' + cur(s).name + ' owes ' + owed + ' turns', ['attack'], cur(s).name, null, shot(cur(s), [], null, 'YOUR TURN ×' + owed));
+        log(s, M('log.mustTake', { name: cur(s).name, n: owed }));
+        if (owed >= 4) moment(s, 12 * owed, 'attack', pd.by, M('mo.stack', { by: pd.by, name: cur(s).name, n: owed }), ['attack'], cur(s).name, null, shot(cur(s), [], null, M('mo.yourTurnX', { n: owed })));
         break;
       }
       case 'targeted': {
         if (!tp || !tp.alive) break;
         const owed = (s.turnsLeft > 1 ? s.turnsLeft : 0) + 2;
         setTurn(s, s.players.indexOf(tp), owed);
-        log(s, '👉 ' + tp.name + ' must take ' + owed + ' turns in a row!');
+        log(s, M('log.mustTakeWand', { name: tp.name, n: owed }));
         break;
       }
       case 'skip':
-        log(s, '👣 ' + pd.by + ' sneaks out: turn ends without drawing');
+        log(s, M('log.sneak', { by: pd.by }));
         endTurn(s);
         break;
       case 'reverse':
         s.dir = -(s.dir || 1);
-        log(s, '🔄 ' + lab('reverse') + '! Turn order is reversed and ' + pd.by + '’s turn ends');
+        log(s, M('log.reverse', { by: pd.by }));
         ev(s, { type: 'reverse', by: pd.by, dir: s.dir });
         endTurn(s);
         break;
@@ -702,25 +697,25 @@
         break;
       case 'shuffle':
         shuffle(s.deck);
-        log(s, '🔀 The deck has been shuffled');
+        log(s, M('log.shuffled'));
         ev(s, { type: 'shuffle', by: pd.by });
         break;
       case 'future':
-        notify(s, p, { kind: 'peek', text: 'Top 3 cards (top first)', cards: s.deck.slice(0, 3).map(c => c.t) });
-        log(s, '🔮 ' + pd.by + ' peeks at the top 3 cards');
+        notify(s, p, { kind: 'peek', text: M('nt.top3'), cards: s.deck.slice(0, 3).map(c => c.t) });
+        log(s, M('log.peek3', { by: pd.by }));
         ev(s, { type: 'peek', by: pd.by });
         break;
       case 'alter':
         if (s.deck.length > 1) {
           s.prompt = { kind: 'alter', player: pd.by, deadline: now + PROMPT_MS };
-          log(s, '🔮 ' + pd.by + ' is rewriting the brew…');
+          log(s, M('log.rewriting', { by: pd.by }));
           ev(s, { type: 'peek', by: pd.by, alter: true });
         }
         break;
       case 'favor':
         if (tp && tp.alive && tp.hand.length) {
           s.prompt = { kind: 'favor', from: tp.name, to: pd.by, deadline: now + PROMPT_MS };
-          log(s, '🤏 ' + tp.name + ' chooses a card to give ' + pd.by + '…');
+          log(s, M('log.chooses', { name: tp.name, by: pd.by }));
         }
         break;
       case 'pair':
@@ -728,11 +723,11 @@
           // Like at a real table: the victim arranges their hand face-down, then the thief picks one.
           if (tp.hand.length > 1) {
             s.prompt = { kind: 'arrange', from: tp.name, to: pd.by, deadline: now + ARRANGE_MS };
-            log(s, '🫳 ' + tp.name + ' arranges their hand face-down, then ' + pd.by + ' picks one');
+            log(s, M('log.arranges', { name: tp.name, by: pd.by }));
             ev(s, { type: 'arrange', from: tp.name, to: pd.by });
           } else {
             s.prompt = { kind: 'pick', from: tp.name, to: pd.by, lifted: null, deadline: now + PICK_MS };
-            log(s, '🫳 ' + pd.by + ' picks ' + tp.name + '’s last card…');
+            log(s, M('log.lastCard', { by: pd.by, name: tp.name }));
           }
         }
         break;
@@ -740,15 +735,15 @@
         if (tp && tp.alive) {
           const c = tp.hand.find(x => x.t === pd.named);
           if (c) {
-            log(s, '🎯 ' + tp.name + ' had it: ' + pd.by + ' takes the card!');
-            notify(s, p, { kind: 'got', text: 'You took from ' + tp.name, cards: [c.t] });
-            notify(s, tp, { kind: 'lost', text: pd.by + ' took your', cards: [c.t] });
+            log(s, M('log.hadIt', { name: tp.name, by: pd.by }));
+            notify(s, p, { kind: 'got', text: M('nt.tookFrom', { name: tp.name }), cards: [c.t] });
+            notify(s, tp, { kind: 'lost', text: M('nt.tookYour', { name: pd.by }), cards: [c.t] });
             stat(s, p.name, 'sniped');
-            moment(s, c.t === 'defuse' ? 70 : 42, 'snipe', p.name, p.name + ' names ' + lab(c.t) + ' and ' + tp.name + ' had it', [pd.card, pd.card, pd.card], tp.name, [c.t], shot(tp, [c.t]));
+            moment(s, c.t === 'defuse' ? 70 : 42, 'snipe', p.name, M('mo.snipe', { name: p.name, c: c.t, to: tp.name }), [pd.card, pd.card, pd.card], tp.name, [c.t], shot(tp, [c.t]));
             handOver(s, tp, p, c, now);
           } else {
-            log(s, '🙅 ' + tp.name + " didn't have it, so " + pd.by + ' gets nothing');
-            notify(s, p, { kind: 'miss', text: tp.name + " doesn't have a", cards: [pd.named] });
+            log(s, M('log.hadNot', { name: tp.name, by: pd.by }));
+            notify(s, p, { kind: 'miss', text: M('nt.doesntHave', { name: tp.name }), cards: [pd.named] });
           }
           ev(s, { type: 'steal', by: pd.by, from: tp.name, hit: !!c, triple: true });
         }
@@ -756,38 +751,38 @@
       case 'five':
         if (digPool(s, pd.ids).length) {
           s.prompt = { kind: 'dig', player: pd.by, exclude: pd.ids || [], deadline: now + PROMPT_MS };
-          log(s, '♻️ ' + pd.by + ' looks through the discard pile…');
-        } else log(s, '♻️ Nothing in the discard pile to take');
+          log(s, M('log.digs', { by: pd.by }));
+        } else log(s, M('log.digNothing'));
         break;
       /* ---- Charms & Curses ---- */
       case 'superskip':
-        log(s, '💨 ' + pd.by + ' vanishes: every turn they owe is gone');
+        log(s, M('log.vanish', { by: pd.by }));
         s.turnsLeft = 1;
         endTurn(s);
         break;
       case 'future5':
-        notify(s, p, { kind: 'peek', text: 'Top 5 cards (top first)', cards: s.deck.slice(0, 5).map(c => c.t) });
-        log(s, '🔮 ' + pd.by + ' peeks at the top 5 cards');
+        notify(s, p, { kind: 'peek', text: M('nt.top5'), cards: s.deck.slice(0, 5).map(c => c.t) });
+        log(s, M('log.peek5', { by: pd.by }));
         ev(s, { type: 'peek', by: pd.by });
         break;
       case 'alter5':
         if (s.deck.length > 1) {
           s.prompt = { kind: 'alter', player: pd.by, n: 5, deadline: now + PROMPT_MS };
-          log(s, '🌀 ' + pd.by + ' is rewriting the brew (top 5)…');
+          log(s, M('log.rewriting5', { by: pd.by }));
           ev(s, { type: 'peek', by: pd.by, alter: true });
         }
         break;
       case 'swap':
         if (s.deck.length > 1) { const a = s.deck[0]; s.deck[0] = s.deck[s.deck.length - 1]; s.deck[s.deck.length - 1] = a; }
-        log(s, '🔃 ' + lab('swap') + '! The top and bottom cards swap places');
+        log(s, M('log.swap'));
         ev(s, { type: 'swap', by: pd.by });
         break;
       case 'catomic': {
         const hot = s.deck.filter(c => c.t === 'bomb' || c.t === 'mega');
         const rest = shuffle(s.deck.filter(c => c.t !== 'bomb' && c.t !== 'mega'));
         s.deck = hot.concat(rest);
-        log(s, '♨️ ' + lab('catomic') + '! All ' + hot.length + ' ' + lab('bombs') + ' are now on TOP of the deck. ' + pd.by + '’s turn ends');
-        moment(s, 30 + 10 * hot.length, 'catomic', pd.by, pd.by + ' sends all ' + hot.length + ' ' + lab('bombs') + ' to the top of the deck', ['catomic'], null, null, shot(s.players.find(x => x.name === pd.by), ['catomic'], ['catomic']));
+        log(s, M('log.boilOver', { n: hot.length, by: pd.by }));
+        moment(s, 30 + 10 * hot.length, 'catomic', pd.by, M('mo.boilOver', { by: pd.by, n: hot.length }), ['catomic'], null, null, shot(s.players.find(x => x.name === pd.by), ['catomic'], ['catomic']));
         ev(s, { type: 'catomic', by: pd.by, n: hot.length });
         endTurn(s);
         break;
@@ -797,7 +792,7 @@
           const pool = tp.hand.filter(c => c.mk !== tp.name);
           const c = (pool.length ? pool : tp.hand)[rnd((pool.length ? pool : tp.hand).length)];
           c.mk = tp.name;
-          log(s, '👁️ ' + pd.by + ' snitches: ' + tp.name + ' is holding a ' + lab(c.t) + '. Everyone can see it now');
+          log(s, M('log.snitch', { by: pd.by, name: tp.name, c: c.t }));
           ev(s, { type: 'mark', by: pd.by, target: tp.name, card: c.t });
         }
         break;
@@ -805,7 +800,7 @@
         if (tp && tp.alive) {
           tp.blind = true;
           shuffle(tp.hand);
-          log(s, '🙈 ' + tp.name + ' is blindfolded: they play their next turn without seeing their cards');
+          log(s, M('log.blind', { name: tp.name }));
           ev(s, { type: 'blind', by: pd.by, target: tp.name });
         }
         break;
@@ -813,7 +808,7 @@
         const waiting = alive(s).filter(x => x.hand.length).map(x => x.name);
         if (waiting.length) {
           s.prompt = { kind: 'garbage', player: pd.by, waiting, deadline: now + PROMPT_MS };
-          log(s, '🗑️ ' + lab('garbage') + '! Everyone throws one card of their choice into the deck…');
+          log(s, M('log.garbage'));
           ev(s, { type: 'garbage', by: pd.by });
         }
         break;
@@ -824,24 +819,24 @@
   /* Spring Cleaning: each player picks a card to throw into the deck. When everyone has, the deck is shuffled. */
   function junk(s, p, msg, now) {
     const pr = s.prompt;
-    if (!pr || pr.kind !== 'garbage' || pr.waiting.indexOf(p.name) < 0) return 'Nothing to throw in';
+    if (!pr || pr.kind !== 'garbage' || pr.waiting.indexOf(p.name) < 0) return M('err.nothingThrow');
     const c = p.hand.find(x => x.id === realId(p, msg.id));
-    if (!c) return 'Pick a card from your hand';
+    if (!c) return M('err.pickCard');
     p.hand = p.hand.filter(x => x !== c);
     s.deck.push(moved(c));
     pr.waiting = pr.waiting.filter(n => n !== p.name);
     if (c.t === 'charm' && holdsBomb(p)) (pr.fuse = pr.fuse || []).push(p.name);
-    log(s, '🗑️ ' + p.name + ' throws a card in');
+    log(s, M('log.throws', { name: p.name }));
     if (!pr.waiting.length) {
       shuffle(s.deck);
       s.prompt = null;
-      log(s, '🔀 The deck is shuffled with everyone’s cards in it');
+      log(s, M('log.garbageShuffled'));
       ev(s, { type: 'shuffle', by: pr.player });
       (pr.fuse || []).forEach(n => { // threw away the charm while holding a Boom Potion
         const h = byName(s, n), b = h && h.hand.find(x => x.t === 'bomb');
         if (!b || s.prompt) return;
         h.hand = h.hand.filter(x => x !== b);
-        log(s, '🍀 ' + n + ' threw away the ' + lab('charm') + ': the ' + lab('bomb') + ' in their hand goes off!');
+        log(s, M('log.charmThrown', { name: n }));
         defuseOrExplode(s, h, b, now, true);
       });
     }
@@ -852,42 +847,42 @@
      peek / bomb (Frog Trap) / shuffle are secret (everyone only sees "a frog used a power");
      gift (an ingredient from the discard pile to a living player) is public. One power per turn. */
   function ghost(s, p, msg, now) {
-    if (p.alive) return 'Frog powers are for players who are out';
+    if (p.alive) return M('err.frogOnly');
     const g = p.ghost;
     const power = msg.power;
-    if (!g || GHOST_POWERS.indexOf(power) < 0) return 'Unknown power';
-    if (power === 'bomb' && g.noBomb) return lab('ghostBomb') + ' was claimed by the first frog' + (s.firstGhost ? ' (' + s.firstGhost + ')' : '');
-    if (!g[power]) return 'You already used that power';
-    if (g.turn === s.turnNo) return 'One frog power per turn. Wait for the next turn';
-    if (s.pending || s.prompt) return 'Wait until the table is calm';
+    if (!g || GHOST_POWERS.indexOf(power) < 0) return M('err.unknownPower');
+    if (power === 'bomb' && g.noBomb) return M(s.firstGhost ? 'err.trapTakenBy' : 'err.trapTaken', { name: s.firstGhost });
+    if (!g[power]) return M('err.powerUsed');
+    if (g.turn === s.turnNo) return M('err.powerTurn');
+    if (s.pending || s.prompt) return M('err.calm');
     if (power === 'peek') {
-      if (!s.deck.length) return 'The deck is empty';
-      notify(s, p, { kind: 'peek', text: 'The top card (only you know)', cards: [s.deck[0].t] });
+      if (!s.deck.length) return M('err.deckEmpty');
+      notify(s, p, { kind: 'peek', text: M('nt.topCard'), cards: [s.deck[0].t] });
     } else if (power === 'bomb') {
       const i = s.deck.findIndex(c => c.t === 'bomb');
-      if (i < 0) return 'There is no ' + lab('bomb') + ' left in the deck';
+      if (i < 0) return M('err.noBombLeft');
       s.deck.unshift(s.deck.splice(i, 1)[0]);
     } else if (power === 'shuffle') {
       shuffle(s.deck);
     } else if (power === 'gift') {
       const to = byName(s, msg.target);
-      if (!to || !to.alive) return 'Pick a living player';
+      if (!to || !to.alive) return M('err.pickLiving');
       const foods = s.discard.filter(c => CATS.indexOf(c.t) >= 0 || c.t === WILD);
-      if (!foods.length) return 'No ingredients in the discard pile yet';
+      if (!foods.length) return M('err.noFood');
       const c = foods[rnd(foods.length)];
       s.discard = s.discard.filter(x => x !== c);
       to.hand.push(moved(c));
       g.gift = 0; g.used++; g.turn = s.turnNo;
       stat(s, p.name, 'ghost');
-      log(s, '🐸🎁 ' + p.name + ' the frog sends ' + to.name + ' a ' + lab(c.t) + ' from the pond');
-      moment(s, 22, 'ghost', p.name, p.name + ' the frog sends ' + to.name + ' a gift from the pond', [c.t], to.name, null, shot(to, [c.t]));
+      log(s, M('log.frogGift', { name: p.name, to: to.name, c: c.t }));
+      moment(s, 22, 'ghost', p.name, M('mo.frogGift', { name: p.name, to: to.name }), [c.t], to.name, null, shot(to, [c.t]));
       ev(s, { type: 'ghostgift', by: p.name, to: to.name, card: c.t });
-      notify(s, to, { kind: 'got', text: p.name + ' the frog gave you', cards: [c.t] });
+      notify(s, to, { kind: 'got', text: M('nt.frogGave', { name: p.name }), cards: [c.t] });
       return null;
     }
     g[power] = 0; g.used++; g.turn = s.turnNo;
     stat(s, p.name, 'ghost');
-    log(s, '🐸 A frog used one of their secret powers…');
+    log(s, M('log.frogPower'));
     ev(s, { type: 'ghost' });
     return null;
   }
@@ -901,28 +896,28 @@
       const pr = s.prompt;
       if (pr.kind === 'favor') {
         const from = byName(s, pr.from);
-        if (from.hand.length) { log(s, '⏰ ' + from.name + ' took too long: a random card is given'); transferFavor(s, from, from.hand[rnd(from.hand.length)], now); }
+        if (from.hand.length) { log(s, M('log.slowFavor', { name: from.name })); transferFavor(s, from, from.hand[rnd(from.hand.length)], now); }
         else s.prompt = null;
       } else if (pr.kind === 'arrange') {
-        log(s, '⏰ ' + pr.from + ' took too long: their hand is held out as it is');
+        log(s, M('log.slowArrange', { name: pr.from }));
         present(s, byName(s, pr.from), { order: byName(s, pr.from).hand.map(c => c.id) }, now);
       } else if (pr.kind === 'pick') {
         const n = byName(s, pr.from).hand.length;
         if (pr.lifted == null) pr.lifted = rnd(n);
-        log(s, '⏰ ' + pr.to + ' took too long: the card they reached for is taken');
+        log(s, M('log.slowPick', { name: pr.to }));
         take(s, byName(s, pr.to), { i: pr.lifted }, now);
       } else if (pr.kind === 'garbage') {
-        log(s, '⏰ Time is up: a random card is thrown in for whoever didn’t choose');
+        log(s, M('log.slowGarbage'));
         pr.waiting.slice().forEach(n => { const q = byName(s, n); if (s.prompt === pr) junk(s, q, { id: q.hand[rnd(q.hand.length)].id }, now); });
       } else if (pr.kind === 'dig') {
         const pool = digPool(s, pr.exclude);
-        log(s, '⏰ ' + pr.player + ' took too long: a random card is taken');
+        log(s, M('log.slowDig', { name: pr.player }));
         if (pool.length) dig(s, byName(s, pr.player), { t: pool[rnd(pool.length)].t }); else s.prompt = null;
       } else if (pr.kind === 'alter') {
-        log(s, '⏰ ' + pr.player + ' took too long: the brew stays as it is');
+        log(s, M('log.slowAlter', { name: pr.player }));
         s.prompt = null;
       } else {
-        log(s, '⏰ Time is up: it goes back at random');
+        log(s, M('log.slowPut'));
         hide(s, byName(s, pr.player), { pos: 'random' });
       }
       changed = true;
@@ -933,7 +928,7 @@
   /* Admin removes a player mid-game (e.g. someone had to leave). */
   function kick(s, name) {
     const p = byName(s, name);
-    if (s.phase !== 'play' || !p || !p.alive) return 'Cannot remove';
+    if (s.phase !== 'play' || !p || !p.alive) return X('cannotRemove');
     if (s.pending && s.pending.instant) s.pending = null; // keep the table as it is now
     let bombGone = holdsBomb(p); // a Boom Potion held with the charm leaves with them
     if (s.prompt && s.prompt.kind === 'garbage' && s.prompt.waiting.indexOf(name) >= 0 && s.prompt.player !== name) {
@@ -950,7 +945,7 @@
       if (i < 0) i = s.deck.findIndex(c => c.t === 'mega');
       if (i >= 0) s.discard.push(s.deck.splice(i, 1)[0]);
     }
-    log(s, '🚪 ' + name + ' left the game');
+    log(s, M('log.left', { name }));
     ev(s, { type: 'kick', who: name });
     eliminate(s, p);
     p.ghost = null; // gone home — no frog powers

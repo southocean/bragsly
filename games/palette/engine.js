@@ -35,6 +35,8 @@
     const dist = (a, b) => Math.max(Math.abs(colOf(a) - colOf(b)), Math.abs(rowOf(a) - rowOf(b)));
     const coord = i => LETTERS[rowOf(i)] + (colOf(i) + 1);
     const ptsFor = d => (d === 0 ? 3 : d === 1 ? 2 : d === 2 ? 1 : 0);
+    // what the player sees (errors, log lines) is a string-table key and its values (games/palette/strings.js, NAM-NGU D13)
+    const M = (k, p) => (p ? { k: 'palette.' + k, p } : { k: 'palette.' + k });
 
     /* ---------- the colours: OKLCH → sRGB, chroma clipped into gamut ---------- */
     const HUES = [[0, 24], [2, 40], [4, 57], [6, 74], [8, 96], [10, 116], [12, 136], [14, 156], [16, 176], [18, 196], [20, 224], [22, 252], [24, 274], [26, 298], [28, 326], [29, 352]];
@@ -195,40 +197,40 @@
     const EMOJI = /\p{Extended_Pictographic}|\p{Regional_Indicator}|[\u{1F3FB}-\u{1F3FF}\u{FE0F}\u{20E3}]/u;
     function checkCue(s, word, k) {
       const w = norm(word), r = raws(w), t = r.map(fold);
-      if (!w) return 'Type a hint';
-      if (EMOJI.test(w)) return 'No emoji: words only';
-      if (!t.length) return 'Type a hint';
-      if (w.length > 24) return 'That hint is too long';
+      if (!w) return M('err.empty');
+      if (EMOJI.test(w)) return M('err.emoji');
+      if (!t.length) return M('err.empty');
+      if (w.length > 24) return M('err.long');
       const u = units(w);
-      if (!k && u.list.length > 1) return 'Hint 1 is one thing: “sea”, not “dark sea”';
-      if (k && u.list.length > 2) return 'Hint 2 is up to two words';
+      if (!k && u.list.length > 1) return M('err.one');
+      if (k && u.list.length > 2) return M('err.two');
       const i0 = t.findIndex(x => /\d/.test(x) || (x.length === 1 && (t.length === 1 || x !== 'a')) || NUMS.indexOf(x) >= 0 || ROMAN(x));
-      if (i0 >= 0) return 'No letters or numbers (“' + r[i0] + '”)';
+      if (i0 >= 0) return M('err.num', { w: r[i0] });
       const ip = t.findIndex(x => PLACE.indexOf(x) >= 0 && !u.skip.has(x));
-      if (ip >= 0) return 'No places or directions (“' + r[ip] + '”)';
+      if (ip >= 0) return M('err.place', { w: r[ip] });
       const ic = t.findIndex(x => COMPARE.indexOf(x) >= 0);
-      if (ic >= 0) return 'No comparisons (“' + r[ic] + '”)';
+      if (ic >= 0) return M('err.compare', { w: r[ic] });
       const ifb = t.findIndex(x => FEEDBACK.indexOf(x) >= 0);
-      if (ifb >= 0) return 'A new hint, not feedback (“' + r[ifb] + '”)';
+      if (ifb >= 0) return M('err.feedback', { w: r[ifb] });
       const seated = k && s.players ? s.players.map(p => fold(p.name).split(/\s+/)).filter(x => x[0]) : [];
       const ipt = t.findIndex((x, i) => POINT.indexOf(x) >= 0 || seated.some(nm => nm.every((y, j) => t[i + j] === y)));
-      if (ipt >= 0) return 'No pointing at pawns (“' + r[ipt] + '”)';
+      if (ipt >= 0) return M('err.point', { w: r[ipt] });
       for (let i = 0; i < t.length; i++) {
         if (u.skip.has(t[i])) continue;
         const h = colourHit(t[i]); if (!h) continue;
-        return h === 'name' ? 'No colour names (“' + r[i] + '”)' : 'Built on a colour name (“' + r[i].slice(0, h.length) + '…”)';
+        return h === 'name' ? M('err.colour', { w: r[i] }) : M('err.built', { w: r[i].slice(0, h.length) });
       }
-      if (k && t.every(x => DESCR.indexOf(x) >= 0 || SMALL.indexOf(x) >= 0)) return 'Add a thing: ' + r.join(' ') + ' what?';
-      if (s.bm && usedBefore(s.bm.used, t)) return 'That hint was already used';
+      if (k && t.every(x => DESCR.indexOf(x) >= 0 || SMALL.indexOf(x) >= 0)) return M('err.thing', { w: r.join(' ') });
+      if (s.bm && usedBefore(s.bm.used, t)) return M('err.used');
       return null;
     }
 
     /* ---------- the game ---------- */
     function start(s) {
-      if (s.phase === 'play') return 'Game already running';
+      if (s.phase === 'play') return M('err.running');
       const names = E.seatOrder(s);
-      if (names.length < 3) return 'Palette needs at least 3 players';
-      if (names.length > 10) return 'Palette is for 3–10 players';
+      if (names.length < 3) return M('err.few');
+      if (names.length > 10) return M('err.many');
       const n = names.length, o = opts(s), times = o.turns || (n <= 6 ? 2 : 1);
       s.game = (s.game || 0) + 1;
       s.phase = 'play'; s.winner = null; s.awards = null; s.log = []; s.events = []; s.stats = {};
@@ -236,11 +238,11 @@
       const first = rnd(n);
       s.bm = { stage: 'cue1', n, times, rounds: n * times, round: 0, first, giver: null, cards: [], pick: null, target: null, cues: [], auto: [false, false],
         pawns: {}, beatEnd: null, deadline: null, stageAt: Date.now(), revealMs: 0, last: null, hist: [], used: [], why: null, winners: [] };
-      log(s, '🎨 Palette · ' + n + ' players · ' + s.bm.rounds + ' rounds');
+      log(s, M('log.start', { n, rounds: s.bm.rounds }));
       newRound(s, Date.now());
       return null;
     }
-    function again(s) { if (s.phase === 'play') return 'Game still running'; s.bm = null; return E.again(s); }
+    function again(s) { if (s.phase === 'play') return M('err.still'); s.bm = null; return E.again(s); }
 
     // four colour cards, spread over the board (never two near each other)
     function deal() {
@@ -271,7 +273,7 @@
       if (!k) { g.pick = card; g.target = g.cards[card]; }
       g.cues[k] = norm(word); g.auto[k] = !!auto; g.used.push(toks(word).join(' '));
       g.stage = k ? 'guess2' : 'guess1'; g.stageAt = now; g.deadline = opts(s).guessSec ? now + opts(s).guessSec * 1000 : null;
-      log(s, '💬 ' + g.giver + ': “' + g.cues[k] + '”');
+      log(s, M('log.cue', { name: g.giver, cue: g.cues[k] }));
       ev(s, { type: 'cue', k, word: g.cues[k], by: g.giver, auto: !!auto });
       if (allIn(s, k)) beat(s, now);
     }
@@ -298,7 +300,7 @@
       g.last = { per, pts, gain, inFrame, pops, step };
       g.hist.push({ round: g.round, giver: g.giver, target: t, cues: g.cues.slice(), auto: g.auto.slice(), pawns: JSON.parse(JSON.stringify(g.pawns)), per, pts, gain });
       g.stage = 'reveal'; g.stageAt = now; g.beatEnd = null; g.deadline = now + g.revealMs;
-      log(s, '🎯 ' + coord(t) + ' · ' + g.giver + ' +' + gain);
+      log(s, M('log.reveal', { coord: coord(t), name: g.giver, n: gain }));
       ev(s, { type: 'reveal', target: t, gain, giver: g.giver, pops: pops.map(x => ({ n: x.n, k: x.k, p: x.p })), step, exact: pops.filter(x => x.p === 3).map(x => x.n) });
     }
     function finish(s, why) {
@@ -308,39 +310,39 @@
       ranked.forEach((p, i) => { if (p.score !== last) { place = i + 1; last = p.score; } p.place = place; });
       g.winners = ranked.filter(p => p.place === 1).map(p => p.name);
       s.phase = 'over'; s.winner = g.winners[0] || null;
-      log(s, '🏆 ' + g.winners.join(' & ') + (g.winners.length > 1 ? ' win' : ' wins'));
+      log(s, M('log.win', { names: g.winners.join(' & '), n: g.winners.length }));
       ev(s, { type: 'gameover', winners: g.winners.slice(), why: g.why });
     }
 
     function act(s, name, msg, now) {
       now = now || Date.now();
       const g = s.bm, p = byName(s, name);
-      if (!g || s.phase !== 'play') return 'No game running';
-      if (!p || p.gone) return 'You are not in this game';
+      if (!g || s.phase !== 'play') return M('err.noGame');
+      if (!p || p.gone) return M('err.notIn');
       msg = msg || {};
-      if (msg.type === 'endgame') { if (name !== hostOf(s) && s.players.some(q => q.name === hostOf(s))) return 'Only the host (' + hostOf(s) + ') can end the game'; finish(s, 'host'); return null; }
-      if (g.beatEnd) return 'One moment';
+      if (msg.type === 'endgame') { if (name !== hostOf(s) && s.players.some(q => q.name === hostOf(s))) return M('err.hostOnly', { host: hostOf(s) }); finish(s, 'host'); return null; }
+      if (g.beatEnd) return M('err.moment');
       if (msg.type === 'cue') {
-        if (g.stage !== 'cue1' && g.stage !== 'cue2') return 'Not time for a hint';
-        if (name !== g.giver) return 'Only the Painter (' + g.giver + ') gives hints';
+        if (g.stage !== 'cue1' && g.stage !== 'cue2') return M('err.notCue');
+        if (name !== g.giver) return M('err.painterOnly', { name: g.giver });
         const k = g.stage === 'cue2' ? 1 : 0, card = k ? g.pick : Math.floor(+msg.card);
-        if (!k && !(card >= 0 && card < 4)) return 'Pick a colour card';
+        if (!k && !(card >= 0 && card < 4)) return M('err.pickCard');
         const err = checkCue(s, msg.word, k); if (err) return err;
         setCue(s, k, msg.word, card, now, false); return null;
       }
       if (msg.type === 'place') {
-        if (g.stage !== 'guess1' && g.stage !== 'guess2') return 'Not time to place';
-        if (name === g.giver) return 'The Painter does not place';
+        if (g.stage !== 'guess1' && g.stage !== 'guess2') return M('err.notPlace');
+        if (name === g.giver) return M('err.painterNo');
         const k = g.stage === 'guess2' ? 1 : 0, i = Math.floor(+msg.i), mine = g.pawns[name];
-        if (!mine) return 'You are not guessing this round';
-        if (mine[k] != null) return 'Pawn already placed';
-        if (!(i >= 0 && i < N)) return 'Pick a square';
-        if (k && mine[0] === i) return 'Put your second pawn on another square';
+        if (!mine) return M('err.notGuessing');
+        if (mine[k] != null) return M('err.placed');
+        if (!(i >= 0 && i < N)) return M('err.square');
+        if (k && mine[0] === i) return M('err.another');
         mine[k] = i; ev(s, { type: 'placed', who: name, k });
         if (allIn(s, k)) beat(s, now);
         return null;
       }
-      return 'Not a move';
+      return M('err.move');
     }
 
     /* ---------- clocks ---------- */
@@ -422,8 +424,8 @@
     // a player who leaves keeps the seat and the score; their pawns are skipped, their cue turn is given by the table's words
     function kick(s, name) {
       const g = s.bm, p = byName(s, name);
-      if (s.phase !== 'play' || !p || !g || p.gone) return 'Cannot remove';
-      p.gone = true; log(s, '🚪 ' + name + ' left the game');
+      if (s.phase !== 'play' || !p || !g || p.gone) return M('err.kick');
+      p.gone = true; log(s, M('log.left', { name }));
       const now = Date.now();
       if (live(s).length < 2) { finish(s, 'empty'); return null; }
       if (g.beatEnd) return null;

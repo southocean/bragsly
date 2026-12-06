@@ -1,4 +1,5 @@
-/* Palette: the phone and the big screen (a Montmartre painters' studio). English only.
+/* Palette: the phone and the big screen (a Montmartre painters' studio). Every word is drawn from
+   games/palette/strings.js (tp, NAM-NGU D13); the engine's errors and log lines are { k, p } messages (I18N.msg).
    Phone (one screen): the seats strip (each player's hat pawn, score, ✓), the cue line (who gives cues, the words),
    the whole colour board (tap a region), and under it the zoom lens (9 × 6 squares): tap a square to pick it (a ghost
    pawn), then "Place on F12" (NAM-NGU §5a). The cue giver picks one of four colour cards in the lens slot and types the cue
@@ -10,6 +11,7 @@
   const K = () => window.Arena;
   const C = () => window.CardTable;
   const B = () => window.Palette;
+  const tp = I18N.scope('palette');
   const ART = 'art/palette/', AV = '?v=6';
   // which pictures exist (art/palette/WISHLIST.md lists the rest). A missing one draws a clean placeholder, never old art:
   // every pawn is drawn in code (pawnSvg); the room's paper and faint grid are CSS (.bm-bg)
@@ -55,7 +57,7 @@
   const isCue = v => v.stage === 'cue1' || v.stage === 'cue2';
   const kOf = v => (v.stage === 'guess2' || v.stage === 'cue2' || v.stage === 'reveal' ? 1 : 0);
   const T = () => B() || { DONE_MS: 900, DROP_MS: 1400, FRAME_AT: 1500, POP_AT: 2500 };
-  const nameOf = (v, n) => (n === v.me ? 'You' : esc(n));
+  const nameOf = (v, n) => (n === v.me ? tp('you') : esc(n));
   const delay = ms => 'animation-delay:' + Math.round(ms) + 'ms';
 
   /* ---------- the moment's timing ---------- */
@@ -190,10 +192,10 @@
   function cards(v) {
     return '<div class="bm-cards">' + v.cards.map((i, n) => '<button class="bm-card' + (bm.card === n ? ' on' : '') + '" data-act="bm-card" data-n="' + n + '" data-key="cd' + v.round + n + '">' +
       '<span class="bm-sw" style="background:' + color(i) + '"><i>' + (n + 1) + '</i></span><b>' + coord(i) + '</b></button>').join('') + '</div>' +
-      '<p class="bm-ctip">' + (bm.card != null ? 'Type a one-word hint' : 'Pick a colour · only you see these') + '</p>';
+      '<p class="bm-ctip">' + (bm.card != null ? tp('card.type') : tp('card.tip')) + '</p>';
   }
   function thinking(v) {
-    return '<div class="bm-think"><img src="' + ART + 'mascot-think.webp' + AV + '" alt="" onerror="this.remove()"><p><b>' + esc(v.giver) + '</b> is picking a colour and thinking of a hint…</p></div>';
+    return '<div class="bm-think"><img src="' + ART + 'mascot-think.webp' + AV + '" alt="" onerror="this.remove()"><p>' + tp('thinking', { name: v.giver }) + '</p></div>';
   }
   function seats(v, tv) {
     const st = v.stage, k = st === 'guess2' ? 1 : 0;
@@ -201,14 +203,14 @@
       const giver = p.name === v.giver && v.phase === 'play', done = isGuess(v) && p.placed[k], gain = st === 'reveal' && p.gain && since(v, v.stageAgo) >= popsEnd(v);
       const gem = '<em class="bm-gain" data-key="gn' + v.round + '" data-keep="gn' + v.round + '">+' + p.gain + '</em>'; // the TV puts it between the name and the score, clear of the hat
       return '<div class="bm-seat' + (p.name === v.me ? ' me' : '') + (giver ? ' giver' : '') + (p.gone ? ' gone' : '') + '" data-key="st-' + esc(p.name) + '">' +
-        '<span class="bm-sp">' + pawnImg(p.pawn) + (giver ? '<i class="bm-brush" aria-label="The Painter">🖌️</i>' : '') + (done ? '<i class="bm-tick">✓</i>' : '') +
+        '<span class="bm-sp">' + pawnImg(p.pawn) + (giver ? '<i class="bm-brush" aria-label="' + tp('painter') + '">🖌️</i>' : '') + (done ? '<i class="bm-tick">✓</i>' : '') +
         (gain && !tv ? gem : '') + '</span>' +
         (tv ? '<span class="bm-snm"><small>' + esc(p.name) + '</small>' + (gain ? gem : '') + '</span>' : '<small>' + esc(p.name) + '</small>') + '<b>' + shownScore(v, p) + '</b></div>';
     }).join('') + '</div>';
   }
   function cueLine(v, tv) {
-    const c = v.cues, chip = (w, k, auto) => '<span class="bm-word k' + k + '" data-key="w' + v.round + k + '-' + esc(w) + '">' + (auto ? '<i title="Time ran out: an auto hint">⏰</i>' : '') + esc(w) + '</span>';
-    const words = c.length ? c.map((w, k) => chip(w, k, v.auto[k])).join('<i class="bm-arr">›</i>') : '<span class="bm-wait">' + (v.giverMe && !tv ? 'You are the Painter: give a hint' : '') + '</span>';
+    const c = v.cues, chip = (w, k, auto) => '<span class="bm-word k' + k + '" data-key="w' + v.round + k + '-' + esc(w) + '">' + (auto ? '<i title="' + tp('cue.auto') + '">⏰</i>' : '') + esc(w) + '</span>';
+    const words = c.length ? c.map((w, k) => chip(w, k, v.auto[k])).join('<i class="bm-arr">›</i>') : '<span class="bm-wait">' + (v.giverMe && !tv ? tp('cue.youPaint') : '') + '</span>';
     const ans = v.stage === 'reveal' && v.target != null ? '<i class="bm-arr bm-eq" style="' + delay(T().FRAME_AT + 250 - since(v, v.stageAgo)) + '">=</i><span class="bm-answ" data-key="aw' + v.round + '" style="background:' + color(v.target) + ';' + delay(T().FRAME_AT + 250 - since(v, v.stageAgo)) + '"></span>' : '';
     const len = c.join('').length;
     return '<div class="bm-cue' + (tv ? ' tv' : '') + (len > 22 ? ' tight2' : len > 14 ? ' tight' : '') + '"><span class="bm-rnd">' + (v.round + 1) + '/' + v.rounds + '</span>' +
@@ -227,7 +229,7 @@
     const gk = v.round + ':' + v.stage; if (bm.ghostKey !== gk) { bm.ghostKey = gk; bm.ghost = null; bm.word = ''; }
     lensFor(v); arm(v, ctx.render); autoPlace(v, ctx);
     return '<section class="pk-ph bm st-' + v.stage + '">' +
-      '<div class="bm-top">' + seats(v, false) + '<button class="pk-guide-btn' + (v.players.length >= 8 ? ' bm-qbtn' : '') + '" data-act="bm-guide" aria-label="Rules">' + (v.players.length >= 8 ? '?' : 'Rules') + '</button></div>' +
+      '<div class="bm-top">' + seats(v, false) + '<button class="pk-guide-btn' + (v.players.length >= 8 ? ' bm-qbtn' : '') + '" data-act="bm-guide" aria-label="' + tp('rules') + '">' + (v.players.length >= 8 ? '?' : tp('rules')) + '</button></div>' +
       cueLine(v, false) + overview(v) + low(v) + '<div class="pk-act">' + actions(v) + '</div></section>';
   }
   // the end must fit the screen: first drop the mini board, then fold rounds until the list shows whole rows only
@@ -279,27 +281,27 @@
     const row = (inner, lab) => '<div class="pk-turn">' + A.clockIn(inner, clk(lab, { pending: true })) + '</div>';
     const st = v.stage, k = kOf(v), mine = v.pawns[v.me] || [];
     const guessing = v.players.filter(p => !p.gone && p.name !== v.giver), left = guessing.filter(p => !p.placed[k]);
-    if (v.beat) return row(wait('<b>' + (left.length ? 'Time’s up!' : 'All in!') + '</b> ' + (left.some(p => p.name === v.me) ? 'No pawn this round' : k ? 'Here comes the frame…' : 'Showing the pawns…')));
+    if (v.beat) return row(wait('<b>' + tp(left.length ? 'beat.up' : 'beat.in') + '</b> ' + tp(left.some(p => p.name === v.me) ? 'beat.none' : k ? 'beat.frame' : 'beat.show')));
     if (isCue(v)) {
       if (v.giverMe) {
         const ready = k || bm.card != null;
-        return row('<div class="bm-cin"><input id="bm-word" maxlength="24" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" placeholder="' + (k ? 'Up to two words' : 'One word, no colour names') + '" value="' + esc(bm.word) + '"' + (ready ? '' : ' disabled') + '>' +
-          '<button class="btn timed" data-act="bm-send"' + (ready ? '' : ' disabled') + '>Send</button></div>', 'Auto hint');
+        return row('<div class="bm-cin"><input id="bm-word" maxlength="24" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" placeholder="' + tp(k ? 'in.ph2' : 'in.ph1') + '" value="' + esc(bm.word) + '"' + (ready ? '' : ' disabled') + '>' +
+          '<button class="btn timed" data-act="bm-send"' + (ready ? '' : ' disabled') + '>' + tp('send') + '</button></div>', tp('zero.hint'));
       }
-      return row(wait(k ? '<b>' + esc(v.giver) + '</b> is adding a second hint' : 'You guess as soon as the Painter’s hint is in'), 'Auto hint');
+      return row(wait(k ? tp('wait.second', { name: v.giver }) : tp('wait.first')), tp('zero.hint'));
     }
     if (isGuess(v)) {
-      if (v.giverMe) return row(wait('Everyone is placing'), 'Pawns show');
+      if (v.giverMe) return row(wait(tp('wait.placing')), tp('zero.show'));
       if (mine[k] == null) {
         const g = bm.ghost;
-        if (g == null) return row(wait('👆 Tap the board to pick ' + (k ? 'your second square' : 'a square')), 'No pawn this time');
-        return '<div class="pk-turn"><div class="pk-btns cols1"><button class="btn timed bm-placebtn" data-act="bm-place">' + A.clock(clk('Pawn placed', { ring: true, pending: true })) + '<span class="bm-bsw" style="background:' + color(g) + '"></span>Place on ' + coord(g) + '</button></div></div>';
+        if (g == null) return row(wait(tp(k ? 'tap.second' : 'tap.first')), tp('zero.none'));
+        return '<div class="pk-turn"><div class="pk-btns cols1"><button class="btn timed bm-placebtn" data-act="bm-place">' + A.clock(clk(tp('zero.placed'), { ring: true, pending: true })) + '<span class="bm-bsw" style="background:' + color(g) + '"></span>' + tp('place', { coord: coord(g) }) + '</button></div></div>';
       }
-      return row(wait('Placed · waiting for ' + (left.length === 1 ? '<b>' + esc(left[0].name) + '</b>' : left.length + ' players')), 'Pawns show');
+      return row(wait(left.length === 1 ? tp('wait.one', { name: left[0].name }) : tp('wait.many', { n: left.length })), tp('zero.show'));
     }
     if (st === 'reveal') {
       const nx = v.round + 1 < v.rounds, landed = since(v, v.stageAgo) >= popsEnd(v);
-      return row(wait(!landed ? 'The frame drops…' : nx ? 'Next round coming up' : 'That’s the game'));
+      return row(wait(tp(!landed ? 'rev.drops' : nx ? 'rev.next' : 'rev.last')));
     }
     return '';
   }
@@ -314,17 +316,12 @@
       cells += '<i style="background:' + color(i) + '"><b>' + (3 - d) + '</b></i>';
     }
     const dia = '<div class="bm-rdia"><div class="bm-rgrid">' + cells + '<span class="bm-rring"></span><span class="bm-rframe"></span></div>' +
-      '<ul><li><b>3</b> on the colour</li><li><b>2</b> inside the frame</li><li><b>1</b> touching it</li></ul></div>';
+      '<ul><li>' + tp('rules.three') + '</li><li>' + tp('rules.two') + '</li><li>' + tp('rules.one') + '</li></ul></div>';
     return '<div class="pk-rules bm-rules">' + (ART_READY.cover ? '<img class="rules-cover" src="' + ART + 'scene.webp' + AV + '" alt="" onerror="this.remove()">' : '') + dia +
-      '<p><b>Palette</b> · 3–10 players. 480 colours: hues run across, light to dark runs down.</p>' +
-      '<p><b>The Painter</b> (everyone takes turns) secretly picks one of 4 colours and gives a hint of <b>one thing</b>: one word, or a compound like ice cream or traffic light.</p>' +
-      '<p>No colour names in any language (not even rose, gold or cream), no letters, numbers or places on the board, no emoji, no hint used before.</p>' +
-      '<p>Everyone places a pawn. Then the Painter’s second hint, <b>up to two words</b>: a new hint, so no “lighter”, “darkest”, “up” or “close”, and no pointing at anyone’s pawn, and a second pawn.</p>' +
-      '<p>The Painter scores <b>1</b> per pawn inside the frame (2 with 3 players), 9 at most.</p>' +
-      '<p>Everyone is the Painter twice (3–6 players) or once (7–10). Most points wins.</p></div>';
+      ['p1', 'p2', 'p3', 'p4', 'p5', 'p6'].map(k => '<p>' + tp('rules.' + k) + '</p>').join('') + '</div>';
   }
   function phoneModal() {
-    if (bm.guide) return '<div class="modal-bg" data-act="bm-guide"><div class="modal bm-modal"><div class="bm-mscroll"><h3>🎨 Palette</h3>' + rules() + '</div><button class="btn ghost bm-close" data-act="bm-guide">Close</button></div></div>';
+    if (bm.guide) return '<div class="modal-bg" data-act="bm-guide"><div class="modal bm-modal"><div class="bm-mscroll"><h3>' + tp('rules.title') + '</h3>' + rules() + '</div><button class="btn ghost bm-close" data-act="bm-guide">' + tp('close') + '</button></div></div>';
     return '';
   }
 
@@ -334,11 +331,11 @@
     if (v.phase === 'over') return '<main class="bm-tv over">' + bg() + endHTML(v, true) + '</main>';
     const st = v.stage, el = since(v, v.stageAgo), A = K();
     // D12: the clock plate in the reserved bottom-centre slot
-    const lab = { cue1: 'Auto hint', cue2: 'Auto hint', guess1: 'Pawns show', guess2: 'Pawns show' }[st], ing = v.players.filter(p => !p.gone && p.name !== v.giver);
+    const lab = { cue1: tp('zero.hint'), cue2: tp('zero.hint'), guess1: tp('zero.show'), guess2: tp('zero.show') }[st], ing = v.players.filter(p => !p.gone && p.name !== v.giver);
     const clock = A.tvClock(lab && v.ms != null && v.msTotal && !v.beat ? { end: (v.receivedAt || Date.now()) + v.ms, total: v.msTotal, zero: lab,
       scope: isCue(v) ? 'turn' : 'all', who: v.giver, done: ing.filter(p => p.placed[kOf(v)] != null).length, of: ing.length } : null);
     const allIn = !v.players.some(p => !p.gone && p.name !== v.giver && !p.placed[kOf(v)]);
-    const say = v.beat ? (allIn ? 'All in!' : 'Time’s up!') : st === 'cue1' ? esc(v.giver) + ' is picking a colour…' : st === 'cue2' ? esc(v.giver) + ' is adding a hint…' : isGuess(v) ? 'Place your pawn on your phone!' : st === 'reveal' ? revealLine(v) : '';
+    const say = v.beat ? tp(allIn ? 'beat.in' : 'beat.up') : st === 'cue1' ? tp('tv.picking', { name: v.giver }) : st === 'cue2' ? tp('tv.adding', { name: v.giver }) : isGuess(v) ? tp('tv.place') : st === 'reveal' ? revealLine(v) : '';
     const mascot = st === 'reveal' ? 'mascot-cheer' : isCue(v) ? 'mascot-think' : 'mascot-clue';
     const fr = v.target != null ? frame(v, v.target, 0, 0, COLS, ROWS, 'tfr' + v.round, st === 'reveal' ? T().FRAME_AT - el : null, st === 'reveal' && el > T().FRAME_AT + 900) : '';
     return '<main class="bm-tv st-' + st + '">' + bg() +
@@ -363,7 +360,7 @@
   function revealLine(v) {
     if (!v.last) return '';
     const ex = v.last.pops.filter(x => x.p === 3).map(x => x.n);
-    return since(v, v.stageAgo) < popsEnd(v) ? '<span class="bm-tplate" style="background:' + color(v.target) + '"></span>The colour' : ex.length ? '🎯 Bullseye: ' + ex.map(esc).join(', ') : 'The Painter, ' + esc(v.giver) + ', scores +' + v.last.gain;
+    return since(v, v.stageAgo) < popsEnd(v) ? '<span class="bm-tplate" style="background:' + color(v.target) + '"></span>' + tp('tv.colour') : ex.length ? tp('tv.bull', { names: ex.join(', ') }) : tp('tv.painter', { name: v.giver, n: v.last.gain });
   }
   // the studio wall: the painted picture once it exists, else a CSS wall with warm window light (palette.css .bm-bg.ph)
   const bg = () => '<div class="bm-bg paper" aria-hidden="true"></div>'; // plain paper and a faint grid (CSS), as art/palette/bg.webp drew it
@@ -381,16 +378,16 @@
   function endHTML(v, tv) {
     const ranked = v.players.slice().sort((a, b) => (a.place || 99) - (b.place || 99) || b.score - a.score);
     const W = v.winners || [], names = W.map(n => nameOf(v, n)), me = meOf(v), won = W.indexOf(v.me) >= 0;
-    const title = (names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] : names[0] || 'Game over') + (names.length > 1 || won ? ' win!' : names.length ? ' wins!' : '');
-    const sub = v.why === 'host' ? 'The host ended the game early' : v.hist.length + (v.hist.length === 1 ? ' round' : ' rounds');
+    const title = names.length > 1 ? tp('end.many', { names: names.slice(0, -1).join(', '), last: names[names.length - 1] }) : won ? tp('end.you') : W.length ? tp('end.wins', { name: W[0] }) : tp('end.over');
+    const sub = v.why === 'host' ? tp('end.host') : tp('end.rounds', { n: v.hist.length });
     const ago = born('end' + v.game + (tv ? 't' : '')), n = ranked.length, MED = ['🥇', '🥈', '🥉'], tEnd = 500 + n * 240;
     // the ranking rolls in from the bottom up; the winner lands last, then the title stamps
     const rows = ranked.map((p, i) => '<li class="' + (p.name === v.me ? 'me' : '') + (p.place === 1 ? ' first' : '') + '" style="animation-delay:' + (300 + (n - 1 - i) * 240 - ago) + 'ms">' +
       '<span class="bm-med">' + (MED[p.place - 1] || p.place) + '</span>' + pawnImg(p.pawn) + '<b>' + esc(p.name) + '</b><em>' + p.score + '</em></li>').join('');
     const st = story(v), hl = [];
-    if (st.eye) hl.push('<li><span>Eagle eye</span><b>' + esc(st.eye.n) + '</b><small>' + st.eye.x + (st.eye.x === 1 ? ' bullseye' : ' bullseyes') + '</small></li>');
-    if (st.best) hl.push('<li><span>Best hint</span><b>' + esc(st.best.h.giver) + '</b><small>“' + esc(st.best.h.cues[0]) + '”\u00a0· +' + st.best.gain + '</small></li>');
-    if (st.far) hl.push('<li class="far"><span>Lost at sea</span><b>' + esc(st.far.n) + '</b><small>' + st.far.d + ' squares off\u00a0· “' + esc(st.far.h.cues[0]) + '”</small></li>');
+    if (st.eye) hl.push('<li><span>' + tp('hl.eye') + '</span><b>' + esc(st.eye.n) + '</b><small>' + tp('hl.eyeN', { n: st.eye.x }) + '</small></li>');
+    if (st.best) hl.push('<li><span>' + tp('hl.best') + '</span><b>' + esc(st.best.h.giver) + '</b><small>' + tp('hl.bestN', { cue: st.best.h.cues[0], n: st.best.gain }) + '</small></li>');
+    if (st.far) hl.push('<li class="far"><span>' + tp('hl.far') + '</span><b>' + esc(st.far.n) + '</b><small>' + tp('hl.farN', { n: st.far.d, cue: st.far.h.cues[0] }) + '</small></li>');
     // every round: the colour, the cues, who gave them, who came closest (tight space: the rest folds into one row)
     // the phone shows as many rounds as really fit (measured after drawing, see fitEnd); the rest fold behind one button
     const fk = v.game + ':' + n + ':' + innerHeight; if (!tv && bm.fitKey !== fk) { bm.fitKey = fk; bm.fitRows = 99; bm.mini = n <= 5; bm.miniOk = n <= 5; bm.miniBack = false; bm.miniNo = false; bm.fill = false; bm.openTight = false; bm.miniH = 0; }
@@ -402,16 +399,16 @@
       return '<li><span class="bm-hsw" style="background:' + color(h.target) + '"><b class="' + (dark(h.target) ? 'dk' : '') + '">' + (h.round + 1) + '</b></span>' + pawnImg(pOf(v, h.giver).pawn || 'beret', 'xs gv') +
         '<span class="bm-hcue">' + h.cues.map(esc).join(' › ') + '</span>' + (bestN && h.pts[bestN] ? '<em>' + pawnImg(pOf(v, bestN).pawn, 'xs') + (tv ? '<span class="bm-hwho">' + esc(bestN) + '</span>' : '') + '+' + h.pts[bestN] + '</em>' : '<em></em>') + '</li>';
     }).join('');
-    const sum = tvCut ? '<li class="bm-hsum">Rounds 1–' + tvCut + ': ' + v.hist.slice(0, tvCut).map(h => esc(h.cues[0])).join(' · ') + '</li>' : '';
-    const more = many ? '<div class="bm-hmore"><button data-act="bm-hist" aria-expanded="' + !!bm.histOpen + '">' + (bm.histOpen ? '▴ Show less' : '▾ ' + (v.hist.length - maxRows) + ' more rounds') + '</button></div>' : '';
+    const sum = tvCut ? '<li class="bm-hsum">' + tp('hist.sum', { n: tvCut, list: v.hist.slice(0, tvCut).map(h => h.cues[0]).join(' · ') }) + '</li>' : '';
+    const more = many ? '<div class="bm-hmore"><button data-act="bm-hist" aria-expanded="' + !!bm.histOpen + '">' + (bm.histOpen ? tp('hist.less') : tp('hist.more', { n: v.hist.length - maxRows })) + '</button></div>' : '';
     // the board with every round's square ringed, its number on a tag beside it (the colour stays visible)
     const mini = '<div class="bm-emini"><div class="bm-board"' + (!tv && bm.miniH ? ' style="width:' + Math.round(bm.miniH * 1.875) + 'px;margin:0 auto"' : '') + '>' + grid(false) + '<div class="bm-over">' + v.hist.map(h => '<span class="bm-emk" style="' + pos(h.target, 0, 0, COLS, ROWS) + '"><b>' + (h.round + 1) + '</b></span>').join('') + '</div></div></div>';
     const head = '<div class="bm-ehead"><span class="bm-eart"><i class="bm-rays"></i><img src="' + ART + 'mascot-cheer.webp' + AV + '" alt="" onerror="this.remove()"></span><div class="bm-etx"><h2 class="bm-etitle" style="animation-delay:' + (tEnd - ago) + 'ms">' + title + '</h2><p>' + sub + '</p>' +
 '</div>' + (tv ? '' : '<i class="fab-spot end-ok" aria-hidden="true"></i>') + '</div>';
     const wrap = '<div class="bm-end' + (tv ? ' tv' : '') + (bm.histOpen && !tv ? ' open' + (bm.openTight ? ' tight' : '') : '') + (bm.fill && !tv && !bm.histOpen ? ' fill' : '') + (ago > tEnd + 1500 ? ' calm' : '') + '">';
-    const hist = '<section class="bm-ehist"><h4>The rounds</h4><ol>' + sum + list + '</ol>' + more + '</section>';
+    const hist = '<section class="bm-ehist"><h4>' + tp('hist.title') + '</h4><ol>' + sum + list + '</ol>' + more + '</section>';
     if (tv) return wrap + '<div class="bm-el">' + head + '<ol class="bm-rank n' + n + '">' + rows + '</ol><ul class="bm-hl">' + hl.join('') + '</ul></div><div class="bm-er">' + mini + hist + '</div></div>';
-    return wrap + head + '<ol class="bm-rank n' + n + '">' + rows + '</ol>' + (bm.mini && !bm.histOpen ? mini : '') + hist + '<ul class="bm-hl" style="--hn:' + Math.max(1, hl.length) + '">' + hl.join('') + '</ul><div class="bm-eback">' + K().backBtn(v, v.receivedAt || Date.now(), true, 'Back to the lobby') + '</div></div>';
+    return wrap + head + '<ol class="bm-rank n' + n + '">' + rows + '</ol>' + (bm.mini && !bm.histOpen ? mini : '') + hist + '<ul class="bm-hl" style="--hn:' + Math.max(1, hl.length) + '">' + hl.join('') + '</ul><div class="bm-eback">' + K().backBtn(v, v.receivedAt || Date.now(), true) + '</div></div>';
   }
 
   /* ---------- moments ---------- */
@@ -454,7 +451,7 @@
         (e.pops || []).forEach((x, idx) => later(T().POP_AT + idx * e.step, () => {
           const mine = x.n === v.me;
           if (x.p === 3) { if (loud || mine) { A.sfx('chipsWin', 0.8); A.sfx('crackers', 0.5); } if (CT && (tv || mine || !quiet)) CT.confetti(mine || tv ? 90 : 30); if (mine) buzz([80, 40, 120]);
-            floatOn(base + ' .bm-' + (tv ? 'tboard' : 'lens') + ' [data-pn="' + CSS.escape(x.n + x.k) + '"]', 'Bullseye!', 'big'); }
+            floatOn(base + ' .bm-' + (tv ? 'tboard' : 'lens') + ' [data-pn="' + CSS.escape(x.n + x.k) + '"]', tp('bullseye'), 'big'); }
           else if (loud || mine) A.sfx('coin', x.p === 2 ? 0.6 : 0.4);
           later(750, () => flyToSeat(base, x));
         }));
@@ -487,7 +484,7 @@
     if (a === 'bm-send') {
       const inp = document.getElementById('bm-word'), w = (inp ? inp.value : bm.word).trim(), k = v.stage === 'cue2' ? 1 : 0;
       const err = B() && B().checkCue({ bm: { used: v.used || [] }, players: v.players }, w, k);
-      if (err || (!k && bm.card == null)) { K().toast('⚠️ ' + esc(err || 'Pick a colour card')); K().sfx('nope', 0.5); if (inp && inp.animate) inp.animate([{ transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'none' }], { duration: 260 }); return; }
+      if (err || (!k && bm.card == null)) { K().toast('⚠️ ' + (err ? I18N.msg(err) : tp('err.pickCard'))); K().sfx('nope', 0.5); if (inp && inp.animate) inp.animate([{ transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'none' }], { duration: 260 }); return; }
       K().sfx('gong', 0.5); ctx.send(k ? { type: 'cue', word: w } : { type: 'cue', card: bm.card, word: w });
     }
   }
@@ -512,7 +509,8 @@
   }
   function lobbyOptsHTML(v, attr) {
     const o = Object.assign({ turns: 0, cueSec: 60, guessSec: 45 }, v.bmOpts || {}), R = (k, l, list) => optsRow(v, attr, k, l, list, o);
-    return '<div class="pk-opts">' + R('turns', 'Painter turns', [[0, 'Auto'], [1, 'Once'], [2, 'Twice']]) + R('cueSec', 'Hint time', [[0, 'Off'], [45, '45s'], [60, '60s'], [90, '90s']]) + R('guessSec', 'Guess time', [[0, 'Off'], [30, '30s'], [45, '45s'], [60, '60s']]) + '</div>';
+    const secs = l => [[0, tp('opt.off')]].concat(l.map(n => [n, tp('opt.sec', { n })]));
+    return '<div class="pk-opts">' + R('turns', tp('opt.turns'), [[0, tp('opt.auto')], [1, tp('opt.once')], [2, tp('opt.twice')]]) + R('cueSec', tp('opt.cue'), secs([45, 60, 90])) + R('guessSec', tp('opt.guess'), secs([30, 45, 60])) + '</div>';
   }
 
   // recording hooks (test/record.mjs GEN_AUTO): the phone player taps like a person

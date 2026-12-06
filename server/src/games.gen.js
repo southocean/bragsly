@@ -22,6 +22,8 @@ import going_meta from '../../games/going/meta.js';
 import going_engine from '../../games/going/engine.js';
 import hush_meta from '../../games/hush/meta.js';
 import hush_engine from '../../games/hush/engine.js';
+import spin_meta from '../../games/spin/meta.js';
+import spin_engine from '../../games/spin/engine.js';
 export default [
   { meta: brew_meta },
   { meta: zingers_meta, engine: zingers_engine },
@@ -34,5 +36,6 @@ export default [
   { meta: mine_meta, engine: mine_engine },
   { meta: mutiny_meta, engine: mutiny_engine },
   { meta: going_meta, engine: going_engine },
-  { meta: hush_meta, engine: hush_engine }
+  { meta: hush_meta, engine: hush_engine },
+  { meta: spin_meta, engine: spin_engine }
 ];

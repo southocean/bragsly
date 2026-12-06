@@ -27,6 +27,8 @@
   const pip = (s, cls) => '<svg class="ci-pip p-' + s + (cls ? ' ' + cls : '') + '" viewBox="0 0 100 100" aria-hidden="true">' + PIP[s] + '</svg>';
   const sKey = c => SUITS[c.s];
   const sName = (k, n) => t('suit.' + k, { n: n || 1 });
+  // the suit word alone in its ink, for lines that already show the card (the trump line)
+  const suitWord = (k, n) => '<span class="ci-st s-' + k + '"><b>' + sName(k, n) + '</b></span>';
   const suitTag = (k, n) => '<span class="ci-st s-' + k + '">' + pip(k) + '<b>' + sName(k, n) + '</b></span>';
   // a card face: the number big top-left, one big pip bottom-right (NAM-NGU D4b: the face fills the card)
   function card(c, o) {
@@ -210,14 +212,14 @@
       '<h3>' + t('st.score', { r: v.round }) + ' <small>' + t('round.cards', { n: v.n }) + '</small></h3><ol>' + now.map((r, i) => {
         const o = old.indexOf(r), at = 500 + o * 260, pos = now.findIndex(q => q.p.score === r.p.score) + 1;
         const snapped = !r.hit && r.snapped >= 2;
-        const stamp = r.hit ? '<b class="ci-stamp" style="' + dl(at - el) + '">' + t('hit') + '</b>' : snapped ? '<b class="ci-stamp snap" style="' + dl(at - el) + '">' + t('stamp.snap') + '</b>' :
-          '<b class="ci-missed" style="' + dl(at - el) + '">' + t(r.won > r.bid ? 'res.over' : 'res.short') + '</b>';
+        const stamp = r.hit ? '<b class="ci-stamp" data-fit style="' + dl(at - el) + '">' + t('hit') + '</b>' : snapped ? '<b class="ci-stamp snap" data-fit style="' + dl(at - el) + '">' + t('stamp.snap') + '</b>' :
+          '<b class="ci-missed" data-fit style="' + dl(at - el) + '">' + t(r.won > r.bid ? 'res.over' : 'res.short') + '</b>';
         const snap = snapped ? '<em class="ci-snap" style="' + dl(at + 150 - el) + '">' + cracked() + t('res.snap', { n: r.snapped }) + '</em>' : stars(r.streak);
         return '<li class="' + (r.name === v.me ? 'me' : '') + (r.hit ? ' hit' : '') + '" style="--i:' + i + ';--dy:' + (o - i) + ';' + dl(SLIDE - el) + '">' +
           '<span class="ci-bpos">' + pos + '</span>' + K().av(r.name, tv ? 'md' : 'sm') +
           '<span class="ci-bwho"><b>' + (r.name === v.me ? t('you') : esc(r.name)) + '</b>' + snap + '</span>' +
-          '<span class="ci-bcall">' + r.won + '<small>/' + r.bid + '</small></span>' + stamp +
-          '<span class="ci-bpts' + (r.pts ? '' : ' zero') + '" style="' + dl(at + 250 - el) + '">' + (r.pts ? t('pts.hit', { pts: r.pts }) : '0') + (r.bonus ? '<small>' + t('pts.bonus', { n: r.bonus }) + '</small>' : '') + '</span>' +
+          '<span class="ci-bcall">' + callPill(r.bid, r.won) + '</span>' + stamp +
+          '<span class="ci-bpts' + (r.pts ? '' : ' zero') + '" style="' + dl(at + 250 - el) + '">' + (r.pts ? t('pts.hit', { pts: r.pts }) : '0') + (r.bonus ? '<small data-fit>' + t('pts.bonus', { n: r.bonus }) + '</small>' : '') + '</span>' +
           '<em class="ci-btot"><span class="o" style="' + dl(SLIDE - 600 - el) + '">' + r.p.before + '</span><span class="n" style="' + dl(SLIDE - 600 - el) + '">' + r.p.score + '</span></em></li>';
       }).join('') + '</ol></div>';
   }
@@ -291,7 +293,7 @@
   }
   function trumpTag(v, tv) {
     if (!v.trumpCard) return '<span class="ci-trump none">' + t('noTrumps') + '</span>';
-    return '<span class="ci-trump' + (tv ? ' tv' : '') + '">' + card(v.trumpCard, { cls: 'mini', trump: true }) + '<span>' + t('trumps', { suit: suitTag(v.trump, 2) }) + '</span></span>';
+    return '<span class="ci-trump' + (tv ? ' tv' : '') + '">' + card(v.trumpCard, { cls: 'mini', trump: true }) + '<span' + (tv ? '' : ' data-fit') + '>' + t('trumps', { suit: suitWord(v.trump, 2) }) + '</span></span>';
   }
   function phone(v, ctx) {
     if (!ci.primed) setTimeout(() => { ci.primed = true; }, 0);
@@ -300,7 +302,7 @@
     syncDrafts(v);
     let body;
     if (v.stage === 'score') body = boardHTML(v, false);
-    else body = '<div class="ci-status"><b>' + statusText(v) + '</b>' + trumpTag(v) + '</div>' + tableHTML(v, false) + '<div class="ci-mine">' + helpHTML(v) + handHTML(v) + '</div>';
+    else body = '<div class="ci-status"><b data-fit>' + statusText(v) + '</b>' + trumpTag(v) + '</div>' + tableHTML(v, false) + '<div class="ci-mine">' + helpHTML(v) + handHTML(v) + '</div>';
     return '<section class="pk-ph ci st-' + v.stage + '">' + topHTML(v) + body + '<div class="pk-act">' + actions(v) + '</div></section>';
   }
   function actions(v) {
@@ -368,7 +370,7 @@
     else if (st === 'score') clock = clk(v, t('clock.next'), { scope: 'round' });
     const head = '<div class="ci-thead">' + arc(v, true) + '<b>' + t('round.chip', { r: v.round, of: v.rounds }) + '</b><span>' + (st === 'call' ? t('st.call', { n: v.n }) : t('round.cards', { n: v.n })) + '</span></div>';
     // the turned trump card large beside the table, the rule under it (the one rule the room keeps asking about)
-    const side = '<aside class="ci-tvtrump">' + (v.trumpCard ? card(v.trumpCard, { trump: true }) + '<p>' + t('trumps', { suit: suitTag(v.trump, 2) }) + '</p>' : '<p>' + t('noTrumps') + '</p>') +
+    const side = '<aside class="ci-tvtrump">' + (v.trumpCard ? card(v.trumpCard, { trump: true }) + '<p>' + t('trumps', { suit: suitWord(v.trump, 2) }) + '</p>' : '<p>' + t('noTrumps') + '</p>') +
       // the meter's fixed home on the TV: under the trump rule, never between seats
       (v.meter && st === 'play' ? '<div class="ci-tvmeter ' + meterState(v.meter) + '"><b>' + t('meter.live', { want: v.meter.want, left: v.meter.left }) + '</b>' + gauge(v) + '</div>' : '') + '</aside>';
     const body = st === 'score' ? '<div class="ci-tvboard">' + boardHTML(v, true) + '</div>' : '<div class="ci-tvplay">' + (st === 'deal' && !v.trumpCard ? '' : side) + tableHTML(v, true) + '</div>';

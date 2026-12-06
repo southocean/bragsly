@@ -70,7 +70,7 @@ I18N.add('calledit', {
   'round.short': '{r}/{of}',
   'round.cards': { one: '1 card', other: '{n} cards' },
   'st.trick': 'Trick {k} of {n}',
-  'st.dealing': 'Dealing · {n} cards',
+  'st.dealing': 'Dealing',
   'btn.call': 'Call',
   'btn.play': 'Play',
   'btn.next': 'Next',

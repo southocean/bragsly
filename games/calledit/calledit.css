@@ -42,10 +42,10 @@ body.pk-on .pk-ph.ci .pk-act > * { max-width: 536px; margin: 0 auto; }
 
 /* ---------- status line: the moment, the trump card ---------- */
 .ci-status { display: flex; align-items: center; gap: 8px; padding: 0 4px; min-height: 34px; }
-.ci-status > b { flex: 1 1 auto; min-width: 72px; font-size: 17px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ci-status > b { flex: 1 1 auto; min-width: 0; font-size: 17px; font-weight: 800; white-space: nowrap; overflow: hidden; }
 .ci-status .gold { color: var(--ci-mustard); }
 .ci-trump { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: var(--ci-dim); white-space: nowrap; flex: 0 1 auto; min-width: 0; }
-.ci-trump > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.ci-trump > span { min-width: 0; overflow: hidden; }
 .ci-trump .ci-card.mini { --cw: 22px; box-shadow: 1px 2px 0 rgba(0, 0, 0, .4); }
 .ci-trump > span { color: var(--ci-text); }
 .ci-st { white-space: nowrap; color: var(--sl); }
@@ -156,7 +156,7 @@ body.pk-on .pk-ph.ci .pk-act > * { max-width: 536px; margin: 0 auto; }
 .ci-hand .ci-card { --cw: var(--hw); transition: transform .2s cubic-bezier(.2, 1.4, .5, 1), filter .2s; }
 .ci-hand .ci-card.gap { margin-left: 6px; }
 .ci-tmark { position: absolute; top: 7%; right: 8%; width: 26%; height: auto; aspect-ratio: 1; fill: var(--sc); }
-.ci-card.mini .ci-tmark { display: none; }
+.ci-card.mini .ci-tmark { top: 5%; right: 6%; width: 30%; }
 .ci-hand.my .ci-card.no { filter: grayscale(.7) brightness(.55); }
 .ci-hand .ci-card.ok { cursor: pointer; }
 .ci-hand .ci-card.up { transform: translateY(-9px); box-shadow: 0 0 0 2px var(--ci-ink), 0 0 0 4px var(--ci-mustard), 2px 3px 0 4px rgba(0, 0, 0, .3); }
@@ -168,10 +168,10 @@ body.pk-on .pk-ph.ci .pk-act > * { max-width: 536px; margin: 0 auto; }
 .ci-board h3 { margin: 0; font-size: 19px; color: var(--ci-mustard); text-align: center; }
 .ci-board h3 small { font-size: 13px; color: var(--ci-dim); font-weight: 700; }
 .ci-board ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 5px; }
-.ci-board li { --rh: clamp(44px, calc((100cqh - 44px) / var(--n) - 6px), 64px); display: grid; grid-template-columns: 16px 30px minmax(0, 1fr) 36px minmax(0, 90px) 56px 34px; align-items: center; gap: 4px; height: var(--rh); padding: 0 6px; border-radius: 12px; background: #253045; position: relative;
+.ci-board li { --rh: clamp(44px, calc((100cqh - 44px) / var(--n) - 6px), 64px); display: grid; grid-template-columns: 14px 28px minmax(64px, 1fr) auto minmax(0, 1.1fr) 52px 32px; align-items: center; gap: 4px; height: var(--rh); padding: 0 6px; border-radius: 12px; background: #253045; position: relative;
   animation: ciRow .6s cubic-bezier(.25, .9, .35, 1) backwards; }
 .ci-board.few li { --rh: clamp(44px, calc((100cqh - 44px) / var(--n) - 6px), 84px); }
-.ci-board.few .ci-bwho b { font-size: 16px; } .ci-board.few .ci-bcall { font-size: 19px; } .ci-board.few .ci-bpts { font-size: 18px; } .ci-board.few .ci-btot { font-size: 19px; }
+.ci-board.few .ci-bwho b { font-size: 16px; } .ci-board.few .ci-bcall .ci-pill { height: 26px; } .ci-board.few .ci-pill.num b { font-size: 17px; } .ci-board.few .ci-bpts { font-size: 18px; } .ci-board.few .ci-btot { font-size: 19px; }
 .ci-board li.me { z-index: 1; background: #363838; box-shadow: inset 0 0 0 1.5px rgba(225, 169, 48, .5); }
 @keyframes ciRow { from { transform: translateY(calc(var(--dy) * (var(--rh) + 5px))); } }
 .ci-bpos { font-weight: 800; color: var(--ci-dim); font-size: 13px; text-align: center; }
@@ -179,8 +179,8 @@ body.pk-on .pk-ph.ci .pk-act > * { max-width: 536px; margin: 0 auto; }
 .ci-bwho { min-width: 0; display: flex; flex-direction: column; line-height: 1.1; }
 .ci-bwho em { overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .ci-bwho b { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ci-bcall { font-size: 17px; font-weight: 800; text-align: center; } .ci-bcall small { font-size: 12px; color: var(--ci-dim); }
-.ci-stamp, .ci-missed { justify-self: center; max-width: 100%; box-sizing: border-box; overflow: hidden; text-overflow: ellipsis; font-size: 12.5px; font-weight: 800; letter-spacing: .02em; white-space: nowrap; padding: 3px 7px; border-radius: 6px; text-transform: uppercase; }
+.ci-bcall { display: flex; justify-content: center; } .ci-bcall .ci-pill { height: 22px; }
+.ci-stamp, .ci-missed { justify-self: center; max-width: 100%; box-sizing: border-box; overflow: hidden; text-align: center; line-height: 1.05; text-wrap: balance; overflow-wrap: anywhere; font-size: 12.5px; font-weight: 800; letter-spacing: .02em; padding: 3px 7px; border-radius: 6px; text-transform: uppercase; }
 .ci-stamp { color: var(--ci-tomato); background: var(--ci-cream); border: 2px solid var(--ci-tomato); transform: rotate(-6deg); animation: ciStamp .45s cubic-bezier(.3, 1.6, .5, 1) both; }
 @keyframes ciStamp { from { transform: rotate(-6deg) scale(2.2); opacity: 0; } }
 .ci-missed { color: #ff9b85; border: 1.5px solid rgba(217, 80, 47, .55); font-size: 11.5px; padding: 2px 7px; animation: ciFade .4s both; }
@@ -192,7 +192,7 @@ body.pk-on .pk-ph.ci .pk-act > * { max-width: 536px; margin: 0 auto; }
 .ci-stamp.snap { transform: rotate(5deg); animation-name: ciStampS; }
 @keyframes ciStampS { from { transform: rotate(5deg) scale(2.2); opacity: 0; } }
 .ci-bpts { display: flex; flex-direction: column; align-items: flex-end; font-weight: 800; font-size: 16px; color: var(--ci-mustard); line-height: 1.05; animation: ciFade .3s both; }
-.ci-bpts small { font-size: 10.5px; color: var(--ci-dim); white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.ci-bpts small { font-size: 10.5px; color: var(--ci-dim); max-width: 100%; text-align: right; line-height: 1.05; text-wrap: balance; }
 .ci-btot { position: relative; font-style: normal; font-weight: 800; font-size: 17px; text-align: right; height: 22px; }
 .ci-btot span { position: absolute; right: 0; top: 0; }
 .ci-btot .o { animation: ciOut .3s forwards; } .ci-btot .n { animation: ciIn2 .3s backwards; }
@@ -294,9 +294,9 @@ body.pk-on .pk-ph.ci .pk-act > * { max-width: 536px; margin: 0 auto; }
 .ci-board.tv { container-type: normal; flex: none !important; width: min(110vh, 80vw); gap: 1.2vh; padding: 2.4vh 3vh; border-radius: 2.4vh; background: rgba(243, 235, 216, .05); }
 .ci-board.tv h3 { font-size: 4vh; } .ci-board.tv h3 small { font-size: 2.6vh; }
 .ci-board.tv ol { gap: .9vh; }
-.ci-board.tv li { --rh: 7.4vh; grid-template-columns: 3vh 5vh 1fr 7vh 16vh 9vh 8vh; gap: 1.2vh; padding: 0 1.6vh; border-radius: 1.6vh; }
+.ci-board.tv li { --rh: 7.4vh; grid-template-columns: 3vh 5vh minmax(14vh, 1fr) auto minmax(0, 1fr) 12vh 8vh; gap: 1.2vh; padding: 0 1.6vh; border-radius: 1.6vh; }
 .ci-board.tv li .av { width: 4.8vh; height: 4.8vh; font-size: 2.2vh; }
-.ci-board.tv .ci-bpos { font-size: 2.4vh; } .ci-board.tv .ci-bwho b { font-size: 3vh; } .ci-board.tv .ci-bcall { font-size: 3.4vh; } .ci-board.tv .ci-bcall small { font-size: 2.2vh; }
+.ci-board.tv .ci-bpos { font-size: 2.4vh; } .ci-board.tv .ci-bwho b { font-size: 3vh; } .ci-board.tv .ci-bcall .ci-pill { height: 4.4vh; padding: 0 1.4vh; gap: .8vh; } .ci-board.tv .ci-pill.num b { font-size: 3.2vh; } .ci-board.tv .ci-dots { gap: .5vh; } .ci-board.tv .ci-dots i { width: 1.6vh; height: 1.6vh; border-width: .3vh; }
 .ci-board.tv .ci-stamp, .ci-board.tv .ci-missed { font-size: 2.3vh; padding: .5vh 1.2vh; border-radius: 1vh; }
 .ci-board.tv .ci-bpts { font-size: 3vh; } .ci-board.tv .ci-bpts small { font-size: 1.8vh; } .ci-board.tv .ci-btot { font-size: 3.4vh; height: 4vh; }
 .ci-board.tv .ci-heat { width: 3.6vh; height: 3.6vh; } .ci-board.tv .ci-heat b { font-size: 1.6vh; }

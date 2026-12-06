@@ -34,7 +34,7 @@
   // the Moon: a sunflower disc with paper craters and blue dots on its shaded side
   const MOON = '<circle cx="50" cy="50" r="46" fill="' + SUN + '"/>' +
     '<path d="M50 4A46 46 0 0 1 50 96A34 46 0 0 0 50 4Z" fill="url(#md-dots-o)" opacity=".7"/>' +
-    '<circle cx="36" cy="34" r="9" fill="' + PAPER + '"/><circle cx="58" cy="62" r="12" fill="' + PAPER + '"/><circle cx="30" cy="66" r="5" fill="' + PAPER + '"/><circle cx="66" cy="28" r="4" fill="' + PAPER + '"/>';
+    '<g fill="' + ORANGE + '" opacity=".55"><circle cx="34" cy="32" r="9"/><circle cx="56" cy="62" r="12"/><circle cx="28" cy="64" r="5"/></g>';
   // a cough of smoke: four blue-dotted puffs
   const PUFF = '<g fill="url(#md-dots-b)"><circle cx="30" cy="58" r="22"/><circle cx="56" cy="44" r="26"/><circle cx="74" cy="66" r="18"/><circle cx="46" cy="72" r="16"/></g>' +
     '<g fill="' + BLUE + '" opacity=".22"><circle cx="30" cy="58" r="22"/><circle cx="56" cy="44" r="26"/><circle cx="74" cy="66" r="18"/><circle cx="46" cy="72" r="16"/></g>';
@@ -47,8 +47,8 @@
     '<path d="M50 10A42 42 0 1 1 10 56L24 56A28 28 0 1 0 50 24Z" fill="' + BLUE + '"/><path d="M2 48L18 70L32 48Z" fill="' + BLUE + '"/>';
   const SPANNER = '<path d="M22 8L38 4L46 16L40 30L74 70L84 66L96 76L92 92L76 96L66 84L70 74L36 34L22 40L8 32L4 18L16 26L24 22L26 14Z" fill="' + BLUE + '"/>';
   const HOURGLASS = '<path d="M22 6L78 6L78 14L56 50L78 86L78 94L22 94L22 86L44 50L22 14Z" fill="' + BLUE + '"/><path d="M34 18L66 18L50 40Z M32 86L68 86L50 68Z" fill="' + SUN + '"/>';
-  const COAST = '<g transform="rotate(55 50 50) translate(10 6) scale(.8)">' + ROCKET + '</g><path d="M4 86Q40 98 96 70L96 76Q42 104 4 92Z" fill="' + BLUE + '" opacity=".6"/>';
-  const BURN = '<path d="M50 2C50 2 82 34 82 62C82 82 68 96 50 96C32 96 18 82 18 62C18 40 36 30 36 14C44 22 46 34 46 34C52 22 50 2 50 2Z" fill="' + ORANGE + '"/>' +
+  const COAST = '<g transform="rotate(55 50 50) translate(10 6) scale(.8)">' + ROCKET + '</g><path d="M4 84Q40 98 96 68L96 76Q42 106 4 92Z" fill="' + SUN + '"/>';
+  const BURN = '<path d="M50 2C50 2 82 34 82 62C82 82 68 96 50 96C32 96 18 82 18 62C18 40 36 30 36 14C44 22 46 34 46 34C52 22 50 2 50 2Z" fill="' + BLUE + '"/>' +
     '<path d="M50 44C50 44 66 60 66 74C66 86 58 92 50 92C42 92 34 86 34 74C34 62 44 58 50 44Z" fill="' + SUN + '"/>';
   const CHECK = '<path d="M14 52L38 76L86 22L96 32L38 92L4 62Z" fill="' + BLUE + '"/>';
 
@@ -84,20 +84,27 @@
     return '<g fill="' + (o.col || BLUE) + '">' + out.join('') + '</g>';
   }
 
-  /* ---------- the cover: the Moon, one rocket climbing on a diagonal, a gremlin on its fin; a dotted sky with a smoke trail ---------- */
+  /* ---------- the cover: a night-blue sky, one rocket launching nearly straight up on a fat cream plume, a gremlin
+     dangling from its fin, the sunflower Moon waiting top right. Cream dots grow towards the plume. ---------- */
+  // a paper knock-out: the same shapes stroked in cream underneath, then the inks on top
+  const ko = (g, w) => '<g fill="' + PAPER + '" stroke="' + PAPER + '" stroke-width="' + w + '" stroke-linejoin="round">' + g.replace(/fill="[^"]*"/g, '') + '</g>' + g;
   function cover() {
     const W = 1536, H = 864;
-    const puffs = [[470, 610, 48], [390, 680, 62], [300, 750, 76], [190, 820, 92], [70, 880, 110]];
-    const rx = 700, ry = 420, rot = 38;
+    const rx = 610, ry = 360, rot = 12;
+    const puffs = [[548, 700, 70], [460, 770, 96], [660, 790, 92], [330, 850, 120], [800, 860, 118], [560, 880, 130], [180, 900, 120], [960, 910, 110]];
+    const plume = puffs.map(p => '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + p[2] + '"/>').join('');
+    const shade = puffs.map(p => '<circle cx="' + (p[0] + p[2] * 0.25) + '" cy="' + (p[1] + p[2] * 0.2) + '" r="' + p[2] * 0.75 + '"/>').join('');
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '">' + sprite().replace('<svg id="md-sprite" width="0" height="0" style="position:absolute;width:0;height:0" aria-hidden="true">', '<g>').replace(/<\/svg>$/, '</g>') +
-      '<rect width="' + W + '" height="' + H + '" fill="' + PAPER + '"/>' +
-      sky(W, H, { step: 22, holes: puffs.concat([[1240, 200, 150]]), top: 0.9, low: 0.05 }) +
-      // the Moon (top right), then the rocket on its diagonal with the gremlin hanging on the lower fin
-      '<g transform="translate(1100 60) scale(2.8)">' + MOON + '</g>' +
-      '<g transform="translate(' + rx + ' ' + ry + ') rotate(' + rot + ') translate(-180 -180) scale(3.6)">' +
-        '<path d="M37 74C37 102 50 128 50 128C50 128 63 102 63 74Z" fill="' + SUN + '"/><path d="M43 74C43 94 50 112 50 112C50 112 57 94 57 74Z" fill="' + ORANGE + '" transform="translate(1 0)"/>' + ROCKET + '</g>' +
-      // the gremlin clings to the right fin's tip, ears over the fin, spanner out
-      '<g transform="translate(' + (rx - 22) + ' ' + (ry + 150) + ') rotate(-8 50 30) scale(1.3)">' + GREMLIN + '</g>' +
+      '<rect width="' + W + '" height="' + H + '" fill="' + BLUE + '"/>' +
+      sky(W, H, { step: 26, holes: puffs.concat([[1210, 230, 200]]), top: 0.08, low: 0.5, col: PAPER }) +
+      '<g transform="translate(1040 60) scale(3.4)">' + MOON + '</g>' +
+      // the plume: cream puffs, shaded with blue dots, off register
+      '<g fill="' + PAPER + '">' + plume + '</g><g fill="url(#md-dots-b)" transform="translate(3 2)">' + shade + '</g>' +
+      // the rocket and the gremlin are printed on a paper knock-out (the cream shows round them), so blue stays readable on blue
+      ko('<g transform="translate(' + rx + ' ' + ry + ') rotate(' + rot + ') translate(-180 -180) scale(3.6)">' +
+        '<path d="M37 74C37 110 50 140 50 140C50 140 63 110 63 74Z" fill="' + SUN + '"/><path d="M43 74C43 100 50 122 50 122C50 122 57 100 57 74Z" fill="' + ORANGE + '" transform="translate(1 0)"/>' + ROCKET + '</g>', 3) +
+      // the gremlin hangs from the right fin's tip by one hand, spanner out
+      ko('<g transform="translate(' + (rx + 50) + ' ' + (ry + 20) + ') rotate(-14 50 50) scale(2.1)">' + GREMLIN + '</g>', 3.5) +
       '</svg>';
   }
 

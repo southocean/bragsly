@@ -37,13 +37,18 @@
   function pres(v) {
     const L = v.last, a = flipAgo(v);
     if (!L || a == null || a >= LAND) return v.players;
-    const fl = {}, co = {};
+    const fl = {}, co = {}, jx = L.jinx || {};
     (L.flips || []).forEach(f => { fl[f.who] = f; });
     (L.coasts || []).forEach(c => { co[c.who] = c; });
     return v.players.map(p => {
-      const f = fl[p.name], c = co[p.name];
-      if (!f && !c) return p;
+      const f = fl[p.name], c = co[p.name], b = jx[p.name];
+      if (!f && !c && !b) return p;
       const r = Object.assign({}, p.row, { nums: p.row.nums.slice() });
+      if (b) {
+        r.spent = false;
+        if ((L.flips || []).some(x => x.forced && x.who === b && (x.res === 'fizz' || x.res === 'chute'))) r.gotcha = Math.max(0, r.gotcha - ((v.consts && v.consts.GOTCHA) || 10));
+        if (!f && !c) return Object.assign({}, p, { row: r });
+      }
       if (c) r.st = 'fly';
       if (f) {
         if (f.res === 'fizz' || f.res === 'chute') { r.st = 'fly'; r.fizzV = null; r.kept = 0; }
@@ -91,7 +96,7 @@
     if (jx[n]) { const hit = (L.flips || []).some(f2 => f2.forced && f2.who === jx[n] && (f2.res === 'fizz' || f2.res === 'chute')); return hit ? ['gain', t('tag.gain', { n: v.consts.GOTCHA })] : ['whiff', t('tag.whiff')]; }
     return null;
   }
-  const tagHTML = (v, n, tv) => { const x = tagOf(v, n, tv), L = landed(v); if (!x) return ''; const k = 'tg' + L.n; return '<i class="md-tag ' + x[0] + '" data-key="' + k + n + '" style="animation-delay:-' + ago(k) + 'ms">' + esc(x[1]) + '</i>'; };
+  const tagHTML = (v, n, tv) => { if (v.stage === 'result' || v.stage === 'done') return ''; const x = tagOf(v, n, tv), L = landed(v); if (!x) return ''; const k = 'tg' + L.n; return '<i class="md-tag ' + x[0] + '" data-key="' + k + n + '" style="animation-delay:-' + ago(k) + 'ms">' + esc(x[1]) + '</i>'; };
 
   /* ---------- a lane (another rocket) ---------- */
   function stateHTML(v, p, r, tv) {
@@ -109,12 +114,13 @@
     const r = p.row, tv = !!o.tv, pick = o.pick && r.st === 'fly' && !p.gone, sel = pick && md.sel === p.name;
     const L = landed(v), f = flipOf(L, p.name), fresh = f && (f.res === 'fizz' || f.res === 'chute') ? ' freshfizz' : '';
     const think = p.picking && !p.locked && v.stage === 'count' ? ' md-think' : '';
+    const aim = !tv && v.myPick && v.myPick === p.name && (v.stage === 'count' || v.stage === 'lock') ? '<i class="md-aim">' + icon('spanner') + '</i>' : '';
     const pct = Math.min(100, 100 * p.total / Math.max(1, v.goal));
     const tick = (v.stage === 'count' || v.stage === 'lock') && p.locked ? '<i class="md-ok">' + icon('check') + '</i>' : (v.stage === 'result' || v.stage === 'done') && p.ready ? '<i class="md-ok">' + icon('check') + '</i>' : '';
     return '<div class="md-lane st-' + (p.gone ? 'out' : r.st) + think + (pick ? ' pickable' + (md.sel && !sel ? ' md-calm' : '') : '') + (sel ? ' md-picked' : '') + fresh + (p.name === v.me ? ' md-mine' : '') + '" data-key="ln-' + esc(p.name) + '"' +
       (pick ? ' data-act="md-tap" data-n="' + esc(p.name) + '" role="button"' : '') + '>' +
-      '<span class="md-who"><span class="md-av">' + av(p.name, tv ? 'md' : 'sm') + tick + '</span><span class="md-nm"><b>' + whoH(v, p.name, tv) + '</b><small>' + p.total + '</small></span></span>' +
-      cellsHTML(v, p, r, false) + stateHTML(v, p, r, tv) + tagHTML(v, p.name, tv) +
+      '<span class="md-who"><span class="md-av">' + av(p.name, tv ? 'md' : 'sm') + tick + '</span><span class="md-nm"><b>' + whoH(v, p.name, tv) + '</b><small>' + icon('moon', 'md-tm') + p.total + '</small></span></span>' +
+      cellsHTML(v, p, r, false) + stateHTML(v, p, r, tv) + tagHTML(v, p.name, tv) + aim +
       '<i class="md-track"><i style="width:' + pct.toFixed(1) + '%"></i></i></div>';
   }
   function othersOf(v, players) {
@@ -225,9 +231,9 @@
     const names = l => andList(l.map(n => '<b>' + whoH(v, n, tv) + '</b>')), story = [];
     if ((h.top || []).length) story.push('<li>' + icon('coast') + '<span>' + t('res.bestLine', { names: names(h.top), n: h.best }) + '</span></li>');
     const gt = Object.keys(h.gotcha || {}).filter(n => h.gotcha[n] > 0);
-    if (gt.length) story.push('<li>' + icon('gremlin') + '<span>' + t('res.gotchaLine', { names: names(gt), n: v.consts.GOTCHA }) + '</span></li>');
+    if (gt.length) story.push('<li>' + icon('gremlin') + '<span>' + t('res.gotchaLine', { names: names(gt), n: gt.length, g: v.consts.GOTCHA }) + '</span></li>');
     if ((h.fizz || []).length) story.push('<li>' + icon('puff') + '<span>' + t('res.fizzLine', { names: names(h.fizz), n: h.fizz.length }) + '</span></li>');
-    return '<div class="md-res' + (tv ? ' md-tvm' : '') + '"' + (tv ? '' : ' data-act="md-tuck"') + '><h3 class="md-rest">' + t('res.title', { n: v.round }) + '</h3>' + resultRows(v, tv, false) + (story.length ? '<ul class="md-story">' + story.join('') + '</ul>' : '') + '</div>';
+    return '<div class="md-res' + (tv ? ' md-tvm' : '') + '"' + (tv ? '' : ' data-act="md-tuck"') + '>' + (tv ? '<h3 class="md-rest">' + t('res.title', { n: v.round }) + '</h3>' : '') + resultRows(v, tv, false) + (story.length ? '<ul class="md-story">' + story.join('') + '</ul>' : '') + '</div>';
   }
 
   /* ---------- phone ---------- */
@@ -315,7 +321,7 @@
         const h = Math.min(100, 100 * p.total / max), h2 = Math.min(100, 100 * (p.total + (v.stage === 'result' || v.stage === 'done' ? 0 : live)) / max);
         return '<div class="md-tk' + (p.gone ? ' gone' : '') + ' st-' + p.row.st + '" data-key="tk-' + esc(p.name) + '"><i class="md-tk-line"></i><i class="md-tk-ghost" style="bottom:' + h2.toFixed(1) + '%"></i>' +
           '<span class="md-tk-r" style="bottom:' + h.toFixed(1) + '%">' + icon(p.row.st === 'fly' ? 'ship' : 'rocket') + '<b>' + p.total + '</b></span>' +
-          '<span class="md-tk-av">' + av(p.name, 'sm') + '</span></div>';
+          '<span class="md-tk-av">' + av(p.name, 'sm') + '<small>' + esc(p.name) + '</small></span></div>';
       }).join('') + '</div></aside>';
   }
   function tvHTML(v) {
@@ -340,6 +346,14 @@
     if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     el.animate([0, 1, 2, 3, 4, 5].map(i => ({ transform: 'translate(' + ((i % 2 ? 1 : -1) * px * (1 - i / 6)).toFixed(1) + 'px,' + ((i % 3 - 1) * px * 0.4 * (1 - i / 6)).toFixed(1) + 'px)' })).concat([{ transform: 'none' }]), { duration: 420, easing: 'ease-out' });
   }
+  // the big screen's Gotcha: the rare brag moment gets a splash over everything (outside the re-rendered tree)
+  function splash(got) {
+    if (typeof document === 'undefined' || !got.length) return;
+    const g = got[0], el = document.createElement('div');
+    el.className = 'md-splash';
+    el.innerHTML = icon('gremlin') + '<b>' + t('tv.gotcha', { by: andList((g.by || []).map(n => esc(n))), name: esc(g.who) }) + '</b>';
+    document.body.appendChild(el); setTimeout(() => el.remove(), 2800);
+  }
   function events(evs, v, ctx, first, tv) {
     if (first) return;
     const A = K(), CT = C(), quiet = !tv && v.tvs, loud = tv || !quiet, base = tv ? '.md-tv .md-lanes' : '.pk-ph.md .md-play';
@@ -360,6 +374,7 @@
           if (got.length) {
             // a gremlin's jinx fizzled a rocket: the rare big moment (§0b level 3 for the victim)
             if (loud || gotMe || myJinx) { A.sfx('targeted', 0.6); later(300, () => A.sfx('laugh', 0.5)); }
+            if (tv) splash(got);
             if (gotMe && CT) { CT.shake(3, true); buzz([300, 100, 300]); }
             else if (myJinx) { if (CT) CT.confetti(40); buzz([60, 40, 60]); }
             else if (loud) jolt(base, 9);

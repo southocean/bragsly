@@ -18,7 +18,7 @@ I18N.add('moondash', {
 
   // the status line
   'st.lift': 'Liftoff!',
-  'st.pickMe': 'Count {c}: burn or coast?',
+  'st.pickMe': 'Count {c}: burn, or coast home?',
   'st.gremlin': 'Gremlin! Jinx a rocket, or wait',
   'st.count': { one: 'Count {c} · 1 rocket flying', other: 'Count {c} · {n} rockets flying' },
   'st.lock': 'Count {c}: everyone’s in',
@@ -45,6 +45,7 @@ I18N.add('moondash', {
   'tag.jinx': 'Jinxed!',
   'tag.whiff': 'Missed',
   'tag.coast': 'Coast {n}',
+  'tv.gotcha': 'Gotcha! {=by} got {=name}',
 
   // my zone
   'me.odds': '{p}% fizzle',
@@ -73,7 +74,7 @@ I18N.add('moondash', {
   'wait.coast': { one: 'Coast locked · waiting for {who}', other: 'Coast locked · waiting for {n}' },
   'wait.jinx': { one: 'Jinx on {name} · waiting for {who}', other: 'Jinx on {name} · waiting for {n}' },
   'wait.hold': { one: 'Jinx held · waiting for {who}', other: 'Jinx held · waiting for {n}' },
-  'wait.coasted': 'Coasted with {n}. Watch the rest',
+  'wait.coasted': 'Home safe with {n}',
   'wait.spent': 'Jinx fired. Watch the rest',
   'wait.fizz': 'Fizzle. Watch the rest',
   'wait.lift': 'Here we go…',
@@ -89,7 +90,7 @@ I18N.add('moondash', {
   'res.moon': 'Moon',
   'res.show': 'Scores',
   'res.bestLine': 'Best coast: {=names}, {n}',
-  'res.gotchaLine': { one: 'Gotcha: {=names}, +{n}', other: 'Gotchas: {=names}, +{n} each' },
+  'res.gotchaLine': { one: 'Gotcha: {=names}, +{g}', other: 'Gotchas: {=names}, +{g} each' },
   'res.fizzLine': { one: 'Fizzle: {=names}', other: 'Fizzles: {=names}' },
 
   // the end
@@ -124,7 +125,7 @@ I18N.add('moondash', {
   // rules sheet
   'rules.1': 'Every launch, all rockets fly at once. Each count, pick in secret: Burn (flip a fuel cell) or Coast (bank this launch).',
   'rules.2': 'A second cell with the same number: Fizzle. Nothing this launch.',
-  'rules.3': 'Fizzled? You’re a Gremlin, with one jinx a launch. A jinxed rocket that coasts must burn one more cell first. Fizzle it: Gotcha, +{g}.',
+  'rules.3': 'Fizzled? You’re a Gremlin, with one jinx a launch (a gremlin face on a lane means it’s ready). A jinxed rocket that coasts must burn one more cell first. Fizzle it: Gotcha, +{g}.',
   'rules.4': 'First past the Moon ({goal}) wins. A tie flies one more launch.',
   'rules.cards': 'Booster +{b}. Slingshot: your biggest cell counts twice. Parachute: a fizzle keeps half.',
   'rules.crate': 'Every rocket has its own crate with the same {n} cards. Cells 1 to 13: the middle numbers come most often (the warmer the colour, the more copies).'

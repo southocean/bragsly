@@ -29,7 +29,7 @@ window.MORE_SCENES.push(rig => {
       if (G.beat) { tk(); continue; }
       if (G.stage === 'count') { let moved = false; S.players.forEach(p => { const m = MD().botMove(S, p.name); if (m) { A(p.name, m); moved = true; } }); if (!moved) tk(); continue; }
       if (G.stage === 'result') {
-        if (tilt && tilted !== G.round) { tilted = G.round; G.totals[tilt] += 26; }
+        if (tilt && tilted !== G.round) { tilted = G.round; G.totals[tilt] += 26; const h = G.hist[G.hist.length - 1]; if (h) { h.gain[tilt] += 26; h.totals[tilt] = G.totals[tilt]; } }
         S.players.forEach(p => { if (!p.gone && G.ready.indexOf(p.name) < 0) A(p.name, { type: 'next' }); });
         continue;
       }

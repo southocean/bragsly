@@ -1688,15 +1688,14 @@ body.pk-on .pk-act:has(.btn.timed .tring) .tbar { display: none; }
 .cauldron { --lvl: 0; position: relative; flex: none; width: min(8em, 11vw, 16vh); aspect-ratio: 1; margin: 0 auto; }
 .cauldron.lvl-1 { --lvl: 1; } .cauldron.lvl-2 { --lvl: 2; } .cauldron.lvl-3 { --lvl: 3; } .cauldron.lvl-4 { --lvl: 4; }
 .cd-pot { position: absolute; inset: 18% 0 0; display: grid; place-items: end center; }
-.cd-pot .cd-img { width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; filter: drop-shadow(0 0 calc(var(--lvl) * 6px) rgba(123, 211, 137, .7)); }
+.cd-pot .cd-img { width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; }
 .cd-pot .bb-emo { font-size: 4.5em; }
 .cauldron.lvl-3 .cd-pot, .cauldron.lvl-4 .cd-pot { animation: cdRattle calc(.5s - var(--lvl) * .07s) linear infinite; }
 .cd-bubs { position: absolute; left: 14%; right: 14%; top: 0; height: 52%; pointer-events: none; z-index: 2; }
 .cd-bubs i { position: absolute; left: var(--x); bottom: 0; width: var(--s); height: var(--s); border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #f4fff6, #8fe3a0 50%, #2e9e5b); opacity: 0;
+  background: #b5e33a; border: max(2px, calc(var(--s) * .12)) solid #1d1d1b; box-sizing: border-box; opacity: 0;
   animation: cdBub calc(2.6s - var(--lvl) * .45s) ease-in infinite var(--dl); }
 .cauldron.lvl-0 .cd-bubs i:nth-child(n+5) { display: none; }
-.cauldron.lvl-4 .cd-bubs i { background: radial-gradient(circle at 35% 30%, #fff6e0, #ffb347 50%, #d9480f); }
 .cd-steam { position: absolute; left: 20%; right: 20%; top: -10%; height: 40%; display: flex; justify-content: space-around; z-index: 1; opacity: calc(.2 + var(--lvl) * .2); }
 .cd-steam span { width: 18%; height: 100%; border-radius: 50%; background: radial-gradient(ellipse, rgba(220, 255, 230, .55), transparent 70%); animation: cdSteam 3s ease-in-out infinite; }
 .cd-steam span:nth-child(2) { animation-delay: .9s; } .cd-steam span:nth-child(3) { animation-delay: 1.7s; }
@@ -2175,10 +2174,10 @@ body:has(.lobby-act) .phone { padding-bottom: 110px; }
 /* the brew cut-outs are painted per level (art/brew/cauldron-brew-N.webp: lime, amber, orange, red), never hue-rotated in CSS
    (that turned the green pink); the bubbles follow the brew's colour */
 .cd-pot .cd-brew, .cd-pot .cd-over { filter: drop-shadow(0 0 calc(var(--lvl) * 5px) rgba(255, 170, 60, calc(var(--lvl) * .16))); }
-.cauldron.lvl-1 .cd-bubs i { background: radial-gradient(circle at 35% 30%, #fbffe0, #d9f266 50%, #8fae1e); }
-.cauldron.lvl-2 .cd-bubs i { background: radial-gradient(circle at 35% 30%, #fff6dc, #ffd15a 50%, #c98a12); }
-.cauldron.lvl-3 .cd-bubs i { background: radial-gradient(circle at 35% 30%, #fff0dc, #ff9a45 50%, #c4510f); }
-.cauldron.lvl-4 .cd-bubs i { background: radial-gradient(circle at 35% 30%, #ffe6d8, #ff5a3a 50%, #b3200c); }
+.cauldron.lvl-1 .cd-bubs i { background: #c8e63c; }
+.cauldron.lvl-2 .cd-bubs i { background: #f2b632; }
+.cauldron.lvl-3 .cd-bubs i { background: #f07a2a; }
+.cauldron.lvl-4 .cd-bubs i { background: #e0402a; }
 .cd-pot .cd-over { animation: cdOver 1.6s ease-in-out infinite alternate; transform-origin: 50% 30%; }
 .cauldron.lvl-4 .cd-pot .cd-over { animation-duration: .8s; }
 @keyframes cdOver { from { transform: scaleY(.97); } to { transform: scaleY(1.04) translateY(1%); } }

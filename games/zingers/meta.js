@@ -6,8 +6,8 @@
     state: 'cg', opts: 'cgOpts',                       // where the game keeps its state and its lobby settings on the room
     icon: '🎤', players: [3, 10], cap: 10,
     noSeats: true,                                     // turn order does not follow the seats (pairs are shuffled)
-    scripts: ['engine.js', 'strings.js', 'ui.js'], css: ['zingers.css'], v: '202612061400',
-    art: ['zingers'], cover: 8,
+    scripts: ['engine.js', 'strings.js', 'ui.js'], css: ['zingers.css'], v: '202612061900',
+    art: ['zingers'], cover: 9,
     scenes: true, rec: 'cgrec'                         // test/scenes/zingers.js, and the recording scene (test/record.mjs)
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = meta; else root.GameLoad(meta);

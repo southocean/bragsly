@@ -11,7 +11,7 @@
   function scenes(packs) {
     const T = (title, k, stage) => ({ title, sub: tb('tut.' + k + '.sub'), text: tb('tut.' + k + '.text'), stage });
     const list = [
-      T(L.game, 's1', '<img class="tt-scene" src="art/brew/scene.webp?v=1" alt="" onerror="this.remove()">'),
+      T(L.game, 's1', '<img class="tt-scene" src="art/brew/scene.webp?v=2" alt="" onerror="this.remove()">'),
       T(tb('tut.s2.title'), 's2', '<div class="tt-row"><div class="tt-hand">' + card('skip', 'tt-play') + card('toad') + card('favor') + '</div><div class="tt-arrow">→</div><div class="tt-discard"><span>' + tb('tut.played') + '</span></div></div>' +
           '<div class="tt-row"><div class="tt-deck">' + back('tt-stack') + back('tt-draw') + '</div><div class="tt-arrow">→</div><div class="tt-label">' + tb('tut.yourHand') + '</div></div>'),
       T(tb('tut.s3.title'), 's3', '<div class="tt-row">' + card('bomb', 'tt-shake') + '<div class="tt-plus">+</div>' + card('defuse', 'tt-splash') + '<div class="tt-arrow">=</div><div class="tt-big">😮‍💨</div></div>' +

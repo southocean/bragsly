@@ -16,7 +16,7 @@
   const K = () => window.Arena;
   const C = () => window.CardTable;
   const T = () => window.Zingers;
-  const ART = 'art/zingers/', AV = '?v=5';
+  const ART = 'art/zingers/', AV = '?v=6';
   // The art switch. The stage pictures are CSS/emoji placeholders until the cabaret art is drawn (art/zingers/WISHLIST.md):
   // drop the file in, flip its switch to true. bg = bg.webp (TV) + bg-ph.webp (phone), host = host-talk/laugh/shock/crown.webp,
   // cover = cover.webp in the rules sheet.

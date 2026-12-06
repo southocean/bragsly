@@ -79,7 +79,7 @@
     'back', 'frog',
     // not cards: frog powers (frogpeek, frogtrap, frogstir, gift), the TV's boom meter (cauldron) and the boom effect (boom)
     'frogpeek', 'frogtrap', 'frogstir', 'gift', 'cauldron', 'boom'];
-  const V = '?v=2';
+  const V = '?v=3';
   const has = t => NEW_ART.indexOf(t) >= 0;
   const img = t => '<img class="art-img" src="art/brewcards/new/' + t + '.webp' + V + '" alt="" draggable="false" loading="lazy">';
   const ph = (emo, color) => '<span class="bb-ph" style="--fc:' + color + '"><span class="bb-glass"><i>' + emo + '</i></span></span>';

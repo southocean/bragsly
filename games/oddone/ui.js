@@ -9,7 +9,7 @@
   const K = () => window.Arena;
   const C = () => window.CardTable;
   const W = () => window.OddOneWords;
-  const ART = 'art/oddone/', AV = '?v=5';
+  const ART = 'art/oddone/', AV = '?v=6';
   // The art switch. Until the masquerade art is drawn (art/oddone/WISHLIST.md) every picture is a CSS/SVG placeholder.
   // Drop the .webp into art/oddone/ and flip its name to true here.
   const REAL = { back: true, civ: true, oddone: true, blank: true, caught: true, escape: true, bg: true, cover: true };

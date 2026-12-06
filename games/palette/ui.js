@@ -10,11 +10,10 @@
   const K = () => window.Arena;
   const C = () => window.CardTable;
   const B = () => window.Palette;
-  const ART = 'art/palette/', AV = '?v=5';
+  const ART = 'art/palette/', AV = '?v=6';
   // which pictures exist (art/palette/WISHLIST.md lists the rest). A missing one draws a clean placeholder, never old art:
-  // a pawn id listed in PAWN_ART uses art/palette/pawn-<id>.webp, any other id is drawn as an SVG hat pawn (pawnSvg).
-  const ART_READY = { cover: true, bg: true };
-  const PAWN_ART = { beret: 1, bowler: 1, crown: 1, feather: 1, viking: 1, wizard: 1, tophat: 1, cap: 1, bobble: 1, boater: 1, party: 1 };
+  // every pawn is drawn in code (pawnSvg); the room's paper and faint grid are CSS (.bm-bg)
+  const ART_READY = { cover: true };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
   const COLS = 30, ROWS = 16, LW = 9, LH = 6;
   const HAT = { beret: '#d8322a', bowler: '#2a3f8f', crown: '#e8b420', feather: '#4caf50', viking: '#f08a24', wizard: '#7b3fb0', tophat: '#2a2a2a', cap: '#1f8f8a', party: '#f2c230', bobble: '#4aa8e8', boater: '#b07a3a' };
@@ -27,28 +26,30 @@
   const dark = i => (B() ? B().darkCell(i) : true);
   const meOf = v => v.players.find(p => p.name === v.me);
   const pOf = (v, n) => v.players.find(p => p.name === n) || {};
-  const pawnImg = (pawn, cls) => (PAWN_ART[pawn] ? '<img class="bm-pimg ' + (cls || '') + '" src="' + ART + 'pawn-' + pawn + '.webp' + AV + '" alt="" draggable="false">' : pawnSvg(pawn, cls));
-  // the placeholder pawn: a cream wooden figure with a sash and a hat in the player's colour (64 × 64, framed like the art)
-  const INK = '#5a3d24', ln = w => '" stroke="' + INK + '" stroke-width="' + w + '"';
+  const pawnImg = (pawn, cls) => pawnSvg(pawn, cls);
+  // the pawn: the ink peg from art/palette/make_palette.py (pawn_parts, hat_shapes), drawn in code: a white peg with an ink
+  // outline and a hat in its HAT colour. 256 × 256 like the script, fitted the same way (× .84, standing on the bottom).
+  const INK = '#1d1d1b', PW = '#fbf9f4';
+  const sh = (d, f, w) => '<path d="' + d + '" fill="' + f + '" stroke="' + INK + '" stroke-width="' + (w || 7.5) + '" stroke-linejoin="round" stroke-linecap="round"/>';
+  const ov = (cx, cy, rx, ry, f, w, rot) => '<ellipse cx="' + cx + '" cy="' + cy + '" rx="' + rx + '" ry="' + ry + '" fill="' + f + '" stroke="' + INK + '" stroke-width="' + (w || 7.5) + '"' + (rot ? ' transform="rotate(' + rot + ' ' + cx + ' ' + cy + ')"' : '') + '/>';
+  const band = (x0, x1, y0, y1) => '<path d="M' + x0 + ' ' + y0 + 'H' + x1 + 'V' + y1 + 'H' + x0 + 'Z" fill="' + PW + '"/>';
   const HATS = {
-    beret: c => '<ellipse cx="31" cy="15" rx="15" ry="5.5" transform="rotate(-8 31 15)" fill="' + c + ln(1.6) + '/><circle cx="31" cy="8.6" r="2.2" fill="' + c + ln(1.4) + '/>',
-    bowler: c => '<path d="M21 17 Q21 4.5 32 4.5 Q43 4.5 43 17 Z" fill="' + c + ln(1.6) + '/><ellipse cx="32" cy="17" rx="16" ry="3.2" fill="' + c + ln(1.6) + '/><path d="M21.6 13.4 H42.4" stroke="#111" stroke-width="2.2"/>',
-    crown: c => '<path d="M19.5 18 L19.5 6 L25.5 12 L32 3.5 L38.5 12 L44.5 6 L44.5 18 Z" fill="' + c + ln(1.6) + ' stroke-linejoin="round"/><circle cx="32" cy="14" r="2" fill="#d8322a"/><circle cx="25" cy="15" r="1.4" fill="#2a3f8f"/><circle cx="39" cy="15" r="1.4" fill="#2a3f8f"/>',
-    feather: c => '<path d="M35 11 Q47 1 57 2 Q50 8 38 13 Z" fill="#f3e6cc' + ln(1.3) + '/><path d="M17.5 18 Q25 3 36 6 Q44 9 47 17.5 Z" fill="' + c + ln(1.6) + ' stroke-linejoin="round"/>',
-    viking: c => '<path d="M21 14 Q12 12 11 2 Q16 9 22.5 9.5" fill="#f3e6cc' + ln(1.4) + '/><path d="M43 14 Q52 12 53 2 Q48 9 41.5 9.5" fill="#f3e6cc' + ln(1.4) + '/><path d="M20.5 18 Q20.5 4.5 32 4.5 Q43.5 4.5 43.5 18 Z" fill="#a9b1ba' + ln(1.6) + '/><path d="M20.8 15 H43.2" stroke="' + c + '" stroke-width="3.4"/><path d="M32 5 V14" stroke="' + c + '" stroke-width="2.6"/>',
-    party: c => '<path d="M23.5 17.5 L32 1.5 L40.5 17.5 Z" fill="' + c + ln(1.6) + ' stroke-linejoin="round"/><circle cx="32" cy="2" r="2.6" fill="#ffc94a' + ln(1.1) + '/><circle cx="30" cy="11" r="1.3" fill="#fff"/><circle cx="35" cy="14.5" r="1.3" fill="#fff"/><circle cx="33" cy="7.5" r="1.1" fill="#fff"/>',
-    boater: c => '<ellipse cx="32" cy="17" rx="17.5" ry="3.6" fill="#e6c77e' + ln(1.6) + '/><path d="M22 17 V9.5 Q32 6.5 42 9.5 V17 Z" fill="#e6c77e' + ln(1.6) + '/><path d="M22.2 13.6 Q32 11.4 41.8 13.6" stroke="' + c + '" stroke-width="3" fill="none"/>'
+    beret: c => ov(132, 84, 46, 15, c, 0, -8) + ov(130, 67, 6, 6, c, 6),
+    bowler: c => sh('M98 92Q98 46 128 46Q158 46 158 92Z', c) + ov(128, 93, 50, 8, c),
+    crown: c => sh('M94 94L92 54L110 74L128 46L146 74L164 54L162 94Z', c),
+    feather: c => sh('M136 74Q162 28 202 30Q172 60 146 82Z', PW, 6) + sh('M86 94Q108 48 138 54Q168 62 174 94Z', c),
+    viking: c => sh('M158 84Q192 78 186 34Q176 62 154 68', PW, 6) + sh('M98 84Q64 78 70 34Q80 62 102 68', PW, 6) + sh('M93 96Q93 50 128 50Q163 50 163 96Z', c),
+    wizard: c => sh('M98 86L142 2L158 86Z', c) + ov(128, 88, 50, 9, c),
+    tophat: c => sh('M102 88L104 34L152 34L154 88Z', c) + band(105, 151, 72, 81) + ov(128, 89, 48, 8, c),
+    cap: c => sh('M92 94Q94 56 132 58Q164 62 166 90Z', c) + sh('M136 92Q178 84 190 98L138 98Z', c, 6.75),
+    party: c => sh('M102 90L124 14L154 90Z', c) + ov(124, 8, 8, 8, PW, 6),
+    bobble: c => sh('M90 96Q90 46 128 46Q166 46 166 96Z', c) + '<path d="M93 84H163" stroke="' + INK + '" stroke-width="5.25" stroke-linecap="round"/>' + ov(128, 38, 13, 12, c),
+    boater: c => sh('M100 88L101 58L155 58L156 88Z', c) + band(102, 154, 71, 79) + ov(128, 89, 54, 9, c)
   };
   function pawnSvg(pawn, cls) {
-    const c = HAT[pawn] || '#d8322a', hat = (HATS[pawn] || HATS.beret)(c);
-    return '<svg class="bm-pimg ph ' + (cls || '') + '" viewBox="0 0 64 64" aria-hidden="true">' +
-      '<ellipse cx="32" cy="57.5" rx="15.5" ry="4.6" fill="#ead6b0' + ln(1.6) + '/>' +
-      '<path d="M21.5 57 C21.5 47 25.5 40 28 35.5 L36 35.5 C38.5 40 42.5 47 42.5 57 Z" fill="#f6e8cc' + ln(1.6) + '/>' +
-      '<path d="M24.2 47.5 L40.6 40" stroke="' + c + '" stroke-width="4.6" stroke-linecap="round"/>' +
-      '<circle cx="32" cy="25.5" r="11" fill="#fbefd9' + ln(1.6) + '/>' +
-      '<circle cx="28.2" cy="25.5" r="1.4" fill="#3a2a1c"/><circle cx="35.8" cy="25.5" r="1.4" fill="#3a2a1c"/>' +
-      '<path d="M28.8 29.2 Q32 32 35.2 29.2" stroke="#3a2a1c" stroke-width="1.4" fill="none" stroke-linecap="round"/>' +
-      '<circle cx="26" cy="28.6" r="1.5" fill="#f2a7a0" opacity=".7"/><circle cx="38" cy="28.6" r="1.5" fill="#f2a7a0" opacity=".7"/>' + hat + '</svg>';
+    const c = HAT[pawn] || HAT.beret, hat = (HATS[pawn] || HATS.beret)(c);
+    return '<svg class="bm-pimg ' + (cls || '') + '" viewBox="0 0 256 256" aria-hidden="true"><g transform="translate(20.5 47) scale(.84)">' +
+      sh('M113 138Q106 182 76 224Q128 240 180 224Q150 182 143 138Z', PW) + ov(128, 108, 34, 34, PW) + hat + '</g></svg>';
   }
   const isGuess = v => v.stage === 'guess1' || v.stage === 'guess2';
   const isCue = v => v.stage === 'cue1' || v.stage === 'cue2';
@@ -365,7 +366,7 @@
     return since(v, v.stageAgo) < popsEnd(v) ? '<span class="bm-tplate" style="background:' + color(v.target) + '"></span>The colour' : ex.length ? '🎯 Bullseye: ' + ex.map(esc).join(', ') : 'The Painter, ' + esc(v.giver) + ', scores +' + v.last.gain;
   }
   // the studio wall: the painted picture once it exists, else a CSS wall with warm window light (palette.css .bm-bg.ph)
-  const bg = () => (ART_READY.bg ? '<div class="bm-bg"><img src="' + ART + 'bg.webp' + AV + '" alt="" onerror="this.remove()"></div>' : '<div class="bm-bg ph" aria-hidden="true"><i class="bm-win"></i></div>');
+  const bg = () => '<div class="bm-bg paper" aria-hidden="true"></div>'; // plain paper and a faint grid (CSS), as art/palette/bg.webp drew it
 
   /* ---------- the end: the ranking, every round's colour and cue, the highlights ---------- */
   function story(v) {

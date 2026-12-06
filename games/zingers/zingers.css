@@ -8,7 +8,7 @@
     linear-gradient(90deg, rgba(150, 16, 36, .9) 0, rgba(150, 16, 36, 0) 16px, rgba(150, 16, 36, 0) calc(100% - 16px), rgba(150, 16, 36, .9) 100%),
     repeating-linear-gradient(90deg, rgba(0, 0, 0, .2) 0 12px, rgba(255, 255, 255, .025) 12px 24px),
     linear-gradient(180deg, #3d1238, #1d0822 70%); }
-.pk-ph.cg.artbg { background: linear-gradient(180deg, rgba(30, 10, 38, .55), rgba(20, 6, 26, .82)), url("../../art/zingers/bg-ph.webp?v=5") 50% 50% / cover no-repeat, #24102e; }
+.pk-ph.cg.artbg { background: linear-gradient(180deg, rgba(30, 10, 38, .55), rgba(20, 6, 26, .82)), url("../../art/zingers/bg-ph.webp?v=6") 50% 50% / cover no-repeat, #24102e; }
 /* the shared phone bar (bubble-arena kept these in poker.css, which Bragsly doesn't ship): pinned to the bottom, 64 px buttons */
 body.pk-on .pk-ph.cg .pk-act { position: fixed; left: 0; right: 0; bottom: 0; z-index: 12; margin: 0; background: linear-gradient(transparent, var(--bg, #160a1e) 16%); }
 body.pk-on .pk-ph.cg .pk-act > * { max-width: 536px; margin: 0 auto; }
@@ -206,7 +206,7 @@ body.cg-typing .cg-wfaces { display: none; }
 .cg-end { display: flex; flex-direction: column; gap: 12px; padding: 6px 4px 12px; }
 .cg-endhead { display: flex; align-items: center; gap: 12px; padding: 6px 4px 0; }
 .cg-endart { position: relative; flex: none; width: 104px; height: 104px; }
-.cg-rays { position: absolute; inset: -20%; border-radius: 50%; background: repeating-conic-gradient(rgba(255, 211, 107, .35) 0 10deg, transparent 10deg 24deg); -webkit-mask: radial-gradient(circle, #000 30%, transparent 70%); mask: radial-gradient(circle, #000 30%, transparent 70%); animation: cgSpin 14s linear infinite, cgFade .6s both; }
+.cg-rays { position: absolute; inset: -20%; border-radius: 50%; background: repeating-conic-gradient(rgba(255, 211, 107, .35) 0 10deg, transparent 10deg 24deg); -webkit-mask: radial-gradient(circle, #000 30%, transparent 70%); mask: radial-gradient(circle, #000 30%, transparent 70%); animation: cgFade .6s both; opacity: .6; } /* still: no spinning rays */
 .cg-trophy { position: absolute; inset: 0; width: 100%; height: 100%; animation: cgHost .7s cubic-bezier(.2, .9, .3, 1.3) both; }
 .cg-ecrown { position: absolute; right: -18px; bottom: -8px; width: 58px; height: 58px; animation: cgPop .5s .5s both; }
 .cg-endhead h2 { margin: 0; font-size: 24px; line-height: 1.2; color: var(--cg-gold); text-shadow: 0 2px 0 #7a1409; animation: cgStamp .5s .3s both; }

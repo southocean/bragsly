@@ -448,3 +448,5 @@ svg.bm-pimg { overflow: visible; }
 .bm-end.tv .bm-emini { width: 78%; align-self: center; }
 .bm-end.tv .bm-ehist { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; }
 .bm-end.tv .bm-ehist ol { min-height: 0; overflow: hidden; }
+/* the room: plain paper with a faint ink grid every 64px of a 1080p screen (what bg.webp drew) */
+.bm-bg.paper { background: linear-gradient(rgba(29, 29, 27, .05) 1.3px, transparent 1.3px) 0 0 / 3.333vw 5.926vh, linear-gradient(90deg, rgba(29, 29, 27, .05) 1.3px, transparent 1.3px) 0 0 / 3.333vw 5.926vh, #f3efe6; }

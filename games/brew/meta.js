@@ -5,8 +5,8 @@
     id: 'brew',
     base: true,               // the lobby engine: window.Engine, and the game when the room has no other
     icon: '🧪', players: [2, 8], cap: 8,
-    scripts: ['engine.js', 'strings.js', 'cards.js', 'tutorial.js'], css: [], v: '202612061400',
-    art: ['brew', 'brewcards'], cover: 6, // art/<dir> folders the build ships; cover: art/brew/cover.webp?v=
+    scripts: ['engine.js', 'strings.js', 'cards.js', 'tutorial.js'], css: [], v: '202612061900',
+    art: ['brew', 'brewcards'], cover: 7, // art/<dir> folders the build ships; cover: art/brew/cover.webp?v=
     tutorial: true
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = meta; else root.GameLoad(meta);

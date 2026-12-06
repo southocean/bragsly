@@ -5,8 +5,8 @@
     global: 'OddOne', ui: 'OddOneUI', prefix: 'sp',
     state: 'sp', opts: 'spOpts',
     icon: '🎭', players: [4, 12], cap: 12,
-    scripts: ['words.js', 'engine.js', 'strings.js', 'ui.js'], css: ['oddone.css'], v: '202612061400',
-    art: ['oddone'], cover: 6,
+    scripts: ['words.js', 'engine.js', 'strings.js', 'ui.js'], css: ['oddone.css'], v: '202612061900',
+    art: ['oddone'], cover: 7,
     scenes: true, rec: 'sprec'
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = meta; else root.GameLoad(meta);

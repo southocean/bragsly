@@ -457,8 +457,8 @@
       // the pot keeps its copper; only the brew changes colour (a cut-out of the painted brew laid over it), and from level 3
       // the same painted brew boils over the rim
       '<div class="cd-pot">' + C.extra('cauldron', '🫕', 'cd-img') +
-        (lvl ? '<img class="cd-brew" src="art/brew/cauldron-brew-' + lvl + '.webp?v=2" alt="" draggable="false" onerror="this.remove()">' : '') +
-        (lvl >= 3 ? '<img class="cd-over" src="art/brew/cauldron-over-' + lvl + '.webp?v=2" alt="" draggable="false" onerror="this.remove()">' : '') + '</div></div>';
+        (lvl ? '<img class="cd-brew" src="art/brew/cauldron-brew-' + lvl + '.webp?v=3" alt="" draggable="false" onerror="this.remove()">' : '') +
+        (lvl >= 3 ? '<img class="cd-over" src="art/brew/cauldron-over-' + lvl + '.webp?v=3" alt="" draggable="false" onerror="this.remove()">' : '') + '</div></div>';
   }
   // ordinals come from the table: 'ord' with CLDR ordinal forms (en: one 1st, two 2nd, few 3rd, other 4th)
   let ordRules = null;

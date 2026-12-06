@@ -91,6 +91,31 @@ our own Bubble Arena take, Nhanh Mắt (docs/NHANHMAT.md there, read-only).
   it is Dobble's size because Dobble faces the same maths. Dropping a symbol (Dobble's 55 discs) would only shorten the
   pile. What we could change is what is on the discs, so the Dobble-coded symbols went (below).
 
+### Three decks: 8, 6 and 5 a disc (quick deck added after pass 3)
+- **Which sizes can exist.** A deck where any two discs share exactly one thing is a projective plane of order q:
+  **q + 1 things a disc, q² + q + 1 things (and discs) in all**. Planes are known for every **prime power** q
+  (2, 3, 4, 5, 7, 8, 9, ...), so 3, 4, **5**, **6**, **8**, 9 and 10 a disc all work (7, 13, 21, **31**, **57**, 73, 91).
+  **7 a disc cannot**: it would need a plane of order 6, and none exists (Tarry's 36 officers, Bruck–Ryser). 11 a disc
+  (order 10) is ruled out too (Lam's computer search). So "6 or 8" is not a gap we chose; there is no 7.
+- **The lobby offers three:** 8 a disc (default, 57 discs), 6 a disc (easy, 31 discs) and **5 a disc (quick, 21
+  discs)**. Fewer things a disc means a faster spot, so shorter, calmer games: good for kids, first games, a quick one.
+- **Order 4 is not prime**, so mod-4 arithmetic breaks (2·2 = 0). The quick deck uses the field **GF(4)** = {0, 1, a,
+  a+1} coded 0–3: addition is XOR, multiplication by the table [[0,0,0,0],[0,1,2,3],[0,2,3,1],[0,3,1,2]]. The lines
+  are the same y = m·x + b construction with the field's + and ·; orders 5 and 7 keep plain mod-q.
+- **Symbols:** the quick deck uses the **first 21** of the list (the clearest silhouettes), the easy deck the first 31.
+- **The short pile, and the fix.** 21 discs minus one per player leaves 11 to spare at 10 players, and 3 rounds of 11
+  would be a blink. Options: cap the quick deck at fewer players (unfair to big tables), or deal fewer discs (shorter
+  still). Chosen: **every round deals QUICK_PILE = 20 counter discs at every table size**, by recycling. When someone
+  wins the counter disc, the disc they gave up (and a skipped disc) goes back **into the pile at a random place, never
+  as the very next disc**. A recycled disc is in nobody's hand, so it still shares exactly one thing with every hand:
+  the puzzle stays exact, and the round has the same length at 2 or 10 players. The 8 and 6 decks keep their old
+  pile (min(45, discs − players)) and set nothing aside.
+- **Showdowns on the quick deck** come every **QUICK_SHOW = 7** discs plus the last (7, 14, 20): three a round, close to
+  the long decks' 4–5 on 45 discs. The rules sheet says so.
+- **Packing:** 4 five-circle packings (biggest/smallest about 1.8 calm); five things on a phone-sized disc read large,
+  and calm rounds look a little airy, which is the point of the quick deck.
+- **Bots** react around a 1.9 s median on 5 a disc (3.0 s on 8, 2.3 s on 6): an estimate scaled by symbols to scan.
+
 ### The 57 lost things (keys in the engine, names in strings.js)
 The first 31 are the easy deck. Colour is a second cue only; each is told apart by silhouette.
 
@@ -370,6 +395,11 @@ disc clock is a safety net for a stuck table (sim: a sleepy table of very slow b
 ## Sim results (`node test/mine-sim.js`, all green, stable over repeated runs, ~5 s)
 - **Deck:** order 7: 57 discs × 8, every symbol on 8 discs, all **1596 pairs share exactly one symbol**; order 5: 31 × 6,
   all **465 pairs**; both hold after 20 random symbol shuffles; the easy deck uses only the first 31 symbols.
+- **Quick deck:** order 4 over GF(4): 21 discs × 5, all **210 pairs share exactly one**; only the first 21 symbols. With
+  2, 4, 6, 8 and 10 players × 30 games: every round deals exactly 20 counter discs; the counter disc is never in a hand,
+  shares exactly one thing with every hand, never comes back twice in a row; Showdowns only on multiples of 7 or the
+  last. Layouts: 12,753 checked with all three decks. Seat fairness at 2, 4 and 10 holds on the quick deck too.
+  Length (3 rounds, bots): 2p 3.7 min, 4p 3.6, 10p 3.3; the lobby says "about 4 minutes".
 - **Layouts:** 10,296 checked (both decks, 3 styles, 39 seeds, every disc): inside the rim, gaps ≥ 0.03, deterministic;
   biggest/smallest calm 1.6, mixed 2.3, wild 2.9.
 - **Seats:** 2–10 with both decks (1 and 11 refused); every disc dealt once; pile = min(45, deck − players); bad options

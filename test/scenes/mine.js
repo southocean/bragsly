@@ -50,6 +50,9 @@ window.MORE_SCENES.push(rig => {
     mnrace10: () => { midRace({ names: N10, at: 8 }); },
     mnwild: () => { start(); play(() => g().round === 3 && g().stage === 'race' && g().idx >= 4, spread(N5)); clockOn(); done(); },
     mneasy: () => { start({ opts: { deck: 6 } }); play(() => g().round === 2 && g().stage === 'race' && g().idx >= 3, spread(N5)); clockOn(); done(); },
+    mnquick: () => { start({ opts: { deck: 5 } }); play(() => g().round === 1 && g().stage === 'race' && g().idx >= 4, spread(N5)); clockOn(); done(); },
+    mnquick10: () => { start({ names: N10, opts: { deck: 5 } }); play(() => g().round === 2 && g().stage === 'race' && g().idx >= 15, spread(N10)); clockOn(); done(); },
+    mnlobbyq: () => { S.gameId = 'mine'; claimAll(N5); S.mnOpts = { rounds: 3, deck: 5, cardSec: 30, head: 1 }; done(); },
     mneasy10: () => { start({ names: N10, opts: { deck: 6 } }); play(() => g().round === 3 && g().stage === 'race' && g().idx >= 2, spread(N10)); clockOn(); done(); },
     // I tapped right: my ✓, the symbol ringed, the settle still open; Erik is in too
     mngot: () => { midRace(); tap('Erik', 1700); tap(ME, 1600); g().settleAt = later(60000); done(); },

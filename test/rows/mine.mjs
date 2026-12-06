@@ -9,6 +9,7 @@ const tapSym = right => `(() => { const S = window.__fake.S, g = S.mn, M = windo
   e.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true })); })()`;
 export default [
   ['mn01-lobby', G, 'Waiting room set to Mine!', 'Rounds, discs (8 a disc or the easy 6), the disc clock and the head start; the minutes line follows the options.', 'mnlobby', P, ME, [opts]],
+  ['mn02b-lobby-quick', G, 'Waiting room: the quick deck', '5 a disc (quick): the minutes line follows (about 4 minutes).', 'mnlobbyq', P, ME, [opts]],
   ['mn02-lobby-10', G, 'Waiting room: 10 players, easy deck', '', 'mnlobby10', P, ME, [opts]],
   ['mn03-rules', G, 'Rules', 'The rules sheet from the Rules pill: a real pair of discs with the match ringed, then a Showdown pair.', 'mnrace', P, ME, [click('[data-act=mn-guide]'), 'WAIT:300']],
   ['mn04-intro', G, 'Round 1: 3·2·1', 'Both discs face down; the count on the counter disc.', 'mnintro', P, ME, []],
@@ -32,8 +33,10 @@ export default [
   ['mn20-show-10', G, 'Showdown: 10 players', '', 'mnshow10', P, ME, []],
   ['mn21-skip', G, 'Nobody found it', 'The disc clock ran out: everyone’s match shows dashed on both discs; the counter disc stays till 1.45 s, then slides off.', 'mnskip', P, ME, []],
   ['mn22-wild', G, 'Round 3: wild', 'Any angle, the small things smaller.', 'mnwild', P, ME, []],
-  ['mn23-easy', G, 'The easy deck (6 things)', '', 'mneasy', P, ME, []],
+  ['mn23-easy', G, 'The easy deck (6 a disc)', '', 'mneasy', P, ME, []],
   ['mn24-easy-10', G, 'Easy deck, 10 players, round 3', '', 'mneasy10', P, ME, []],
+  ['mn24b-quick', G, 'The quick deck (5 a disc)', '21 discs: bigger symbols, a round of 20 discs at any table size.', 'mnquick', P, ME, []],
+  ['mn24c-quick-10', G, 'Quick deck, 10 players, disc 15 of 20', 'Discs set aside come back into the pile, so a 10-player round is as long as a 2-player one.', 'mnquick10', P, ME, []],
   ['mn25-board', G, 'Round 1 done', 'Rows slide into the new order, +n pops for the round (hidden when it equals the score), ✓ on ready rows, one line of the round’s story; Next round wears the clock.', 'mnboard', P, ME, ['WAIT:900']],
   ['mn26-board-wait', G, 'Round done: waiting for the others', '', 'mnboardwait', P, ME, []],
   ['mn27-board-10', G, 'Round done: 10 players', '', 'mnboard10', P, ME, []],
@@ -43,6 +46,7 @@ export default [
   // the big screen
   ['mn50-tv-intro', GT, 'Round 1: 3·2·1', '', 'mnintro', T, TV, []],
   ['mn51-tv-race', GT, 'The race', 'The counter disc huge on the saffron field with its claim tag; every player’s own disc as a mini on the sides.', 'mnrace', T, TV, []],
+  ['mn51b-tv-quick', GT, 'The race: quick deck', 'Five big symbols a disc on the TV.', 'mnquick', T, TV, []],
   ['mn52-tv-race-10', GT, 'The race: 10 players', '', 'mnrace10', T, TV, []],
   ['mn53-tv-race-2', GT, 'The race: 2 players', '', 'mnrace2', T, TV, []],
   ['mn54-tv-won', GT, 'Lukas spotted it', 'The match ringed on the counter disc and on Lukas’s mini.', 'mnwon', T, TV, []],

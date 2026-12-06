@@ -33,8 +33,8 @@
 (function (root) {
   'use strict';
 
-  // The symbols, as keys (names in strings.js as sym.<key>; drawn in SVG by the UI). The first 31 are the easy deck: the boldest,
-  // most different silhouettes. Order matters only for that split.
+  // The symbols, as keys (names in strings.js as sym.<key>; drawn in SVG by the UI). The first 31 are the easy deck and the first
+  // 21 the quick deck: the boldest, most different silhouettes, in different inks. Order matters only for those splits.
   const SYMS = [
     'umbrella', 'key', 'duck', 'passport', 'apple', 'bowtie', 'cat', 'dog', 'hat', 'boot', 'glasses', 'teapot', 'bicycle', 'guitar',
     'handbag', 'balloon', 'ball', 'teeth', 'headphones', 'sandal', 'backpack', 'phone', 'car', 'sailboat', 'bell', 'scissors', 'trumpet', 'wallet',
@@ -44,17 +44,21 @@
   ];
   const SYM_IX = {}; SYMS.forEach((k, i) => { SYM_IX[k] = i; });
 
-  // The projective plane of prime order q: points (x, y) in Z_q² → x·q + y, slope points m → q² + m, the point at infinity → q² + q.
-  // Lines: y = m·x + b (with slope point m), x = c (with infinity), and the line at infinity. Any two lines meet in exactly one point.
+  // The projective plane of order q over the field GF(q): points (x, y) in GF(q)² → x·q + y, slope points m → q² + m, the point at
+  // infinity → q² + q. Lines: y = m·x + b (with slope point m), x = c (with infinity), and the line at infinity. Any two lines meet
+  // in exactly one point. A prime q uses arithmetic mod q; q = 4 is not prime (mod 4 breaks the property), so it uses GF(4):
+  // addition is XOR on 0..3 and multiplication the table below.
+  const GF4_MUL = [[0, 0, 0, 0], [0, 1, 2, 3], [0, 2, 3, 1], [0, 3, 1, 2]];
+  const field = q => (q === 4 ? { add: (a, b) => a ^ b, mul: (a, b) => GF4_MUL[a][b] } : { add: (a, b) => (a + b) % q, mul: (a, b) => (a * b) % q });
   function plane(q) {
-    const L = [];
-    for (let m = 0; m < q; m++) for (let b = 0; b < q; b++) { const l = []; for (let x = 0; x < q; x++) l.push(x * q + (m * x + b) % q); l.push(q * q + m); L.push(l); }
+    const L = [], F = field(q);
+    for (let m = 0; m < q; m++) for (let b = 0; b < q; b++) { const l = []; for (let x = 0; x < q; x++) l.push(x * q + F.add(F.mul(m, x), b)); l.push(q * q + m); L.push(l); }
     for (let c = 0; c < q; c++) { const l = []; for (let y = 0; y < q; y++) l.push(c * q + y); l.push(q * q + q); L.push(l); }
     const inf = []; for (let m = 0; m < q; m++) inf.push(q * q + m); inf.push(q * q + q); L.push(inf);
     return L;
   }
-  const ORDER = { 8: 7, 6: 5 };                 // symbols per disc → the plane's order
-  const PLANES = { 8: plane(7), 6: plane(5) };
+  const ORDER = { 8: 7, 6: 5, 5: 4 };           // symbols per disc → the plane's order (q + 1 a disc, q² + q + 1 symbols)
+  const PLANES = { 8: plane(7), 6: plane(5), 5: plane(4) };
 
   // Disc layouts: circle packings in the unit disc ([x, y, r]; margin 0.04, gaps ≥ 0.035), found by a packing search. Biggest to
   // smallest is about 2 : 1. A disc picks one by a hash, turns and maybe mirrors it, and gives each symbol its own angle.
@@ -64,6 +68,12 @@
       [[-0.22, 0.556, 0.36], [0.503, 0.081, 0.36], [0.034, -0.691, 0.266], [-0.516, -0.462, 0.266], [-0.687, 0.083, 0.266], [-0.071, -0.171, 0.226], [0.525, -0.529, 0.212], [0.368, 0.664, 0.199]],
       [[-0.366, -0.376, 0.433], [0.665, -0.178, 0.27], [0.565, 0.392, 0.27], [-0.383, 0.571, 0.27], [0.318, -0.625, 0.256], [0.045, 0.209, 0.243], [0.135, 0.716, 0.229], [-0.704, 0.192, 0.188]],
       [[-0.2, -0.587, 0.338], [0.348, 0.53, 0.324], [0.643, -0.077, 0.311], [-0.104, 0.067, 0.284], [-0.26, 0.652, 0.256], [-0.655, 0.286, 0.243], [0.406, -0.605, 0.229], [-0.658, -0.211, 0.216]]
+    ],
+    5: [
+      [[0.229, 0.484, 0.425], [0.536, -0.294, 0.348], [-0.154, -0.19, 0.314], [-0.511, 0.448, 0.28], [-0.723, -0.059, 0.234]],
+      [[0.489, 0.216, 0.425], [-0.006, -0.577, 0.382], [-0.183, 0.614, 0.319], [-0.685, 0.099, 0.263], [-0.169, 0.04, 0.221]],
+      [[-0.422, -0.374, 0.396], [-0.232, 0.514, 0.396], [0.301, -0.568, 0.317], [0.56, 0.293, 0.277], [0.134, -0.023, 0.218]],
+      [[-0.275, 0.376, 0.417], [-0.109, -0.411, 0.325], [0.501, 0.39, 0.325], [0.538, -0.333, 0.292], [-0.68, -0.197, 0.25]]
     ],
     6: [
       [[0.505, -0.048, 0.436], [-0.318, 0.52, 0.348], [-0.647, -0.089, 0.305], [-0.281, -0.606, 0.29], [0.303, 0.644, 0.246], [0.257, -0.695, 0.217]],
@@ -96,8 +106,14 @@
 
   function make(E) {
     const DEFAULTS = { rounds: 3, deck: 8, cardSec: 30, head: 1 };
-    const OPTS_OK = { rounds: [2, 3, 4], deck: [8, 6], cardSec: [20, 30, 0], head: [1, 0] };   // cardSec 0 = no card clock
+    const OPTS_OK = { rounds: [2, 3, 4], deck: [8, 6, 5], cardSec: [20, 30, 0], head: [1, 0] };   // cardSec 0 = no card clock
     const MIN_P = 2, MAX_P = 10, PILE_MAX = 45, SHOW_EVERY = 10;
+    // The quick deck has only 21 discs, so 21 − players would make a 10-player round 11 discs long. Instead every table plays a
+    // round of QUICK_PILE discs: once the fresh pile runs low, discs set aside (a winner's old disc, a skipped disc) are shuffled
+    // back into it, never as the very next disc. Any disc not in a hand still shares exactly one thing with every hand, so the
+    // puzzle stays exact. Its Showdowns come every QUICK_SHOW discs (7, 14 and the last): three a round, as on the long decks.
+    const QUICK_PILE = 20, QUICK_SHOW = 7;
+    const showEvery = g => (g.k === 5 ? QUICK_SHOW : SHOW_EVERY);
     const INTRO_MS = 3000;          // the round card and its 3·2·1 (own discs face down)
     const WIN_MS = 1000;            // the match glows, the disc flies (NAM-NGU §5b)
     const LAST_MS = 1900;           // the round's last disc holds longer
@@ -108,7 +124,7 @@
     const LAG_MS = 600;             // the most a phone's own clock can win back from the server's receive time
     const GRACE_MS = 600;           // taps still in flight when the visible card clock hits zero
     const HEAD = { per: 150, free: 2, max: 900 };   // head start: per point ahead beyond `free`, capped
-    const BOT = { med: { 8: 3000, 6: 2300 }, sigma: 0.32, min: 1100, skill: 0.15, miss: 0.08, away: 1.6 };
+    const BOT = { med: { 8: 3000, 6: 2300, 5: 1900 }, sigma: 0.32, min: 1100, skill: 0.15, miss: 0.08, away: 1.6 };
 
     const rnd = n => Math.floor(Math.random() * n);
     const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -162,12 +178,18 @@
       const g = s.mn, ids = shuffle(Array.from({ length: g.cards.length }, (_, i) => i));
       g.round++; g.stage = 'intro'; g.stageAt = now; g.deadline = now + INTRO_MS; g.res = null; g.show = null; g.centre = null; g.next = null;
       g.hand = {}; s.players.forEach(p => { g.hand[p.name] = ids.shift(); });
-      g.pile = ids.slice(0, Math.min(PILE_MAX, ids.length)); g.dealt = g.pile.length; g.idx = 0;
+      g.pile = ids.slice(0, Math.min(PILE_MAX, ids.length)); g.dealt = g.k === 5 ? QUICK_PILE : g.pile.length; g.idx = 0; g.aside = [];
       g.before = {}; s.players.forEach(p => { g.before[p.name] = p.score; }); g.gain = {};
       log(s, 'round', { r: g.round, n: g.dealt });
       ev(s, { type: 'round', round: g.round, rounds: g.rounds, cards: g.dealt });
     }
-    const isShowSlot = (g, i) => (i % SHOW_EVERY === 0 || i === g.dealt) && !(g.hist.length && g.hist[g.hist.length - 1].show && g.hist[g.hist.length - 1].r === g.round);
+    // a disc set aside goes back into a short pile (the quick deck) when the round still needs it, at least one disc from the top
+    function setAside(g, id) {
+      if (id == null) return;
+      if (g.dealt > g.idx + g.pile.length) { const at = Math.min(g.pile.length, 1 + rnd(Math.max(1, g.pile.length))); g.pile.splice(at, 0, id); }
+      else if (g.aside) g.aside.push(id);
+    }
+    const isShowSlot = (g, i) => (i % showEvery(g) === 0 || i === g.dealt) && !(g.hist.length && g.hist[g.hist.length - 1].show && g.hist[g.hist.length - 1].r === g.round);
     // the head start each player gets on this disc (ms): points ahead of the last-placed live player, beyond HEAD.free
     function headStarts(s) {
       const g = s.mn, out = {}, L = live(s), low = L.length ? Math.min(...L.map(p => p.score)) : 0, on = opts(s).head;
@@ -194,7 +216,7 @@
       const others = Object.keys(g.taps).filter(n => n !== who).sort((x, y) => g.taps[x].t - g.taps[y].t || g.taps[x].at - g.taps[y].at);
       const runner = others.length ? { who: others[0], gap: g.taps[others[0]].t - b.t } : null;
       const from = g.hand[who];                                                           // the winner's disc before (shown through the win beat)
-      addScore(s, who, 1); g.hand[who] = card;
+      addScore(s, who, 1); g.hand[who] = card; setAside(g, from);
       let stole = null;
       if (g.show && who !== g.show.crown) {
         const c = byName(s, g.show.crown);
@@ -215,7 +237,7 @@
     }
     // nobody found it in time: everyone's match shows and the disc is set aside
     function skip(s, at) {
-      const g = s.mn, last = !g.pile.length;
+      const g = s.mn; setAside(g, g.centre); const last = !g.pile.length;
       g.res = { who: null, sym: null, t: null, card: g.centre, show: g.show ? g.show.crown : null, stole: null, runner: null, skip: true, last, matches: matchesNow(g, s) };
       g.hist.push({ r: g.round, i: g.idx, card: g.centre, who: null, t: null, show: g.res.show, stole: null, runner: null, skip: true });
       s.players.forEach(p => { g.streak[p.name] = 0; });
@@ -410,7 +432,7 @@
           streak: g.streak[p.name] || 0, gain: g.gain[p.name] || 0, before: g.before[p.name] != null ? g.before[p.name] : p.score,
           done: st === 'board' ? (g.ready || []).indexOf(p.name) >= 0 : racing ? !!g.taps[p.name] : false })),
         stage: st, round: g.round || 0, rounds: g.rounds || o.rounds, style: g.round ? styles[g.round - 1] : null, seed: g.seed || 0, k: g.k || o.deck,
-        i: g.idx || 0, n: g.dealt || 0, left: g.pile ? g.pile.length : 0,
+        i: g.idx || 0, n: g.dealt || 0, left: g.pile ? (g.k === 5 ? Math.max(0, g.dealt - g.idx) : g.pile.length) : 0,
         centre: st && st !== 'intro' && st !== 'board' && st !== 'end' ? g.centre : null, next: reveal ? g.next : null,
         show: g.show ? { crown: g.show.crown, card: g.show.card } : null, crown: g.crown || null, cards,
         // mine: my disc, the disc I match against (mine, or the crown's in a Showdown), my head start and freeze
@@ -428,7 +450,7 @@
       };
     }
 
-    return { DEFAULTS, OPTS_OK, MIN_P, MAX_P, PILE_MAX, SHOW_EVERY, INTRO_MS, WIN_MS, LAST_MS, SHOW_MS, SKIP_MS, BOARD_MS, FREEZE_MS, LAG_MS, GRACE_MS, HEAD, BOT,
+    return { DEFAULTS, OPTS_OK, MIN_P, MAX_P, PILE_MAX, SHOW_EVERY, QUICK_PILE, QUICK_SHOW, ORDER, INTRO_MS, WIN_MS, LAST_MS, SHOW_MS, SKIP_MS, BOARD_MS, FREEZE_MS, LAG_MS, GRACE_MS, HEAD, BOT,
       SYMS, PLANES, PACKS, STYLES, plane, layout, matchOf, deckFor,
       start, again, act, tick, due, needed, botMove, kick, view };
   }

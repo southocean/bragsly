@@ -36,15 +36,15 @@ function play(s, f) {
   return t;
 }
 
-/* ---------- the deck: projective planes of order 7 and 5 ---------- */
-for (const [k, q] of [[8, 7], [6, 5]]) {
+/* ---------- the deck: projective planes of order 7, 5 and 4 (GF(4)) ---------- */
+for (const [k, q] of [[8, 7], [6, 5], [5, 4]]) {
   const L = G.PLANES[k], N = q * q + q + 1;
   assert.strictEqual(L.length, N); let pairs = 0;
   const on = new Array(N).fill(0);
   L.forEach(l => { assert.strictEqual(l.length, q + 1); assert.strictEqual(new Set(l).size, q + 1); l.forEach(p => { assert(p >= 0 && p < N); on[p]++; }); });
   on.forEach(c => assert.strictEqual(c, q + 1, 'every symbol on q + 1 discs'));
   for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) { assert.strictEqual(L[i].filter(x => L[j].indexOf(x) >= 0).length, 1, 'discs ' + i + ' and ' + j); pairs++; }
-  // a game's deck (shuffled symbols) keeps the property, and the easy deck only uses the first 31 symbols
+  // a game's deck (shuffled symbols) keeps the property; the easy deck only uses the first 31 symbols, the quick deck the first 21
   for (let t = 0; t < 20; t++) {
     const D = G.deckFor(k), g = { cards: D };
     for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) { const m = G.matchOf(g, i, j); assert(m >= 0 && D[i].indexOf(m) >= 0 && D[j].indexOf(m) >= 0); assert.strictEqual(D[i].filter(x => D[j].indexOf(x) >= 0).length, 1); }
@@ -56,7 +56,7 @@ assert.strictEqual(G.SYMS.length, 57); assert.strictEqual(new Set(G.SYMS).size, 
 
 /* ---------- disc layouts: inside the disc, no overlaps, the same everywhere ---------- */
 { let n = 0, ratio = { calm: 0, mixed: 0, wild: 0 };
-  for (const k of [8, 6]) for (const style of ['calm', 'mixed', 'wild']) for (let seed = 1; seed < 40; seed++) for (let id = 0; id < (k === 8 ? 57 : 31); id++) {
+  for (const k of [8, 6, 5]) for (const style of ['calm', 'mixed', 'wild']) for (let seed = 1; seed < 40; seed++) for (let id = 0; id < ({ 8: 57, 6: 31, 5: 21 })[k]; id++) {
     const L = G.layout(id, seed * 7919, style, k); assert.strictEqual(L.length, k);
     L.forEach((a, i) => {
       assert(Math.hypot(a.x, a.y) + a.r <= 0.965, 'inside the rim'); assert(a.r > 0.12);
@@ -72,16 +72,29 @@ assert.strictEqual(G.SYMS.length, 57); assert.strictEqual(new Set(G.SYMS).size, 
 /* ---------- seats and options ---------- */
 { const s = E.newRoom(); s.gameId = 'mine'; s.claims.A = 'c0'; assert(G.start(s)); }
 { const s = E.newRoom(); s.gameId = 'mine'; NAMES.forEach((n, i) => { s.claims[n] = 'c' + i; }); assert(G.start(s), '11 is too many'); }
-for (let n = 2; n <= 10; n++) for (const k of [8, 6]) {
-  const s = room(n, { deck: k }), g = s.mn, N = k === 8 ? 57 : 31;
+for (let n = 2; n <= 10; n++) for (const k of [8, 6, 5]) {
+  const s = room(n, { deck: k }), g = s.mn, N = ({ 8: 57, 6: 31, 5: 21 })[k];
   assert.strictEqual(s.players.length, n); assert.strictEqual(g.stage, 'intro');
-  assert.strictEqual(g.dealt, Math.min(G.PILE_MAX, N - n)); assert.strictEqual(g.cards.length, N);
+  assert.strictEqual(g.dealt, k === 5 ? G.QUICK_PILE : Math.min(G.PILE_MAX, N - n)); assert.strictEqual(g.cards.length, N);
   const ids = s.players.map(p => g.hand[p.name]).concat(g.pile); assert.strictEqual(new Set(ids).size, ids.length, 'every disc once');
 }
 { const s = room(3); assert.deepStrictEqual(G.view(s, 'A').opts, G.DEFAULTS);
   const t = room(3, { rounds: 7, deck: 9, cardSec: 5, head: 'x' }); assert.deepStrictEqual(G.view(t, 'A').opts, G.DEFAULTS, 'bad options fall back');
   const u = room(3, { rounds: 2, deck: 6, cardSec: 0, head: 0 }); toRace(u); assert.strictEqual(u.mn.cardEnd, null); assert.strictEqual(u.mn.rounds, 2); }
-ok('2–10 players, 1 and 11 refused; both decks deal every disc once (pile = min(' + G.PILE_MAX + ', deck − players)); options checked');
+// the quick deck (21 discs): every round is QUICK_PILE discs at any table size; set-aside discs come back, never as the next disc,
+// and every counter disc is in nobody's hand (so it shares exactly one thing with each)
+for (const n of [2, 4, 6, 8, 10]) for (let gi = 0; gi < 30; gi++) {
+  const s = room(n, { deck: 5, cardSec: gi % 2 ? 20 : 0 }, true); if (gi % 3 === 0) s.players.forEach(p => { s.mn.skill[p.name] = 12; });
+  let prev = null, r = 0;
+  play(s, (s) => { const g = s.mn; if (g.stage === 'race' && g._at !== g.idx + '/' + g.round) { g._at = g.idx + '/' + g.round;
+    if (g.round !== r) { r = g.round; prev = null; }
+    const hands = s.players.map(p => g.hand[p.name]); assert(hands.indexOf(g.centre) < 0, 'the counter disc is in no hand');
+    hands.forEach(h => assert.strictEqual(g.cards[h].filter(x => g.cards[g.centre].indexOf(x) >= 0).length, 1));
+    assert.notStrictEqual(g.centre, prev, 'never the same disc twice in a row'); prev = g.centre; } });
+  assert.strictEqual(s.mn.hist.length, G.QUICK_PILE * s.mn.rounds, 'every quick round is ' + G.QUICK_PILE + ' discs');
+  [1, 2, 3].forEach(rr => { const sd = s.mn.hist.filter(h => h.r === rr && h.show).map(h => h.i); sd.forEach(i => assert(i % G.QUICK_SHOW === 0 || i === G.QUICK_PILE)); });
+}
+ok('2–10 players, 1 and 11 refused; the long decks deal every disc once (pile = min(' + G.PILE_MAX + ', deck − players)); the quick deck plays ' + G.QUICK_PILE + ' discs a round at 2–10 players (set-aside discs reshuffled back, never twice in a row, always in no hand; Showdowns every ' + G.QUICK_SHOW + ' and the last); options checked');
 
 /* ---------- the race: server time, the phone's credit, the settle window ---------- */
 { const s = room(3); toRace(s); const g = s.mn;
@@ -246,21 +259,21 @@ ok('the view: no bot plans, leader or settle time during a race; the next disc o
   ok('strings: ' + Object.keys(S).length + ' keys; every symbol named (≤ 12 letters), every engine log key present (' + [...keys].join(', ') + '), no em dashes'); }
 
 /* ---------- bots: realistic speed and misses ---------- */
-{ const by = { 8: [], 6: [] }; let miss = 0, taps = 0;
-  for (const k of [8, 6]) for (let t = 0; t < 40; t++) {
+{ const by = { 8: [], 6: [], 5: [] }; let miss = 0, taps = 0;
+  for (const k of [8, 6, 5]) for (let t = 0; t < 40; t++) {
     const s = room(4, { deck: k }, true);
     play(s, (s) => { const g = s.mn; if (g.stage === 'race' && g.idx && !g._seen) { g._seen = true; } if (g.stage === 'won' && g.res && g.res.t != null && g._last !== g.res.card) { g._last = g.res.card; by[k].push(g.res.t); } });
     Object.values(s.mn.stats).forEach(x => { miss += x.misses || 0; });
     taps += s.mn.hist.length;
   }
   const med = a => a.slice().sort((x, y) => x - y)[Math.floor(a.length / 2)] / 1000;
-  assert(med(by[8]) > 1.3 && med(by[8]) < 3.2, 'winning time, full deck ' + med(by[8])); assert(med(by[6]) < med(by[8]), 'the easy deck is quicker');
-  ok('bots: the winning tap at 4 players takes a median ' + med(by[8]).toFixed(2) + ' s (8 things) / ' + med(by[6]).toFixed(2) + ' s (6 things); ' + (miss / taps).toFixed(2) + ' wrong taps per disc'); }
+  assert(med(by[8]) > 1.3 && med(by[8]) < 3.2, 'winning time, full deck ' + med(by[8])); assert(med(by[6]) < med(by[8]), 'the easy deck is quicker'); assert(med(by[5]) < med(by[6]), 'the quick deck is quicker still');
+  ok('bots: the winning tap at 4 players takes a median ' + med(by[8]).toFixed(2) + ' s (8 a disc) / ' + med(by[6]).toFixed(2) + ' s (6) / ' + med(by[5]).toFixed(2) + ' s (5); ' + (miss / taps).toFixed(2) + ' wrong taps per disc'); }
 
 /* ---------- hundreds of bot games: every size and option, leavers; they all end and every point is accounted for ---------- */
 { const NG = 600; let shows = 0, steals = 0, skips = 0, flips = 0, crowns = 0; const wins = {}, games = {};
   for (let gi = 0; gi < NG; gi++) {
-    const n = 2 + (gi % 9), o = { rounds: [2, 3, 4][gi % 3], deck: gi % 4 === 3 ? 6 : 8, cardSec: [20, 30, 0][gi % 3], head: gi % 5 === 4 ? 0 : 1 };
+    const n = 2 + (gi % 9), o = { rounds: [2, 3, 4][gi % 3], deck: [8, 8, 6, 5][gi % 4], cardSec: [20, 30, 0][gi % 3], head: gi % 5 === 4 ? 0 : 1 };
     const s = room(n, o, true);
     s.players.forEach(p => { s.mn.skill[p.name] = 1; });                   // equal bots, for seat fairness
     if (gi % 6 === 1) s.mn.skill[s.players[0].name] = 40;                  // a dozer: never finds it in time
@@ -278,18 +291,18 @@ ok('the view: no bot plans, leader or settle time during a race; the next disc o
     if (leaver) assert(g.winners.indexOf(leaver) < 0);
     shows += g.hist.filter(h => h.show).length; steals += g.hist.filter(h => h.stole).length; skips += g.hist.filter(h => h.skip).length; flips += g.hist.length;
   }
-  ok(NG + ' bot games (2–10 players, 2–4 rounds, both decks, every clock, head start on/off, dozers, leavers) all ended; points add up; ' +
+  ok(NG + ' bot games (2–10 players, 2–4 rounds, all three decks, every clock, head start on/off, dozers, leavers) all ended; points add up; ' +
     Math.round(100 * shows / flips) + '% of discs were Showdowns (' + Math.round(100 * steals / Math.max(1, shows)) + '% won by a challenger); ' + (crowns / NG).toFixed(1) + ' crown changes a game; ' + skips + ' discs set aside');
   assert(skips > 0, 'the card clock ran out somewhere');
 }
 // seat fairness with many games at a fixed size: no seat is favoured (equal bots; ties to the earlier packet are the only order rule)
-for (const [n, NG] of [[2, 600], [4, 800], [10, 400]]) { const w = new Array(n).fill(0), discs = new Array(n).fill(0);
-  for (let gi = 0; gi < NG; gi++) { const s = room(n, { rounds: 2 }, true); s.players.forEach(p => { s.mn.skill[p.name] = 1; }); play(s);
+for (const [n, NG, k] of [[2, 600, 8], [4, 800, 8], [10, 400, 8], [2, 600, 5], [4, 800, 5], [10, 400, 5]]) { const w = new Array(n).fill(0), discs = new Array(n).fill(0);
+  for (let gi = 0; gi < NG; gi++) { const s = room(n, { rounds: 2, deck: k }, true); s.players.forEach(p => { s.mn.skill[p.name] = 1; }); play(s);
     s.players.forEach((p, i) => { discs[i] += p.score; if (s.mn.winners.indexOf(p.name) >= 0) w[i] += 1 / s.mn.winners.length; }); }
   const tot = discs.reduce((a, b) => a + b, 0), even = 1 / n;
   discs.forEach(d => assert(Math.abs(d / tot - even) < 0.02, 'discs by seat ' + discs));
   w.forEach(x => assert(Math.abs(x / NG - even) < 4 * Math.sqrt(even * (1 - even) / NG), 'wins by seat ' + w));
-  ok('seat fairness at ' + n + ' players over ' + NG + ' games (equal bots): discs ' + discs.map(d => Math.round(100 * d / tot) + '%').join(' ') + ', wins ' + w.map(x => Math.round(100 * x / NG) + '%').join(' ')); }
+  ok('seat fairness at ' + n + ' players, ' + k + ' a disc, over ' + NG + ' games (equal bots): discs ' + discs.map(d => Math.round(100 * d / tot) + '%').join(' ') + ', wins ' + w.map(x => Math.round(100 * x / NG) + '%').join(' ')); }
 
 /* ---------- the catch-up: one sharp player (30% faster) against three average ones ---------- */
 for (const fast of [0.85, 0.7, 0.5]) { const res = {};
@@ -304,8 +317,8 @@ for (const fast of [0.85, 0.7, 0.5]) { const res = {};
 
 /* ---------- game length: the default game with bot reaction times (people are a bit slower, and talk) ---------- */
 { const out = [];
-  for (const [n, k] of [[2, 8], [4, 8], [6, 8], [10, 8], [4, 6]]) { let tot = 0; const NG = 20;
+  for (const [n, k] of [[2, 8], [4, 8], [6, 8], [10, 8], [4, 6], [2, 5], [4, 5], [10, 5]]) { let tot = 0; const NG = 20;
     for (let i = 0; i < NG; i++) { const s = room(n, { deck: k }, true); const t0 = s.mn.stageAt; const t1 = play(s, (s, t) => { if (s.mn.stage === 'board') s.mn._b = 1; }); tot += t1 - t0 + 2 * 4000; }
-    out.push(n + 'p' + (k === 6 ? ' easy' : '') + ' ' + (tot / NG / 60000).toFixed(1) + ' min'); }
+    out.push(n + 'p' + (k === 6 ? ' easy' : k === 5 ? ' quick' : '') + ' ' + (tot / NG / 60000).toFixed(1) + ' min'); }
   ok('a default game (3 rounds, up to ' + G.PILE_MAX + ' discs each) lasts about ' + out.join(', ') + ' (boards read for 4 s)'); }
 console.log('ALL OK');

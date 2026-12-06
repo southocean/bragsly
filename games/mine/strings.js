@@ -22,7 +22,7 @@ I18N.add('mine', {
   // lobby options
   'opt.rounds': 'Rounds',
   'opt.deck': 'Discs',
-  'opt.deck.8': '8 a disc', 'opt.deck.6': '6 a disc (easy)',
+  'opt.deck.8': '8 a disc', 'opt.deck.6': '6 a disc (easy)', 'opt.deck.5': '5 a disc (quick)',
   'opt.cardSec': 'Disc clock',
   'opt.head': 'Head start',
   'opt.on': 'On', 'opt.off': 'Off',
@@ -115,7 +115,7 @@ I18N.add('mine', {
   // rules sheet
   'rules.1': 'Any two discs share exactly one thing. Find the thing your disc shares with the counter disc and tap it, on either disc.',
   'rules.2': 'Fastest right tap wins the counter disc: it becomes your disc, +1. A wrong tap freezes you for a moment.',
-  'rules.3': 'Showdown: every tenth disc and the last of each round, everyone matches the crown holder’s disc instead. Beat the crown and you take a point from them too.',
+  'rules.3': 'Showdown: every tenth disc (every seventh on the quick deck) and the last of each round, everyone matches the crown holder’s disc instead. Beat the crown and you take a point from them too.',
   'rules.4': 'Head start: whoever is well ahead sees each new disc a moment later.',
   'rules.5': 'Most points after the last round wins.'
 });

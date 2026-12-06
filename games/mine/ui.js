@@ -374,12 +374,15 @@
   }
   function lobbyOptsHTML(v, attr) {
     const E = T(), o = Object.assign({}, E ? E.DEFAULTS : { rounds: 3, deck: 8, cardSec: 30, head: 1 }, v.mnOpts || {}), n = (v.claims || []).length;
-    // about 4 s a disc (the sim): rounds x the pile (a round deals at most 45, fewer from the easy deck's 31 discs)
-    const discs = o.deck * o.deck - o.deck + 1, mins = Math.max(2, Math.round(o.rounds * Math.min((E && E.PILE_MAX) || 45, discs - Math.max(2, n)) * 4 / 60));
+    // rounds x the pile x seconds a disc (the sim: about 4.2 s with 8 a disc, 3.7 with 6, 3.5 with 5). A long round deals at most
+    // 45 discs, fewer from the easy deck's 31; the quick deck (21 discs) always plays QUICK_PILE, reshuffling set-aside discs back.
+    const discs = o.deck * o.deck - o.deck + 1, per = { 8: 4.2, 6: 3.7, 5: 3.5 }[o.deck] || 4;
+    const pile = o.deck === 5 ? ((E && E.QUICK_PILE) || 20) : Math.min((E && E.PILE_MAX) || 45, discs - Math.max(2, n));
+    const mins = Math.max(2, Math.round(o.rounds * pile * per / 60));
     const line = '<p class="mn-lobline">' + (n >= 2 && n <= 10 ? t('opt.line', { n, m: mins }) : t('opt.needs')) + '</p>';
     return '<div class="pk-opts">' + line +
       optsRow(attr, 'rounds', t('opt.rounds'), [[2, '2'], [3, '3'], [4, '4']], o) +
-      optsRow(attr, 'deck', t('opt.deck'), [[8, t('opt.deck.8')], [6, t('opt.deck.6')]], o) +
+      optsRow(attr, 'deck', t('opt.deck'), [[8, t('opt.deck.8')], [6, t('opt.deck.6')], [5, t('opt.deck.5')]], o) +
       optsRow(attr, 'cardSec', t('opt.cardSec'), [[20, t('opt.sec', { n: 20 })], [30, t('opt.sec', { n: 30 })], [0, t('opt.off')]], o) +
       optsRow(attr, 'head', t('opt.head'), [[1, t('opt.on')], [0, t('opt.off')]], o) + '</div>';
   }

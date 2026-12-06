@@ -33,8 +33,10 @@
     o = o || {};
     const k = sKey(c), tag = o.tag || 'div';
     return '<' + tag + ' class="ci-card s-' + k + (c.r >= 10 ? ' two' : '') + (o.cls ? ' ' + o.cls : '') + '"' + (o.attrs || '') + '>' +
-      '<b class="ci-r">' + c.r + '</b>' + pip(k, 'ci-big') + '</' + tag + '>';
+      '<b class="ci-r">' + c.r + '</b>' + pip(k, 'ci-big') + (o.trump ? TMARK : '') + '</' + tag + '>';
   }
+  // the trump mark: a small starburst in the card's own ink, top right (the same on the turned trump card)
+  const TMARK = '<svg class="ci-tmark" viewBox="0 0 100 100" aria-hidden="true"><polygon points="' + Array.from({ length: 16 }, (_, i) => { const a = i * Math.PI / 8, r = i % 2 ? 22 : 50; return (50 + r * Math.sin(a)).toFixed(1) + ',' + (50 - r * Math.cos(a)).toFixed(1); }).join(' ') + '"/></svg>';
   // the starburst (the period's motif): 4 long rays, 4 short, a round heart
   const BURST = Array.from({ length: 16 }, (_, i) => { const a = i * Math.PI / 8, r = i % 2 ? 13 : i % 4 ? 32 : 49; return (50 + r * Math.sin(a)).toFixed(1) + ',' + (50 - r * Math.cos(a)).toFixed(1); }).join(' ');
   const star = cls => '<svg class="ci-star' + (cls ? ' ' + cls : '') + '" viewBox="0 0 100 100" aria-hidden="true"><polygon points="' + BURST + '"/></svg>';
@@ -91,7 +93,6 @@
     const shown = p.bid != null && (v.meter || p.name === v.me);
     if (v.stage === 'call' || v.stage === 'deal' || !v.meter) {
       if (!p.dealt) return '<span class="ci-pill off">·</span>';
-      if (p.name === v.me && p.bid != null) return '<span class="ci-pill mine">' + p.bid + '</span>';
       return '<span class="ci-pill ' + (p.called || v.beat ? 'ok' : 'wait') + '">' + (p.called || v.beat ? '✓' : '?') + '</span>';
     }
     if (!shown) return '<span class="ci-pill off">·</span>';
@@ -175,7 +176,7 @@
     if (v.stage === 'play' && v.myTurn && v.help) {
       const h = v.help, tr = v.trump;
       const txt = h.k === 'lead' ? t('help.lead') : h.k === 'follow' ? t('help.follow', { suit: suitTag(h.suit) }) :
-        h.hasTrump && tr && tr !== h.suit ? t('help.freeTrump', { suit: suitTag(h.suit), trump: suitTag(tr) }) : t('help.free', { suit: suitTag(h.suit) });
+        h.hasTrump && tr && tr !== h.suit ? t('help.freeTrump', { suit: suitTag(h.suit, 2), trump: suitTag(tr) }) : t('help.free', { suit: suitTag(h.suit, 2) });
       return '<p class="ci-help"><span>' + txt + '</span></p>';
     }
     return '<p class="ci-help empty"></p>';
@@ -188,7 +189,7 @@
       const ok = my && v.can.indexOf(c.id) >= 0, up = my && ci.lift === c.id, tr = sKey(c) === v.trump;
       const gap = tr && !prevTrump && i > 0; prevTrump = tr;
       const cls = (ok ? 'ok' : my ? 'no' : '') + (up ? ' up' : '') + (tr ? ' trump' : '') + (gap ? ' gap' : '') + (runs(ago, 400, i * 70) ? ' deal' : '');
-      return card(c, { tag: ok ? 'button' : 'div', cls, attrs: ' data-k="h' + c.id + '" style="--i:' + i + ';' + dl(i * 70 - ago) + '"' + (ok ? ' data-act="ci-card" data-id="' + c.id + '"' : '') });
+      return card(c, { tag: ok ? 'button' : 'div', cls, trump: tr, attrs: ' data-k="h' + c.id + '" style="--i:' + i + ';' + dl(i * 70 - ago) + '"' + (ok ? ' data-act="ci-card" data-id="' + c.id + '"' : '') });
     }).join('') + '</div>';
   }
 
@@ -199,7 +200,7 @@
     const rows = res.rows.map(r => Object.assign({}, r, { p: v.players.find(p => p.name === r.name) }));
     const old = rows.slice().sort((a, b) => b.p.before - a.p.before || a.p.seat - b.p.seat), now = rows.slice().sort((a, b) => b.p.score - a.p.score || a.p.seat - b.p.seat);
     const SLIDE = 2600;
-    return '<div class="ci-board' + (tv ? ' tv' : '') + '" data-key="' + k + '" data-keep="' + k + '" style="--n:' + rows.length + '">' +
+    return '<div class="ci-board' + (tv ? ' tv' : rows.length <= 5 ? ' few' : '') + '" data-key="' + k + '" data-keep="' + k + '" style="--n:' + rows.length + '">' +
       '<h3>' + t('st.score', { r: v.round }) + ' <small>' + t('round.cards', { n: v.n }) + '</small></h3><ol>' + now.map((r, i) => {
         const o = old.indexOf(r), at = 500 + o * 260, pos = now.findIndex(q => q.p.score === r.p.score) + 1;
         const snapped = !r.hit && r.snapped >= 2;
@@ -218,15 +219,19 @@
   /* ---------- the end ---------- */
   function story(v) {
     const st = v.stats || {}, ps = v.players.map(p => p.name), out = [];
-    const most = (key, min) => { let best = 0, l = []; ps.forEach(n => { const x = (st[n] || {})[key] || 0; if (x > best) { best = x; l = [n]; } else if (x === best && x > 0) l.push(n); }); return best >= (min || 1) && l.length <= 3 ? { l, n: best } : null; };
-    const s = most('best', 2); if (s) out.push(['end.streak', s.l, t('end.streakN', { n: s.n }), 'streak']);
-    const z = most('zeros'); if (z) out.push(['end.zeros', z.l, t('end.zerosN', { n: z.n }), 'zero']);
-    const w = most('sweeps'); if (w) out.push(['end.sweeps', w.l, t('end.sweepsN', { n: w.n }), 'sweep']);
-    if (out.length < 3) {
-      let best = -1, l = []; ps.forEach(n => { const x = st[n] || {}; if (!x.rounds) return; const r = (x.hits || 0) / x.rounds; if (r > best) { best = r; l = [n]; } else if (r === best) l.push(n); });
-      if (best > 0 && l.length <= 3) out.push(['end.sharp', l, t('end.sharpN', { pct: Math.round(best * 100) }), 'sharp']);
-    }
-    return out.slice(0, 3);
+    const most = (key, min) => { let best = 0, l = []; ps.forEach(n => { const x = (st[n] || {})[key] || 0; if (x > best) { best = x; l = [n]; } else if (x === best && x > 0) l.push(n); }); return best >= (min || 1) && l.length <= 2 ? { l, n: best } : null; };
+    // a tile naming the same people as one already shown tells nothing new: skip it
+    const seen = [], add = (k, l, txt, cls) => { const key = l.slice().sort().join('|'); if (out.length >= 3 || seen.indexOf(key) >= 0) return; seen.push(key); out.push([k, l, txt, cls]); };
+    const s = most('best', 2); if (s) add('end.streak', s.l, t('end.streakN', { n: s.n }), 'streak');
+    // the twist's story: the longest streak somebody lost
+    const snap = {}; (v.hist || []).forEach(h => h.rows.forEach(r => { if (r.snapped > (snap[r.name] || 0)) snap[r.name] = r.snapped; }));
+    let sb = 0, sl = []; ps.forEach(n => { const x = snap[n] || 0; if (x > sb) { sb = x; sl = [n]; } else if (x === sb && x > 0) sl.push(n); });
+    if (sb >= 2 && sl.length <= 2) add('end.snap', sl, t('end.snapN', { n: sb }), 'snap');
+    const z = most('zeros'); if (z) add('end.zeros', z.l, t('end.zerosN', { n: z.n }), 'zero');
+    const w = most('sweeps'); if (w) add('end.sweeps', w.l, t('end.sweepsN', { n: w.n }), 'sweep');
+    let best = -1, l = []; ps.forEach(n => { const x = st[n] || {}; if (!x.rounds) return; const r = (x.hits || 0) / x.rounds; if (r > best) { best = r; l = [n]; } else if (r === best) l.push(n); });
+    if (best > 0 && l.length <= 2) add('end.sharp', l, t('end.sharpN', { pct: Math.round(best * 100) }), 'sharp');
+    return out;
   }
   // one ink per player in the chart, by final place, with a matching swatch in the ranking
   const LINES = ['#E1A930', '#D9502F', '#4fb3a8', '#F3EBD8', '#7fa6d9', '#d98bb0', '#9bbf5a'];
@@ -251,10 +256,10 @@
     const n = ranked.length, R0 = 500, RS = 220;
     const rows = '<ol class="ci-rank' + (n > 5 ? ' many' : '') + '">' + ranked.map((p, i) => { const s = st[p.name] || {};
       return '<li class="' + (p.place === 1 ? 'first' : '') + (p.name === v.me ? ' me' : '') + '" style="' + dl(R0 + (n - 1 - i) * RS - el) + '">' +
-        '<span class="ci-rpos">' + (p.place === 1 ? star('gold') : p.place) + '</span>' + K().av(p.name, tv ? 'md' : 'sm') + '<b>' + esc(p.name) + '</b>' +
+        '<span class="ci-rpos">' + (p.place === 1 ? star('gold') : p.place) + '</span>' + K().av(p.name, tv ? 'md' : 'sm') + '<b>' + (p.name === v.me && !tv ? t('you') : esc(p.name)) + '</b>' +
         '<small>' + t('end.hits', { hits: s.hits || 0, of: s.rounds || 0 }) + '</small><i class="ci-sw" style="background:' + lineCol(v, p.name) + '"></i><em>' + p.score + '</em></li>'; }).join('') + '</ol>';
     const sto = story(v), after = R0 + n * RS + 200;
-    const hl = sto.length ? '<ul class="ci-story" style="' + dl(after - el) + '">' + sto.map(x => '<li class="' + x[3] + '"><span>' + t(x[0]) + '</span><b>' + names(x[1]) + '</b><small>' + x[2] + '</small></li>').join('') + '</ul>' : '';
+    const hl = sto.length ? '<ul class="ci-story" style="' + dl(after - el) + '">' + sto.map(x => '<li class="' + x[3] + '"><span>' + t(x[0]) + '</span><b>' + x[1].map(n => n === v.me && !tv ? t('you') : esc(n)).join(', ') + '</b><small>' + x[2] + '</small></li>').join('') + '</ul>' : '';
     const head = '<div class="ci-endhead">' + star('ci-endstar') + '<div><h2>' + title + '</h2>' + (sub ? '<p>' + sub + '</p>' : '') + '</div></div>';
     const wrap = '<div class="ci-end' + (tv ? ' tv' : '') + '" data-key="' + k + '" data-keep="' + k + '">';
     if (tv) return wrap + '<div class="ci-endl">' + head + rows + '</div><div class="ci-endr">' + chartHTML(v, true) + hl + '</div></div>';
@@ -263,20 +268,24 @@
 
   /* ---------- phone ---------- */
   function topHTML(v) {
-    return '<div class="ci-top">' + arc(v) + '<b class="ci-round">' + t('round.chip', { r: v.round, of: v.rounds }) + '</b>' + meterChip(v) +
+    return '<div class="ci-top">' + arc(v) + '<b class="ci-round">' + t('round.short', { r: v.round, of: v.rounds }) + '</b>' + meterChip(v) +
       '<button class="pk-guide-btn" data-act="ci-guide">' + t('rules') + '</button></div>';
   }
   function statusText(v) {
     const st = v.stage;
     if (st === 'deal') return t('st.dealing', { n: v.n });
-    if (st === 'call') return t('st.callShort');
+    if (st === 'call') {
+      if (v.canCall || v.beat) return t('st.callShort');
+      const live = v.players.filter(p => p.dealt && !p.gone);
+      return t('st.callsIn', { k: live.filter(p => p.called).length, n: live.length });
+    }
     if (st === 'reveal') return t('st.reveal');
     if (st === 'play') return v.myTurn ? '<span class="gold">' + t('st.turn') + '</span>' : t('st.trick', { k: Math.min(v.n, v.trickNo + 1), n: v.n });
     return '';
   }
   function trumpTag(v, tv) {
     if (!v.trumpCard) return '<span class="ci-trump none">' + t('noTrumps') + '</span>';
-    return '<span class="ci-trump' + (tv ? ' tv' : '') + '">' + card(v.trumpCard, { cls: 'mini' }) + '<span>' + t('trumps', { suit: suitTag(v.trump, 2) }) + '</span></span>';
+    return '<span class="ci-trump' + (tv ? ' tv' : '') + '">' + card(v.trumpCard, { cls: 'mini', trump: true }) + '<span>' + t('trumps', { suit: suitTag(v.trump, 2) }) + '</span></span>';
   }
   function phone(v, ctx) {
     if (!ci.primed) setTimeout(() => { ci.primed = true; }, 0);

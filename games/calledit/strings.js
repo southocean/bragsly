@@ -67,6 +67,7 @@ I18N.add('calledit', {
   // the screens (UI phase): top strip, seats, buttons, wait slots
   rules: 'Rules',
   'round.chip': 'Round {r}/{of}',
+  'round.short': '{r}/{of}',
   'round.cards': { one: '1 card', other: '{n} cards' },
   'st.trick': 'Trick {k} of {n}',
   'st.dealing': 'Dealing · {n} cards',
@@ -74,7 +75,8 @@ I18N.add('calledit', {
   'btn.play': 'Play',
   'btn.next': 'Next',
   'wait.deal': 'Shuffling and dealing',
-  'wait.called': { one: 'Called · waiting for {names}', other: 'Called · waiting for {n} players' },
+  'wait.called': { one: 'Waiting for {names}', other: 'Waiting for {n} players' },
+  'st.callsIn': 'Calls: {k}/{n} in',
   'wait.allCalled': 'All calls are in',
   'wait.lead': '{name} leads',
   'wait.leadMe': 'You lead',
@@ -112,6 +114,8 @@ I18N.add('calledit', {
   'end.zerosN': { one: '1 zero call made', other: '{n} zero calls made' },
   'end.sweepsN': { one: 'took every trick once', other: 'took every trick {n}×' },
   'end.sharpN': '{pct}% of calls hit',
+  'end.snap': 'Biggest snap',
+  'end.snapN': 'lost a ×{n} streak',
 
   // lobby options (D8)
   'opt.line': '{n} players: {r} rounds, up to {peak} cards',

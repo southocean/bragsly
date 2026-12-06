@@ -35,8 +35,6 @@ I18N.add('highboard', {
   'st.whistleBlown': '{name} blew the Whistle',
   'st.flipMe': 'Here comes your card…',
   'st.flopMe': 'Out for this round',
-  'st.landed': 'Landed: {card}',
-  'st.ringLost': 'Ring lost: nobody needs it',
   'st.flopBy': '{name} belly flops!',
   'st.topBy': '{name} reaches the top board!',
   'st.result': 'Round {n} scored',

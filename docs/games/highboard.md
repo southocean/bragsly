@@ -192,12 +192,12 @@ Verdict NOT YET: one P1 and 20 P2s, nothing blocking play; 13 of the pass 1 tick
 
 ## Pass 3 fixes (Nam Int, 6 Dec 2026)
 
-Verdict was SHIP AFTER FIXES (no P0; one P1). Report: admin/qa/highboard-pass3.md.
+Verdict was SHIP AFTER FIXES (no P0; one P1); the verification pass after these fixes says **SHIP** (every ticket fixed; its one new P2, V1, fixed too). Report: admin/qa/highboard-pass3.md.
 
 1. **P1, tower names cut at 390×650:** the name's `overflow:hidden` let flex shrink it to nothing. Name, total, avatar, score and chips are `flex:none`; only the ladder gives (its empty top slots clip first).
 2. **The board jumped** when the Gold pill or my Ring chip came and went: my score column has a fixed minimum height (122 px), and the English pill fits one line ("Beat 27", "Ahead of 27"). Measured: my panel is 132 px in every state at 650.
 3. **The Ring icon** is a white life ring with four coral bands and an open hole (was green on green, read as a propeller).
-4. **"Here comes your card…"** gives way once the card lands: "Landed: 4", "Saved by the Ring", "Ring lost: nobody needs it". Someone else's flop or top board heads the board too ("Erik belly flops!"), so the TV header carries the moment.
+4. **"Here comes your card…"** gives way once the card lands: on the phone the line goes back to the turn and the caption beside the card owns the moment (nothing twice; the verification's V1). On the TV a flop or the top board heads the board ("Erik belly flops!", "Mateo reaches the top board!").
 5. **The lobby rules** promise the lobby's own goal: Auto by the seats claimed (120 at 8), or the host's pick.
 6. **"Biggest splash"** is now "Hardest flop" (the Splash is a card).
 7. **The TV caption** is bigger (3.8vh title, 2.4vh line) and wraps to three lines.

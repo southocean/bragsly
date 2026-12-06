@@ -186,13 +186,11 @@
       const done = flipAgo(v) >= LAND;
       if (done && L.res === 'flop') return { a: t('st.flopMe'), cls: 'flop' };
       if (done && L.res === 'top') return { a: t('st.top'), cls: 'hb-ontop' };
-      if (done && L.res === 'saved') return { a: t('mid.saved'), cls: 'hb-mine' };
-      if (done && L.res === 'lost') return { a: t('st.ringLost') };
-      if (done) return { a: t('st.landed', { card: L.c.k === 'n' ? String(L.c.v) : t('card.name.' + L.c.k) }) };
-      return { a: t('st.flipMe'), cls: 'hb-mine' };
+      if (!done) return { a: t('st.flipMe'), cls: 'hb-mine' };
+      // landed: the caption owns the moment; the line goes back to the turn
     }
-    // someone else's big moment (and every moment on the big screen) heads the board once the card lands
-    if (st === 'flip' && L && L.who && flipAgo(v) >= LAND && (L.res === 'flop' || L.res === 'top')) {
+    // on the big screen a flop or the top board heads the board once the card lands (the phone has the caption)
+    if (tv && st === 'flip' && L && L.who && flipAgo(v) >= LAND && (L.res === 'flop' || L.res === 'top')) {
       return L.res === 'flop' ? { a: t('st.flopBy', { name: who(v, L.who, tv) }), cls: 'flop' } : { a: t('st.topBy', { name: who(v, L.who, tv) }), cls: 'hb-ontop' };
     }
     if (v.turn === v.me && me && (st === 'turn' || st === 'flip')) { const r = (meOf(v) || {}).row || {}; return { a: (r.nums || []).length || (r.bonus || []).length || r.dbl ? t('st.you') : t('st.first'), cls: 'hb-mine' }; }

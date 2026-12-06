@@ -258,6 +258,14 @@ Other screen decisions (against the Screens section above):
 - **The trump card sits in the status line** on the phone (the centre needs the room for the trick). The TV shows it
   large beside the table with "Leaves are trumps" under it (pass 1, #21). In the hand, trumps carry a small starburst in
   the card's own ink, the same mark as the turned card.
+- **Re-renders never move a running animation** (pass 2, N1): every state message re-renders the screen, and rewriting an
+  element's animation-delay shifts its timeline, so trick cards, pills and dealt cards carry `data-keep` keyed on their
+  state (the board and the end already did). The trick holds its full 950 ms before the sweep however often the room talks.
+- **The reveal plate** hangs just under the top row of seats on the phone, narrow enough to pass between the side seats;
+  the phone also stretches the other seats up to the top of the oval (my seat is in my zone). **The TV meter** lives under
+  the trump card, never between seats. The round board uses the same call pill as the seats; rows keep their old rank
+  until they slide, and a row moving up rides on top.
+- **The icon is 🎯** (pass 2, N17): 🃏 draws a jester on Windows, and Jesters are what we cut.
 - **No dealer chip and no last-trick stack** (P1): the dealer never matters in play (the leader is ringed on turn), the
   pills count every trick, and a finished trick holds on the table for its beat before it sweeps to the winner.
 - **The help line shows only on my turn**; the call picker stays on screen, locked, after I call (nothing jumps).

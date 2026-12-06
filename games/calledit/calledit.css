@@ -63,7 +63,7 @@ body.pk-on .pk-ph.ci .pk-act > * { max-width: 536px; margin: 0 auto; }
 .ci-card.mini::before { display: none; }
 
 /* ---------- the table ---------- */
-.ci-table { position: relative; flex: 1 1 auto !important; min-height: 0; container-type: size; --px: 48px; --py: 25px; --pyb: var(--py); }
+.ci-table { position: relative; flex: 1 1 auto !important; min-height: 0; container-type: size; --px: 52px; --py: 25px; --pyb: var(--py); }
 .ci-table:not(.tv) { --pyb: 8px; }
 .ci-table:not(.tv) .ci-felt { inset: 22px 16px 6px; }
 .ci-felt { position: absolute; inset: 22px 16px; border-radius: 50%; background: var(--ci-felt); box-shadow: 0 0 0 6px var(--ci-rim), 0 0 0 8px #4d2f19; overflow: hidden; display: grid; place-items: center; }
@@ -71,7 +71,7 @@ body.pk-on .pk-ph.ci .pk-act > * { max-width: 536px; margin: 0 auto; }
 .ci-seat { position: absolute; z-index: 3; left: calc(var(--px) + (100% - 2 * var(--px)) * var(--x)); top: calc(var(--py) + (100% - var(--py) - var(--pyb)) * var(--y)); transform: translate(-50%, -50%);
   width: 76px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 4px 4px 5px; border-radius: 13px;
   background: rgba(12, 19, 32, .82); border: 2px solid transparent; }
-.pk-ph.ci .ci-seat { width: 92px; display: grid; grid-template-columns: 26px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 5px; row-gap: 1px; align-items: center; padding: 4px 6px 6px 7px; }
+.pk-ph.ci .ci-seat { width: max-content; min-width: 92px; max-width: 106px; display: grid; grid-template-columns: 26px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 5px; row-gap: 1px; align-items: center; padding: 4px 6px 6px 10px; }
 .pk-ph.ci .ci-sav { grid-row: 1 / span 2; }
 .pk-ph.ci .ci-sn { text-align: left; }
 .pk-ph.ci .ci-srow { justify-content: flex-start; }
@@ -79,7 +79,7 @@ body.pk-on .pk-ph.ci .pk-act > * { max-width: 536px; margin: 0 auto; }
 .ci-seat.me .ci-sn { color: var(--ci-mustard); }
 .ci-seat.gone { opacity: .45; filter: grayscale(.8); }
 .ci-sav .av { width: 26px; height: 26px; font-size: 13px; margin: 0; }
-.ci-sn { font-size: 12px; font-weight: 800; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.2; }
+.ci-sn { font-size: 11.5px; font-weight: 800; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.2; }
 .ci-srow { display: flex; align-items: center; gap: 3px; height: 20px; }
 .ci-pill { flex: none; min-width: 26px; height: 20px; box-sizing: border-box; padding: 0 6px; border-radius: 99px; display: inline-flex; align-items: baseline; justify-content: center; gap: 1px;
   font-size: 14px; font-weight: 800; line-height: 20px; background: var(--ci-cream); color: var(--ci-ink); }
@@ -104,7 +104,7 @@ body.pk-on .pk-ph.ci .pk-act > * { max-width: 536px; margin: 0 auto; }
 .ci-star { width: 15px; height: 15px; fill: var(--ci-mustard); }
 /* the hot-streak badge on the avatar's corner: the count inside a fat starburst, tomato from ×3 */
 .ci-sav { position: relative; display: block; }
-.ci-heat { position: absolute; left: -6px; bottom: -9px; width: 22px; height: 22px; display: grid; place-items: center; pointer-events: none; }
+.ci-heat { position: absolute; left: -10px; bottom: -11px; width: 22px; height: 22px; display: grid; place-items: center; pointer-events: none; }
 .ci-heat svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: var(--ci-mustard); filter: drop-shadow(1px 1px 0 rgba(0, 0, 0, .45)); }
 .ci-heat b { position: relative; font-size: 9.5px; font-weight: 900; line-height: 1; letter-spacing: -.05em; color: var(--ci-ink); }
 .ci-heat.hot svg { fill: var(--ci-tomato); }
@@ -144,6 +144,7 @@ body.pk-on .pk-ph.ci .pk-act > * { max-width: 536px; margin: 0 auto; }
 .ci-bar { display: flex; align-items: center; gap: 8px; min-height: 48px; }
 .ci-bar .ci-seat.mybar { position: static; transform: none; flex: none; width: auto; min-width: 92px; max-width: 132px; }
 .ci-bar .ci-help { flex: 1 1 auto; min-width: 0; }
+.ci-help span { text-wrap: balance; }
 .ci-help { margin: 0; min-height: 40px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 15px; font-weight: 700; line-height: 1.25; color: var(--ci-text); }
 .ci-pick { display: flex; justify-content: center; align-items: center; gap: 6px; min-height: 48px; }
 .ci-num { flex: 0 1 46px; min-width: 0; height: 40px; border-radius: 12px; border: 2px solid rgba(243, 235, 216, .35); background: rgba(10, 16, 28, .55); color: var(--ci-text);
@@ -170,11 +171,14 @@ body.pk-on .pk-ph.ci .pk-act > * { max-width: 536px; margin: 0 auto; }
 .ci-board ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 5px; }
 .ci-board li { --rh: clamp(44px, calc((100cqh - 44px) / var(--n) - 6px), 64px); display: grid; grid-template-columns: 14px 28px minmax(64px, 1fr) auto minmax(0, 1.1fr) 52px 32px; align-items: center; gap: 4px; height: var(--rh); padding: 0 6px; border-radius: 12px; background: #253045; position: relative;
   animation: ciRow .6s cubic-bezier(.25, .9, .35, 1) backwards; }
+.ci-board.few { justify-content: center; }
 .ci-board.few li { --rh: clamp(44px, calc((100cqh - 44px) / var(--n) - 6px), 84px); }
 .ci-board.few .ci-bwho b { font-size: 16px; } .ci-board.few .ci-bcall .ci-pill { height: 26px; } .ci-board.few .ci-pill.num b { font-size: 17px; } .ci-board.few .ci-bpts { font-size: 18px; } .ci-board.few .ci-btot { font-size: 19px; }
-.ci-board li.me { z-index: 1; background: #363838; box-shadow: inset 0 0 0 1.5px rgba(225, 169, 48, .5); }
+.ci-board li.me { background: #363838; box-shadow: inset 0 0 0 1.5px rgba(225, 169, 48, .5); }
 @keyframes ciRow { from { transform: translateY(calc(var(--dy) * (var(--rh) + 5px))); } }
-.ci-bpos { font-weight: 800; color: var(--ci-dim); font-size: 13px; text-align: center; }
+.ci-bpos { position: relative; height: 18px; font-weight: 800; color: var(--ci-dim); font-size: 13px; text-align: center; }
+.ci-bpos span { position: absolute; left: 0; right: 0; top: 0; }
+.ci-bpos .o { animation: ciOut .3s forwards; } .ci-bpos .n { animation: ciIn2 .3s backwards; }
 .ci-board li .av { width: 28px; height: 28px; font-size: 13px; margin: 0; }
 .ci-bwho { min-width: 0; display: flex; flex-direction: column; line-height: 1.1; }
 .ci-bwho em { overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
@@ -186,7 +190,9 @@ body.pk-on .pk-ph.ci .pk-act > * { max-width: 536px; margin: 0 auto; }
 .ci-missed { color: #ff9b85; border: 1.5px solid rgba(217, 80, 47, .55); font-size: 11.5px; padding: 2px 7px; animation: ciFade .4s both; }
 .ci-bpts.zero { color: var(--ci-dim); }
 @keyframes ciFade { from { opacity: 0; } }
-.ci-bwho .ci-heat { position: relative; left: auto; bottom: auto; margin-top: 2px; width: 20px; height: 20px; }
+.ci-bwho .ci-heat { position: relative; left: auto; bottom: auto; margin-top: 1px; width: 24px; height: 24px; }
+.ci-board.tv .ci-bwho { flex-direction: row; align-items: center; gap: 1.2vh; }
+.ci-bwho .ci-heat b { font-size: 9px; }
 .ci-snap { display: inline-flex; align-items: center; gap: 3px; margin-top: 1px; font-style: normal; font-size: 12px; font-weight: 800; color: #ff9b85; white-space: nowrap; animation: ciFade .4s both; }
 .ci-crack { width: 24px; height: 21px; flex: none; fill: var(--ci-tomato); overflow: visible; }
 .ci-stamp.snap { transform: rotate(5deg); animation-name: ciStampS; }
@@ -299,7 +305,7 @@ body.pk-on .pk-ph.ci .pk-act > * { max-width: 536px; margin: 0 auto; }
 .ci-board.tv .ci-bpos { font-size: 2.4vh; } .ci-board.tv .ci-bwho b { font-size: 3vh; } .ci-board.tv .ci-bcall .ci-pill { height: 4.4vh; padding: 0 1.4vh; gap: .8vh; } .ci-board.tv .ci-pill.num b { font-size: 3.2vh; } .ci-board.tv .ci-dots { gap: .5vh; } .ci-board.tv .ci-dots i { width: 1.6vh; height: 1.6vh; border-width: .3vh; }
 .ci-board.tv .ci-stamp, .ci-board.tv .ci-missed { font-size: 2.3vh; padding: .5vh 1.2vh; border-radius: 1vh; }
 .ci-board.tv .ci-bpts { font-size: 3vh; } .ci-board.tv .ci-bpts small { font-size: 1.8vh; } .ci-board.tv .ci-btot { font-size: 3.4vh; height: 4vh; }
-.ci-board.tv .ci-heat { width: 3.6vh; height: 3.6vh; } .ci-board.tv .ci-heat b { font-size: 1.6vh; }
+.ci-board.tv .ci-heat { width: 5vh; height: 5vh; } .ci-board.tv .ci-heat b { font-size: 2.4vh; }
 .ci-board.tv .ci-snap { font-size: 2.2vh; gap: .6vh; } .ci-board.tv .ci-crack { width: 4vh; height: 3.5vh; }
 .ci-tv.over { padding: 3vh 3vw 11vh; }
 .ci-end.tv { flex-direction: row; gap: 4vw; align-items: stretch; }

@@ -13,18 +13,12 @@ I18N.add('calledit', {
   noTrumps: 'No trumps this round',
 
   // stages and the status line
-  'st.deal': 'Round {r} of {of} · {n} cards',
   'st.call': { one: 'Call your tricks · 1 card', other: 'Call your tricks · {n} cards' },
   'st.callShort': 'Call your tricks',
-  'st.callWait': 'Waiting for {names}',
   'st.reveal': 'The calls',
   'st.turn': 'Your turn',
   'st.turnOf': '{name} is playing',
   'st.score': 'Round {r} result',
-
-  // the call picker
-  call: 'Call {n}',
-  called: 'You called {n}',
 
   // the follow-suit help (view.help)
   'help.lead': 'You lead: play any card',
@@ -40,12 +34,8 @@ I18N.add('calledit', {
 
   // the round result and the twist
   hit: 'Called it!',
-  miss: 'Missed',
-  streak: { one: 'Hot streak ×1', other: 'Hot streak ×{n}' },
-  snapped: 'Streak snapped!',
   'pts.hit': '+{pts}',
   'pts.bonus': '+{n} streak',
-  next: 'Next',
 
   // the clock labels: what happens at zero (D12)
   'clock.call': 'Calls lock',
@@ -54,7 +44,7 @@ I18N.add('calledit', {
   'clock.next': 'Next round starts',
 
   // the log (view.log entries: { k, ...vars })
-  'log.start': '🃏 Called It! · {n} players',
+  'log.start': '🎯 Called It! · {n} players',
   'log.round': 'Round {r} of {of}: {n} cards',
   'log.reveal': '{sum} called for {n} tricks',
   'log.hit': '🎯 {name} called {bid} and made it (+{pts})',
@@ -84,19 +74,12 @@ I18N.add('calledit', {
   'wait.trickMe': 'You take the trick',
   'wait.ready': { one: 'Waiting for {names}', other: 'Waiting for {n} players' },
   'wait.allReady': 'Next round coming up',
-  pick: 'How many tricks will you take?',
   over: 'Over!',
   you: 'You',
-  trumpTag: 'Trump',
-  'res.called': 'Called {bid} · took {won}',
-  'res.total': 'Total',
   'res.snap': '×{n}',
   'stamp.snap': 'Snapped',
   'res.over': 'Over',
   'res.short': 'Short',
-  'res.auto': 'auto',
-  'meter.sum': '{sum} called',
-  'meter.toWin': { one: '1 trick to win', other: '{n} tricks to win' },
 
   // the end
   'end.me': 'You called it best!',

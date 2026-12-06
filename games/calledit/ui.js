@@ -209,14 +209,14 @@
     const old = rows.slice().sort((a, b) => b.p.before - a.p.before || a.p.seat - b.p.seat), now = rows.slice().sort((a, b) => b.p.score - a.p.score || a.p.seat - b.p.seat);
     const SLIDE = 2600;
     return '<div class="ci-board' + (tv ? ' tv' : rows.length <= 5 ? ' few' : '') + '" data-key="' + k + '" data-keep="' + k + '" style="--n:' + rows.length + '">' +
-      '<h3>' + t('st.score', { r: v.round }) + ' <small>' + t('round.cards', { n: v.n }) + '</small></h3><ol>' + now.map((r, i) => {
-        const o = old.indexOf(r), at = 500 + o * 260, pos = now.findIndex(q => q.p.score === r.p.score) + 1;
+      '<h3>' + t('st.score', { r: v.round }) + (tv ? '' : ' <small>' + t('round.cards', { n: v.n }) + '</small>') + '</h3><ol>' + now.map((r, i) => {
+        const o = old.indexOf(r), at = 500 + o * 260, pos = now.findIndex(q => q.p.score === r.p.score) + 1, opos = old.findIndex(q => q.p.before === r.p.before) + 1;
         const snapped = !r.hit && r.snapped >= 2;
         const stamp = r.hit ? '<b class="ci-stamp" data-fit style="' + dl(at - el) + '">' + t('hit') + '</b>' : snapped ? '<b class="ci-stamp snap" data-fit style="' + dl(at - el) + '">' + t('stamp.snap') + '</b>' :
           '<b class="ci-missed" data-fit style="' + dl(at - el) + '">' + t(r.won > r.bid ? 'res.over' : 'res.short') + '</b>';
         const snap = snapped ? '<em class="ci-snap" style="' + dl(at + 150 - el) + '">' + cracked() + t('res.snap', { n: r.snapped }) + '</em>' : stars(r.streak);
-        return '<li class="' + (r.name === v.me ? 'me' : '') + (r.hit ? ' hit' : '') + '" style="--i:' + i + ';--dy:' + (o - i) + ';' + dl(SLIDE - el) + '">' +
-          '<span class="ci-bpos">' + pos + '</span>' + K().av(r.name, tv ? 'md' : 'sm') +
+        return '<li class="' + (r.name === v.me ? 'me' : '') + (r.hit ? ' hit' : '') + '" style="--i:' + i + ';--dy:' + (o - i) + ';z-index:' + (o > i ? 2 + o - i : 1) + ';' + dl(SLIDE - el) + '">' +
+          '<span class="ci-bpos"><span class="o" style="' + dl(SLIDE - el) + '">' + opos + '</span><span class="n" style="' + dl(SLIDE - el) + '">' + pos + '</span></span>' + K().av(r.name, tv ? 'md' : 'sm') +
           '<span class="ci-bwho"><b>' + (r.name === v.me ? t('you') : esc(r.name)) + '</b>' + snap + '</span>' +
           '<span class="ci-bcall">' + callPill(r.bid, r.won) + '</span>' + stamp +
           '<span class="ci-bpts' + (r.pts ? '' : ' zero') + '" style="' + dl(at + 250 - el) + '">' + (r.pts ? t('pts.hit', { pts: r.pts }) : '0') + (r.bonus ? '<small data-fit>' + t('pts.bonus', { n: r.bonus }) + '</small>' : '') + '</span>' +
@@ -270,7 +270,7 @@
     const hl = sto.length ? '<ul class="ci-story" style="' + dl(after - el) + '">' + sto.map(x => '<li class="' + x[3] + '"><span>' + t(x[0]) + '</span><b>' + x[1].map(n => n === v.me && !tv ? t('you') : esc(n)).join(', ') + '</b><small>' + x[2] + '</small></li>').join('') + '</ul>' : '';
     const head = '<div class="ci-endhead">' + star('ci-endstar') + '<div><h2>' + title + '</h2>' + (sub ? '<p>' + sub + '</p>' : '') + '</div></div>';
     const wrap = '<div class="ci-end' + (tv ? ' tv' : '') + '" data-key="' + k + '" data-keep="' + k + '">';
-    if (tv) return wrap + '<div class="ci-endl">' + head + rows + '</div><div class="ci-endr">' + chartHTML(v, true) + hl + '</div></div>';
+    if (tv) return wrap + '<div class="ci-endl">' + head + rows + (n <= 5 ? hl : '') + '</div><div class="ci-endr">' + chartHTML(v, true) + (n <= 5 ? '' : hl) + '</div></div>';
     return wrap + head + rows + chartHTML(v, false) + hl + '</div>';
   }
 
@@ -336,7 +336,7 @@
   /* ---------- rules and lobby ---------- */
   function phoneModal() {
     if (!ci.guide) return '';
-    return '<div class="modal-bg" data-act="ci-guide"><div class="modal ci-modal"><div class="ci-mscroll"><h3>🃏 ' + t('name') + '</h3>' + rules() + '</div><button class="btn ghost" data-act="ci-guide">' + I18N.t('close') + '</button></div></div>';
+    return '<div class="modal-bg" data-act="ci-guide"><div class="modal ci-modal"><div class="ci-mscroll"><h3>🎯 ' + t('name') + '</h3>' + rules() + '</div><button class="btn ghost" data-act="ci-guide">' + I18N.t('close') + '</button></div></div>';
   }
   function rules() {
     const ex = [{ id: 21, s: 1, r: 9 }, { id: 24, s: 1, r: 12 }, { id: 40, s: 3, r: 2 }, { id: 12, s: 0, r: 13 }];

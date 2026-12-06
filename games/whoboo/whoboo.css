@@ -296,7 +296,7 @@ body.pk-on .pk-ph.wb .pk-act > * { max-width: 536px; margin: 0 auto; }
 .wb-tally li i { font-style: normal; font-weight: 900; color: var(--wb-candle); }
 .wb-tally small { font-size: 11px; opacity: .65; }
 .wb-end.tv .wb-story li em { width: 4.4vh; font-size: 1.8vh; }
-.wb-end.tv .wb-tally li { height: 5vh; font-size: 2.3vh; padding: 0 1.4vh 0 .4vh; gap: 1vh; }
+.wb-end.tv .wb-tally li { height: 4.4vh; font-size: 2.2vh; padding: 0 1.4vh 0 .4vh; gap: 1vh; }
 .wb-end.tv .wb-tally li .av { width: 4.2vh; height: 4.2vh; font-size: 2vh; }
-.wb-end.tv .wb-tally small { font-size: 1.8vh; }
+.wb-end.tv .wb-tally small { display: none; }
 .av[data-two] { letter-spacing: -.04em; font-size: .82em; }

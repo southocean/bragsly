@@ -119,7 +119,7 @@ window.MORE_SCENES.push(rig => {
     wbleft: () => { mid(N6); Gm.kick(S, 'Chloé'); hold(21000); done(); },
     // the ends
     wbendheroes: () => {
-      night(N6, { thing: 'musicbox', pos: { Lukas: 0, Mateo: 0, Sofia: 0 }, hold: { Lukas: ['dummy'], Sofia: ['teeth'] }, placed: ['portrait'] });
+      night(N6, { thing: 'musicbox', pos: { Lukas: 0, Mateo: 0, Sofia: 0 }, hold: { Lukas: ['dummy'], Sofia: ['teeth'], Mateo: ['musicbox'] }, placed: ['portrait'] });
       g().stats.Sofia = { opened: 3, omens: 2, placed: 1 }; g().stats.Lukas = { opened: 2, placed: 1, scared: 2 };
       round({}); tk(); g().stageAt = now() - 12000; F.lobbyIn = 24000; done();
     },

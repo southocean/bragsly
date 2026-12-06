@@ -1,7 +1,7 @@
 // Capture every UI state from test/shots.html with headless Edge over the DevTools protocol.
 // node test/shots.mjs <outDir> [baseUrl]   (needs the static server, e.g. the preview on :5195)
 import { spawn } from 'node:child_process';
-import { mkdirSync, writeFileSync, existsSync } from 'node:fs';
+import { mkdirSync, writeFileSync, existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 
@@ -157,5 +157,11 @@ for (const [file, group, title, note, scene, device, extra, steps] of SHOTS) {
   console.log(err ? 'WARN ' + file + ' ' + err : 'ok ' + file);
 }
 if (!ONLY) writeFileSync(join(OUT, 'index.json'), JSON.stringify(index, null, 1));
+else if (process.env.MERGE) { // ONLY + MERGE=1: fold the re-shot rows into an existing index.json, in row order (admin: add one game without re-shooting all)
+  let old = []; try { old = JSON.parse(readFileSync(join(OUT, 'index.json'), 'utf8')); } catch (e) { /* none yet */ }
+  const fresh = new Set(index.map(s => s.file)), order = new Map(SHOTS.map((s, i) => [s[0] + '.png', i]));
+  const all = old.filter(s => !fresh.has(s.file)).concat(index).sort((a, b) => (order.get(a.file) ?? 1e9) - (order.get(b.file) ?? 1e9));
+  writeFileSync(join(OUT, 'index.json'), JSON.stringify(all, null, 1));
+}
 ws.close(); edge.kill();
 process.exit(0);

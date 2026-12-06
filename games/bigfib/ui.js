@@ -33,7 +33,7 @@
   const meOf = v => (v.players || []).find(p => p.name === v.me);
   const av = (n, cls) => K().av(n, cls);
   const sprite = () => ART() ? ART().sprite() : '';
-  const use = (id, cls) => '<svg class="' + cls + '" viewBox="' + (/^bf-(d\d|back|capn?)$/.test(id) ? '0 0 40 40' : /lid/.test(id) ? '0 0 100 50' : id === 'bf-bin' ? '0 0 100 90' : '0 0 100 80') + '" aria-hidden="true"><use href="#' + id + '"></use></svg>';
+  const use = (id, cls) => '<svg class="' + cls + '" viewBox="' + (/^bf-(d\d|back|capn?)$/.test(id) ? '0 0 40 40' : /lid/.test(id) ? '0 0 100 50' : id === 'bf-tail' ? '0 0 100 40' : id === 'bf-bin' ? '0 0 100 90' : '0 0 100 80') + '" aria-hidden="true"><use href="#' + id + '"></use></svg>';
   const die = (f, cls, attr) => '<i class="bf-die f' + f + (cls ? ' ' + cls : '') + '"' + (attr || '') + '>' + use('bf-d' + f, 'bf-dsvg') + '</i>';
   const back = (cls, attr) => '<i class="bf-die bk' + (cls ? ' ' + cls : '') + '"' + (attr || '') + '>' + use('bf-back', 'bf-dsvg') + '</i>';
   const capIco = cls => use('bf-cap', 'bf-cap' + (cls ? ' ' + cls : ''));
@@ -193,7 +193,7 @@
       return '<div class="bf-claim rv ' + (r.truth ? 'true' : 'fib') + (tv ? ' tv' : '') + '" data-key="' + k + '" data-keep="' + k + '">' + body + '</div>';
     }
     if (!b) {
-      body = '<div class="bf-cby"><span>&nbsp;</span></div><div class="bf-cbig none">' + t('claim.none') + '</div><div class="bf-cmeta">' + alley + '</div>';
+      body = (tv ? '' : use('bf-rac-sly', 'bf-cerac')) + '<div class="bf-cbig none">' + t('claim.none') + '</div><div class="bf-cmeta">' + alley + '</div>';
       return '<div class="bf-claim empty' + (tv ? ' tv' : '') + (st === 'roll' ? ' roll' : '') + '" data-key="cn' + v.game + '-' + v.round + '">' + body + '</div>';
     }
     const odds = v.odds != null && (!tv || OPT.tvOdds) ? oddsPill(v.odds) + (tv ? '<small class="bf-onote">' + t('tv.odds') + '</small>' : '') : '';
@@ -291,7 +291,13 @@
     const title = !W.length ? t('end.title') : W.length === 1 && W[0] === v.me ? t('end.you') : t('end.win', { names: names2(W), n: W.length });
     const top = W.length ? (ps.find(p => p.name === W[0]) || {}).dice : null;
     const onShinies = top != null && ps.some(p => W.indexOf(p.name) < 0 && !p.gone && p.dice === top);
-    const sub = v.why === 'host' ? t('end.host') : v.why === 'empty' ? t('end.empty') : onShinies ? t('end.onShinies') : '';
+    const hist = v.hist || [], last = hist[hist.length - 1];
+    const outName = v.why === 'out' && last && last.left && last.left[last.loser] === 0 ? last.loser : null;
+    const subs = v.why === 'host' ? [t('end.host')] : v.why === 'empty' ? [t('end.empty')] :
+      [outName ? (outName === v.me && !tv ? t('end.youOut') : t('end.out', { name: outName })) : '', onShinies ? t('end.onShinies') : ''].filter(Boolean);
+    const sub = subs.join(' · ');
+    const lost = !tv && v.inGame !== false && W.length && W.indexOf(v.me) < 0 && (v.players || []).some(p => p.name === v.me);
+    const faces = W.slice(0, 3).map(n => av(n, tv ? 'md' : 'sm')).join('');
     const R0 = 400, RS = 140;
     const rows = '<ol class="bf-erank n' + ps.length + '">' + ps.map((p, i) => {
       const d = p.dice != null ? p.dice : 0;
@@ -300,25 +306,27 @@
         '<span class="bf-rdice" aria-label="' + t('end.dice', { n: d }) + '">' + Array.from({ length: per }, (_, j) => j < d ? back('xs') : '<i class="bf-die gh xs"></i>').join('') + '</span>' +
         '<span class="bf-rsh">' + capIco() + '<em>' + p.score + '</em></span></li>';
     }).join('') + '</ol>';
-    const hist = v.hist || [], fold = tv ? 6 : 3, open = bf.story && !tv;
+    const fold = tv ? 6 : ps.length <= 2 ? 5 : ps.length <= 4 ? 4 : 3, open = bf.story && !tv;
     const shown = open ? hist.slice().reverse() : hist.slice(-fold).reverse(), more = hist.length - shown.length;
-    const story = shown.map(h => '<li class="' + (h.truth ? 'true' : 'fib') + '"><span class="bf-sr">' + t('end.r', { r: h.round }) + '</span>' +
+    const story = shown.map(h => '<li class="' + (h.truth ? 'true' : 'fib') + (h === last && outName ? ' out' : '') + '"><span class="bf-sr">' + t('end.r', { r: h.round }) + '</span>' +
       '<span class="bf-sc">' + av(h.bid.by, 'xs') + t('story.claim', { name: who(v, h.bid.by), claim: t('claim.short', { n: h.bid.n, die: die(h.bid.f, 'sm') }) }) + '</span>' +
       '<span class="bf-sl">' + t('story.liar', { name: who(v, h.caller) }) + '</span>' +
       '<span class="bf-sv">' + t('story.count', { n: h.count }) + '</span>' +
-      '<span class="bf-slose">' + t('story.lose', { name: who(v, h.loser) }) + '</span></li>').join('');
+      '<span class="bf-slose">' + back('xs') + (h === last && outName ? '<b class="bf-sout">' + t('story.out', { name: who(v, h.loser) }) + '</b>' : t('story.lose', { name: who(v, h.loser) })) + '</span></li>').join('');
     const toggle = tv ? (more > 0 ? '<li class="bf-sfold">' + t('end.more', { n: more }) + '</li>' : '') :
       (more > 0 || open) && hist.length > fold ? '<li><button class="bf-sfold" data-act="bf-story">' + (open ? t('end.less') : t('end.more', { n: more })) + '</button></li>' : '';
     const st = v.stats || {}, nm = Object.keys(st);
     const best = key => { let b = 0, w = []; nm.forEach(n => { const x = (st[n] || {})[key] || 0; if (x > b) { b = x; w = [n]; } else if (x === b && x > 0) w.push(n); }); return b ? { w, n: b } : null; };
-    const hl = [], a = best('liesPassed'), c = best('callsRight'), s = best('sideRight'), bb = best('bigBid');
+    const hl = [], seen = [], live = ps.filter(p => !p.gone).length;
+    const say = x => { if (!x) return null; const k = x.w.slice().sort().join('|'); if (x.w.length >= live || seen.indexOf(k) >= 0) return null; seen.push(k); return x; };
+    const a = say(best('liesPassed')), c = say(best('callsRight')), s = say(best('sideRight')), bb = say(best('bigBid'));
     if (a) hl.push('<li>' + use('bf-rac-sly', 'bf-hico') + '<span>' + t('hl.liar', { name: names2(a.w.slice(0, 2).map(n => who(v, n))), n: a.n }) + '</span></li>');
     if (c) hl.push('<li>' + use('bf-rac-caught', 'bf-hico') + '<span>' + t('hl.caller', { name: names2(c.w.slice(0, 2).map(n => who(v, n))), n: c.n }) + '</span></li>');
     if (s) hl.push('<li>' + capIco('bf-hico') + '<span>' + t('hl.crowd', { name: names2(s.w.slice(0, 2).map(n => who(v, n))), n: s.n }) + '</span></li>');
     if (bb && !open && (tv || ps.length < 6)) hl.push('<li>' + use('bf-rac-smug', 'bf-hico') + '<span>' + t('hl.bold', { name: names2(bb.w.slice(0, 2).map(n => who(v, n))), n: bb.n }) + '</span></li>');
     const after = R0 + ps.length * RS + 200;
     return '<div class="bf-end' + (tv ? ' tv' : '') + (open ? ' open' : '') + ' n' + ps.length + '" data-key="' + k + (open ? 'o' : '') + '" data-keep="' + k + (open ? 'o' : '') + '">' +
-      '<div class="bf-ehead">' + use('bf-rac-smug', 'bf-erac') + '<div><h2>' + title + '</h2>' + (sub ? '<p>' + sub + '</p>' : '') + '</div></div>' +
+      '<div class="bf-ehead">' + use(lost ? 'bf-rac-caught' : 'bf-rac-smug', 'bf-erac') + (faces ? '<span class="bf-ewin">' + faces + '</span>' : '') + '<div><h2>' + title + '</h2>' + (sub ? '<p>' + sub + '</p>' : '') + '</div></div>' +
       '<div class="bf-ebox bf-erk"><h4>' + t('end.rank') + '</h4>' + rows + '</div>' +
       (hist.length ? '<div class="bf-ebox bf-story" style="' + dl(after - el) + '"><h4>' + t('end.story') + '</h4><ul>' + story + toggle + '</ul></div>' : '') +
       (hl.length && !open ? '<div class="bf-ebox bf-ehl" style="' + dl(after + 300 - el) + '"><h4>' + t('hl.title') + '</h4><ul>' + hl.join('') + '</ul></div>' : '') + '</div>';
@@ -357,7 +365,7 @@
     const lift = plan && plan.lift[p.name] != null ? plan.lift[p.name] : null;
     // one raccoon at a time: the one on turn peeks out sly; at the reveal the loser is caught
     let rac = '';
-    if (st === 'bid' && p.turn) rac = '<i class="bf-rac" data-key="rc' + v.round + (v.bids || []).length + '">' + use('bf-rac-sly', 'bf-racsvg') + '</i>';
+    if (st === 'bid' && p.turn) rac = '<i class="bf-rac" data-key="rc' + v.round + (v.bids || []).length + '">' + use('bf-rac-sly', 'bf-racsvg') + '</i><i class="bf-tail">' + use('bf-tail', 'bf-tailsvg') + '</i>';
     else if (st === 'side' && p.name === v.caller) rac = '<i class="bf-rac" data-key="rcc' + v.round + '">' + use('bf-rac-smug', 'bf-racsvg') + '</i>';
     else if (r && r.loser === p.name) rac = '<i class="bf-rac caught" style="' + dl(plan.verdict - el) + '">' + use('bf-rac-caught', 'bf-racsvg') + '</i>';
     const gain = r && (r.winner === p.name || r.right.indexOf(p.name) >= 0);

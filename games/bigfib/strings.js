@@ -6,13 +6,9 @@ I18N.add('bigfib', {
   desc: 'Raccoons, bin lids and big talk. Claim what’s hidden under every lid in the alley, or call Liar! The crowd picks a side.',
 
   // the dice and the claim
-  'moon': 'Moon',
   'moon.how': '{=moon} = any face',
-  'claim': { one: 'At least {n} {=die}', other: 'At least {n} {=die}' },
-  'claim.long': { one: '{name} says at least 1 die in the alley shows {=die}', other: '{name} says at least {n} dice in the alley show {=die}' },
   'claim.none': 'No claim yet',
   'alley': { one: '{n} die in the alley', other: '{n} dice in the alley' },
-  'stash': { one: 'Your lid: 1 die', other: 'Your lid: {n} dice' },
 
   // the odds hint (lobby option; P1: a word, not a sum)
   'odds.sure': 'Sure thing',
@@ -20,7 +16,6 @@ I18N.add('bigfib', {
   'odds.coin': 'Coin flip',
   'odds.risky': 'Risky',
   'odds.long': 'Long shot',
-  'odds.pct': '{n}%',
 
   // status line
   'st.roll': 'Round {r}: the lids rattle',
@@ -29,11 +24,7 @@ I18N.add('bigfib', {
   'st.turn': '{name} to raise or call',
   'st.yourTurn': 'Raise the claim, or call Liar!',
   'st.side': '{name} called Liar! on {by}',
-  'st.pickSide': 'Pick a side',
-  'st.wait': 'Waiting for {who}',
   'st.reveal': 'Lids off!',
-  'st.true': 'It was true!',
-  'st.false': 'Big fib!',
 
   // buttons and the clock (D12: the label is what happens at zero)
   'btn.raise': 'Raise',
@@ -43,15 +34,11 @@ I18N.add('bigfib', {
   'btn.doubt': 'Doubt it',
   'clock.turn': 'Auto-raise',
   'clock.side': 'Sides close',
-  'tv.clock.turn': '{name} · auto-raise at zero',
-  'tv.clock.side': 'Sides close · {done}/{of} in',
 
   // the reveal
-  'rev.count': { one: '1 {=die} in the alley', other: '{n} {=die} in the alley' },
   'rev.loseCaller': '{name} called it wrong and loses a die',
   'rev.loseBidder': '{name} got caught and loses a die',
   'rev.youLose': 'You lose a die',
-  'rev.lastDie': '{name} is down to the last die',
   'rev.out': '{name} has no dice left. That’s the game!',
   'rev.shiny': { one: '{names} picked the right side: +1 shiny', other: '{names} picked the right side: +1 shiny each' },
   'rev.youShiny': 'Right side! +1 shiny',
@@ -60,13 +47,13 @@ I18N.add('bigfib', {
   'auto': 'Played for you',
 
   // the end
-  'end.title': 'Last raccoon standing',
+  'end.title': 'The alley closes',
   'end.win': { one: '{names} wins the alley', other: '{names} share the alley' },
   'end.dice': { one: '1 die left', other: '{n} dice left' },
   'end.shinies': { one: '1 shiny', other: '{n} shinies' },
   'hl.liar': { one: 'Smoothest liar: {name} (1 fib got past)', other: 'Smoothest liar: {name} ({n} fibs got past)' },
   'hl.caller': { one: 'Sharpest ears: {name} (1 good call)', other: 'Sharpest ears: {name} ({n} good calls)' },
-  'hl.crowd': { one: 'Crowd favourite: {name} (1 right side)', other: 'Crowd favourite: {name} ({n} right sides)' },
+  'hl.crowd': { one: 'Read the room: {name} (1 right side)', other: 'Read the room: {name} ({n} right sides)' },
   'hl.bold': { one: 'Boldest claim: {name}, at least 1 die', other: 'Boldest claim: {name}, at least {n} dice' },
 
   // the play-by-play (engine log keys)
@@ -106,14 +93,12 @@ I18N.add('bigfib', {
   'wait.over': 'That’s the game!',
   'hist.more': '+{n}',
   'clock.call': 'Auto-call Liar!',
-  'tv.clock.call': '{name} · auto-call at zero',
   'pick.less': 'One fewer',
   'pick.more': 'One more',
   'tag.claim': 'Claim',
   'tag.liar': 'Liar!',
   'tag.back': 'Backs it',
   'tag.doubt': 'Doubts it',
-  'tag.out': 'Sat out',
   'rev.counting': 'Counting {=die} and moons',
   'rev.true': 'True!',
   'rev.fib': 'Big fib!',
@@ -136,6 +121,9 @@ I18N.add('bigfib', {
   'end.host': 'The host ended the game',
   'end.empty': 'Everyone else left',
   'end.onShinies': 'Won on shinies',
+  'end.out': '{name} ran out of dice',
+  'end.youOut': 'You ran out of dice',
+  'story.out': '{name} out!',
   'end.rank': 'Dice left',
   'end.story': 'Every call',
   'end.more': { one: '▾ 1 earlier call', other: '▾ {n} earlier calls' },
@@ -143,7 +131,7 @@ I18N.add('bigfib', {
   'end.r': 'R{r}',
   'story.claim': '{name}: {=claim}',
   'story.liar': '{name}: Liar!',
-  'story.count': '{n} there',
+  'story.count': '{n} found',
   'story.lose': '{name} −1',
   'hl.title': 'Highlights',
   'end.and': '{a} and {b}',

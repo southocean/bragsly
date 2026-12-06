@@ -10,11 +10,12 @@
      bf-lid / bf-lidup   the bin lid closed and lifted (viewBox 0 0 100 50)
      bf-bin          the bin body (viewBox 0 0 100 90)
      bf-rac-sly / bf-rac-smug / bf-rac-caught   the raccoon peeking (viewBox 0 0 100 80): the three moods the reveal needs
+     bf-tail         its ringed tail (viewBox 0 0 100 40)
    BigFibArt.svg(id, w, h) is one standalone picture (the cover script, art/bigfib/make_cover.py, uses inner()). */
 (function (root) {
   'use strict';
   const C = { blue: '#0078BF', night: '#0A5A92', deep: '#073F69', yel: '#FFB511', org: '#FF6C2F', ink: '#2B2B2B', paper: '#F2EBDC',
-    moss: '#4C8C3A', fur: '#5C9BCB', mask: '#2B2B2B' };
+    moss: '#4C8C3A', fur: '#5C9BCB', coat: '#8EA4B6', rim: '#DCE3E8', mask: '#2B2B2B' };
   const LW = 2.6;
   const S = (o) => ' stroke="' + (o && o.sc || C.ink) + '" stroke-width="' + (o && o.w || LW) + '" stroke-linejoin="round" stroke-linecap="round"';
 
@@ -23,7 +24,7 @@
     5: [[11, 11], [29, 11], [20, 20], [11, 29], [29, 29]], 6: [[12, 10.5], [28, 10.5], [12, 20], [28, 20], [12, 29.5], [28, 29.5]] };
   function die(f) {
     // the colour layer sits 1.2 px off the line layer (the riso misregistration), the paper face on top
-    let s = '<rect x="3.6" y="3.6" width="34" height="34" rx="8" fill="' + C.blue + '" opacity=".35"/>' +
+    let s = '<rect x="4.6" y="4.6" width="34.6" height="34.6" rx="8" fill="' + C.blue + '" style="fill:var(--bf-off,' + C.blue + ')" opacity=".45"/>' +
       '<rect x="2.4" y="2.4" width="35.2" height="35.2" rx="8" fill="' + C.paper + '" style="fill:var(--bf-face,' + C.paper + ')"' + S() + '/>';
     if (f === 1) {
       // the moon: a Sunflower crescent over its blue second-ink copy, a hair off (the misregistration)
@@ -70,14 +71,14 @@
     const caught = mood === 'caught', smug = mood === 'smug';
     const ear = caught ? C.org : C.ink;
     let s = '';
-    // ears (an orange inner when caught: the doc's "a caught raccoon's ears")
-    s += '<path d="M20 30 L18 8 L40 20 Z" fill="' + C.fur + '"' + S() + '/><path d="M23 25 L22 14 L33 20 Z" fill="' + ear + '"/>';
-    s += '<path d="M80 30 L82 8 L60 20 Z" fill="' + C.fur + '"' + S() + '/><path d="M77 25 L78 14 L67 20 Z" fill="' + ear + '"/>';
+    // round ears with pale rims (an orange inner when caught: the doc's "a caught raccoon's ears")
+    s += '<path d="M17 33 Q11 9 28 9 Q40 10 41 22 Z" fill="' + C.rim + '"' + S() + '/><path d="M21 29 Q18 15 28 14 Q35 15 36 22 Z" fill="' + ear + '"/>';
+    s += '<path d="M83 33 Q89 9 72 9 Q60 10 59 22 Z" fill="' + C.rim + '"' + S() + '/><path d="M79 29 Q82 15 72 14 Q65 15 64 22 Z" fill="' + ear + '"/>';
     // head, then the halftone fur
-    s += '<path d="M14 46 Q14 18 50 17 Q86 18 86 46 Q86 72 50 76 Q14 72 14 46Z" fill="' + C.fur + '"' + S() + '/>';
+    s += '<path d="M14 46 Q14 18 50 17 Q86 18 86 46 Q86 72 50 76 Q14 72 14 46Z" fill="' + C.coat + '"' + S() + '/>';
     let dots = '';
     for (let y = 24; y <= 44; y += 5) for (let x = 24 + ((y / 5) % 2 ? 2.5 : 0); x <= 76; x += 5) dots += '<circle cx="' + x + '" cy="' + y + '" r="1.1"/>';
-    s += '<g fill="' + C.blue + '" opacity=".55">' + dots + '</g>';
+    s += '<g fill="' + C.ink + '" opacity=".3">' + dots + '</g>';
     // cream brow and cheeks, the black mask over the eyes
     s += '<path d="M30 33 Q50 24 70 33 Q60 36 50 34 Q40 36 30 33Z" fill="' + C.paper + '"/>';
     s += '<path d="M16 46 Q22 36 36 38 Q46 40 50 44 Q54 40 64 38 Q78 36 84 46 Q80 56 66 54 Q56 53 50 50 Q44 53 34 54 Q20 56 16 46Z" fill="' + C.mask + '"/>';
@@ -96,9 +97,19 @@
     return s;
   }
 
+  /* ---------- the ringed tail (viewBox 0 0 100 40): pokes out from behind a bin ---------- */
+  function tail() {
+    const body = 'M4 30 Q30 38 60 26 Q80 18 94 8 Q98 18 90 26 Q72 40 42 40 Q18 40 4 30Z';
+    let s = '<path d="' + body + '" fill="' + C.coat + '"' + S() + '/>';
+    s += '<clipPath id="bf-tc"><path d="' + body + '"/></clipPath><g clip-path="url(#bf-tc)" fill="' + C.ink + '">';
+    [22, 44, 64, 82].forEach(x => { s += '<rect x="' + x + '" y="0" width="9" height="40" transform="rotate(-24 ' + x + ' 30)"/>'; });
+    s += '</g><path d="' + body + '" fill="none"' + S() + '/>';
+    return s;
+  }
+
   const SYMS = {
     'bf-back': ['0 0 40 40', back()], 'bf-cap': ['0 0 40 40', cap()], 'bf-capn': ['0 0 40 40', cap(true)],
-    'bf-lid': ['0 0 100 50', lid(false)], 'bf-lidup': ['0 0 100 50', lid(true)], 'bf-bin': ['0 0 100 90', bin()],
+    'bf-lid': ['0 0 100 50', lid(false)], 'bf-lidup': ['0 0 100 50', lid(true)], 'bf-bin': ['0 0 100 90', bin()], 'bf-tail': ['0 0 100 40', tail()],
     'bf-rac-sly': ['0 0 100 80', raccoon('sly')], 'bf-rac-smug': ['0 0 100 80', raccoon('smug')], 'bf-rac-caught': ['0 0 100 80', raccoon('caught')]
   };
   for (let f = 1; f <= 6; f++) SYMS['bf-d' + f] = ['0 0 40 40', die(f)];

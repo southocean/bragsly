@@ -305,7 +305,7 @@
       else if (st === 'board') clock = { end, total: v.msTotal, zero: t('clock.next'), scope: 'round' };
     }
     const n = v.players.length;
-    const table = st === 'board' ? '<div class="sc-ttable board">' + boardHTML(v, true) + '</div>' :
+    const table = st === 'board' ? '<div class="sc-ttable sc-tboard">' + boardHTML(v, true) + '</div>' :
       '<div class="sc-ttable n' + n + '">' + doorHTML(v, true) + deckHTML(v) + v.players.map((p, i) => seatHTML(v, p, ovalXY(i, n), true)).join('') + '</div>';
     const logs = (v.log || []).filter(e => e && e.k && !/\.(deal|start|tumble)$/.test(e.k)).slice(-8).reverse();
     return '<main class="sc-tv st-' + st + '">' +

@@ -228,7 +228,7 @@ body.pk-on .pk-ph.sc .pk-act > * { max-width: 536px; margin: 0 auto; }
 .sc-ttable .sc-lastt, .sc-ttable .sc-win { font-size: 2vh; padding: .1vh 1vh; }
 .sc-ttable .sc-sp { font-size: 2vh; top: -3vh; }
 .sc-ttable .sc-ok { width: 3vh; height: 3vh; font-size: 2vh; }
-.sc-ttable.board { display: flex; justify-content: center; }
+.sc-ttable.sc-tboard { display: flex; justify-content: center; }
 .sc-board.tv { position: relative; inset: auto; width: min(100%, 64vw); padding: 2vh 2vw; gap: 1.2vh; border-radius: 2.4vh; box-shadow: 0 0 0 .5vh var(--sc-ink); }
 .sc-board.tv .sc-bhead h3 { font-size: 4vh; }
 .sc-board.tv .sc-bgain { font-size: 5vh; padding: 0 2vh; }

@@ -31,7 +31,6 @@ I18N.add('picnic', {
   'col.pts': 'Pts',
 
   // status line
-  'st.intro': 'Round {r} of 3',
   'st.pick': 'Pick one, pass the rest',
   'st.pickLeft': 'Pick one, pass {dir}',
   'st.last': 'The last card drops in',
@@ -39,6 +38,8 @@ I18N.add('picnic', {
   'st.wait': { one: 'Waiting for {who}', other: 'Waiting for {who}' },
   'st.waitN': { one: 'Waiting for 1 player', other: 'Waiting for {n} players' },
   'st.allIn': 'All picked!',
+  'st.flipping': 'Flipping…',
+  'tv.scores': 'Scores',
   'st.reveal': 'Into the baskets!',
   'st.tally': 'Round {r} scores',
   'st.final': 'The chocolate count',
@@ -122,7 +123,7 @@ I18N.add('picnic', {
   'rules.swoop': 'You play it', 'rules.grab': 'It snatches', 'rules.fly': 'Into your basket',
   'rules.1': 'Everyone picks one card from their hand at the same time, then passes the rest on. Left in rounds 1 and 3, right in round 2.',
   'rules.2': 'Your cards go into your basket. Score at the end of each round; chocolate waits until the end of the game. Each lemon adds 1 for every fish in your basket.',
-  'rules.3': 'The Gull snatches the card picked by the player you pass to. Two gulls on one card just squawk.',
+  'rules.3': 'The Gull snatches the card picked by the player you pass to. If the player you pass to played a Gull too, yours just squawks.',
   'rules.4': 'Three rounds. The most points wins.',
   'rules.hint': 'The +number on a card in your hand is what it adds to your basket right now.',
   'rules.close': 'Close',

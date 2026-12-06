@@ -8,7 +8,7 @@
              Everyone in → a short beat (the last ✓ shows), then the reveal.
      reveal  every pick flips at once and goes into its owner's basket. THE GULL (our twist): a gull snatches the card picked by
              the player you pass your hand to (left in rounds 1 and 3, right in round 2). The stolen card goes into your basket,
-             the gull flies off. A gull never steals a gull: two gulls on one card squawk and the attacker gets nothing.
+             the gull flies off. A gull never steals a gull: if the player you pass to played a gull too, yours squawks and gets nothing.
              Then the hands move on one seat in the round's direction, and the next pick opens; after the last card, the tally.
      tally   the round's baskets score (see SCORE below); then everything but the chocolate is cleared.
    After round 3: the chocolate tally (most +5, fewest −5), then the end. The most points wins; ties share the place.

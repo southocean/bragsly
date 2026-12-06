@@ -118,7 +118,7 @@
   function status(v) {
     const st = v.stage, dots = '<span class="pc-dots">' + [1, 2, 3].map(r => '<i class="' + (r < v.round ? 'past' : r === v.round ? 'on' : '') + '"></i>').join('') + '</span>';
     let txt = '';
-    if (st === 'intro') txt = t('st.intro', { r: v.round });
+    if (st === 'intro') txt = t('roundSub', { dir: dirWord(v) }) + ' ' + (v.dir > 0 ? '→' : '←');   // the dots already say which round
     else if (st === 'pick') txt = v.beat ? t('st.allIn') : (v.hand.length === 1 ? t('st.last') : t('st.pick'));
     else if (st === 'reveal') txt = t('st.reveal');
     else if (st === 'tally') txt = t('st.tally', { r: v.round });
@@ -235,7 +235,7 @@
     const st = v.stage;
     if (st === 'intro') return wait(t('st.dealing'));                // the status line already says the round
     if (st === 'pick') {
-      if (v.beat) return wait(t('st.allIn'));
+      if (v.beat) return wait(t('st.flipping'));                      // the status says "All picked!": the slot says what comes next
       if (v.hand.length <= 1) return wait(t('st.last'));
       const mark = markOf(v);
       if (v.pick == null || (mark != null && mark !== v.pick)) return btn('pc-pick', v.pick == null ? t('btn.pick') : t('btn.picked'), clk(t('clock.pick')), mark == null ? 'dim' : '');
@@ -338,7 +338,7 @@
       else if (st === 'tally') clock = { end, total: v.msTotal, zero: v.round < 3 ? t('clock.round') : t('st.final'), scope: 'round' };
       else if (st === 'final') clock = { end, total: v.msTotal, zero: t('clock.end'), scope: 'round' };
     }
-    const label = st === 'intro' ? t('roundSub', { dir: dirWord(v) }) : st === 'pick' ? (v.beat ? t('st.allIn') : t('tv.picking')) : st === 'reveal' ? t('st.reveal') : st === 'tally' ? t('st.tally', { r: v.round }) : t('st.final');
+    const label = st === 'intro' ? t('roundSub', { dir: dirWord(v) }) : st === 'pick' ? (v.beat ? t('st.allIn') : t('tv.picking')) : st === 'reveal' ? t('st.reveal') : st === 'tally' ? t('tv.scores') : t('st.final');   // the kicker says the round
     const mid = '<div class="pc-mid">' +
       '<div class="pc-ring' + (v.dir > 0 ? ' cw' : ' ccw') + '" data-key="rg' + v.dir + '">' + ARROWS + ico('crate', 'pc-crate') + '</div>' +
       '<div class="pc-mtxt"><em>' + t('round', { r: v.round }) + '</em><b data-key="ml' + st + v.round + '">' + label + '</b>' +

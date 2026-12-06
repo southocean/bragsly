@@ -62,7 +62,7 @@
       const w = where(b, c), from = w.at, st = b.t[from], ride = st.slice(w.i);
       st.length = w.i; if (!st.length) delete b.t[from];
       const to = from + n; b.t[to] = (b.t[to] || []).concat(ride);
-      return { from, to, ride, under: (b.t[to].length - ride.length) };
+      return { from, to, ride, below: w.i, under: (b.t[to].length - ride.length) };
     }
     // the slug slides back n (wrapping from stone 1 to 15); the stack where it stops slips back one stone
     function moveSlug(b, n) {
@@ -161,7 +161,7 @@
       pay(s, who, ROLL_PAY);
       const before = order(g.b), m = apply(g.b, d.c, d.n), after = order(g.b);
       if (d.c === SLUG) stat(s, who, 'slug');
-      const run = { by: who, c: d.c, n: d.n, from: m.from, to: m.to, ride: m.ride ? m.ride.slice() : null, under: m.under || 0, slimed: m.slimed || null,
+      const run = { by: who, c: d.c, n: d.n, from: m.from, to: m.to, ride: m.ride ? m.ride.slice() : null, below: m.below || 0, under: m.under || 0, slimed: m.slimed || null,
         lead: after[0], was: before[0], other: { c: other.c, n: other.n }, key: g.leg + '-' + g.out.length };
       g.run = run;
       // a snail at the back that lands on the pack and leads: the moment of the genre
@@ -171,7 +171,7 @@
       const hops = d.c === SLUG ? Math.min(d.n, 5) : d.n;
       g.stage = 'run'; g.stageAt = now; g.deadline = now + RUN_MS + HOP_MS * hops + (m.slimed ? SLIME_MS : 0);
       if (finished(g.b)) { g.done = true; g.deadline += 900; }
-      ev(s, { type: 'run', by: who, c: d.c, n: d.n, from: m.from, to: m.to, ride: run.ride, under: run.under, slimed: run.slimed, lead: run.lead, was: run.was, leap: !!run.leap, done: g.done });
+      ev(s, { type: 'run', by: who, c: d.c, n: d.n, from: m.from, to: m.to, ride: run.ride, below: run.below, under: run.under, slimed: run.slimed, lead: run.lead, was: run.was, leap: !!run.leap, done: g.done });
     }
     function scoreLeg(s, now) {
       const g = s.sh, o = order(g.b), lines = [];

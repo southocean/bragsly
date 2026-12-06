@@ -40,7 +40,7 @@ I18N.add('shellout', {
 
   // buttons, picks and the wait slot
   'btn.roll': 'Roll',
-  'btn.ticket': 'Take {v}',
+  'btn.ticket': 'Take ticket',
   'btn.win': 'To win',
   'btn.lose': 'To lose',
   'hint.pick': 'Tap the die that runs',
@@ -48,6 +48,7 @@ I18N.add('shellout', {
   'hint.cards': 'Race cards',
   'wait.turn': '{name} is up',
   'wait.next': 'You’re next',
+  'wait.turnNext': '{name} is up · you’re next',
   'wait.run': 'And they’re off…',
   'wait.leg': 'Paying out',
   'wait.end': 'Race bets turn over',

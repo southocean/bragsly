@@ -1,0 +1,332 @@
+/* Shell Out: a 1930s Grand Prix poster played straight with garden snails (docs/games/shellout.md, Art direction).
+   Poster violet and stone cream, the four racing colours flat, one hard violet shadow; no gradients, no glow, no gloss.
+   Phone sizes in px (390 × 650 is the worst case), the big screen in vh/vw. */
+.pk-ph.so, .so-tv, .so-modal, .so-rules, .so-sticker { --so-v: #3B2D57; --so-v2: #52427A; --so-c: #F1E7D2; --so-c2: #E2D5BA; --so-ink: #2A2230;
+  --so-r: #E2472F; --so-b: #2F6FD6; --so-y: #F2B231; --so-g: #4E9A49; --so-x: #2A2230; --so-gold: #F2B231; --so-let: #9CCB5A; }
+.c-r { --so-k: var(--so-r); } .c-b { --so-k: var(--so-b); } .c-y { --so-k: var(--so-y); } .c-g { --so-k: var(--so-g); } .c-x { --so-k: var(--so-x); }
+
+/* ---------- the phone frame: one screen, the bar pinned to the bottom ---------- */
+.pk-ph.so { display: flex; flex-direction: column; gap: 5px; padding: 6px 8px; border-radius: 18px; color: var(--so-ink); background: var(--so-c); position: relative; overflow: hidden; }
+body.pk-on .phone:has(.pk-ph.so) { padding-bottom: calc(var(--pk-act-h, 96px) + 8px); }
+body.pk-on .pk-ph.so { height: calc(100dvh - 62px - var(--pk-act-h, 96px) - 8px); min-height: 0; box-sizing: border-box; }
+.pk-ph.so > * { flex: none; }
+body.pk-on .pk-ph.so .pk-act { position: fixed; left: 0; right: 0; bottom: 0; z-index: 12; margin: 0; background: linear-gradient(transparent, var(--bg, #160a1e) 16%); padding: 12px 22px calc(16px + env(safe-area-inset-bottom)); }
+body.pk-on .pk-ph.so .pk-act > * { max-width: 536px; margin: 0 auto; }
+.pk-ph.so .pk-turn { display: flex; flex-direction: column; gap: 8px; position: relative; }
+.pk-ph.so .pk-btns { display: grid; grid-template-columns: 1fr; gap: 8px; column-gap: 10px; }
+.pk-ph.so .pk-btns.cols2 { grid-template-columns: 1fr 1fr; }
+.pk-ph.so .pk-btns.cols3 { grid-template-columns: 1fr 1fr 1fr; }
+.pk-ph.so .pk-btns .btn { display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: 16px; min-height: 64px; font-size: 20px; min-width: 0; padding: 0 8px; }
+.pk-ph.so .pk-btns.cols3 .btn { font-size: 17px; }
+.pk-ph.so .pk-btns .btn > span { min-width: 0; white-space: nowrap; overflow: hidden; display: inline-flex; align-items: center; gap: 6px; }
+.pk-ph.so .so-bi { width: 1.3em; height: 1.3em; flex: none; }
+.pk-ph.so .so-bi path:first-child, .pk-ph.so .so-bi rect { fill: currentColor; }
+.pk-ph.so .pk-wait-row { min-height: 64px; display: flex; align-items: center; justify-content: center; padding: 8px 14px; box-sizing: border-box; border-radius: 16px; font-weight: 700; font-size: 16px; text-align: center; line-height: 1.25; }
+.pk-ph.so .pk-wait-row > span { white-space: nowrap; overflow: hidden; min-width: 0; }
+.pk-ph.so .pk-guide-btn { flex: none; margin: 0 0 0 auto; font: inherit; font-size: 13px; font-weight: 800; padding: 3px 10px; border-radius: 99px; border: 2px solid var(--so-v); background: var(--so-c); color: var(--so-v); cursor: pointer; }
+.so-shk { animation: soNo .36s; }
+@keyframes soNo { 15%, 55% { transform: translateX(-7px); } 35%, 75% { transform: translateX(7px); } }
+
+/* ---------- the top strip: the leg, the dice out of the pot ---------- */
+.so-top { display: flex; align-items: center; gap: 8px; min-height: 28px; }
+.so-leg { flex: none; font-size: 14px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; color: var(--so-c); background: var(--so-v); padding: 3px 9px; border-radius: 6px; }
+.so-tray { display: inline-flex; align-items: center; gap: 4px; min-width: 0; }
+.so-tray .so-pot { width: 22px; height: 22px; flex: none; }
+.so-die { width: 22px; height: 22px; border-radius: 5px; background: var(--so-k, var(--so-c2)); color: #fff; display: inline-grid; place-items: center; font-weight: 900; font-size: 14px; flex: none; box-shadow: 2px 2px 0 var(--so-v); }
+.so-die.c-y { color: var(--so-ink); }
+.so-die.empty { background: transparent; box-shadow: none; border: 2px dashed rgba(59, 45, 87, .4); box-sizing: border-box; }
+.so-die.big { width: 46px; height: 46px; border-radius: 10px; font-size: 28px; box-shadow: 3px 3px 0 var(--so-v); }
+
+/* ---------- the status line ---------- */
+.so-stl { height: 26px; display: flex; align-items: center; justify-content: center; text-align: center; }
+.so-stl b { font-size: 19px; font-weight: 900; white-space: nowrap; overflow: hidden; max-width: 100%; }
+.so-stl.me b { text-decoration: underline 3px var(--so-gold); text-underline-offset: 4px; }
+.so-stl.gold b { color: var(--so-v); text-decoration: underline 4px var(--so-let); text-underline-offset: 4px; }
+
+/* ---------- the punters ---------- */
+.so-pp { display: flex; gap: 4px; justify-content: center; }
+.so-p { flex: 1 1 0; max-width: 92px; min-width: 0; display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 4px; align-items: center; padding: 3px 4px; border-radius: 10px; background: var(--so-c2); position: relative; }
+.so-p .so-pav { grid-row: 1 / 3; }
+.so-p .av { width: 28px; height: 28px; font-size: 13px; margin: 0; }
+.so-pn { font-size: 11.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; line-height: 1.15; }
+.so-pc { display: inline-flex; align-items: center; gap: 2px; font-size: 13px; font-weight: 900; line-height: 1.1; }
+.so-coin { width: 13px; height: 13px; flex: none; }
+.so-ptk { grid-column: 1 / 3; display: flex; gap: 2px; min-height: 0; }
+.so-ptk:empty { display: none; }
+.so-p.turn { background: var(--so-c); box-shadow: inset 0 0 0 3px var(--so-gold); }
+.so-p.me .so-pn { text-decoration: underline 2px var(--so-v); text-underline-offset: 2px; }
+.so-p.gone { opacity: .4; }
+/* 5–8 punters: the face over the name and coins, no tickets row (the tickets show as dots) */
+.so-pp.n5 .so-p, .so-pp.n6 .so-p, .so-pp.n7 .so-p, .so-pp.n8 .so-p { grid-template-columns: 1fr; justify-items: center; padding: 3px 2px; row-gap: 1px; }
+.so-pp.n5 .so-pav, .so-pp.n6 .so-pav, .so-pp.n7 .so-pav, .so-pp.n8 .so-pav { grid-row: auto; }
+.so-pp.n5 .so-pn, .so-pp.n6 .so-pn, .so-pp.n7 .so-pn, .so-pp.n8 .so-pn { font-size: 10.5px; max-width: 100%; }
+.so-pp.n5 .so-ptk, .so-pp.n6 .so-ptk, .so-pp.n7 .so-ptk, .so-pp.n8 .so-ptk { grid-column: 1; }
+.so-pp.n7 .so-p .av, .so-pp.n8 .so-p .av { width: 24px; height: 24px; font-size: 11px; }
+.so-pp.n7 .so-pc, .so-pp.n8 .so-pc { font-size: 12px; }
+.so-pp.n7 .so-tk.xs, .so-pp.n8 .so-tk.xs { width: 9px; height: 9px; }
+.so-pp.n7 .so-tk.xs b, .so-pp.n8 .so-tk.xs b { display: none; }
+.so-more { font-style: normal; font-size: 10px; font-weight: 900; align-self: center; }
+
+/* ---------- the tickets (one look everywhere): a cream stub in the snail's colour, the value in it ---------- */
+.so-tk { display: inline-grid; place-items: center; position: relative; background: var(--so-k); color: #fff; border-radius: 4px; font-style: normal; font-weight: 900; }
+.so-tk.c-y { color: var(--so-ink); }
+.so-tk.xs { width: 15px; height: 13px; font-size: 9.5px; border-radius: 3px; }
+.so-tk.sm { width: 24px; height: 20px; font-size: 13px; }
+.so-tk.lost { opacity: .45; text-decoration: line-through 2px; }
+
+/* ---------- the path: 15 stones up and back, the lettuce at the top ---------- */
+.pk-ph.so .so-path { flex: 1 1 auto; min-height: 120px; }
+.so-path { position: relative; container-type: size; background: var(--so-v); border-radius: 14px; overflow: hidden;
+  --cw: 25cqw; --ch: 25cqh; --sw: min(17cqw, 24cqh * 1.6); --step: calc(var(--sw) * .3); }
+.so-probe { position: absolute; width: 1px; height: var(--step); left: 0; top: 0; visibility: hidden; }
+.so-st { position: absolute; width: calc(var(--cw) - 8px); height: calc(var(--ch) * .42); translate: -50% 10%; border-radius: 50%; background: var(--so-c); box-shadow: 3px 3px 0 rgba(20, 12, 34, .55); }
+.so-st:nth-child(4n+1) { background: var(--so-c2); }
+.so-no { position: absolute; left: 7%; top: 50%; translate: 0 -50%; font-size: 11px; font-weight: 900; color: var(--so-v); opacity: .55; }
+.so-st.lettuce { background: transparent; box-shadow: none; height: calc(var(--ch) * .8); translate: -50% -50%; }
+.so-st.lettuce .so-let { width: 100%; height: 100%; }
+.so-sn, .so-slug { position: absolute; width: var(--sw); height: calc(var(--sw) * .625); translate: -50% calc(-58% - var(--h, 0) * var(--step)); z-index: calc(3 + var(--h, 0)); pointer-events: none; }
+.so-sn svg, .so-slug svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.so-sn.rl svg, .so-slug.rl svg { transform: scaleX(-1); }
+.so-slug { height: calc(var(--sw) * .41); translate: -50% -38%; z-index: 2; }
+.so-rk { position: absolute; top: -2px; left: 34%; translate: -50% -50%; width: 17px; height: 17px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 11px; font-weight: 900; background: var(--so-c); color: var(--so-v); box-shadow: 0 0 0 2px var(--so-v); animation: soPop .3s ease-out both; }
+.so-rk.r1 { background: var(--so-gold); }
+@keyframes soPop { from { transform: scale(.2); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* the plates over the path: the two dice of a roll, the leg board */
+.so-plate { position: absolute; inset: 8px; z-index: 20; border-radius: 12px; background: var(--so-c); box-shadow: 5px 5px 0 rgba(20, 12, 34, .6); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 10px; box-sizing: border-box; animation: soIn .28s ease-out both; }
+@keyframes soIn { from { transform: translateY(14px) scale(.96); opacity: 0; } to { transform: none; opacity: 1; } }
+.so-plate p { margin: 0; font-weight: 800; font-size: 15px; }
+.so-plate.pick { background: rgba(241, 231, 210, .94); inset: auto 8px 8px; top: 22%; }
+.so-pks { display: flex; gap: 14px; justify-content: center; width: 100%; }
+.so-pk { flex: 1 1 0; max-width: 150px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 6px; border-radius: 12px; border: 3px solid var(--so-k); background: var(--so-c); font: inherit; color: var(--so-ink); cursor: pointer; animation: soDie .5s cubic-bezier(.3, 1.4, .5, 1) both; }
+.so-pk[disabled] { cursor: default; }
+.so-pk small { font-size: 14px; font-weight: 900; }
+.so-pkart { width: 58px; height: 36px; display: block; }
+.so-pkart svg { width: 100%; height: 100%; }
+@keyframes soDie { from { transform: translateY(-30px) rotate(-20deg); opacity: 0; } to { transform: none; opacity: 1; } }
+.so-plate.leg { justify-content: flex-start; gap: 6px; }
+.so-plate h4 { margin: 0; font-size: 13px; font-weight: 900; text-transform: uppercase; letter-spacing: .1em; color: var(--so-v); }
+.so-pod { display: flex; gap: 10px; justify-content: center; }
+.so-pod > span { display: flex; align-items: center; gap: 4px; padding: 2px 8px 2px 4px; border-radius: 8px; background: var(--so-c2); animation: soPop .35s ease-out both; }
+.so-pod > span.p1 { background: var(--so-gold); }
+.so-pod em { font-style: normal; font-weight: 900; font-size: 12px; }
+.so-pod svg { width: 40px; height: 25px; }
+.so-pod b { font-size: 14px; }
+.so-lines { list-style: none; margin: 0; padding: 0; width: 100%; display: flex; flex-direction: column; gap: 3px; overflow: hidden; }
+.so-lines.two { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 8px; }
+.so-lines li { display: flex; align-items: center; gap: 4px; min-width: 0; font-size: 13px; animation: soPop .3s ease-out both; }
+.so-lines li .av { width: 20px; height: 20px; font-size: 10px; margin: 0; flex: none; }
+.so-ln { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 0 1 auto; }
+.so-lt { display: inline-flex; gap: 2px; flex: 1 1 auto; min-width: 0; overflow: hidden; }
+.so-lt .so-tk.sm { width: 19px; height: 16px; font-size: 10.5px; flex: none; }
+.so-lp { flex: none; font-size: 15px; font-weight: 900; }
+.so-lines li.up .so-lp { color: var(--so-g); }
+.so-lines li.down .so-lp { color: var(--so-r); }
+.so-lines li.me .so-ln { text-decoration: underline 2px var(--so-v); }
+.so-lines li.none { justify-content: center; opacity: .7; font-weight: 700; }
+
+/* ---------- the ticket stacks and the race piles ---------- */
+.so-tkrow { display: flex; gap: 8px; align-items: stretch; }
+.so-tks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; flex: 1 1 auto; }
+.so-tk.big { height: 46px; border: 0; font: inherit; font-weight: 900; font-size: 22px; border-radius: 8px; box-shadow: 3px 3px 0 var(--so-v); cursor: pointer; padding: 0; }
+.so-tk.big[tabindex="-1"] { cursor: default; }
+.so-tk.big .so-tkb { position: absolute; left: 4px; right: 4px; top: 50%; border-top: 2px dashed rgba(255, 255, 255, .45); }
+.so-tk.big.c-y .so-tkb { border-color: rgba(42, 34, 48, .35); }
+.so-tk.big b { position: relative; }
+.so-tkl { position: absolute; bottom: 3px; left: 50%; translate: -50% 0; display: flex; gap: 2px; }
+.so-tkl i { width: 4px; height: 4px; border-radius: 50%; background: currentColor; opacity: .75; }
+.so-tk.big.none { background: transparent; color: rgba(59, 45, 87, .4); box-shadow: inset 0 0 0 2px rgba(59, 45, 87, .3); }
+.so-tk.big.sel, .so-rc.sel { outline: 4px solid var(--so-ink); outline-offset: 2px; transform: translateY(-3px); }
+.so-piles { display: flex; gap: 6px; flex: none; }
+.so-pile { width: 46px; display: flex; flex-direction: column; align-items: center; gap: 1px; }
+.so-pbk { position: relative; width: 30px; height: 34px; border-radius: 5px; border: 2px dashed rgba(59, 45, 87, .45); box-sizing: border-box; display: grid; place-items: center; }
+.so-pbk i { position: absolute; inset: -2px; border-radius: 5px; background: var(--so-v); box-shadow: inset 0 0 0 2px var(--so-c), inset 0 0 0 4px var(--so-v); }
+.so-pbk i:nth-child(2) { transform: translate(3px, -3px); }
+.so-pbk i:nth-child(3) { transform: translate(6px, -6px); }
+.so-pbk b { position: relative; z-index: 1; font-size: 14px; font-weight: 900; color: var(--so-v); }
+.so-pbk i ~ b { color: var(--so-c); }
+.so-pile small { font-size: 10px; font-weight: 800; white-space: nowrap; }
+
+/* ---------- my race cards ---------- */
+.so-mine { display: flex; align-items: center; gap: 8px; }
+.so-mine > small { flex: none; width: 46px; font-size: 10.5px; font-weight: 800; line-height: 1.1; text-transform: uppercase; letter-spacing: .04em; opacity: .7; }
+.so-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; flex: 1 1 auto; }
+.so-rc { height: 40px; position: relative; border: 0; padding: 2px 6px; border-radius: 8px; background: var(--so-c2); box-shadow: inset 0 0 0 3px var(--so-k); cursor: pointer; display: grid; place-items: center; }
+.so-rc[tabindex="-1"] { cursor: default; }
+.so-rc svg { width: 44px; height: 28px; }
+.so-rc.used { background: transparent; box-shadow: inset 0 0 0 2px rgba(59, 45, 87, .25); }
+.so-rc.used svg { opacity: .3; }
+.so-rc em { position: absolute; inset: auto 2px 2px; font-style: normal; font-size: 9.5px; font-weight: 900; text-transform: uppercase; color: var(--so-v); white-space: nowrap; overflow: hidden; }
+
+/* ---------- the stickers (the moment) ---------- */
+.so-sticker { position: fixed; z-index: 60; translate: -50% 0; pointer-events: none; font: 900 17px/1.1 system-ui, sans-serif; color: var(--so-v); background: var(--so-c); padding: 5px 11px; border-radius: 8px; box-shadow: 3px 3px 0 var(--so-v); white-space: nowrap; animation: soStick 1.7s ease-out both; }
+.so-sticker.gold { background: var(--so-gold); }
+.so-sticker.slime { background: var(--so-ink); color: var(--so-c); box-shadow: 3px 3px 0 var(--so-let); }
+.so-sticker.c-r, .so-sticker.c-b, .so-sticker.c-g { background: var(--so-k); color: #fff; }
+.so-sticker.c-y { background: var(--so-y); }
+@keyframes soStick { 0% { transform: scale(.3) rotate(-8deg); opacity: 0; } 12% { transform: scale(1.12) rotate(-3deg); opacity: 1; } 22% { transform: scale(1) rotate(-3deg); } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(-14px) rotate(-3deg); } }
+.so-tv ~ .so-sticker, body:has(.so-tv) .so-sticker { font-size: 4vh; padding: 1vh 2vh; border-radius: 1.4vh; box-shadow: .6vh .6vh 0 var(--so-v); }
+
+/* ---------- the end ---------- */
+.pk-ph.so.over { gap: 0; }
+.so-end { display: flex; flex-direction: column; gap: 6px; flex: 1 1 auto; min-height: 0; overflow: hidden; }
+.so-ehead { display: flex; align-items: center; gap: 10px; padding: 4px 2px; }
+.so-ewin { width: 86px; height: 54px; flex: none; animation: soWin 1s cubic-bezier(.3, 1.3, .5, 1) both; }
+.so-ewin svg { width: 100%; height: 100%; }
+@keyframes soWin { from { transform: translateX(-60px); opacity: 0; } to { transform: none; opacity: 1; } }
+.so-ehead > div { min-width: 0; }
+.so-ehead h2 { margin: 0; font-size: 22px; line-height: 1.1; font-weight: 900; color: var(--so-v); }
+.so-myres { margin: 2px 0 0; font-size: 15px; font-weight: 800; }
+.so-myres.won { text-decoration: underline 3px var(--so-gold); text-underline-offset: 3px; }
+.so-ebox { border-radius: 10px; background: var(--so-c2); padding: 6px 8px; animation: soFade .35s ease-out both; }
+@keyframes soFade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.so-ebox h4 { margin: 0 0 4px; font-size: 11px; text-transform: uppercase; letter-spacing: .1em; font-weight: 900; color: var(--so-v); opacity: .8; }
+.so-efin ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.so-efin li { display: flex; flex-direction: column; align-items: center; gap: 0; animation: soPop .35s ease-out both; }
+.so-efin em { font-style: normal; font-size: 12px; font-weight: 900; }
+.so-efin li:first-child em { background: var(--so-gold); padding: 0 6px; border-radius: 4px; }
+.so-efin svg { width: 46px; height: 29px; }
+.so-efin b { font-size: 12px; }
+.so-erow { display: flex; align-items: center; gap: 6px; min-height: 30px; }
+.so-ehd { flex: none; width: 104px; font-size: 12px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.so-ecs { display: flex; gap: 3px; flex-wrap: wrap; min-width: 0; }
+.so-ec { display: inline-flex; align-items: center; gap: 1px; padding: 1px 4px 1px 1px; border-radius: 6px; background: var(--so-c); font-size: 12px; animation: soFlip .45s ease-out both; }
+.so-ec .av { width: 18px; height: 18px; font-size: 9px; margin: 0; }
+.so-ecf { display: inline-block; width: 22px; height: 14px; }
+.so-ecf svg { width: 100%; height: 100%; }
+.so-ec.ok { background: var(--so-let); }
+.so-ec.ok.top { background: var(--so-gold); }
+.so-ec.no { opacity: .7; }
+.so-ec.no b { color: var(--so-r); }
+@keyframes soFlip { from { transform: rotateY(90deg); opacity: 0; } to { transform: none; opacity: 1; } }
+.so-none { font-style: normal; opacity: .6; margin: 0; font-size: 13px; }
+.so-epurse ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.so-epurse ol.two { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 10px; }
+.so-epurse li { display: flex; align-items: center; gap: 5px; font-size: 13.5px; min-width: 0; animation: soFade .3s ease-out both; }
+.so-epurse li em { font-style: normal; font-weight: 900; width: 14px; text-align: right; flex: none; }
+.so-epurse li .av { width: 20px; height: 20px; font-size: 10px; margin: 0; flex: none; }
+.so-epurse li b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1 1 auto; }
+.so-epurse li span { display: inline-flex; align-items: center; gap: 2px; font-weight: 900; flex: none; }
+.so-epurse li.gold { background: var(--so-gold); border-radius: 6px; padding: 0 4px; margin: 0 -4px; }
+.so-epurse li.me b { text-decoration: underline 2px var(--so-v); }
+.so-epurse li.gone { opacity: .5; }
+.so-ehl ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; font-size: 12.5px; font-weight: 700; }
+.so-ehl li::before { content: '· '; }
+.pk-ph.so .so-endbar { gap: 0; }
+@media (max-height: 700px) {
+  .so-ewin { width: 64px; height: 40px; }
+  .so-ehead h2 { font-size: 19px; }
+  .so-efin svg { width: 36px; height: 23px; }
+  .so-ebox { padding: 4px 7px; }
+  .pk-ph.so .so-p .av { width: 24px; height: 24px; }
+  .so-tk.big { height: 40px; }
+  .so-rc { height: 36px; }
+}
+
+/* ---------- rules ---------- */
+.so-modal { --guide-bg: #F1E7D2; --guide-ink: #2A2230; --guide-line: #3B2D57; --guide-head: #3B2D57; }
+.so-mscroll { overflow: auto; display: flex; flex-direction: column; gap: 10px; padding-right: 8px; overflow-wrap: anywhere; }
+.so-modal > .btn.ghost { color: var(--so-v); border: 2.5px solid var(--so-v); background: transparent; box-shadow: none; }
+.so-rules { color: var(--so-ink); }
+.so-rules p { margin: 0 0 8px; }
+.so-rl { display: flex; gap: 10px; align-items: flex-start; }
+.so-ri { width: 30px; height: 30px; flex: none; }
+.so-ri.wide { width: 44px; height: 20px; margin-top: 4px; }
+.so-rl .so-tk { flex: none; margin-top: 2px; }
+.so-rcb { flex: none; width: 22px; height: 28px; border-radius: 4px; background: var(--so-v); box-shadow: inset 0 0 0 2px var(--so-c), inset 0 0 0 4px var(--so-v); }
+.so-rstack { position: relative; height: 86px; width: 100px; margin: 4px auto 0; --sw: 90px; --step: 24px; }
+.so-rstack i { position: absolute; left: 50%; bottom: 0; width: 90px; height: 56px; translate: -50% calc(0px - var(--h) * var(--step)); z-index: calc(1 + var(--h)); }
+.so-rstack svg { width: 100%; height: 100%; }
+.so-rcap { text-align: center; font-weight: 700; }
+.so-endbtn { margin-top: 4px; }
+.so-lobline { margin: 0 0 6px; font-size: 14px; opacity: .85; }
+
+/* ---------- big screen: the race is the show ---------- */
+.so-tv { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 2vh; color: var(--so-ink); background: var(--so-c); padding: 2vh 2vw 10vh; border-radius: 2.4vh; box-sizing: border-box; overflow: hidden; }
+.so-thead { display: flex; align-items: center; gap: 2vw; }
+.so-tv .so-leg { font-size: 2.8vh; padding: .6vh 1.6vh; border-radius: 1vh; }
+.so-tray.tv { gap: .8vh; }
+.so-tray.tv .so-pot { width: 5vh; height: 5vh; }
+.so-tray.tv .so-die { width: 5vh; height: 5vh; font-size: 3vh; border-radius: 1vh; box-shadow: .4vh .4vh 0 var(--so-v); }
+.so-tray.tv .so-die.empty { border-width: .35vh; box-shadow: none; }
+.so-tst { flex: 1 1 auto; min-width: 0; text-align: right; font-size: 4.4vh; font-weight: 900; white-space: nowrap; overflow: hidden; }
+.so-tst.gold { color: var(--so-v); text-decoration: underline .6vh var(--so-let); text-underline-offset: .8vh; }
+.so-tkrow.tv { gap: 3vw; justify-content: center; }
+.so-tkrow.tv .so-tks { flex: 0 1 56vw; gap: 1.4vw; }
+.so-tkrow.tv .so-tk.big { height: 9vh; font-size: 5vh; border-radius: 1.4vh; box-shadow: .5vh .5vh 0 var(--so-v); }
+.so-tkrow.tv .so-tk.big .so-tkb { border-top-width: .3vh; }
+.so-tkrow.tv .so-tkl { bottom: .6vh; gap: .4vh; }
+.so-tkrow.tv .so-tkl i { width: .8vh; height: .8vh; }
+.so-tkrow.tv .so-piles { gap: 1.6vw; }
+.so-tkrow.tv .so-pile { width: 9vh; gap: .4vh; }
+.so-tkrow.tv .so-pbk { width: 6vh; height: 7.4vh; border-width: .3vh; border-radius: .8vh; }
+.so-tkrow.tv .so-pbk i { border-radius: .8vh; box-shadow: inset 0 0 0 .3vh var(--so-c), inset 0 0 0 .6vh var(--so-v); }
+.so-tkrow.tv .so-pbk i:nth-child(2) { transform: translate(.6vh, -.6vh); }
+.so-tkrow.tv .so-pbk i:nth-child(3) { transform: translate(1.2vh, -1.2vh); }
+.so-tkrow.tv .so-pbk b { font-size: 3vh; }
+.so-tkrow.tv .so-pile small { font-size: 1.9vh; }
+.so-path.tv { flex: 1 1 auto; min-height: 0; border-radius: 2vh; --cw: 6.25cqw; --ch: 100cqh; --sw: min(9cqw, 34cqh * 1.6); --step: calc(var(--sw) * .3); }
+.so-path.tv .so-st { width: calc(var(--cw) - .6vw); height: 16cqh; translate: -50% 120%; box-shadow: .5vh .5vh 0 rgba(20, 12, 34, .55); }
+.so-path.tv .so-no { font-size: 2vh; left: 50%; translate: -50% -50%; }
+.so-path.tv .so-st.lettuce { width: 8cqw; height: 40cqh; translate: -50% -10%; }
+.so-path.tv .so-sn { translate: -50% calc(30% - var(--h, 0) * var(--step)); }
+.so-path.tv .so-slug { translate: -50% 140%; }
+.so-path.tv .so-rk { width: 3.6vh; height: 3.6vh; font-size: 2.2vh; box-shadow: 0 0 0 .35vh var(--so-v); }
+.so-plate.tv { inset: 3vh 14vw; border-radius: 2vh; gap: 2vh; box-shadow: 1vh 1vh 0 rgba(20, 12, 34, .6); }
+.so-plate.pick.tv { inset: 6vh 26vw; top: 6vh; }
+.so-plate.tv p { font-size: 3vh; }
+.so-plate.tv h4 { font-size: 2.6vh; }
+.so-plate.tv .so-pks { gap: 3vw; }
+.so-plate.tv .so-pk { max-width: 30vh; border-width: .6vh; border-radius: 2vh; padding: 1.4vh; gap: 1vh; }
+.so-plate.tv .so-pkart { width: 16vh; height: 10vh; }
+.so-plate.tv .so-die.big { width: 10vh; height: 10vh; font-size: 6vh; border-radius: 2vh; }
+.so-plate.tv .so-pk small { font-size: 3vh; }
+.so-plate.tv .so-pod { gap: 2vw; }
+.so-plate.tv .so-pod > span { padding: .6vh 1.6vh .6vh .8vh; border-radius: 1.4vh; gap: 1vh; }
+.so-plate.tv .so-pod em { font-size: 2.6vh; }
+.so-plate.tv .so-pod svg { width: 11vh; height: 7vh; }
+.so-plate.tv .so-pod b { font-size: 3vh; }
+.so-plate.tv .so-lines { display: grid; grid-template-columns: 1fr 1fr; gap: 1vh 3vw; }
+.so-plate.tv .so-lines li { font-size: 2.6vh; gap: 1vh; }
+.so-plate.tv .so-lines li .av { width: 4.4vh; height: 4.4vh; font-size: 2vh; }
+.so-plate.tv .so-lt .so-tk.sm { width: 4vh; height: 3.4vh; font-size: 2.2vh; }
+.so-plate.tv .so-lp { font-size: 3.2vh; }
+.so-pp.tv { gap: 1.2vw; }
+.so-pp.tv .so-p { max-width: 22vw; flex: 1 1 0; padding: .8vh 1vh; border-radius: 1.6vh; column-gap: 1vh; grid-template-columns: auto 1fr; justify-items: start; }
+.so-pp.tv .so-p .so-pav { grid-row: 1 / 3; }
+.so-pp.tv .so-p .av { width: 7vh; height: 7vh; font-size: 3.2vh; }
+.so-pp.tv .so-pn { font-size: 2.4vh; max-width: 100%; }
+.so-pp.tv .so-pc { font-size: 2.8vh; gap: .4vh; }
+.so-pp.tv .so-coin { width: 2.6vh; height: 2.6vh; }
+.so-pp.tv .so-ptk { grid-column: 1 / 3; gap: .5vh; margin-top: .5vh; }
+.so-pp.tv .so-tk.xs { width: 3.6vh; height: 3vh; font-size: 1.9vh; border-radius: .6vh; }
+.so-pp.tv .so-tk.xs b { display: inline; }
+.so-pp.tv .so-p.turn { box-shadow: inset 0 0 0 .6vh var(--so-gold); }
+.so-pp.tv .so-more { font-size: 2vh; }
+.so-tv.over { padding: 3vh 3vw 11vh; }
+.so-end.tv { gap: 2vh; }
+.so-end.tv .so-ehead { gap: 3vw; }
+.so-end.tv .so-ewin { width: 24vh; height: 15vh; }
+.so-end.tv .so-ehead h2 { font-size: 7vh; }
+.so-ecols { display: grid; grid-template-columns: 1.2fr 1fr; gap: 2.4vw; flex: 1 1 auto; min-height: 0; }
+.so-ecols > div { display: flex; flex-direction: column; gap: 2vh; min-height: 0; }
+.so-end.tv .so-ebox { padding: 1.4vh 1.6vw; border-radius: 1.8vh; }
+.so-end.tv .so-ebox h4 { font-size: 2.2vh; margin-bottom: 1vh; }
+.so-end.tv .so-efin svg { width: 12vh; height: 7.5vh; }
+.so-end.tv .so-efin em { font-size: 2.6vh; }
+.so-end.tv .so-efin b { font-size: 2.6vh; }
+.so-end.tv .so-erow { min-height: 6vh; gap: 1vw; }
+.so-end.tv .so-ehd { width: 22vh; font-size: 2.4vh; }
+.so-end.tv .so-ecs { gap: .8vh; }
+.so-end.tv .so-ec { font-size: 2.4vh; padding: .3vh 1vh .3vh .3vh; border-radius: 1vh; gap: .4vh; }
+.so-end.tv .so-ec .av { width: 4vh; height: 4vh; font-size: 1.8vh; }
+.so-end.tv .so-ecf { width: 5vh; height: 3.2vh; }
+.so-end.tv .so-epurse ol { gap: .6vh; }
+.so-end.tv .so-epurse li { font-size: 2.8vh; gap: 1vh; }
+.so-end.tv .so-epurse li em { width: 3vh; }
+.so-end.tv .so-epurse li .av { width: 4.4vh; height: 4.4vh; font-size: 2vh; }
+.so-end.tv .so-epurse .so-coin { width: 2.6vh; height: 2.6vh; }
+.so-end.tv .so-ehl ul { font-size: 2.4vh; gap: .6vh; }
+@media (prefers-reduced-motion: reduce) {
+  .so-plate, .so-pk, .so-rk, .so-pod > span, .so-lines li, .so-ewin, .so-ebox, .so-efin li, .so-ec, .so-epurse li, .so-sticker { animation-duration: .01s !important; }
+}

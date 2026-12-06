@@ -65,9 +65,10 @@
   const back = cls => '<i class="pc-back' + (cls ? ' ' + cls : '') + '"></i>';
 
   /* ---------- what each basket holds ---------- */
-  function counts(v, p) {
-    const c = { straw: 0, bag: 0, cheese: 0, olive: 0, fish: 0, lemon: 0, choc: p.choc || 0 }, K2 = v.kinds || {};
+  function counts(v, p, tv) {
+    const c = { straw: 0, bag: 0, cheese: 0, olive: 0, fish: 0, lemon: 0, choc: p.choc || 0 }, K2 = v.kinds || {}, held = inFlight(v, tv);
     (p.basket || []).forEach(x => {
+      if (held[x.id]) return;                                    // a stolen card still in the gull's beak: it lands with the gull
       const kd = K2[x.k] || {}, f = kd.fam;
       if (f === 'olive') c.olive += kd.olives || 0;
       else if (f === 'fish') c.fish += kd.pts || 0;
@@ -76,21 +77,35 @@
     return c;
   }
   // the crowns: the most olives this round, the most chocolate so far (nobody when everyone is level or at zero)
-  function leaders(v) {
-    const ps = v.players.filter(p => !p.gone), cs = ps.map(p => counts(v, p)), out = { olive: [], choc: [] };
+  function leaders(v, tv) {
+    const ps = v.players.filter(p => !p.gone), cs = ps.map(p => counts(v, p, tv)), out = { olive: [], choc: [] };
     ['olive', 'choc'].forEach(f => {
       const vals = cs.map(c => c[f]), hi = Math.max(0, ...vals), lo = Math.min(...vals);
       if (hi > 0 && hi !== lo) out[f] = ps.filter((p, i) => cs[i][f] === hi).map(p => p.name);
     });
     return out;
   }
-  // what landed in each basket at this reveal (own pick, a steal, a squawk)
-  function revealOf(v) {
+  /* The gull's beats, from the stage's age so any re-render draws the same moment (gullRun flies the same clock):
+     steal i sets off at 350 + 260·i ms, grabs at 47% of its run, lands home at 92%. Until the grab the victim still shows
+     their own card; until the landing the thief shows the gull and the card is not in their basket yet. */
+  const GULL_RUN = tv => (tv ? 2000 : 1600);
+  const gullAt = (i, tv) => ({ hit: 350 + i * 260 + GULL_RUN(tv) * 0.47, land: 350 + i * 260 + GULL_RUN(tv) * 0.92 });
+  const SQUAWK_AT = i => 400 + i * 200;
+  function inFlight(v, tv) {
+    const r = v.stage === 'reveal' && v.reveal, out = {};
+    if (!r) return out;
+    const el = since(v);
+    r.steals.forEach((x, i) => { if (el < gullAt(i, tv).land) out[x.id] = 1; });
+    return out;
+  }
+  // what landed in each basket at this reveal (own pick, a steal, a squawk), as far as the gulls have got
+  function revealOf(v, tv) {
     const r = v.reveal, out = {};
     if (!r) return out;
+    const el = since(v);
     r.picks.forEach(x => { out[x.who] = { k: x.k, auto: x.auto }; });
-    r.steals.forEach(x => { out[x.by].stole = x.k; out[x.from].robbed = x.by; });
-    r.squawks.forEach(x => { out[x.by].squawk = true; });
+    r.steals.forEach((x, i) => { const g = gullAt(i, tv); if (el >= g.land) out[x.by].stole = x.k; if (el >= g.hit) out[x.from].robbed = x.by; });
+    r.squawks.forEach((x, i) => { if (el >= SQUAWK_AT(i)) out[x.by].squawk = true; });
     return out;
   }
   // rows from the player after me round the table, me last (seat order never changes, so nothing jumps between rounds)
@@ -113,19 +128,19 @@
 
   /* ---------- the table: one row per basket ---------- */
   function table(v, tv) {
-    const lead = leaders(v), rv = revealOf(v), st = v.stage, ring = seatRing(v), n = ring.length;
+    const lead = leaders(v, tv), rv = revealOf(v, tv), st = v.stage, ring = seatRing(v), n = ring.length;
     // the PTS column is blank on the score screens (the tally panel shows the round), so its header goes too
     const head = '<div class="pc-tr pc-th"><span class="pc-tn"></span>' + COLS.map(f => '<span class="pc-tc" title="' + t('fam.' + f) + '">' + ico(COLICO[f]) + '</span>').join('') +
       '<span class="pc-ts">' + (st === 'tally' || st === 'final' ? '' : t('col.pts')) + '</span><span class="pc-tp"></span></div>';
     const rows = ring.map(p => {
-      const c = counts(v, p), me = p.name === v.me, r = rv[p.name];
+      const c = counts(v, p, tv), me = p.name === v.me, r = rv[p.name];
       const cells = COLS.map(f => {
         const x = c[f], crown = (f === 'olive' || f === 'choc') && lead[f].indexOf(p.name) >= 0;
         return '<span class="pc-tc' + (x ? '' : ' nil') + (crown ? ' crown' : '') + '" data-key="' + p.name + f + x + '">' + (x ? '<em>' + x + '</em>' : '<em>·</em>') + '</span>';
       }).join('');
       let slot = '';
       if (st === 'pick') slot = p.done || v.beat ? back() : '<i class="pc-empty"></i>';
-      else if (st === 'reveal' && r) slot = '<i class="pc-face' + (r.robbed ? ' robbed' : '') + '" data-key="rv' + v.turn + p.name + '">' + ico(r.stole || r.k) + (r.stole || r.robbed || r.squawk ? '<i class="pc-gmark">' + ico('gull') + '</i>' : '') + '</i>';
+      else if (st === 'reveal' && r) slot = '<i class="pc-face' + (r.robbed ? ' robbed' : '') + '" data-key="rv' + v.turn + p.name + (r.stole ? 's' : r.robbed ? 'r' : '') + '">' + ico(r.stole || r.k) + (r.stole || r.robbed || r.squawk ? '<i class="pc-gmark">' + ico('gull') + '</i>' : '') + '</i>';
       else if ((st === 'tally' || st === 'final') && p.done) slot = '<i class="pc-ready">✓</i>';
       return '<div class="pc-tr' + (me ? ' me' : '') + (p.gone ? ' gone' : '') + (p.name === v.down && !tv ? ' target' : '') + '" data-pc-seat="' + esc(p.name) + '">' +
         '<span class="pc-tn">' + av(p.name, 'sm') + '<b>' + esc(p.name) + '</b></span>' + cells +
@@ -292,7 +307,7 @@
 
   /* ---------- big screen ---------- */
   function blanket(v, p, lead, rv, el) {
-    const c = counts(v, p), st = v.stage, r = rv[p.name], T = v.tally, tr = T ? T.rows.find(x => x.name === p.name) : null;
+    const c = counts(v, p, true), st = v.stage, r = rv[p.name], T = v.tally, tr = T ? T.rows.find(x => x.name === p.name) : null;
     const stacks = COLS.map((f, i) => {
       const x = c[f]; if (!x) return '';
       const n = Math.min(4, f === 'fish' || f === 'olive' ? Math.ceil(x / 2) : x), crown = (f === 'olive' || f === 'choc') && lead[f].indexOf(p.name) >= 0;
@@ -310,7 +325,7 @@
   }
   function tvHTML(v) {
     if (v.phase === 'over') return '<main class="pc-tv over">' + sprite() + endHTML(v, true) + '</main>';
-    const A = K(), st = v.stage, ps = v.players, n = ps.length, top = Math.ceil(n / 2), lead = leaders(v), rv = revealOf(v), el = since(v);
+    const A = K(), st = v.stage, ps = v.players, n = ps.length, top = Math.ceil(n / 2), lead = leaders(v, true), rv = revealOf(v, true), el = since(v);
     // seats go clockwise: the top row left to right, then the bottom row right to left (a pass "left" is clockwise)
     const topRow = ps.slice(0, top), botRow = ps.slice(top).reverse();
     const live = ps.filter(p => !p.gone), done = live.filter(p => p.done).length;
@@ -326,7 +341,7 @@
       '<div class="pc-ring' + (v.dir > 0 ? ' cw' : ' ccw') + '" data-key="rg' + v.dir + '">' + ARROWS + ico('crate', 'pc-crate') + '</div>' +
       '<div class="pc-mtxt"><em>' + t('round', { r: v.round }) + '</em><b data-key="ml' + st + v.round + '">' + label + '</b>' +
       (st === 'pick' && !v.beat ? '<small>' + v.turn + ' / ' + v.turns + '</small>' : '') + '</div></div>';
-    const logs = (v.log || []).slice(-9).reverse().map((l, i) => '<li class="' + (i ? '' : 'new') + '">' + logText(l) + '</li>').join('');
+    const logs = logShown(v, el).slice(-9).reverse().map((l, i) => '<li class="' + (i ? '' : 'new') + '">' + logText(l) + '</li>').join('');
     return '<main class="pc-tv st-' + st + ' n' + n + '">' + sprite() +
       '<div class="pc-cloth"><div class="pc-trow t">' + topRow.map(p => blanket(v, p, lead, rv, el)).join('') + '</div>' + mid +
       '<div class="pc-trow b">' + botRow.map(p => blanket(v, p, lead, rv, el)).join('') + '</div>' +
@@ -338,6 +353,15 @@
     '<g transform="rotate(' + a + ' 50 50)"><path d="M50 6 A44 44 0 0 1 84.5 22.7" fill="none" stroke="#2A2420" stroke-width="9" stroke-linecap="round"/>' +
     '<path d="M50 6 A44 44 0 0 1 84.5 22.7" fill="none" stroke="#D9452B" stroke-width="5.5" stroke-linecap="round"/>' +
     '<path d="M80 13 L94 28 L74 31 Z" fill="#D9452B" stroke="#2A2420" stroke-width="2.4" stroke-linejoin="round"/></g>').join('') + '</g></svg>';
+  // the reveal's gull lines sit at the log's tail (steals, then squawks): each waits for its gull to land / squawk
+  function logShown(v, el) {
+    const L = (v.log || []).slice(), r = v.stage === 'reveal' && v.reveal;
+    if (!r || !(r.steals.length + r.squawks.length)) return L;
+    const m = r.steals.length, q = r.squawks.length, base = L.length - m - q, hide = {};
+    r.steals.forEach((x, i) => { if (el < gullAt(i, true).land) hide[base + i] = 1; });
+    r.squawks.forEach((x, i) => { if (el < SQUAWK_AT(i)) hide[base + m + i] = 1; });
+    return L.filter((l, i) => !hide[i]);
+  }
   // the log: the engine's { k, p } lines through t(); the gull's lines get the drawn gull, not the emoji songbird
   const LOGICO = { 'picnic.log.steal': 'gull', 'picnic.log.squawk': 'gull' };
   function logText(l) {
@@ -382,8 +406,8 @@
       { transform: tf(x1, y1, 1.2, 10, flip), opacity: 1, offset: 0.45 },
       { transform: tf(x1, y1 - 8, 1.15, -6, -flip), opacity: 1, offset: 0.55 },
       { transform: tf((x0 + x1) / 2, up, 1.05, -10, -flip), opacity: 1, offset: 0.78 },
-      { transform: tf(x0, y0, 0.7, 0, -flip), opacity: 0.9 }], { duration: tv ? 2000 : 1600, easing: 'cubic-bezier(.45,.05,.4,1)', fill: 'both' });
-    at((tv ? 2000 : 1600) * 0.47, () => { g.classList.add('has'); if (onHit) onHit(b); });
+      { transform: tf(x0, y0, 0.7, 0, -flip), opacity: 0.9 }], { duration: GULL_RUN(tv), easing: 'cubic-bezier(.45,.05,.4,1)', fill: 'both' });
+    at(GULL_RUN(tv) * 0.47, () => { g.classList.add('has'); if (onHit) onHit(b); });
     anim.onfinish = () => g.remove();
   }
   // a sticker on a player's pick slot (phone) or tile (TV), clamped inside the table / cloth so it never hangs off an edge
@@ -418,8 +442,14 @@
           if (r0 && k && k !== 'gull') at(30, () => { const row = seatEl(root, v.me); if (row) flyIcon(k, r0, row.querySelector('.pc-tp').getBoundingClientRect(), { size: 60, s0: 1.2, s1: 0.4, fade: true }); });
         }
         const lc = k => esc(t('lc.' + k));
-        (e.steals || []).forEach((x, i) => at(350 + i * 260, () => {
-          const mine = x.from === v.me, thief = x.by === v.me, run = tv ? 2000 : 1600;
+        // redraw at each grab and landing (the screen itself reads the moment from the stage's age)
+        const redraw = tv ? pc.rerender : ctx && ctx.render, el0 = since(v);
+        if (redraw) {
+          (e.steals || []).forEach((x, i) => { const g = gullAt(i, tv); at(g.hit - el0 + 15, redraw); at(g.land - el0 + 15, redraw); });
+          if (tv) (e.squawks || []).forEach((x, i) => at(SQUAWK_AT(i) - el0 + 15, redraw));
+        }
+        (e.steals || []).forEach((x, i) => at(350 + i * 260 - el0, () => {
+          const mine = x.from === v.me, thief = x.by === v.me, run = GULL_RUN(tv);
           if (loud || mine || thief) A.sfx('steal', mine ? 0.9 : 0.6);
           gullRun(root, x, tv, () => {
             const b = seatEl(root, x.from);
@@ -436,7 +466,7 @@
           });
         }));
         // two gulls on one card: only the gull that came home empty squawks (the target's own gull may still have scored)
-        (e.squawks || []).forEach((x, i) => at(400 + i * 200, () => {
+        (e.squawks || []).forEach((x, i) => at(SQUAWK_AT(i) - el0, () => {
           if (loud || x.by === v.me) A.sfx('boing', 0.6);
           sticker(seatEl(root, x.by), '<span>' + t('squawkShort') + '</span>', 'sq', tv);
         }));
@@ -479,7 +509,7 @@
   window.PicnicUI = {
     phone, tvHTML, onAct, phoneModal, lobbyOptsHTML, rulesHTML: rules, OPT,
     onEvents: (evs, v, ctx, first) => events(evs, v, ctx, first, false),
-    tvEvents: (evs, v, first) => { const L0 = pc.seen || 0; events(evs.filter(e => e.seq > L0), v, null, first, true); pc.seen = evs.length ? evs[evs.length - 1].seq : L0; },
+    tvEvents: (evs, v, first, rerender) => { if (rerender) pc.rerender = rerender; const L0 = pc.seen || 0; events(evs.filter(e => e.seq > L0), v, null, first, true); pc.seen = evs.length ? evs[evs.length - 1].seq : L0; },
     // the recording: bots at a quick human pace; my phone lifts its card, then taps Pick
     recGap: 700,
     recGapFor: (S, m) => (m.type === 'pick' ? 380 : m.type === 'ready' ? 600 : 700),

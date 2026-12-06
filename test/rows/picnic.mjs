@@ -53,6 +53,7 @@ export default [
   ['pc51-tv-pick', GT, 'Picking', 'Face-down tiles on the blankets that have picked; the plate counts the picks in.', 'pcpick', T, TV, []],
   ['pc52-tv-reveal', GT, 'The flip', 'All tiles flip at once; the new cards land on the stacks.', 'pcreveal', T, TV, [GO, 'WAIT:900']],
   ['pc53-tv-steal', GT, 'The gull flies', 'From Amara’s blanket to Sofia’s and back with the lobster.', 'pcrobbed', T, TV, [GO, 'WAIT:1500']],
+  ['pc53b-tv-landed', GT, 'The gull lands', 'Amara’s tile turns to the lobster as the gull lands, her fish stack ticks, the log line appears.', 'pcrobbed', T, TV, [GO, 'WAIT:2600']],
   ['pc54-tv-squawk', GT, 'Squawk', '', 'pcsquawk', T, TV, [GO, 'WAIT:900']],
   ['pc55-tv-tally', GT, 'Round 1 scores', 'Each family’s points pop on its stack, the round total on the tile.', 'pctally', T, TV, ['WAIT:2600']],
   ['pc56-tv-intro2', GT, 'Round 2 goes right', 'The ring turns round.', 'pcintro2', T, TV, ['WAIT:900']],

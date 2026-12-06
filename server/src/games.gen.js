@@ -30,6 +30,8 @@ import shellout_meta from '../../games/shellout/meta.js';
 import shellout_engine from '../../games/shellout/engine.js';
 import highboard_meta from '../../games/highboard/meta.js';
 import highboard_engine from '../../games/highboard/engine.js';
+import fleeced_meta from '../../games/fleeced/meta.js';
+import fleeced_engine from '../../games/fleeced/engine.js';
 export default [
   { meta: brew_meta },
   { meta: zingers_meta, engine: zingers_engine },
@@ -46,5 +48,6 @@ export default [
   { meta: spin_meta, engine: spin_engine },
   { meta: drop_meta, engine: drop_engine },
   { meta: shellout_meta, engine: shellout_engine },
-  { meta: highboard_meta, engine: highboard_engine }
+  { meta: highboard_meta, engine: highboard_engine },
+  { meta: fleeced_meta, engine: fleeced_engine }
 ];

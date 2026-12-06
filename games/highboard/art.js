@@ -59,13 +59,13 @@
   function flopper(col) {
     const p = [];
     p.push(blobE(300, 160, 128, 46, -4, 11, 0.06));                                 // the body
-    p.push(blobE(452, 150, 38, 35, 0, 12, 0.06));                                   // the head
+    p.push(blobE(446, 146, 40, 36, 0, 12, 0.06));                                   // the head, tucked against the arm (no gap)
     p.push(limb([[392, 138], [440, 96], [490, 62], [534, 40]], [50, 40, 30, 24], 13));   // an arm flung up and forward
     p.push(limb([[388, 176], [432, 214], [470, 248], [500, 266]], [48, 38, 28, 22], 14)); // an arm reaching down
     p.push(limb([[200, 150], [140, 118], [112, 70], [96, 32]], [60, 48, 36, 28], 15));    // a knee bent up behind
     p.push(limb([[206, 182], [130, 176], [70, 140], [44, 108]], [60, 46, 34, 26], 16));   // the other leg
     p.push(blobE(538, 34, 17, 11, -30, 17)); p.push(blobE(504, 272, 16, 10, 30, 18));     // the hands, leaf-shaped
-    p.push(blobE(92, 24, 20, 10, -70, 19)); p.push(blobE(36, 102, 20, 10, -40, 20));      // the feet
+    p.push(limb([[96, 34], [88, 14], [82, -2]], [26, 15, 5], 19)); p.push(limb([[46, 110], [30, 94], [18, 82]], [24, 14, 5], 20));   // the feet, pointed
     return p.map(d => '<path d="' + d + '" fill="' + col + '"/>').join('');
   }
   // the diver in a clean swan dive: head first, arms spread wide like wings (a 300 × 300 box, travelling down-right)

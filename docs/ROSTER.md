@@ -22,6 +22,7 @@
 8. **Register, build, smoke test, deploy.**
 9. **The admin page:** when a game is done (and again after a restyle or a big fix), capture every screenshot and a recording of a whole game:
    - recordings: big screen and phone, `REC=<id>tv` and `REC=<id>phone`, into `admin/video/<id>-tv.mp4` and `<id>-phone.mp4`, compressed;
+   - **only the lead records, one recording at a time** (6 Dec 2026: agents recording in parallel shared REC_PORT 9334 and the same Edge profile, and hung for over an hour under memory pressure);
    - then run `node tools/admin.mjs`. The game gets its own tab with its recordings and screenshots, and the published admin artifact is updated. (Nam, 6 Dec 2026)
 
 Restyling an existing game: steps 2 (art direction), 5, 6, then at least one Nam Int pass with its backlog fixed, then step 9.

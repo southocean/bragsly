@@ -19,8 +19,11 @@
 6. **Shots and scenes** `test/scenes/<id>.js` and `test/rows/<id>.mjs`, at 390×760 and 390×650, plus the TV.
 7. **Nam Int pass 1, then fix the whole backlog in batches. Pass 2, fix. Pass 3, fix.** Reports go to `admin/qa/<id>-pass<n>.md`. Ship only on a pass-3 SHIP.
 8. **Register, build, smoke test, deploy.**
+9. **The admin page:** when a game is done (and again after a restyle or a big fix), capture every screenshot and a recording of a whole game:
+   - recordings: big screen and phone, `REC=<id>tv` and `REC=<id>phone`, into `admin/video/<id>-tv.mp4` and `<id>-phone.mp4`, compressed;
+   - then run `node tools/admin.mjs`. The game gets its own tab with its recordings and screenshots, and the published admin artifact is updated. (Nam, 6 Dec 2026)
 
-Restyling an existing game: steps 2 (art direction), 5, 6, then at least one Nam Int pass with its backlog fixed.
+Restyling an existing game: steps 2 (art direction), 5, 6, then at least one Nam Int pass with its backlog fixed, then step 9.
 
 ## The 20
 

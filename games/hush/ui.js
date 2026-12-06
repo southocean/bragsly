@@ -70,11 +70,14 @@
     '<path class="hu-prim" d="M29 13.2 L14 9.5 L22 14 L12.5 14.8 L21.5 17.6 L13.5 19.8 L22.5 21.2 L27 21.4 C28.5 18.6 29.6 15.8 29 13.2 Z"/>' +
     '<path class="hu-trail" d="M28 21.2 C37 25.5 46 30 52 34.6"/></g>';
   // no two geese one copy: a resting wing phase (degrees), and for a seat a size and a small tilt, all from a seed
-  const goose = wp => GOOSE.replace('%WP%', wp ? ' transform="rotate(' + wp + ' 62 30)"' : '').replace('<path class="hu-far" ', wp ? '<path class="hu-far" transform="rotate(' + Math.round(wp * 0.7) + ' 62 30)" ' : '<path class="hu-far" ');
-  const PH = [0, 8, -6, 12, 4, -10, 6], TI = [0, -3, 2, -1, 3, -2, 1], SC = [1, .94, 1.05, .97, 1.02, .92, 1.07];
+  // wp: the wing's angle on the up-stroke, or 'd' for the down-stroke (the wings folded under the shoulder line)
+  const DOWN = 'matrix(1 0 0 -.8 0 54)';
+  const goose = wp => { const w = wp === 'd' ? DOWN : wp ? 'rotate(' + wp + ' 62 30)' : '', f = wp === 'd' ? DOWN : wp ? 'rotate(' + Math.round(wp * 0.7) + ' 62 30)' : '';
+    return GOOSE.replace('%WP%', w ? ' transform="' + w + '"' : '').replace('<path class="hu-far" ', f ? '<path class="hu-far" transform="' + f + '" ' : '<path class="hu-far" '); };
+  const PH = [0, 'd', 8, -10, 'd', 14, 4], PHS = [0, -8, 8, -4, 12, 4, -12], TI = [0, -3, 2, -1, 3, -2, 1], SC = [1, .94, 1.05, .97, 1.02, .92, 1.07];   // PHS: a seat's goose never folds its wings under (they'd cover the name)
   const seedOf = s => { let h = 7; String(s || '').split('').forEach(ch => { h = (h * 31 + ch.charCodeAt(0)) % 9973; }); return h; };
   function bird(pose, seed) {
-    const k = seed == null ? -1 : seedOf(seed), wp = k < 0 || pose ? 0 : PH[k % 7];
+    const k = seed == null ? -1 : seedOf(seed), wp = k < 0 || pose ? 0 : PHS[k % 7];
     const st = k < 0 ? '' : ' style="transform:rotate(' + TI[(k >> 3) % 7] + 'deg) scale(' + SC[(k >> 5) % 7] + ')"';
     return '<svg class="hu-bird' + (pose ? ' ' + pose : '') + '"' + st + ' viewBox="0 0 120 64" aria-hidden="true"><g filter="url(#hu-ink)">' + goose(wp) + '</g></svg>';
   }
@@ -313,7 +316,7 @@
     const L = !v.won && v.why === 'lives' ? v.lastSquawk : null;
     const moment = L ? t('end.last', { name: who(v, L.by), c: L.c, who: whoL(v, L.who), low: L.low }) : '';
     const fl = (v.players || []).map(p => '<span class="hu-ef' + (p.gone ? ' gone' : '') + '"><span class="hu-efb">' + bird(v.won ? 'lift' : '', p.name) + '</span><b>' + esc(who(v, p.name)) + '</b></span>').join('');
-    const map = '<div class="hu-ebox hu-emap"><h4>' + t('end.track') + recH + '</h4>' + route(v, { big: true, at: prog, names: true, hist: v.legHist, W: tv ? 1100 : 330 }) +
+    const map = '<div class="hu-ebox hu-emap"><h4>' + t('end.track') + recH + '</h4>' + route(v, { big: true, at: prog, names: true, hist: v.legHist, W: tv ? 1100 : v.won ? 250 : 330 }) +
       '<div class="hu-eflock n' + (v.players || []).length + '">' + fl + '</div>' + (moment ? '<p class="hu-emom">' + esc(moment) + '</p>' : '') + '</div>';
     const held = (v.players || []).filter(p => p.held && p.held.length), cut = tv ? 12 : 6;
     const H = held.length ? '<div class="hu-ebox hu-eheld' + (held.length > 3 ? ' two' : '') + '"><h4>' + t('end.held') + '</h4><ul>' + held.map((p, i) =>
@@ -420,13 +423,12 @@
   function jolt(el, n) { if (el && el.animate && !calm()) el.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-' + n + 'px)' }, { transform: 'translateX(' + n + 'px)' }, { transform: 'translateX(0)' }], { duration: 240, iterations: 2 }); }
   function redEdge() { const d = document.createElement('div'); d.className = 'ct-hit me'; document.body.appendChild(d); d.animate([{ opacity: 0 }, { opacity: 1, offset: 0.15 }, { opacity: 0 }], { duration: 900, easing: 'ease-out' }).onfinish = () => d.remove(); }
   // the Tailwind: three brush strokes of wind sweep across the sky
+  // drawn inside the sky, under its plate, clipped just inside the torn paper's edge (hush.css .hu-sweep)
   function sweep(el) {
     if (!el || calm()) return;
-    const r = el.getBoundingClientRect(); if (!r.width) return;
     const d = document.createElement('div'); d.className = 'hu-sweep';
-    Object.assign(d.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
     d.innerHTML = '<svg viewBox="0 0 400 120" preserveAspectRatio="none"><path d="M-20 40 C80 20 160 60 260 34 S380 30 430 22"/><path d="M-30 70 C90 52 170 88 280 62 S390 60 440 52"/><path d="M-10 98 C70 86 140 108 230 92 S360 90 420 84"/></svg>';
-    document.body.appendChild(d); setTimeout(() => d.remove(), 1500);
+    el.appendChild(d); setTimeout(() => d.remove(), 1500);
   }
   function events(evs, v, ctx, first, tv) {
     if (first) return;

@@ -187,7 +187,8 @@ crane over misty mountains), so the bird became the goose, the mountains a flat 
 - **Empty space:** the most of any game: most of the cover and the TV is bare paper. One subject: the skein.
 - **The goose:** a greylag in flight, side on, flying right: sepia-grey body, a grey-brown head and neck (`#706253`, no
   dark chinstrap: pass 2 found the dark head read as a Canada goose), an orange bill (`#D07A3A`), pale rump, feet tucked,
-  fingered primaries. No two geese one copy: each seat's goose gets its own resting wing phase, a size within ±8% and a
+  fingered primaries. No two geese one copy: a skein (the cover, `vee()`) mixes up- and down-strokes (`'d'`: the wings folded under
+  the shoulder line); each seat's goose gets its own resting wing angle (never folded under: it would cover the name), a size within ±8% and a
   tilt within ±3° from its name, and every goose in a V its own. Drawn once in SVG (`GOOSE` / `bird(pose)` in ui.js) in four poses: flying, wings up
   (the Lift), squawking (bill open, wings flapping), out of cards (faded). `vee(n)` draws a skein of n in a V (the route
   marker, the end header).
@@ -237,7 +238,7 @@ hops to the next stop, "Next: …".
 **Phone, end (the game's own co-op end body, no ranking; reworked after Nam Int pass 1):**
 - the skein in a V and the title, which names where we were flying to, never a stop we didn't reach: "We landed short
   of the Misty Gorge" / "We reached the Winter Lake"; under it "Leg 5 of 7, 63% of the way";
-- **The journey** takes the free room (the route grows up to 150 px tall): the route from "The north" to the Winter Lake with the V where we stopped, and on
+- **The journey** takes the free room (on a win the route is drawn larger and the flock bigger, wings up): the route from "The north" to the Winter Lake with the V where we stopped, and on
   each leg flown a red mark per Squawk or a ✓ for a silent leg, the feather or tailwind won just under its stop (clear of "The north"); under the line
   **the whole flock** (every player's goose and name); then the decisive moment ("The last feather: Lukas laid 70 while
   Amara still held 39"). The room record: a "New room record" stamp only when an earlier record was beaten; the first
@@ -256,7 +257,7 @@ Places carry their article inside sentences (`in.<key>`: "the Windmills", "the O
 **TV:** a paper sheet on the dark table: the flock along the top (lifting live), the status, the sky huge, the route along
 the bottom; a side panel with the counters, the leg and place, **this leg** as a running line (every card laid with its
 name, then "Not a sound so far" or "2 squawks this leg"), and a short play-by-play (🪶 marks a leg). The TV shows no "Squawk!" or "Tailwind!" pop (the status line says it);
-other pops sit in the open sky right of the pile. The wind sweep stays inside the sky. The clock plate (D12) only for the
+other pops sit in the open sky right of the pile. The wind sweep is drawn inside the sky, under its plate, clipped just inside the torn paper's edge. The clock plate (D12) only for the
 ritual ("Leg 3 starts · 2/5 in") and the drift net. The end uses the same co-op body, wide. Never a number that is still
 in someone's hand.
 

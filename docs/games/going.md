@@ -200,7 +200,7 @@ Every choice below is a switch or a constant, easy to change. The switches are `
 **Harness.** Scenes in `test/scenes/going.js` (recording scene `goingrec`); rows `gg01`–`gg20` (phone), `gg30`–`gg38` (3 to 7 players), `gg50`–`gg62` (TV) in `test/rows/going.mjs`.
 
 ## QA pass 1 fixes (7 Dec 2026, admin/qa/going-pass1.md)
-- **Seat colours (#1):** a game-local set of 7 (`SEAT` in `ui.js`: powder blue, mint, lilac, apricot, rose, teal, citron; no red as a field), one per seat by seat order, never repeated at a table. The same colour is on the strip cell, the seat's left edge, my zone's edge, the end rows, and the player's avatar inside this game, so one colour means one player everywhere.
+- **Seat colours (#1):** each player's own shell colour (`Arena.colorOf`, distinct in a room since 404bf44, the same in the lobby, every game and the TV) on the strip cell (ringed in ivory to read on walnut), the seat's left edge, my zone's edge and the end rows, so a lot maps to a face. Edges and small cells only, never a large field. (A game-local set was tried first and dropped: a player's colour is their identity across the app.)
 - **End rows (#2):** the sets column is measured with a container query (`--u` = the widest row in card widths); under the floor size the sets wrap to a second line instead of clipping. Tucked lots show a wider sliver with a number of at least 10px (#12).
 - **Long locale (#3):** button labels shrink inside their buttons (`data-fit` on a block label); the status wraps to two lines; the end folds tighter on short phones (at 6–7 players the highlights give way to the rows).
 - **Picker (#4, #5):** [Back] [Send to Erik]. The clock sits on Back with its label from the start ("No bid · 10s").

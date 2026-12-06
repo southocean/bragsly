@@ -35,12 +35,10 @@
   const dl = ms => 'animation-delay:' + Math.round(ms) + 'ms';
   const meOf = v => (v.players || []).find(p => p.name === v.me);
   const av = (n, cls) => K().av(n, cls);
-  // seat colours: one per seat, never repeated at a table, light enough to read ebony numbers on and to sit on walnut
-  // (no red as a field: red means "costs you"). The strip cell and the seat's left edge share it, so a lot maps to a seat.
-  const SEAT = ['#8DB8E0', '#93D3A6', '#C9A7E6', '#EDA66E', '#E9A6C2', '#63BDB3', '#D9D27C'];
-  const seatCol = (v, n) => { const i = (v.players || []).findIndex(p => p.name === n); return SEAT[(i < 0 ? 0 : i) % SEAT.length]; };
-  // in this game a player's face wears their seat colour too, so one colour means one player everywhere on the table
-  const sav = (v, n, cls) => '<span class="gg-av" style="--sc:' + seatCol(v, n) + '">' + av(n, cls) + '</span>';
+  // a player's colour is the shell's (Arena.colorOf: distinct in a room, the same in the lobby, every game and the TV).
+  // Here it only marks edges and small cells (the strip, the seat's left edge, the end rows), never a large field
+  const seatCol = (v, n) => (K().colorOf ? K().colorOf(n) : '#888');
+  const sav = (v, n, cls) => av(n, cls);
   const minus = n => (n < 0 ? '−' + (-n) : String(n));
   // how wide a row of folded sets is, in card widths (a tucked lot shows a little over half a card)
   const TUCK = 0.56;

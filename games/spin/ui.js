@@ -59,7 +59,7 @@
     return '<div class="sc-seat' + cls + '" data-seat="' + esc(p.name) + '" data-key="s-' + esc(p.name) + '" style="left:' + xy.x.toFixed(1) + '%;top:' + xy.y.toFixed(1) + '%">' +
       '<span class="sc-av">' + av(p.name, tv ? 'lg' : 'md') + tick + '</span>' +
       '<b class="sc-nm">' + (p.gone ? '<s>' + who(v, p.name, tv) + '</s>' : who(v, p.name, tv)) + '</b>' +
-      (p.gone ? '<small class="sc-left">' + t('seat.left') + '</small>' : last ? '<em class="sc-lastt">' + t('seat.last') + '</em>' : '<span class="sc-cnt">' + ART().back({ cls: 'mini' }) + '<b>' + p.count + '</b></span>') +
+      (p.gone ? '<small class="sc-left">' + t('seat.left') + '</small>' : last ? '<em class="sc-lastt">' + t('seat.last') + '</em>' : '<span class="sc-cnt">' + ART().back({ cls: 'sc-mini' }) + '<b>' + p.count + '</b></span>') +
       win + '</div>';
   }
 
@@ -106,8 +106,8 @@
       const nx = nextOf(v, turnP);
       return { a: nx === v.me ? t('st.thenMe') : nx ? t('st.then', { name: nx }) : t('st.other', { name: turnP }) };
     }
-    if (st === 'spin') { const nx = nextOf(v, v.me); return { a: me && !v.myPass && nx && !v.beat ? t('st.spin', { name: nx }) : t('st.spinWait'), cls: 'spin' }; }
-    if (st === 'tumble') return { a: t('st.tumble'), cls: 'spin' };
+    if (st === 'spin') { const nx = nextOf(v, v.me); return { a: me && !v.myPass && nx && !v.beat ? t('st.spin', { name: nx }) : t('st.spinWait'), cls: 'sc-spin' }; }
+    if (st === 'tumble') return { a: t('st.tumble'), cls: 'sc-spin' };
     if (st === 'out') { const w = v.result && v.result.winner; return { a: me && w === v.me ? t('st.outMe') : t('st.out', { name: w }), cls: 'out' }; }
     if (st === 'board') return { a: t('st.board', { n: v.handNo }) };
     return { a: '' };
@@ -132,7 +132,7 @@
   function handHTML(v) {
     const my = v.myTurn, sel = selOf(v), spin = v.stage === 'spin' && !v.myPass && !v.beat, n = v.hand.length;
     const got = v.swap && v.swap.got;
-    return '<div class="sc-hand' + (my ? ' my' : '') + (spin ? ' spin' : '') + (v.stage === 'board' ? ' off' : '') + (n > 9 ? ' long' : '') + '" data-key="hand" style="--n1:' + Math.max(1, n - 1) + '">' + v.hand.filter(isWild).concat(v.hand.filter(c => !isWild(c))).map(c => {
+    return '<div class="sc-hand' + (my ? ' my' : '') + (spin ? ' sc-spinning' : '') + (v.stage === 'board' ? ' off' : '') + (n > 9 ? ' long' : '') + '" data-key="hand" style="--n1:' + Math.max(1, n - 1) + '">' + v.hand.filter(isWild).concat(v.hand.filter(c => !isWild(c))).map(c => {
       const can = my ? v.playable.indexOf(c) >= 0 : spin;
       const cls = (can ? ' can' : my ? ' dim' : '') + (c === sel ? ' sel' : '') + (c === got ? ' got' : '') + (v.stage === 'spin' && c === v.myPass ? ' psd' : '');
       return ART().card(c, { cls: 'in' + cls, attrs: ' data-act="sc-card" data-c="' + c + '" data-k="' + c + '" role="button" aria-label="' + esc(cardName(c)) + '"' });
@@ -377,7 +377,7 @@
         at(430, () => { if (loud || e.who === v.me) A.sfx('skip', 0.6); sticker(seatEl(root, e.who) || handEl(), t('stk.skip'), 'skip'); if (!tv && e.who === v.me && CT) { CT.shake(1, true); buzz([60]); } else if (tv && CT) CT.shake(1, false); });
       }
       else if (e.type === 'spin') {
-        at(430, () => { if (loud) A.sfx('reverse', 0.6); sticker(q(root, '.sc-door'), t('stk.spin'), 'spin'); });
+        at(430, () => { if (loud) A.sfx('reverse', 0.6); sticker(q(root, '.sc-door'), t('stk.spin'), 'sc-spin'); });
       }
       else if (e.type === 'passed') { if (tv) A.sfx('tick', 0.4); else if (e.who === v.me) A.sfx('chip', 0.4); }
       else if (e.type === 'tumble') {

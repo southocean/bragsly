@@ -69,30 +69,36 @@
     return p.map(d => '<path d="' + d + '" fill="' + col + '"/>').join('');
   }
   // the diver in a clean swan dive: head first, arms spread wide like wings (a 300 × 300 box, travelling down-right)
-  function swan(col) {
-    // the classic entry: body arched, arms stretched past the head, hands together, feet pointed
+  // the winner: standing tall on the end of the board, arms up in a V (a 300 x 300 box, the board at the bottom)
+  function champ(col) {
     const p = [];
-    p.push(limb([[30, 34], [80, 70], [134, 116], [176, 160], [204, 196]], [20, 32, 46, 50, 42], 21));   // legs, hips, chest
-    p.push(blobE(214, 206, 22, 20, 40, 22));                                                          // the head
-    p.push(limb([[184, 168], [222, 214], [254, 252], [276, 280]], [28, 23, 19, 14], 23));              // the arms, together, past the head
-    p.push(blobE(24, 26, 15, 8, 40, 25));                                                             // the pointed feet
+    p.push(blobE(150, 148, 34, 58, 0, 21, 0.05));                                              // the body
+    p.push(blobE(150, 64, 25, 25, 0, 22));                                                     // the head, clear of the body
+    p.push(limb([[128, 108], [100, 72], [80, 34]], [22, 17, 13], 23));                          // an arm up
+    p.push(limb([[172, 108], [200, 72], [220, 34]], [22, 17, 13], 24));                         // the other
+    p.push(blobE(76, 24, 12, 16, -25, 25)); p.push(blobE(224, 24, 12, 16, 25, 26));            // the hands
+    p.push(limb([[138, 196], [132, 238], [128, 270]], [26, 20, 16], 27));                       // a leg
+    p.push(limb([[162, 196], [168, 238], [172, 270]], [26, 20, 16], 28));                       // the other
+    p.push(blobE(122, 274, 18, 8, 0, 29)); p.push(blobE(178, 274, 18, 8, 0, 30));              // the feet
     return p.map(d => '<path d="' + d + '" fill="' + col + '"/>').join('');
   }
+  const swan = champ;   // the old name (the sprite's 'swan' symbol)
 
   /* ---------- the symbols (viewBox 0 0 100 100) ---------- */
   const ringSym = () => {
     // a rubber ring: a green torus with four paper bands (cut as wedges laid over it)
-    const outer = blobE(50, 50, 42, 42, 0, 31, 0.05), inner = blobE(50, 50, 19, 19, 0, 32, 0.05);
-    const bands = [0, 90, 180, 270].map((a, i) => { const A = (a + 20) * Math.PI / 180, B = (a + 44) * Math.PI / 180;
+    const outer = blobE(50, 50, 42, 42, 0, 31, 0.05), inner = blobE(50, 50, 22, 22, 0, 32, 0.05);
+    const bands = [0, 90, 180, 270].map((a, i) => { const A = (a + 28) * Math.PI / 180, B = (a + 42) * Math.PI / 180;
       const pt = (ang, rr) => [50 + Math.cos(ang) * rr, 50 + Math.sin(ang) * rr];
-      return closed([pt(A, 17), pt(A, 45), pt(B, 45), pt(B, 17)], 0.2); });
+      return closed([pt(A, 20), pt(A, 45), pt(B, 45), pt(B, 20)], 0.2); });
     return '<path d="' + outer + ' ' + inner + '" fill="' + GREEN + '" fill-rule="evenodd"/><path d="' + bands.join(' ') + ' ' + inner + '" fill="' + PAPER + '" fill-rule="evenodd" clip-path="url(#hb-ringclip)"/>';
   };
   const SYM = {
     ring: ringSym(),
     whistle: '<path d="' + closed([[14, 44], [58, 36], [76, 40], [88, 54], [84, 72], [66, 80], [48, 74], [40, 60], [16, 60]], 0.9) + '" fill="' + CORAL + '"/>' +
       '<path d="' + blobE(66, 60, 9, 9, 0, 41) + '" fill="' + PAPER + '"/><path d="' + closed([[54, 37], [66, 20], [78, 22], [70, 40]], 0.6) + '" fill="' + CORAL + '"/>',
-    splash: [frond(50, 92, 70, 0, 51), frond(28, 94, 52, -0.5, 52), frond(72, 94, 52, 0.5, 53)].map(d => '<path d="' + d + '" fill="' + BLUE + '"/>').join(''),
+    splash: '<path d="' + wavePath(4, 74, 92, 20, 3, 51) + '" fill="' + BLUE + '"/>' +
+      [[50, 18, 0], [26, 36, -28], [74, 36, 28]].map(([x, y, r], i) => '<path transform="rotate(' + r + ' ' + x + ' ' + (y + 14) + ')" d="' + closed([[x, y], [x + 8, y + 14], [x + 9, y + 24], [x, y + 30], [x - 9, y + 24], [x - 8, y + 14]], 0.5) + '" fill="' + BLUE + '"/>').join(''),
     twist: '<path d="' + limb([[50, 52], [58, 46], [60, 36], [50, 28], [36, 32], [30, 48], [38, 64], [56, 70], [72, 62], [80, 44], [74, 24], [58, 12]], [8, 10, 11, 12, 13, 14, 15, 16, 16, 15, 13, 10], 61) + '" fill="' + INK + '"/>',
     ladder: '<path d="' + closed([[22, 6], [32, 6], [34, 96], [20, 96]], 0.2) + ' ' + closed([[68, 6], [78, 6], [80, 96], [66, 96]], 0.2) + ' ' + [22, 44, 66, 88].map(y => closed([[30, y - 4], [70, y - 6], [70, y + 4], [30, y + 6]], 0.2)).join(' ') + '" fill="' + CORAL + '"/>',
     dive: '<path d="' + closed([[50, 4], [66, 40], [74, 62], [68, 84], [50, 94], [32, 84], [26, 62], [34, 40]], 0.5) + '" fill="#9FB4FF"/>',
@@ -140,13 +146,13 @@
     // the summer sun, top right (lemon, cut a little uneven)
     p.push('<path d="' + blobE(1316, 190, 96, 92, 0, 7, 0.05) + '" fill="' + LEMON + '"/>');
     // the diver: halfway down, belly first, arms flung wide: the flop is coming
-    p.push('<g transform="translate(520 250) rotate(-12) scale(1.18)">' + flopper(BLUE) + '</g>');
+    p.push('<g transform="translate(560 250) rotate(14) scale(1.18)">' + flopper(BLUE) + '</g>');
     return '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '">' + p.join('') + '</svg>';
   }
 
   // the end art: the winner's swan dive (or the flop when nobody won)
   const endArt = won => '<svg class="hb-endart" viewBox="0 0 100 100" aria-hidden="true">' +
-    (won ? '<path d="' + blobE(80, 20, 13, 13, 0, 81, 0.05) + '" fill="' + LEMON + '"/><g transform="translate(4 0) scale(.27)">' + swan(BLUE) + '</g>'
+    (won ? '<path d="' + blobE(80, 18, 12, 12, 0, 81, 0.05) + '" fill="' + LEMON + '"/><path d="' + closed([[2, 70], [62, 66], [64, 74], [2, 78]], 0.2) + '" fill="' + CORAL + '"/><g transform="translate(14 0) scale(.23)">' + champ(BLUE) + '</g>'
       : '<g transform="translate(8 34) scale(.15)">' + flopper(CORAL) + '</g>') +
     '<path d="' + wavePath(0, 82, 100, 20, 2.4, 7) + '" fill="' + BLUE + '"/></svg>';
 

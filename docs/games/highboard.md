@@ -63,8 +63,8 @@ A summer lido on a hot afternoon: the tower, the ladder, the pool. Climbing is d
 **Matisse's late paper cut-outs** (the *papiers découpés*, 1943–54): flat shapes cut from painted paper, laid on a chalk-white ground, no outlines, no shading, edges a little wobbly from the scissors.
 - **Palette:** chalk paper #F6F1E6, ultramarine #2340A8 (the water, the rungs), coral #E5603F (the board, the flop), lemon #F0C23B (Gold, the top board, my turn), sea green #2F8A68 (the Ring), ink #1A2238 for text only.
 - **Rules:** at least half of every frame is empty paper; each shape is one flat colour; no strokes, no gradients, no glow, no gloss; shapes overlap without blending.
-- **Cover:** the diver belly first, halfway down from the board, arms flung wide; the coral board and a two-rail ladder (six rungs) at the top left; a lemon sun top right; a band of water with paper-white wave marks. The only cover on the shelf with a white ground, no outlines and saturated ultramarine.
-- **In play:** the cards are cut tiles with a slight tilt each; the end screen shows a clean head-first entry for the winner (and on the TV) and the coral flopper on every other phone; the big screen's pool runs along the bottom.
+- **Cover:** the diver tipping nose-down halfway between the board and the water, arms flung wide; the coral board and a two-rail ladder (six rungs) at the top left; a lemon sun top right; a band of water with paper-white wave marks. The only cover on the shelf with a white ground, no outlines and saturated ultramarine.
+- **In play:** the cards are cut tiles with a slight tilt each; the end screen shows the winner standing on the board, arms up in a V (winner's phone and the TV), and the coral flopper on every other phone; the big screen's pool runs along the bottom.
 - Everything is hand-made SVG in `games/highboard/art.js`; the cover is rendered by `art/highboard/make_cover.py` from the same shapes.
 
 ## Rules as built
@@ -162,6 +162,26 @@ Verdict: culture, distance and English clean; 24 tickets. All fixed except where
 23. The TV says who splashed whom ("Mateo splashes Sofia: two cards").
 24. Tower totals 13 px ink.
 New scenes: a spare Ring to give, being whistled, two players.
+
+## Pass 2 fixes (Nam Int, 6 Dec 2026)
+
+Verdict NOT YET: one P1 and 20 P2s, nothing blocking play; 13 of the pass 1 tickets fully fixed, 10 partly. All fixed:
+- **P1 the winner's end art read as a quill:** now a standing diver on the end of the board, arms up in a V, the head clear of the body, under the sun.
+- The cover's diver tips nose-down.
+- Icons: the Ring has narrow bands and a big open hole; the Splash is three drops jumping from a water line.
+- The Gold pill is short ("Ahead of 27" / "Gold: beat 27" / "Gold so far"), wraps inside my side column, ink on lemon when it is mine; "Ahead of" no longer promises Gold while others still climb.
+- The ✓ ready badge sits top-left on the avatar, off the name.
+- The gain column is wider (long-locale "Flop" fits); the result rows are taller at 5 players, and taller again (with bigger avatars) at 2–3; the 2-player end shows up to six highlights.
+- 2–3 player towers really grow now (the rule lost on specificity), and shrink back at 650 so names stay.
+- After my card lands the status says "Out for this round" (flop) or "Top board!" instead of "Here comes your card…".
+- My ladder is outlined when I could be picked; the picked climber turns lemon with a blue edge.
+- The round story's text sits in its own span (no stray spaces); the flop line has a coral "Flop" tag instead of a tiny icon.
+- No last-round Gold medal on the end rows.
+- TV plate: "Mateo picks · auto at zero".
+- While someone picks, my wait row says "You might be picked" or "Watch the pick" (not the status again).
+- A disabled Dive/Climb is dimmed during beats.
+- The TV result hides the towers behind the panel.
+- Row hb12 waits for the card to land.
 
 ## Sources (research)
 

@@ -14,7 +14,7 @@ export default [
   ['hb09-flop', G, 'Belly flop: a second 11', 'The repeat in coral, the ladder greys, "Flop" for this round.', 'hbflop', P, ME, ['WAIT:500']],
   ['hb10-other', G, 'Amara climbing; I dived', '', 'hbother', P, ME, []],
   ['hb11-other-8', G, 'Mateo climbing, eight players', '', 'hbother8', P, ME, []],
-  ['hb12-saved', G, 'Amara’s Ring catches a second 6', '', 'hbsaved', P, ME, []],
+  ['hb12-saved', G, 'Amara’s Ring catches a second 6', '', 'hbsaved', P, ME, ['WAIT:500']],
   ['hb13-top', G, 'Mateo reaches the top board', 'Six rungs: +12, the round ends for everyone.', 'hbtop', P, ME, ['WAIT:500']],
   ['hb14-pickme', G, 'I flipped a Whistle: who dives?', 'Climbers pulse; tap one, then the Whistle button (it wears the clock).', 'hbpickme', P, ME, []],
   ['hb15-pickme-sel', G, 'Whistle: Amara picked', '', 'hbpickme', P, ME, [click('[data-act=hb-tap][data-n="Amara"]'), 'WAIT:200']],

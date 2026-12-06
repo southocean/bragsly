@@ -350,3 +350,29 @@ body.pk-on .pk-ph.hb .pk-act > * { max-width: 536px; margin: 0 auto; }
 .hb-res.hb-tvm .hb-story { font-size: 2.8vh; gap: 1vh; padding-top: 1.4vh; }
 .hb-res.hb-tvm .hb-story .hb-i { width: 3.4vh; height: 3.4vh; }
 .hb-res.hb-tvm { justify-content: center; }
+
+/* ---------- pass 2 ---------- */
+.hb-gl { max-width: 100%; white-space: normal; text-align: right; line-height: 1.15; font-size: 11px; }
+.hb-gl.hb-has { background: var(--hb-ink); color: var(--hb-lemon) !important; }
+.hb-myside { position: relative; z-index: 1; }
+.hb-rows .hb-ok { right: auto; left: -5px; bottom: auto; top: -4px; }
+.pk-ph.hb .hb-towers:is(.n1, .n2):not(.n5):not(.n6):not(.n7) .hb-tw .hb-c { --w: 50px; --h: 30px; font-size: 19px; }
+.pk-ph.hb .hb-towers:is(.n1, .n2):not(.n5):not(.n6):not(.n7) .hb-slot { width: 46px; height: 28px; }
+@media (max-height: 700px) {
+  .pk-ph.hb .hb-towers:is(.n1, .n2):not(.n5):not(.n6):not(.n7) .hb-tw .hb-c { --h: 19px; font-size: 15px; }
+  .pk-ph.hb .hb-towers:is(.n1, .n2):not(.n5):not(.n6):not(.n7) .hb-slot { height: 17px; }
+}
+.hb-me.hb-canpick { box-shadow: inset 0 0 0 2px rgba(35, 64, 168, .25); }
+.hb-tw.hb-picked, .hb-me.hb-picked { background: rgba(240, 194, 59, .5); box-shadow: inset 0 0 0 3px var(--hb-blue); }
+.hb-story li > span { min-width: 0; }
+.hb-sfl { font-style: normal; font-weight: 900; font-size: 12px; color: var(--hb-paper); background: var(--hb-coral); border-radius: 8px; padding: 1px 6px; }
+.hb-res.hb-tvm .hb-sfl { font-size: 2vh; padding: .2vh .8vh; border-radius: 1vh; }
+.pk-ph.hb .pk-btns .btn.hb-dive:disabled, .pk-ph.hb .pk-btns .btn.hb-climb:disabled { opacity: .45; }
+.hb-tv.st-result .hb-tbody, .hb-tv.st-done .hb-tbody { visibility: hidden; }
+.pk-ph.hb .hb-rows:not(.dense) li { grid-template-columns: 20px 32px minmax(0, 1fr) 22px 56px 60px 38px; }
+.hb-tv .hb-rows li { grid-template-columns: 3vh 5vh minmax(0, 1fr) 4vh 13vh 1fr 6vh; }
+@media (min-height: 701px) { .pk-ph.hb .hb-res .hb-rows:not(.dense) li { min-height: 60px; } }
+.pk-ph.hb .hb-rows.hb-few li { min-height: 72px !important; }
+.pk-ph.hb .hb-rows.hb-few .av { width: 40px; height: 40px; font-size: 17px; }
+.pk-ph.hb .hb-rows.hb-few .hb-rn, .pk-ph.hb .hb-rows.hb-few .hb-rt { font-size: 20px; }
+.pk-ph.hb .hb-end .hb-rows li { grid-template-columns: 20px 40px minmax(0, 1fr) 22px 0 128px 44px; }

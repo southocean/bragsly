@@ -64,6 +64,7 @@ I18N.add('thumbs', {
   'btn.release': 'Release',
   'btn.up': 'Spare',
   'btn.down': 'Down',
+  'btn.play': 'Play',
   'clock.deal': 'The games begin',
   'clock.turn': 'Turn ends',
   'clock.thumbs': 'Missing thumbs go down',
@@ -114,6 +115,7 @@ I18N.add('thumbs', {
   'wait.out': 'You watch from the stands',
   'wait.seen': { one: 'Waiting for 1 more', other: 'Waiting for {n} more' },
   'wait.names': 'Waiting for {who}',
+  'tv.log': 'The arena',
 
   // the end
   'end.emp': 'Long live the Emperor!',

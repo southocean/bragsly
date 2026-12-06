@@ -1,0 +1,65 @@
+// Thumbs Down shots: [file, group, title, note, scene, 'phone'|'tv', extra, steps]
+const P = 'phone', T = 'tv', ME = '&room=DEMO&cid=c0', TV = '&host&code=DEMO', LONG = ME + '&lang=xx-long';
+const G = 'Thumbs Down — phone', GE = 'Thumbs Down — the end', GT = 'Thumbs Down — big screen', GL = 'Thumbs Down — long language';
+const click = sel => `(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) throw new Error('missing ${sel}'); e.click(); })()`;
+const opts = `document.querySelector('.pk-opts') && document.querySelector('.pk-opts').scrollIntoView({ block: 'center' })`;
+const peek = click('[data-act=td-peek]');
+const sword = click('[data-act=td-card][data-c^="s"]');
+export default [
+  ['td01-lobby', G, 'Waiting room set to Thumbs Down', 'Turn clock (20 / 30 / 45 s / off) and the crowd vote (on / off).', 'tdlobby', P, ME, [opts]],
+  ['td02-lobby-8', G, 'Waiting room: 8 players, crowd off', '', 'tdlobby8', P, ME, [opts]],
+  ['td03-rules', G, 'Rules', 'The cover, the four cards, the crowd, the heroes.', 'tdme', P, ME, [click('[data-act=td-guide]'), 'WAIT:300']],
+  ['td04-deal', G, 'The deal: my card, closed', 'Nothing private shows until the card is held. The plate says the role split; ✓ on who has looked.', 'tddeal', P, ME, []],
+  ['td05-deal-guard', G, 'The deal: held open (Guard, Archer)', '', 'tddeal', P, ME, [peek, 'WAIT:200']],
+  ['td06-deal-rebel', G, 'The deal: held open (Rebel)', '', 'tddealrebel', P, ME, [peek, 'WAIT:200']],
+  ['td07-deal-emp', G, 'The deal: I am the Emperor', '', 'tddealemp', P, ME, [peek, 'WAIT:200']],
+  ['td08-deal-usurper-8', G, 'The deal: Usurper, 8 players', '', 'tddealusurper', P, ME, [peek, 'WAIT:200']],
+  ['td09-deal-4', G, 'The deal: 4 players', '', 'tddeal4', P, ME, []],
+  ['td10-deal-8', G, 'The deal: 8 players', '', 'tddeal8', P, ME, []],
+  ['td11-me', G, 'My turn', 'Five cards, oldest on the left. End turn wears the clock; Play waits for a card.', 'tdme', P, ME, []],
+  ['td12-me-sword', G, 'My turn: a Sword picked', 'Everyone in reach gets a dashed red ring; tap a face.', 'tdme', P, ME, [sword, 'WAIT:200']],
+  ['td13-me-target', G, 'My turn: Sword on Mateo', 'The ring goes solid; Strike lights up.', 'tdme', P, ME, [sword, click('[data-act=td-aim][data-n="Mateo"]'), 'WAIT:300']],
+  ['td14-me-bread', G, 'My turn: Bread picked', '', 'tdme', P, ME, [click('[data-act=td-card][data-c^="b"]'), 'WAIT:200']],
+  ['td15-me-4', G, 'My turn: 4 players', '', 'tdme4', P, ME, []],
+  ['td16-me-8', G, 'My turn: 8 players, one out', '', 'tdme8', P, ME, [sword, 'WAIT:200']],
+  ['td17-hit-fly', G, 'Erik strikes Amara: the Sword in flight', '', 'tdhitfly', P, ME, []],
+  ['td18-hit', G, 'Erik strikes Amara: −1', '', 'tdhit', P, ME, []],
+  ['td19-blocked', G, 'Erik strikes me: my Shield blocks', '', 'tdblocked', P, ME, []],
+  ['td20-lions', G, 'Mateo releases the Lions', '−1 on the hit, a Shield on the blocks.', 'tdlions', P, ME, []],
+  ['td21-bread', G, 'Amara eats', '', 'tdbread', P, ME, []],
+  ['td22-thumbs', G, 'Amara falls: thumbs up or down?', 'Down wears the clock (a missing thumb is down).', 'tdthumbs', P, ME, []],
+  ['td23-thumbs-voted', G, 'Thumbs: I voted', '', 'tdthumbsvoted', P, ME, []],
+  ['td24-thumbs-me', G, 'I fell: the crowd decides', '', 'tdthumbsme', P, ME, []],
+  ['td25-verdict-mid', G, 'The thumbs turn over', '', 'tdverdictmid', P, ME, []],
+  ['td26-spared', G, 'Spared', '', 'tdspared', P, ME, []],
+  ['td27-out', G, 'Out: the role turns over', '', 'tdout', P, ME, []],
+  ['td28-mid-8', G, '8 players: two out, Chloé on turn', '', 'tdmid8', P, ME, []],
+  ['td29-me-out', G, 'I am out: watching from the stands', '', 'tdmeout', P, ME, []],
+  ['td30-me-out-vote', G, 'I am out: the stands still vote', '', 'tdmeoutvote', P, ME, []],
+  ['td31-showdown', G, 'The showdown', 'Two left: Shields stop working.', 'tdshowdown', P, ME, []],
+  ['td32-left', G, 'A player left', 'Noah’s seat stays, struck.', 'tdleft', P, ME, []],
+  ['td33-me-open', G, 'Mid-game: my card held', '', 'tdme', P, ME, [peek, 'WAIT:200']],
+  ['td40-end-emp', GE, 'Long live the Emperor', 'Roles turn over one by one; the falls in order; who is still standing; highlights.', 'tdendemp', P, ME, ['WAIT:400']],
+  ['td41-end-rebel', GE, 'The Rebels take the arena', '', 'tdendrebel', P, ME, ['WAIT:400']],
+  ['td42-end-usurper-8', GE, 'The Usurper takes the throne (8 players)', '', 'tdendusurper', P, ME, ['WAIT:400']],
+  ['td43-end-4', GE, 'The end: 4 players', '', 'tdend4', P, ME, ['WAIT:400']],
+  // the big screen
+  ['td50-tv-deal', GT, 'The deal', '', 'tddeal', T, TV, []],
+  ['td51-tv-turn', GT, 'A turn: the Sword lands', '', 'tdhit', T, TV, []],
+  ['td52-tv-lions', GT, 'The Lions', '', 'tdlions', T, TV, []],
+  ['td53-tv-thumbs', GT, 'The crowd votes', '', 'tdthumbs', T, TV, []],
+  ['td54-tv-out', GT, 'Out', '', 'tdout', T, TV, []],
+  ['td55-tv-mid-8', GT, '8 players, two out', '', 'tdmid8', T, TV, []],
+  ['td56-tv-showdown', GT, 'The showdown', '', 'tdshowdown', T, TV, []],
+  ['td57-tv-end-emp', GT, 'Long live the Emperor', '', 'tdendemp', T, TV, ['WAIT:400']],
+  ['td58-tv-end-usurper-8', GT, 'The Usurper (8 players)', '', 'tdendusurper', T, TV, ['WAIT:400']],
+  // the long language (every string stretched)
+  ['td60-long-lobby', GL, 'Waiting room', '', 'tdlobby', P, LONG, [opts]],
+  ['td61-long-deal', GL, 'The deal, held open', '', 'tddeal', P, LONG, [peek, 'WAIT:200']],
+  ['td62-long-me', GL, 'My turn: Sword on Mateo', '', 'tdme', P, LONG, [sword, click('[data-act=td-aim][data-n="Mateo"]'), 'WAIT:300']],
+  ['td63-long-thumbs', GL, 'Thumbs', '', 'tdthumbs', P, LONG, []],
+  ['td64-long-out', GL, 'Out', '', 'tdout', P, LONG, []],
+  ['td65-long-mid-8', GL, '8 players', '', 'tdmid8', P, LONG, []],
+  ['td66-long-end', GL, 'The end (8)', '', 'tdendusurper', P, LONG, ['WAIT:400']],
+  ['td67-long-rules', GL, 'Rules', '', 'tdme', P, LONG, [click('[data-act=td-guide]'), 'WAIT:300']]
+];

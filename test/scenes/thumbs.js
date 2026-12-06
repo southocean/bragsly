@@ -67,6 +67,8 @@ window.MORE_SCENES.push(rig => {
     g().round = 3; g().turnNo = 15; g().turns = 15;
   }
   // knock n out for good (the crowd says down)
+  // a fall where the named voters give a thumbs up and the rest thumbs down (a tie or more ups spares)
+  function vote(by, n, ups) { fell(by, n); S.players.forEach(p => { if (p.name !== n && g().stage === 'thumbs') A(p.name, { type: 'thumb', up: ups.indexOf(p.name) >= 0 }); }); tk(); tk(); }
   function out(by, n) { fell(by, n); S.players.forEach(p => { if (p.name !== n && g().stage === 'thumbs') A(p.name, { type: 'thumb', up: false }); }); tk(); tk(); }
   return {
     tdlobby: () => { S.gameId = 'thumbs'; claimAll(N7); done(); },
@@ -109,6 +111,8 @@ window.MORE_SCENES.push(rig => {
     tdendemp: () => { mid(); ['Erik', 'Chloé', 'Noah', 'Mateo'].forEach(n => { if (S.phase === 'play') out('Lukas', n); }); g().stageAt = now() - 12000; F.lobbyIn = 24000; done(); },
     tdendrebel: () => { mid(); out('Erik', 'Amara'); out('Noah', ME); f('Lukas').life = 1; hand('Lukas', ''); if (S.phase === 'play') out('Chloé', 'Lukas'); g().stageAt = now() - 12000; F.lobbyIn = 24000; done(); },
     tdendusurper: () => { mid(N8); ['Amara', ME, 'Erik', 'Chloé', 'Noah', 'Maximilian'].forEach(n => { if (S.phase === 'play') out('Mateo', n); }); f('Lukas').life = 1; hand('Lukas', ''); if (S.phase === 'play') out('Mateo', 'Lukas'); g().stageAt = now() - 12000; F.lobbyIn = 24000; done(); },
+    // the end with the crowd's part: a spare (4 up, 2 down), mixed outs, then the Emperor
+    tdendmixed: () => { mid(); vote('Erik', 'Chloé', ['Erik', 'Noah', 'Mateo', ME]); if (S.phase === 'play') vote('Noah', 'Amara', ['Erik', 'Chloé']); if (S.phase === 'play') vote('Chloé', 'Erik', [ME, 'Lukas', 'Amara']); f('Lukas').life = 1; hand('Lukas', ''); if (S.phase === 'play') vote('Noah', 'Lukas', [ME]); g().stageAt = now() - 12000; F.lobbyIn = 24000; done(); },
     tdend4: () => { mid(N4); out('Lukas', 'Erik'); if (S.phase === 'play') out(ME, 'Amara'); g().stageAt = now() - 12000; F.lobbyIn = 24000; done(); },
     // the recording: a fresh 6-seat game, Sofia and five bots (record.mjs plays everyone through the real engine)
     thumbsrec: () => { start(N7.slice(0, 6), { seed: 5, opts: { turnSec: 20 } }); g().deadline = later(25000); }

@@ -151,7 +151,7 @@ I18N.add('thumbs', {
   'log.hit': '🗡️ {by} hits {to}',
   'log.blocked': '🛡️ {to} blocks {by}',
   'log.bread': '🍞 {name} eats',
-  'log.lions': { one: '🦁 {name} releases the Lions: 1 hit', other: '🦁 {name} releases the Lions: {n} hit' },
+  'log.lions': { one: '🦁 {name} releases the Lions: 1 fighter hit', other: '🦁 {name} releases the Lions: {n} fighters hit' },
   'log.rescue': '🍞 {name} is saved by Bread',
   'log.fall': '💥 {name} falls',
   'log.spared': '👍 {name} is spared ({up} up, {down} down)',

@@ -43,6 +43,7 @@ export default [
   ['td41-end-rebel', GE, 'The Rebels take the arena', '', 'tdendrebel', P, ME, ['WAIT:400']],
   ['td42-end-usurper-8', GE, 'The Usurper takes the throne (8 players)', '', 'tdendusurper', P, ME, ['WAIT:400']],
   ['td43-end-4', GE, 'The end: 4 players', '', 'tdend4', P, ME, ['WAIT:400']],
+  ['td44-end-mixed', GE, 'The end: a spare and mixed votes', 'The crowd saved Chloé; the tallies differ per fall.', 'tdendmixed', P, ME, ['WAIT:400']],
   // the big screen
   ['td50-tv-deal', GT, 'The deal', '', 'tddeal', T, TV, []],
   ['td51-tv-turn', GT, 'A turn: the Sword lands', '', 'tdhit', T, TV, []],
@@ -53,6 +54,7 @@ export default [
   ['td56-tv-showdown', GT, 'The showdown', '', 'tdshowdown', T, TV, []],
   ['td57-tv-end-emp', GT, 'Long live the Emperor', '', 'tdendemp', T, TV, ['WAIT:400']],
   ['td58-tv-end-usurper-8', GT, 'The Usurper (8 players)', '', 'tdendusurper', T, TV, ['WAIT:400']],
+  ['td59-tv-end-mixed', GT, 'The end: a spare and mixed votes', '', 'tdendmixed', T, TV, ['WAIT:400']],
   // the long language (every string stretched)
   ['td60-long-lobby', GL, 'Waiting room', '', 'tdlobby', P, LONG, [opts]],
   ['td61-long-deal', GL, 'The deal, held open', '', 'tddeal', P, LONG, [peek, 'WAIT:200']],

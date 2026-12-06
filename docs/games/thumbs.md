@@ -211,6 +211,30 @@ No P0. Fixed from the backlog (admin/qa/thumbs-pass1.md):
 7. **Art:** the cover's fist has knuckles, a thumb that stands apart with a nail, and a lighter hand with a contour row; the Lions have a round shaggy mane; the Brute's club has knobs.
 8. **Copy and polish:** the Emperor named on the deal plate; hero names under the TV seats; the wait slot says who's next ("Then Mateo"), and "Back to the fight" after the stamp; "Hold to peek"; Hothead and Pickpocket skills reworded; "released the Lions twice"; "Spare Amara, or thumbs down?"; one gold play button whatever the card; the Reach pill hides for the Archer (the skill says it); out players see "Out · Guard" instead of a card to hold.
 
+## Nam Int pass 2 (7 Dec 2026): what changed
+
+Pass 2 (admin/qa/thumbs-pass2.md) said SHIP AFTER FIXES, with no P0. Of the 15 pass-1 tickets, 10 were fixed and 5 partly fixed. It raised 14 new tickets.
+
+**Fixed**
+- The verdict now lands on its own. The phone and the TV each book one redraw for the stamp moment (`arm()` in ui.js), so "is out", "Back to the fight", the empty seat and the log line all arrive at the stamp. This also works after a reload. Checked live: they flip at about 1.2 s into the `tdverdictmid` scene.
+- The end screen:
+  - On the phone, the role rows take the slack, so there is no empty band.
+  - On the TV, the falls list gets compact at five or more, so the highlights fit at 8 players.
+- Geometry:
+  - The ring rides higher and the plate follows its centre, so the bottom "You" seat is clear of it.
+  - TV seats sit higher, so the bottom seat no longer meets the clock plate.
+  - The TV verdict plate is smaller: the fallen face is 11 vh and the stamp is 4.6 vh.
+  - At 8 players on the phone, the seat rectangle is tighter (12–88%).
+  - "X is the Emperor" ellipsises and is smaller at 8.
+- When you are out, your seat drops its role tag, because your bar already says "Out · Guard".
+- Icons: the Veteran's helmet is now side-on, with a crest, a brim, a cheek guard and a neck guard. The Tamer's whip is a long open lash with a crack.
+- Copy: the Lions log line now says "2 fighters hit". The rules headings are dark red, not gold.
+- Harness: there is a new `tdendmixed` scene with a spare and mixed votes, shot as rows td44 (phone) and td59 (TV).
+
+**Left**
+- The cover's stones still don't follow the fist's contour (P2, art).
+- There is still no frozen shot from before the stamp: a still can't hold that moment, but the timing was checked live.
+
 ## Sources (research)
 - [Bang! (Wikipedia)](https://en.wikipedia.com/wiki/Bang!_(card_game)): roles, the Renegade, the deck.
 - [Bang! review (Zatu)](https://zatu.com/blogs/reviews/bang-the-card-game-review) and [Ode to the shoot-outs (Tampere PlayLab)](https://blogs.tuni.fi/playlab/game-reviews/ode-to-the-shoot-outs-of-spaghetti-westerns-bang-review/): elimination and the Renegade's task.

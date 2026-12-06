@@ -36,8 +36,16 @@
 
   // until the stamp lands, the fallen look as they did when they fell: not out, no role, the old counts, no log line
   // (§5c: nothing spoils the verdict before the thumbs have turned)
-  function shownView(v) {
+  // whoever draws the verdict before its stamp books one redraw for the stamp moment, so it lands (a reload too)
+  function arm(v, re) {
+    if (!re || typeof setTimeout === 'undefined') return;
+    const key = v.turns + '|' + (v.verdict && v.verdict.who), left = VERD.stamp - since(v, v.stageAgo) + 40;
+    if (td.armKey === key + re.name) return; td.armKey = key + re.name;
+    setTimeout(() => { td.armKey = null; re(); }, Math.max(0, left));
+  }
+  function shownView(v, re) {
     if (v.phase !== 'play' || v.stage !== 'verdict' || !v.verdict || verdictDone(v)) return v;
+    arm(v, re);
     const vd = v.verdict, w = Object.assign({}, v);
     w.players = v.players.map(p => (p.name === vd.who ? Object.assign({}, p, { out: false, alive: true, life: 0, role: p.name === v.emp ? p.role : null }) : p));
     if (!vd.spared && vd.role && vd.role !== 'emp' && v.counts) w.counts = { all: v.counts.all, left: Object.assign({}, v.counts.left, { [vd.role]: v.counts.left[vd.role] + 1 }) };
@@ -90,7 +98,7 @@
   function seatXY(k, n, tv) {
     if (!tv && n >= 8) return rectXY(k, n);
     const a = Math.PI / 2 + (k / n) * Math.PI * 2, ex = tv ? 0.62 : 0.6;
-    return { x: 50 + se(Math.cos(a), ex) * (tv ? 43 : 41), y: 50 + se(Math.sin(a), ex) * (tv ? 40 : 41) };
+    return { x: 50 + se(Math.cos(a), ex) * (tv ? 43 : 41), y: (tv ? 47 : 50) + se(Math.sin(a), ex) * (tv ? 38 : 41) };
   }
   // 8 on a phone: seats spaced evenly along a rectangle's edge, me at bottom centre (§4b: no two neighbours squeeze)
   function rectXY(k, n) {
@@ -98,7 +106,7 @@
     const legs = [[W / 2, t => [W / 2 - t, H]], [H, t => [0, H - t]], [W, t => [t, 0]], [H, t => [W, t]], [W / 2, t => [W - t, H]]];
     let r = (k / n) * P, xy = [W / 2, H];
     for (const [len, f] of legs) { if (r <= len) { xy = f(r); break; } r -= len; }
-    return { x: 10 + (xy[0] / W) * 80, y: 9 + (xy[1] / H) * 82 };
+    return { x: 10 + (xy[0] / W) * 80, y: 12 + (xy[1] / H) * 76 };
   }
   function lifeHTML(p) {
     if (p.out) return '<span class="td-life out"><i class="td-rtag r-' + esc(p.role || '') + '">' + (p.role ? t('role.' + p.role) : t('seat.out')) + '</i></span>';
@@ -130,7 +138,7 @@
       (p.hero ? '<i class="td-hb" title="' + esc(t('hero.' + p.hero)) + '">' + icon(p.hero) + '</i>' : '') +
       (!p.out && v.stage !== 'deal' ? '<i class="td-cnt">' + p.count + '</i>' : '') +
       (done ? '<i class="td-ok">✓</i>' : '') + tok + fxFor(v, p.name) + '</span>' +
-      '<b class="td-nm">' + (p.gone ? '<s>' + who(v, p.name, o.tv) + '</s>' : who(v, p.name, o.tv)) + '</b>' + (o.tv && p.hero ? '<small class="td-hn">' + t('hero.' + p.hero) + '</small>' : '') + lifeHTML(p) + '</div>';
+      '<b class="td-nm">' + (p.gone ? '<s>' + who(v, p.name, o.tv) + '</s>' : who(v, p.name, o.tv)) + '</b>' + (o.tv && p.hero ? '<small class="td-hn">' + t('hero.' + p.hero) + '</small>' : '') + (p.out && !o.tv && p.name === v.me ? '' : lifeHTML(p)) + '</div>';
   }
   // the Sword flies from the striker toward the target and stays beside them a moment (§4d)
   function flyHTML(v, pos, tv) {
@@ -253,7 +261,7 @@
 
   /* ---------- phone ---------- */
   function phone(v, ctx) {
-    sprite(); td.ctx = ctx; td.v = v; v = shownView(v);
+    sprite(); td.ctx = ctx; td.v = v; v = shownView(v, ctx && ctx.render ? function phoneRe() { td.ctx && td.ctx.render(); } : null);
     const key = v.phase + ':' + v.stage + ':' + v.turnNo;
     if (td.peekKey !== key) { td.peekKey = key; if (!holding) td.peek = false; }
     if (v.phase === 'over') { td.peek = false; return '<section class="pk-ph td over">' + endHTML(v, false) + '<div class="pk-act"><div class="pk-turn td-endbar">' + K().backBtn(v, v.receivedAt || Date.now(), true) + '</div></div></section>'; }
@@ -288,7 +296,7 @@
     if (!V.length) return '';
     let out = 0;
     const tally = x => (x.voted ? '<span class="td-ftally"><i class="up">' + icon('up') + x.ups.length + '</i><i class="down">' + icon('down') + x.downs.length + '</i></span>' : '');
-    return '<ol class="td-falls">' + V.map((x, i) => {
+    return '<ol class="td-falls' + (V.length >= 5 ? ' many' : '') + '">' + V.map((x, i) => {
       const j = seen[x.who] = (seen[x.who] || 0) + 1, k = K2.filter(y => y.who === x.who)[j - 1] || {};
       const by = k.by ? '<b>' + whoLc(v, k.by, tv) + '</b>' : '?', nm = '<b>' + who(v, x.who, tv) + '</b>';
       const line = x.spared ? t('end.spare', { who: nm }) : t(k.why === 'l' ? 'end.fallLions' : 'end.fall', { n: ++out, who: nm, by });
@@ -350,7 +358,7 @@
   function tvHTML(v) {
     sprite();
     if (v.phase === 'over') return '<main class="td-tv over">' + endHTML(v, true) + '</main>';
-    v = shownView(v);
+    v = shownView(v, td.rerender ? function tvRe() { td.rerender(); } : null);
     const st = v.stage, s = status(v, true), end = (v.receivedAt || Date.now()) + (v.ms || 0);
     let clock = null;
     if (v.ms != null && !v.beat && v.msTotal && st !== 'verdict') {
@@ -466,7 +474,7 @@
   window.ThumbsUI = {
     phone, tvHTML, onAct, phoneModal, lobbyOptsHTML, rulesHTML: rules,
     onEvents: (evs, v, ctx, first) => events(evs, v, ctx, first, false),
-    tvEvents: (evs, v, first) => { const L0 = td.seen || 0; events(evs.filter(e => e.seq > L0), v, null, first, true); td.seen = evs.length ? evs[evs.length - 1].seq : L0; },
+    tvEvents: (evs, v, first, rerender) => { if (rerender) { td.rerender = rerender; if (v.phase === 'play') shownView(v, function tvRe() { td.rerender(); }); } const L0 = td.seen || 0; events(evs.filter(e => e.seq > L0), v, null, first, true); td.seen = evs.length ? evs[evs.length - 1].seq : L0; },
     // the recording (REC=thumbsrec): "you" play through the real buttons: a card, a face for a Sword, then the button
     recGap: 1700,
     recGapFor: (S, m) => (m.type === 'seen' ? 3600 : m.type === 'play' ? (m.target ? 2600 : 1800) : 1500),

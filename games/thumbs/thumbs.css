@@ -407,3 +407,32 @@ body.pk-on .pk-ph.td .pk-act > * { max-width: 536px; margin: 0 auto; }
 .td-end.tv .td-standing { font-size: 3vh; }
 .td-end.tv .td-hl { font-size: 2.8vh; gap: 1.4vh; }
 @media (min-height: 701px) { .pk-ph.td .td-falls { gap: 3px; } .pk-ph.td .td-roles { grid-auto-rows: 44px; } .pk-ph.td .td-roles.two { grid-template-rows: repeat(var(--rows), 44px); } }
+/* pass 2: the end fills the phone (the role rows take the slack) and the TV story fits at 8 */
+.pk-ph.td .td-roles { flex: 1 1 auto; grid-auto-rows: minmax(34px, 1fr); max-height: calc(var(--rows) * 78px); }
+.pk-ph.td .td-roles.two { grid-template-rows: repeat(var(--rows), minmax(34px, 1fr)); }
+@media (min-height: 701px) { .pk-ph.td .td-roles { grid-auto-rows: minmax(44px, 1fr); } .pk-ph.td .td-roles.two { grid-template-rows: repeat(var(--rows), minmax(44px, 1fr)); } }
+.pk-ph.td .td-story { flex: 0 1 auto; }
+.td-end.tv .td-falls.many { gap: .7vh; }
+.td-end.tv .td-falls.many li { font-size: 2.6vh; }
+.td-end.tv .td-falls.many .av { width: 4vh; height: 4vh; font-size: 1.8vh; }
+.td-end.tv .td-falls.many .td-ftally .td-i { width: 3vh; height: 3vh; }
+.td-end.tv .td-falls.many ~ .td-standing { font-size: 2.6vh; margin-top: .6vh; }
+.td-end.tv .td-falls.many ~ .td-hl { font-size: 2.5vh; gap: .8vh; margin-top: 1.2vh; }
+.td-end.tv .td-story { min-height: 0; overflow: hidden; }
+/* pass 2: the ring rides a little higher so the bottom seat ("You") sits clear of it; the plate follows the ring's centre */
+.pk-ph.td .td-ring { top: 12%; bottom: 21%; }
+.pk-ph.td .td-table.n8 .td-ring { top: 21%; bottom: 24%; }
+.pk-ph.td .td-plate { top: 45.5%; }
+.pk-ph.td .td-table.n8 .td-plate { top: 48.5%; }
+.td-table.tv .td-ring { top: 16%; bottom: 23%; }
+.td-table.tv .td-plate { top: 46.5%; }
+.td-table.tv .td-plate.st-verdict .td-fallen .av { width: 11vh; height: 11vh; font-size: 5vh; }
+.td-table.tv .td-plate.st-verdict .td-stamp { font-size: 4.6vh; padding: .3vh 2.4vh; }
+.td-table.tv .td-plate.st-thumbs .td-fallen .av { width: 12vh; height: 12vh; font-size: 5.4vh; }
+.td-rules h4 { color: var(--td-red2); }
+.td-empname { max-width: 100%; min-width: 0; }
+.td-empname span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pk-ph.td .td-table.n8 .td-empname { font-size: 12.5px; gap: 4px; }
+.pk-ph.td .td-table.n8 .td-empname .td-i { width: 20px; height: 20px; }
+.pk-ph.td > .td-end { flex: 1 1 auto; }
+.td-table.tv .td-plate.st-verdict { gap: .8vh; top: 45%; }

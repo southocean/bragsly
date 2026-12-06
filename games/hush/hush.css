@@ -87,10 +87,11 @@ body.pk-on .pk-ph.hup .pk-act { padding: 12px 22px calc(16px + env(safe-area-ins
 @keyframes huHop { from { transform: translate(var(--fx), var(--fy)); } 50% { transform: translate(calc(var(--fx) / 2), calc(var(--fy) / 2 - 8px)); } to { transform: none; } }
 
 /* the flock: the others as geese in one row */
-.hu-flock { display: flex; justify-content: space-around; align-items: flex-end; gap: 4px; min-height: 58px; }
+.hu-flock { display: flex; justify-content: space-around; align-items: flex-end; gap: 4px; min-height: 66px; padding-top: 4px; }
 .hu-seat { flex: 1 1 0; min-width: 0; max-width: 92px; display: flex; flex-direction: column; align-items: center; gap: 1px; }
-.hu-cr { position: relative; display: block; width: 100%; max-width: 66px; height: 34px; transition: transform .35s cubic-bezier(.25, .9, .35, 1); }
-.hu-seat.lift .hu-cr { transform: translateY(-3px); }
+.hu-cr { position: relative; display: block; width: 100%; max-width: 80px; height: 42px; transition: transform .35s cubic-bezier(.25, .9, .35, 1); }
+.hu-seat.lift .hu-cr { transform: translateY(-6px); }
+.hu-seat.lift .hu-nm { font-weight: 900; text-decoration: underline 2px var(--hu-sage2); text-underline-offset: 2px; }
 .hu-seat.gone { opacity: .45; }
 .hu-nm { max-width: 100%; min-width: 0; font-size: 12px; font-weight: 800; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hu-left { position: absolute; left: 0; bottom: -3px; min-width: 15px; box-sizing: border-box; text-align: center; font-style: normal; font-size: 11px; font-weight: 800; line-height: 1; padding: 2px 3px; border-radius: 6px;
@@ -118,8 +119,10 @@ body.pk-on .pk-ph.hup .pk-act { padding: 12px 22px calc(16px + env(safe-area-ins
 .hu-pile .hu-c.old b { font-size: 21px; }
 .hu-pile .hu-c.b1 { opacity: .9; } .hu-pile .hu-c.b2 { opacity: .72; transform: scale(.92); } .hu-pile .hu-c.b3 { opacity: .55; transform: scale(.85); }
 .hu-pile .hu-c.b4 { opacity: .42; transform: scale(.78); } .hu-pile .hu-c.b5, .hu-pile .hu-c.b6, .hu-pile .hu-c.b7 { opacity: .32; transform: scale(.72); }
-.hu-pile .hu-c.top { width: 82px; height: 106px; margin-left: 12px; border-width: 2px; padding-bottom: 12px; box-shadow: 3px 4px 0 rgba(58, 42, 30, .16); }
-.hu-pile .hu-c.top b { font-size: 50px; }
+.hu-pile .hu-c.top { width: 106px; height: 138px; margin-left: 12px; border-width: 2px; padding-bottom: 12px; box-shadow: 3px 4px 0 rgba(58, 42, 30, .16); }
+.hu-pile .hu-c.top b { font-size: 68px; }
+.hu-sky.st-break:not(.tv) .hu-pile .hu-c.top, .hu-sky.st-wind:not(.tv) .hu-pile .hu-c.top { width: 82px; height: 106px; }
+.hu-sky.st-break:not(.tv) .hu-pile .hu-c.top b, .hu-sky.st-wind:not(.tv) .hu-pile .hu-c.top b { font-size: 50px; }
 .hu-pile .hu-c small { position: absolute; left: 3px; right: 3px; bottom: 4px; font-size: 11px; font-weight: 700; line-height: 1; text-align: center; opacity: .68; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hu-pile .hu-c.top.mine { box-shadow: 3px 4px 0 var(--hu-sage2); }
 .hu-pile .hu-c.crossed::before { content: ''; position: absolute; inset: -5px; border-radius: inherit; border: 1.5px dashed var(--hu-sage2); }
@@ -227,8 +230,8 @@ body.pk-on .pk-ph.hup .pk-act { padding: 12px 22px calc(16px + env(safe-area-ins
 .hu-rex .hu-c.top { width: 44px; height: 56px; } .hu-rex .hu-c.top b { font-size: 26px; }
 .hu-rcap { font-size: .88em; opacity: .75; }
 .hu-rlift { display: flex; align-items: flex-start; gap: 10px; }
-.hu-rlift > svg { flex: none; width: 48px; height: 26px; margin-top: 2px; }
-.hu-rlift > svg.hu-ico { width: 24px; height: 24px; }
+.hu-rlift > svg { flex: none; box-sizing: border-box; width: 52px; height: 32px; margin-top: 2px; padding: 3px 4px; border-radius: 8px; background: var(--hu-paper); }
+.hu-rlift > svg.hu-ico { width: 32px; height: 32px; padding: 5px; }
 
 .hu-modal { max-height: calc(100dvh - 40px); display: flex; flex-direction: column; }
 .hu-mscroll { overflow-y: auto; overflow-x: hidden; min-height: 0; padding-right: 8px; overflow-wrap: anywhere; }
@@ -302,3 +305,24 @@ body:has(.hu-tv) .hu-sticker.squawk { font-size: 5vh; }
   .hu-bird.squawk .hu-wing, .hu-pile .hu-c.top.new, .hu-pile .hu-c.top.new::after, .hu-flockmark.hop, .hu-pc, .hu-ebox, .hu-eheld li, .hu-stamp, .hu-sticker { animation: none; }
 }
 .hu-end.tv .hu-eheld.two ul { grid-template-columns: repeat(3, 1fr); }
+
+/* pass 1: the card teaches its gesture (an up mark on the live card, a bob on a tap that didn't swipe) */
+.hu-c.big .hu-up { position: absolute; top: 3px; left: 0; right: 0; text-align: center; font-style: normal; font-size: 15px; font-weight: 900; line-height: 1; opacity: .45; }
+.hu-c.big.go .hu-up { opacity: .9; color: var(--hu-sage2); }
+.hu-c.big.nudge { animation: huNudge .9s cubic-bezier(.25, .9, .35, 1) 1; }
+@keyframes huNudge { 0%, 100% { transform: none; } 30% { transform: translateY(-22px); } 55% { transform: translateY(-4px); } 75% { transform: translateY(-12px); } }
+.hu-hint.nudge { opacity: 1; color: var(--hu-sage2); font-weight: 900; }
+/* the feather that goes, or comes */
+.hu-fx { position: fixed; z-index: 58; width: 22px; height: 22px; pointer-events: none; animation: huFeatherOut .9s ease-in both; }
+.hu-fx .hu-ico { width: 22px; height: 22px; }
+.hu-fx.gain { animation-name: huFeatherIn; }
+@keyframes huFeatherOut { 0% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translate(-14px, 46px) rotate(-70deg); } }
+@keyframes huFeatherIn { 0% { opacity: 0; transform: translate(10px, 40px) rotate(60deg); } 100% { opacity: 1; transform: none; } }
+/* the big screen: this leg as a running line */
+.hu-tleg { padding-bottom: 1.4vh; margin-bottom: 1.4vh; border-bottom: .2vh solid rgba(58, 42, 30, .2); }
+.hu-trun { display: flex; flex-wrap: wrap; gap: .8vh; min-height: 6vh; }
+.hu-tr { display: flex; flex-direction: column; align-items: center; gap: .2vh; }
+.hu-tr .hu-c.xs { width: 4.4vh; height: 5.6vh; border-width: .2vh; } .hu-tr .hu-c.xs b { font-size: 2.8vh; }
+.hu-tr small { font-size: 1.5vh; font-weight: 700; max-width: 7vh; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: .8; }
+.hu-tleg p { margin: .8vh 0 0; font-size: 2vh; font-weight: 800; opacity: .8; }
+@media (prefers-reduced-motion: reduce) { .hu-c.big.nudge, .hu-fx { animation: none; } }

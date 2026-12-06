@@ -200,18 +200,21 @@ crane over misty mountains), so the bird became the goose, the mountains a flat 
 
 **Phone, play (fits 390 × 650 and 390 × 760 with no scrolling at 2–8 players)**
 1. **Header** (shell).
-2. **Status line:** "Leg 4 · 9 cards in the air" (or the beat: "Squawk!", "Tailwind!", "Heather Moor reached, not a
-   sound"), a Rules button; under it the **route ribbon** (the leg we fly to in red) and the counters (feather, tailwind).
-3. **The flock:** one row of small geese, 2–8 at 390 px; the cards-left count sits on the goose, the name under it
-   (clipped with an ellipsis at 8). The goose lifts its wings when that player lifts, a ✓ in the ritual, a wind mark when
+2. **Status line:** "Leg 4 · 9 cards to go" (or the beat: "Squawk!", "Tailwind!", "Heather Moor reached, not a
+   sound"), a Rules button; under it the **route ribbon** (the next stop a sage dot) and the counters (feather, tailwind).
+3. **The flock:** one row of geese (up to 80 × 42 px), 2–8 at 390 px; the cards-left count sits on the goose, the name under it
+   (clipped with an ellipsis at 8). The goose rises 6 px and lifts its wings when that player lifts, and the name turns
+   bold and underlined, a ✓ in the ritual, a wind mark when
    raised, faded when out of cards or gone.
-4. **The sky:** the sage band with the cards laid this leg as paper slips (the top one big with its owner's name, up to 4
-   behind it stepping back); during a beat a plate names the fallen or blown cards.
-5. **My zone:** **my lowest card** big (the only playable card), the rest small in order, my goose, and the hint ("Hold to
-   lift, swipe up to lay" / "Wings up · swipe up to lay").
+4. **The sky:** the sage band with the cards laid this leg as paper slips (the top one 106 × 138 px with a 68 px number and
+   its owner's name, up to 4 behind it stepping back); during a beat the top card steps back to 82 × 106 and a plate names
+   the fallen or blown cards. Pops ("Squawk!", "Tailwind!") sit high in the sky's empty top, never over the cards.
+5. **My zone:** **my lowest card** big (the only playable card, a small ↑ on its top edge), the rest small in order, my
+   goose, and the hint ("Hold to lift, swipe up to lay" / "Wings up · swipe up to lay"; nothing during a beat). A tap that
+   doesn't swipe makes the card bob up once and the hint say "Swipe up to lay".
 6. **Button row:** [💬 reactions, first] [**Tailwind** toggle, "Raised" when on; no count badge (the status row shows
-   the tailwinds), and a fixed 64 px height so a long language shrinks the label, never the row] [wait slot: "No
-   words. Feel the moment."; after 30 s of silence it carries the drift chip and says "Lowest card drifts in"].
+   the tailwinds), and a fixed 64 px height so a long language shrinks the label, never the row] [wait slot: "Not a
+   word…"; "Catch your breath" during a beat; after 30 s of silence it carries the drift chip and says "Lowest card drifts in"].
 
 **Phone, ready:** my hand face up, "Leg 3 of 7 · Old Ferry", the sky says how many cards fly; [💬][**Ready** with the
 ring and chip "Leg starts"], or once ready the wait slot names who is still looking. **Count:** 3·2·1 over the sky (the 1
@@ -237,7 +240,8 @@ Places carry their article inside sentences (`in.<key>`: "the Windmills", "the O
 (`place.<key>`).
 
 **TV:** a paper sheet on the dark table: the flock along the top (lifting live), the status, the sky huge, the route along
-the bottom; a side panel with the counters, the leg and place, and the play-by-play. The clock plate (D12) only for the
+the bottom; a side panel with the counters, the leg and place, **this leg** as a running line (every card laid with its
+name, then "Not a sound so far" or "2 squawks this leg"), and a short play-by-play (🪶 marks a leg). The clock plate (D12) only for the
 ritual ("Leg 3 starts · 2/5 in") and the drift net. The end uses the same co-op body, wide. Never a number that is still
 in someone's hand.
 
@@ -245,7 +249,8 @@ in someone's hand.
 - a card lands: `flick` (quiet) and the slip drops in;
 - a lift: the goose's wings rise on every screen, no sound (the silence matters);
 - Crossed wings: `flip` and the pop "Crossed wings!";
-- Squawk: `croak` + `nope`, a jolt on everyone, a red edge on the culprit; the feather counter drops;
+- Squawk: `croak` + `nope`, a jolt on everyone, a red edge on the culprit; a feather leaves the counter and drifts down,
+  fading (0.9 s); a feather won drifts up into it;
 - the last feather: "Last feather" sticker; the Tailwind: `shuffle` and the wind sweep;
 - a perfect leg: `saved` and "Not a sound"; the Winter Lake: `win` and a gentle confetti.
 Better later: dedicated `paperTap`, `squawk`, `flap`, `whoosh`, `chime` in the kit (not added: shared file).
@@ -357,7 +362,8 @@ bots ~3.5 min short / ~5 long; real tables about 7–11 / 11–14 minutes.
   recTap }`. Every string through `t()`; the reactions button is first in the row (`rxIntoRow`); the clocks use
   `A.clockIn` (Ready, the drift chip) and `A.tvClock`.
 - **The gesture:** document-level pointer events on `[data-hu-card]`: down sends `lift on` and the card rises with the
-  finger; past 46 px up (or a flick faster than 0.55 px/ms) it lays; anything else settles (`lift off`). The play carries
+  finger; past 46 px up it lays (no flick shortcut since pass 1: every lay passes the visible line); anything else
+  settles (`lift off`), and a quick tap that didn't move sets off the nudge. The play carries
   `v` and `ms` for the fairness clock.
 - **Optimistic card:** my card shows on the sky at once (marked `sending`) until the server's answer; a squawk then lands
   as the beat.
@@ -371,8 +377,8 @@ bots ~3.5 min short / ~5 long; real tables about 7–11 / 11–14 minutes.
 ## UI choices settled (Phase 2), all easy to change
 Each is one switch in `OPT` at the top of `games/hush/ui.js` or one place in the code:
 1. **Name, theme, twist:** Hush, a European goose migration, the Lift (as Phase 1 recommended).
-2. **The lay gesture: swipe up** (`OPT.lay`, `OPT.swipePx` 46, `OPT.flick` 0.55 px/ms). Hold lifts, swipe or flick up lays,
-   letting go anywhere else settles. Safer than release-to-lay against a nervous finger, and it reads as "laying it on the
+2. **The lay gesture: swipe up** (`OPT.lay`, `OPT.swipePx` 46; `OPT.flick` 0 = off since pass 1). Hold lifts, swipe up past
+   the line lays, letting go anywhere else settles; a tap teaches the swipe (the card bobs, "Swipe up to lay"). Safer than release-to-lay against a nervous finger, and it reads as "laying it on the
    pile". Test release-to-lay against it in the playtest.
 3. **The Lift:** on by default; the lobby option *Show lifts* turns it off. Needs the real A/B playtest.
 4. **Co-op end:** the game draws its own end body ("we", the journey map, how far, the room record stamp, still holding,
@@ -384,7 +390,10 @@ Each is one switch in `OPT` at the top of `games/hush/ui.js` or one place in the
 8. **Numbers' type:** the shell's Baloo 2 (legible on the small slips; no font to license).
 9. **Big tables on the phone:** one row of geese, the count on the goose, names clipped with an ellipsis at 8
    (`OPT.seatNames: 'clip'`). Fits 390 px with no scrolling.
-10. **The pile:** the top card plus 4 behind it on the phone, 7 on the TV (`OPT.pile`).
+10. **The pile:** the top card plus 4 behind it on the phone, 7 on the TV (`OPT.pile`). The top card is the biggest thing
+   on the screen (106 × 138) except during a beat.
+12. **No count badge** on the Tailwind button (the status row has the count); pops placed high in the sky; the rules
+   sheet's icons sit on paper chips so they read on the shell's dark modal.
 11. **Sounds:** mapped to the shared kit's existing names (above).
 
 **What the shell could offer (not edited here):** a co-op end mode (a "we" title, one shared score line and a place for a

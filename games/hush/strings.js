@@ -25,7 +25,7 @@ I18N.add('hush', {
   // status line
   'st.ready': 'Leg {leg} of {legs} · {place}',
   'st.count': 'Hush…',
-  'st.play': { one: 'Leg {leg} · 1 card in the air', other: 'Leg {leg} · {n} cards in the air' },
+  'st.play': { one: 'Leg {leg} · 1 card to go', other: 'Leg {leg} · {n} cards to go' },
   'st.squawk': 'Squawk!',
   'st.wind': 'Tailwind!',
   'st.clear': 'Reached {place}',
@@ -50,14 +50,15 @@ I18N.add('hush', {
   'me.hold': 'Hold to lift, swipe up to lay',
   'me.lifted': 'Wings up · swipe up to lay',
   'me.ready': 'Your numbers this leg',
-  'me.empty': 'All yours are flying',
+  'me.empty': 'All yours have flown',
+  'me.swipe': 'Swipe up to lay',
   'me.flown': 'Leg flown. Rest your wings.',
   'wait.ready': 'Waiting for {who}',
   'wait.readyN': 'Waiting for {who} and {n} more',
-  'wait.count': 'Hush…',
-  'wait.play': 'No words. Feel the moment.',
+  'wait.count': 'Get ready',
+  'wait.play': 'Not a word…',
   'wait.done': 'Watch the others fly',
-  'wait.beat': 'The flock gathers itself',
+  'wait.beat': 'Catch your breath',
   'wait.clear': 'Next leg coming',
   'you': 'You',
 
@@ -71,6 +72,9 @@ I18N.add('hush', {
   'tv.clock.drift': 'The lowest card drifts in at zero',
   'tv.raise': 'Tailwind · {n} of {of} raised',
   'tv.log': 'The flight',
+  'tv.leg': 'This leg',
+  'tv.silent': 'Not a sound so far',
+  'tv.sq': { one: '1 squawk this leg', other: '{n} squawks this leg' },
 
   // the moment (stickers and pops)
   'pop.squawk': 'Squawk!',
@@ -104,8 +108,8 @@ I18N.add('hush', {
   'hl.perfect': { one: '1 silent leg', other: '{n} silent legs' },
 
   // the play-by-play (engine log keys)
-  'log.start': { one: '🕊️ Hush · 1 player · {legs} legs', other: '🕊️ Hush · {n} players · {legs} legs' },
-  'log.leg': { one: '🕊️ Leg {leg} · 1 card', other: '🕊️ Leg {leg} · {n} cards' },
+  'log.start': { one: '🪶 Hush · 1 player · {legs} legs', other: '🪶 Hush · {n} players · {legs} legs' },
+  'log.leg': { one: '🪶 Leg {leg} · 1 card', other: '🪶 Leg {leg} · {n} cards' },
   'log.squawk': { one: '💥 Squawk! {name} laid {c}, 1 card fell', other: '💥 Squawk! {name} laid {c}, {n} cards fell' },
   'log.crossed': '🪽 Crossed wings: {name}’s {c} slipped under {under}',
   'log.drift': '🍃 {name}’s {c} drifted in',

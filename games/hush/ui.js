@@ -26,12 +26,13 @@
   /* The open UI questions (docs/games/hush.md "UI choices"), settled the player-friendly way; each is one switch here.
      lay:        'swipe' = hold to lift, swipe up to lay, let go to settle (a nervous release never costs a feather);
                  'release' = hold to lift, let go to lay (the Phase 1 sketch)
-     swipePx:    how far up the card must travel to lay it; flick: a fast flick up (px/ms) lays it from half that
+     swipePx:    how far up the card must travel to lay it; flick: a fast flick up (px/ms) lays it from half that (0 = off:
+                 every lay passes the visible line first, Nam Int pass 1)
      optimistic: my card leaves my hand and lands on the sky at once (the server's unseen wobble hides in its flight)
      pile:       how many cards of this leg the sky shows (phone, TV)
      seatNames:  'clip' = every goose in one row with its name clipped (8 players fit 390 px); 'initials' = initials only */
-  const OPT = { lay: 'swipe', swipePx: 46, flick: 0.55, optimistic: true, pile: { phone: 5, tv: 8 }, seatNames: 'clip' };
-  const hu = { guide: false, seen: 0, born: {}, hold: null, sent: null, lastV: -1, seenAt: 0, ctx: null, driftKey: '', tvKey: '', rerender: null };
+  const OPT = { lay: 'swipe', swipePx: 46, flick: 0, optimistic: true, pile: { phone: 5, tv: 8 }, seatNames: 'clip' };
+  const hu = { nudge: 0, guide: false, seen: 0, born: {}, hold: null, sent: null, lastV: -1, seenAt: 0, ctx: null, driftKey: '', tvKey: '', rerender: null };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
   const since = v => Date.now() - ((v.receivedAt || Date.now()) - (v.stageAgo || 0));
   const dl = ms => 'animation-delay:' + Math.round(ms) + 'ms';
@@ -226,13 +227,15 @@
     if (!h.length) return '<div class="hu-me empty"><span class="hu-mycr">' + bird(st === 'clear' ? '' : 'out') + '</span><p class="hu-none">' + t(st === 'clear' ? 'me.flown' : 'me.empty') + '</p></div>';
     const held = play && hu.hold && hu.hold.c === h[0], lifted = held || (play && v.my.lift);
     const dy = held ? Math.round(hu.hold.dy) : 0;
-    const lo = '<i class="hu-c big lo' + (play ? ' live' : '') + (lifted ? ' held' : '') + (held && hu.hold.go ? ' go' : '') + '" data-hu-card="' + h[0] + '" data-key="lo' + h[0] + '" role="button" aria-label="' + esc(t('me.lowest')) + ' ' + h[0] + '"' +
-      (dy ? ' style="transform:translateY(' + dy + 'px)"' : '') + '><b>' + h[0] + '</b></i>';
+    const nudge = play && !held && Date.now() - hu.nudge < 1600;
+    const lo = '<i class="hu-c big lo' + (play ? ' live' : '') + (lifted ? ' held' : '') + (held && hu.hold.go ? ' go' : '') + (nudge ? ' nudge' : '') + '" data-hu-card="' + h[0] + '" data-key="lo' + h[0] + '" role="button" aria-label="' + esc(t('me.lowest')) + ' ' + h[0] + '"' +
+      (dy ? ' style="transform:translateY(' + dy + 'px)"' : '') + '>' + (play ? '<em class="hu-up" aria-hidden="true">↑</em>' : '') + '<b>' + h[0] + '</b></i>';
+    if (nudge && hu.ctx && !hu.nudgeT) hu.nudgeT = setTimeout(() => { hu.nudgeT = 0; if (hu.ctx && hu.ctx.render) hu.ctx.render(); }, 1650);
     const rest = h.slice(1);
-    const hint = play ? (lifted ? t('me.lifted') : t('me.hold')) : t('me.ready');
+    const hint = play ? (nudge ? t('me.swipe') : lifted ? t('me.lifted') : t('me.hold')) : st === 'ready' ? t('me.ready') : '';
     return '<div class="hu-me' + (lifted ? ' lifted' : '') + ' r' + Math.min(rest.length, 14) + '"><div class="hu-lo">' + lo + '</div>' +
       '<div class="hu-mr"><div class="hu-mh"><span class="hu-mycr">' + bird(lifted ? 'lift' : '') + '</span><small>' + (st === 'ready' ? '' : t('me.lowest')) + '</small></div>' +
-      '<div class="hu-rest">' + rest.map(c => slip(c, 'sm')).join('') + '</div><p class="hu-hint">' + hint + '</p></div></div>';
+      '<div class="hu-rest">' + rest.map(c => slip(c, 'sm')).join('') + '</div><p class="hu-hint' + (nudge ? ' nudge' : '') + '">' + hint + '</p></div></div>';
   }
 
   /* ---------- the button row ---------- */
@@ -360,29 +363,41 @@
   function tvHTML(v) {
     if (v.phase === 'over') return '<main class="hu-tv over">' + DEFS + endHTML(v, true) + '</main>';
     const A = K(), st = v.stage, n = (v.players || []).length;
-    const logs = (v.log || []).slice(-12).reverse().map((l, i) => '<li class="' + (i ? '' : 'new') + '">' + logText(l) + '</li>').join('');
+    const legSq = Math.max(0, (v.squawks || 0) - (v.legHist || []).reduce((a, h) => a + (h.squawks || 0), 0));
+    const run = (v.pile || []).slice(-10).map(x => '<span class="hu-tr">' + slip(x.c, 'xs') + '<small>' + esc(x.by) + '</small></span>').join('');
+    const legBox = st === 'play' || st === 'break' || st === 'wind' ? '<div class="hu-tleg"><h3>' + t('tv.leg') + '</h3><div class="hu-trun">' + run + '</div><p>' + (legSq ? t('tv.sq', { n: legSq }) : t('tv.silent')) + '</p></div>' : '';
+    const logs = (v.log || []).slice(-(legBox ? 6 : 12)).reverse().map((l, i) => '<li class="' + (i ? '' : 'new') + '">' + logText(l) + '</li>').join('');
     const txt = statusText(v, true);
     return '<main class="hu-tv st-' + st + ' n' + n + '">' + DEFS +
       '<div class="hu-scene">' + flock(v, true) +
       '<b class="hu-tstat' + (st === 'break' ? ' bad' : '') + '" data-fit>' + esc(txt) + '</b>' + skyHTML(v, true) +
       '<div class="hu-troute">' + (st === 'clear' ? '' : route(v, { big: true, at: Math.max(0, v.leg - 1), next: v.leg, names: true, W: 1100 })) + '</div></div>' +
       '<aside class="hu-tside"><div class="hu-tcts">' + counters(v) + '<small>' + esc(t('ct.route', { leg: v.leg, legs: v.legs })) + ' · ' + esc(place(v.place)) + '</small></div>' +
-      '<h3>' + t('tv.log') + '</h3><ul>' + logs + '</ul></aside>' + A.tvClock(tvClockOf(v)) + '</main>';
+      legBox + '<h3>' + t('tv.log') + '</h3><ul>' + logs + '</ul></aside>' + A.tvClock(tvClockOf(v)) + '</main>';
   }
 
   /* ---------- moments: a paper tap, a squawk, the wind, a silent leg ---------- */
   const at = (ms, f) => setTimeout(f, Math.max(0, ms));
   const q = (root, s) => document.querySelector(root + ' ' + s);
   const calm = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function sticker(el, text, cls) {
+  function sticker(el, text, cls, at) {
     if (!el) return;
     const r = el.getBoundingClientRect(); if (!r.width) return;
     const s = document.createElement('div'); s.className = 'hu-sticker' + (cls ? ' ' + cls : ''); s.textContent = text;
-    s.style.top = (r.top + r.height * 0.32) + 'px'; s.style.left = '-999px';
+    // on the sky: high in its free upper part, never over the cards; elsewhere: on the thing
+    s.style.top = (r.top + r.height * (at != null ? at : el.classList.contains('hu-sky') ? 0.13 : 0.32)) + 'px'; s.style.left = '-999px';
     document.body.appendChild(s);
     const box = (el.closest('.pk-ph, .hu-tv') || document.body).getBoundingClientRect(), w = s.offsetWidth, L = Math.max(0, box.left) + 8, R = Math.min(innerWidth, box.right) - 8;
     s.style.left = Math.max(L + w / 2, Math.min(R - w / 2, r.left + r.width / 2)) + 'px';
     setTimeout(() => s.remove(), 1800);
+  }
+  // a feather leaves the counter and drifts down, fading (a Squawk); or drifts up into it (a feather won)
+  function featherFx(root, gain) {
+    const c = q(root, '.hu-ct'); if (!c || calm()) return;
+    const r = c.getBoundingClientRect(); if (!r.width) return;
+    const d = document.createElement('div'); d.className = 'hu-fx' + (gain ? ' gain' : ''); d.innerHTML = FEATHER;
+    Object.assign(d.style, { left: (r.left + 2) + 'px', top: (r.top) + 'px' });
+    document.body.appendChild(d); setTimeout(() => d.remove(), 1000);
   }
   function jolt(el, n) { if (el && el.animate && !calm()) el.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-' + n + 'px)' }, { transform: 'translateX(' + n + 'px)' }, { transform: 'translateX(0)' }], { duration: 240, iterations: 2 }); }
   function redEdge() { const d = document.createElement('div'); d.className = 'ct-hit me'; document.body.appendChild(d); d.animate([{ opacity: 0 }, { opacity: 1, offset: 0.15 }, { opacity: 0 }], { duration: 900, easing: 'ease-out' }).onfinish = () => d.remove(); }
@@ -413,13 +428,14 @@
         if (loud || me || lost) { A.sfx('croak', me ? 0.8 : 0.6); A.sfx('nope', 0.22); }
         at(40, () => { sticker(sky(), t('pop.squawk'), 'squawk'); jolt(sky(), tv ? 9 : 7); });
         if (!tv && me) { redEdge(); buzz([300, 100, 300]); } else if (!tv && lost) buzz([120]);
+        at(250, () => featherFx(root, false));
         if (e.lives === 1) at(1100, () => sticker(q(root, '.hu-cts, .hu-tcts'), t('pop.lastFeather'), 'squawk'));
       } else if (e.type === 'wind') {
         if (loud) A.sfx('shuffle', 0.6);
         at(30, () => { sweep(sky()); sticker(sky(), t('pop.wind'), 'calm'); });
       } else if (e.type === 'clear') {
         if (e.perfect) { if (loud) A.sfx('saved', 0.45); at(300, () => sticker(sky(), t('pop.perfect'), 'calm')); }
-        if (e.reward) at(900, () => sticker(q(root, '.hu-cts, .hu-tcts'), t(e.reward === 'f' ? 'pop.feather' : 'pop.tailwind'), 'gain'));
+        if (e.reward) at(900, () => { sticker(q(root, '.hu-cts, .hu-tcts'), t(e.reward === 'f' ? 'pop.feather' : 'pop.tailwind'), 'gain'); if (e.reward === 'f') featherFx(root, true); });
       } else if (e.type === 'gameover') {
         if (e.won) at(500, () => { if (loud) A.sfx('win', 0.7); if (CT() && (tv || !quiet)) CT().confetti(tv ? 90 : 50); buzz([100, 50, 100, 50, 300]); });
         else if (loud) at(400, () => A.sfx('ghost', 0.5));
@@ -453,7 +469,7 @@
     const v = hu.ctx && hu.ctx.view; if (!v || v.phase !== 'play' || v.stage !== 'play' || !v.inGame || !v.my) return;
     const c = +el.dataset.huCard; if (v.my.hand[0] !== c) return;
     e.preventDefault();
-    drag = { id: e.pointerId, y0: e.clientY, ly: e.clientY, lt: performance.now(), vy: 0 };
+    drag = { id: e.pointerId, y0: e.clientY, ly: e.clientY, lt: performance.now(), t0: performance.now(), vy: 0 };
     try { el.setPointerCapture(e.pointerId); } catch (x) { /* */ }
     press(c);
   }, { passive: false });
@@ -470,7 +486,9 @@
     if (!drag || e.pointerId !== drag.id) return;
     const d = drag; drag = null; if (!hu.hold) return;
     const dy = hu.hold.dy;
-    const lay = !cancel && (OPT.lay === 'release' || dy <= -OPT.swipePx || (d.vy < -OPT.flick && dy <= -OPT.swipePx / 2));
+    const lay = !cancel && (OPT.lay === 'release' || dy <= -OPT.swipePx || (OPT.flick > 0 && d.vy < -OPT.flick && dy <= -OPT.swipePx / 2));
+    // a tap that didn't swipe: the card bobs once and the hint says how (the gesture teaches itself)
+    if (!lay && !cancel && dy > -12 && performance.now() - d.t0 < 400) hu.nudge = Date.now();
     release(lay);
   }
   document.addEventListener('pointerup', e => up(e, false));

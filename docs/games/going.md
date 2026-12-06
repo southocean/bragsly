@@ -4,7 +4,7 @@ Game #13 on the roster (docs/ROSTER.md): **bid on hidden value**. 3–7 players,
 
 **Pitch:** a grand 1920s auction house is selling off lots nobody wants: a stuffed walrus, a tuba with a dent, a portrait of somebody's aunt. The auctioneer won't take silence for an answer. On your turn, drop a coin on the lot and say **No bid**, or **Take it** with every coin piled on it. Lots in a row (one estate's set) cost only the cheapest. Your purse is private. And once a game you can send a lot to a rival **with your compliments**.
 
-**Brag hook:** "I sent Linh lot 34 with my compliments, and she still had no coins left to pass."
+**Brag hook:** "I sent Greta lot 34 with my compliments, and she still had no coins left to pass."
 
 ## Name
 
@@ -16,7 +16,11 @@ Easy to say, no consonant clusters, no clash with the other 19.
 | No Bid | Says exactly what you do; two tiny words | Too close in spirit to the original's name; flat as a shout |
 | Gavel | One word, easy anywhere, an iconic object for the cover | Says nothing about declining; sounds like a legal app |
 
+| Hammer Price | An auction term that also says "what it costs you"; two easy words | Quieter; loses the "Going… going…" rhythm |
+
 Id `going` (state `s.gg`, options `s.ggOpts`, prefix `gg`, global `GoingGone`) works for any of the three.
+
+**Status (QA pass 1, 7 Dec 2026):** "Going Gone" stays the working name; Nam decides. Caution: from memory there is a published auction game called **Going, Going, GONE!** (Stronghold Games, early 2010s): same genre, almost the same name. Check it on BGG before the name ships. If it is close, the alternative is **Hammer Price**.
 
 ## Research notes
 
@@ -82,7 +86,7 @@ Sim with the new numbers (1400 games): 3.6–4.0 No bids per lot (was 3.4–3.9:
 ## The twist: Compliments
 **Once a game, instead of taking or passing, send the lot (with every coin on it) to any other player at the table, "with compliments". They face the next lot.**
 - **It fixes the one-note complaint.** Every game now has 3–7 big moments where someone *does something to someone*: the room's loudest beat (NAM-NGU §0b: an impactful action gets impactful juice). And it adds a timing decision that lasts the whole game: use it early on a 35, or keep it for the lot that wrecks the leader?
-- **It makes the table's sets matter to you.** A lot that extends Linh's set is a gift *to* her; one that lands in the gap of nobody's set is a bomb. The "who wants it" read the casual player ignored is now how you aim.
+- **It makes the table's sets matter to you.** A lot that extends Greta's set is a gift *to* her; one that lands in the gap of nobody's set is a bomb. The "who wants it" read the casual player ignored is now how you aim.
 - **It's a lifeline.** An empty purse can still send it, once: the forced take is still the game's sharpest moment, but you get one escape.
 - **It's balanced by its own pot.** The coins travel with the lot, so sending a lot that went twice round the room softens the blow. In the sim a bot that sends compliments wins 32% against three that never do (fair 25%): it matters, it doesn't decide.
 - **The compliments card is public** (`players[].gift`): everybody can see who still holds theirs, which makes the leader nervous. Bots aim it at whoever leads on public lot points, with a lot that hurts them.
@@ -123,16 +127,16 @@ Our vocabulary on screen: **lot** (card), **coins** and **purse** (chips), **No 
 
 **Phone, a turn (390 × 650 worst case)**
 1. **Header** (shell).
-2. **Status line:** "Linh to bid" / "Take it, or No bid?" / "Your purse is empty: you must take it"; a thin catalogue strip under it (30 tick marks, shown lots in owner colours).
+2. **Status line:** "Greta to bid" / "Take it, or No bid?" / "Your purse is empty: you must take it"; a thin catalogue strip under it (30 tick marks, shown lots in owner colours).
 3. **The table:** the others in turn order from the player after me (2 a row, like Thôi Khỏi), each with avatar, name, public lot points, their sets drawn folded (scoring lot in front), and a small compliments card if still held. A set the lot would extend wears a sage ring. In the middle, the **lot** big on its plinth with the **pot** of brass coins on it; "12 lots left · 8 withdrawn".
 4. **My zone:** my sets big, my **purse** (a coin stack with the count; "Only you see your coins" on first view), my bill, my compliments card. The **peek** sits on the lot card's bottom edge on my turn: "Take it: +27" / "free" / "−4".
-5. **Button row:** [💬] [**No bid**] [**Take it**] and, while I hold it, a third, smaller-text slot **Compliments** (D11 allows the secondary). The clock ring goes on whatever `auto` says (No bid, or Take it when I'm broke or it's free). Compliments opens an inline seat picker over the table (each seat shows "Adds 31"), with [Keep it] [Send] (§5a two steps: a mis-tap here hurts). Not my turn: [💬] [wait slot: "Linh is thinking"] with the chip.
+5. **Button row:** [💬] [**No bid**] [**Take it**] and, while I hold it, a third, smaller-text slot **Compliments** (D11 allows the secondary). The clock ring goes on whatever `auto` says (No bid, or Take it when I'm broke or it's free). Compliments opens an inline seat picker over the table (each seat shows "Adds 31"), with [Back] [Send to Greta] (§5a two steps: a mis-tap here hurts). Not my turn: [💬] [wait slot: "Greta is thinking"] with the chip.
 
 **Moments:** a No bid drops a coin from the passer's seat onto the lot (small clink; level 0); the pot going round the room shows "Going… going…" once per lap; a take flies the lot and coins to the taker with "Gone!" and the bill change on their seat (green for a fit, red for a big buy); **Compliments** is level-2 juice: the lot slides across the table to the target with a brass ribbon, a thump, a red flash on the victim's phone, "With compliments!" on every screen (GIFT_MS 2 s beat).
 
 **Phone, end:** "The final bill": rows from last place up; each row's lots fold into sets, then the **purse opens** (the first time anyone sees it) and the coins come off; the total pops; the winner's stamp. Then the withdrawn lots, then highlights from `stats` (fattest pot, worst buy, longest set, tightest purse, kindest compliments).
 
-**TV:** the salon: a macassar wall, the plinth centre with the lot and its pot big, seats along the top and bottom in table order with their sets and public lot points and the compliments cards still held, the catalogue strip along the bottom, the clock plate bottom centre ("Linh · No bid at zero"), the play-by-play at the side. **Never a coin count** until the end. Compliments plays as the room's big moment.
+**TV:** the salon: a macassar wall, the plinth centre with the lot and its pot big, seats along the top and bottom in table order with their sets and public lot points and the compliments cards still held, the catalogue strip along the bottom, the clock plate bottom centre ("Greta · No bid at zero"), the play-by-play at the side. **Never a coin count** until the end. Compliments plays as the room's big moment.
 
 **Rules sheet:** the four rule lines (`rules.1`–`rules.4`), with a worked example in real pieces: lots 20 21 22 folded into one set that costs 20, and a lot 21 that would bridge 20 and 22 ("saves 22").
 
@@ -140,7 +144,7 @@ Our vocabulary on screen: **lot** (card), **coins** and **purse** (chips), **No 
 | Stage | Engine | Phone chip on | Label at zero | TV plate |
 |---|---|---|---|---|
 | deal | `DEAL_MS` 1.2 s | none (the first lot comes up) | | "Lot 17 is up" |
-| turn | `turnSec` 10 / 15 / 25 / off (lobby; default 15) | the button `auto` names (ring), my turn; the wait slot otherwise | "No bid" / "Takes it" (`clock.pass` / `clock.take`) | "Linh · No bid at zero" |
+| turn | `turnSec` 10 / 15 / 25 / off (lobby; default 15) | the button `auto` names (ring), my turn; the wait slot otherwise | "No bid" / "Takes it" (`clock.pass` / `clock.take`) | "Greta · No bid at zero" |
 | took | `TAKE_MS` 1.3 s after a take; `GIFT_MS` 2 s after compliments | none (a moment to watch) | | |
 | fin | `FIN_MS` 1.8 s after the last lot | none | | |
 
@@ -179,10 +183,10 @@ Every choice below is a switch or a constant, easy to change. The switches are `
 - **The catalogue strip on the phone:** yes (`OPT.strip`). 30 cells fit one 17px line at 390px; shown lots in their owner's colour, the lot on the block in brass, withdrawn lots struck through on the end screen.
 - **The peek:** on my turn only, on the lot card's foot (`OPT.peekAlways` false): "Take it: +24" red, "Take it: −5 · Fits your set" / "Joins two of your sets" green. Lobby option Peek on/off.
 - **The ghost card** (`OPT.ghost`): on my turn, a dashed card shows where the lot would land in my sets. **Rings** (`OPT.rings`): a seat's set the lot would extend wears a sage ring.
-- **Compliments:** a third button while I hold it, on my turn only (`OPT.giftButton`), hidden once used. Tapping it turns the table into a seat picker, each seat tagged with what the lot does to them, **pot counted** ("Adds 24" / "Free for them", `OPT.giftNet`); then [Keep it] [Send] (two steps). The clock keeps running and never sends.
+- **Compliments:** a third button while I hold it, on my turn only (`OPT.giftButton`), once used its slot stays, dimmed ("Sent"). Tapping it turns the table into a seat picker, each seat tagged with what the lot does to them, **pot counted** ("Adds 24" / "Free for them", `OPT.giftNet`); then [Back] [Send to Erik] (two steps). The clock keeps running and never sends.
 - **The pot travels with the lot** and the receiver faces the next lot (as built in phase 1).
 - **Public lot points on seats:** yes ("= 38"), knowing they're not the real bill; my zone shows lots − purse = **Bill**.
-- **No "broke" marker.** For the same privacy reason the clock label for other players is neutral ("auto-plays at zero"): "takes it at zero" would tell the room their purse is empty.
+- **No "broke" marker.** For the same privacy reason the clock label for other players is neutral ("the clock decides at zero"): "takes it at zero" would tell the room their purse is empty.
 - **Unused compliments are worth nothing.**
 - **No lot silhouettes:** cards are number and frame only (cleaner at 9–18px; the walrus lives on the cover).
 - **TV log:** the game draws its own play-by-play with `t()` from the `{ k, p }` log entries ("The sale so far"), so no shell change is needed.
@@ -195,8 +199,20 @@ Every choice below is a switch or a constant, easy to change. The switches are `
 
 **Harness.** Scenes in `test/scenes/going.js` (recording scene `goingrec`); rows `gg01`–`gg20` (phone), `gg30`–`gg38` (3 to 7 players), `gg50`–`gg62` (TV) in `test/rows/going.mjs`.
 
+## QA pass 1 fixes (7 Dec 2026, admin/qa/going-pass1.md)
+- **Seat colours (#1):** a game-local set of 7 (`SEAT` in `ui.js`: powder blue, mint, lilac, apricot, rose, teal, citron; no red as a field), one per seat by seat order, never repeated at a table. The same colour is on the strip cell, the seat's left edge, my zone's edge, the end rows, and the player's avatar inside this game, so one colour means one player everywhere.
+- **End rows (#2):** the sets column is measured with a container query (`--u` = the widest row in card widths); under the floor size the sets wrap to a second line instead of clipping. Tucked lots show a wider sliver with a number of at least 10px (#12).
+- **Long locale (#3):** button labels shrink inside their buttons (`data-fit` on a block label); the status wraps to two lines; the end folds tighter on short phones (at 6–7 players the highlights give way to the rows).
+- **Picker (#4, #5):** [Back] [Send to Erik]. The clock sits on Back with its label from the start ("No bid · 10s").
+- **Table (#6–#11):** the lot is centred and grows into the block, the pot (count on top of a narrow heap) hangs beside it, and the meta line sits under the plinth. The ring is ebony inside sage. The status says what's at stake ("Lot 26 · 2 coins on it", "Your bid · lot 29"), and the wait slot says who. Compliments keeps its slot once sent (dimmed "Sent"). The picker tags sit in the seat header. A leaver's seat says "Left · house bids".
+- **Moments (#13):** Compliments is the big moment: a banner across the block with the big stamp and "Lukas → [33] → Amara", the lot flying from the banner to the receiver, a level-2 shake on the TV, and the red edge and buzz on the receiver's phone. "Gone!" stays the nudge. The landing card's delay is fixed at its first render (a re-render no longer shows it early).
+- **End (#14):** one story line under the title (compliments to the winner that didn't stop them, a loser's worst buy, a winning bridge, or the margin). The withdrawn lots are drawn as the whole catalogue, owners in seat colours and the withdrawn ones struck through.
+- **Ghost and copy (#15, #16):** the ghost is half-transparent with a dashed brass edge. "the clock decides at zero" replaces "auto-plays at zero". The bill uses −. Deal: "Amara opens the bidding". rules.3 now says how to win and that "= 16" counts lots only. Unused string keys removed.
+- **Privacy (#17):** the log lines carry no coin counts ("Lukas: No bid on lot 15", "Erik takes lot 15 and its coins"), so a counter has to watch the table live.
+- **Cover (#19):** the bust is cut flat at the chest and stands on the top step on a socle, with a blank brass lot tag on a string and the coin beside it.
+
 ## Open (for Nam)
-- Pick the name (Going Gone / No Bid / Gavel) and approve the deco auction house, the walrus, Compliments, our numbers and the UI choices above.
+- Pick the name (Going Gone / Hammer Price; check Going, Going, GONE! on BGG) and approve the deco auction house, the walrus, Compliments, our numbers and the UI choices above.
 - A −3 bonus for unused compliments (hold-or-use tension) stays an idea; not built.
 - Registry: `going` joins `games/registry.js` LIST when the lead registers it (it loads with zero console errors); the recording (`goingrec`) hasn't been made.
 - Small type: the strip's numbers (9px) and tucked numbers on seats are small at 390px; readable, but worth a look on a real phone.

@@ -9,8 +9,9 @@
               a sage ring
      block    the lot on its plinth with the pot of coins beside it; on my turn the peek on the lot's foot ("Take it: +27")
      me       my sets (a ghost card shows where the lot would go when it fits), "= points", my purse (only I see it), my bill
-     row      [💬] [No bid] [Take it] [Compliments] (the clock ring on the button zero presses)  ·  picking a seat for
-              Compliments: [💬] [Keep it] [Send]  ·  otherwise the wait slot with the chip
+     row      [💬] [No bid] [Take it] [Compliments] (the clock ring on the button zero presses; once Compliments is sent its
+              slot stays, dimmed, so Take it never moves)  ·  picking a seat for Compliments: [💬] [Back] [Send to Erik], the
+              clock on Back, labelled with what zero does  ·  otherwise the wait slot with the chip
    Big screen: the salon wall, the plinth in the middle with the lot and its pot big, seats along the top and bottom in
    table order, the catalogue strip along the bottom, the clock plate, the play-by-play at the side. Never a coin count
    until the end. The shell routes data-act="gg-…" clicks here. */
@@ -34,7 +35,16 @@
   const dl = ms => 'animation-delay:' + Math.round(ms) + 'ms';
   const meOf = v => (v.players || []).find(p => p.name === v.me);
   const av = (n, cls) => K().av(n, cls);
-  const colorOf = n => (K().colorOf ? K().colorOf(n) : '#888');
+  // seat colours: one per seat, never repeated at a table, light enough to read ebony numbers on and to sit on walnut
+  // (no red as a field: red means "costs you"). The strip cell and the seat's left edge share it, so a lot maps to a seat.
+  const SEAT = ['#8DB8E0', '#93D3A6', '#C9A7E6', '#EDA66E', '#E9A6C2', '#63BDB3', '#D9D27C'];
+  const seatCol = (v, n) => { const i = (v.players || []).findIndex(p => p.name === n); return SEAT[(i < 0 ? 0 : i) % SEAT.length]; };
+  // in this game a player's face wears their seat colour too, so one colour means one player everywhere on the table
+  const sav = (v, n, cls) => '<span class="gg-av" style="--sc:' + seatCol(v, n) + '">' + av(n, cls) + '</span>';
+  const minus = n => (n < 0 ? '−' + (-n) : String(n));
+  // how wide a row of folded sets is, in card widths (a tucked lot shows a little over half a card)
+  const TUCK = 0.56;
+  const unitsOf = ss => ss.reduce((a, x) => a + 1 + (x.length - 1) * TUCK, 0);
   const names2 = l => l.length === 2 ? t('end.and', { a: l[0], b: l[1] }) : l.join(', ');
   const who = (v, n) => (n === v.me ? t('you') : n);
   const inPlay = v => v.phase === 'play';
@@ -63,10 +73,14 @@
       x === o.fresh && o.freshAt != null ? ' style="' + dl(o.freshAt) + '"' : '')).join('') + '</span>';
   }
   // the newest lot of a seat lands after its flight (the took / fin beat); a re-render continues it, never replays it
+  // (the delay is fixed at the first render of this landing: a later render must not shorten it, or the card shows early)
+  const freshMemo = {};
   function freshOf(v, name) {
     const l = v.last, st = v.stage;
     if (!l || l.to !== name || (st !== 'took' && st !== 'fin')) return {};
-    return { fresh: l.lot, freshAt: (l.how === 'gift' ? 850 : 600) - since(v) };
+    const k = v.game + ':' + l.i;
+    if (freshMemo.k !== k) { freshMemo.k = k; freshMemo.d = (l.how === 'gift' ? 850 : 600) - since(v); }
+    return { fresh: l.lot, freshAt: freshMemo.d };
   }
   function lotsHTML(v, p, o) {
     o = o || {};
@@ -86,8 +100,9 @@
     if (gg.pick === pickKey(v) && v.canGift) return t('gift.pick', { lot: v.lot });
     if (st === 'deal') return t('st.deal', { lot: v.lot });
     if (st === 'turn') {
-      if (v.turn === v.me) return v.coins === 0 ? t('st.broke') : t('st.yourTurn');
-      return t('st.turn', { name: v.turn });
+      // the wait slot says whose turn it is; the status says what is at stake
+      if (v.turn === v.me) return v.coins === 0 ? t('st.broke') : t('st.yourTurn', { lot: v.lot });
+      return t('st.lot', { lot: v.lot, pot: t('lot.pot', { n: v.pot || 0 }) });
     }
     if ((st === 'took' || st === 'fin') && l) {
       if (l.how === 'gift') return l.to === v.me ? t('st.giftMe', { name: l.by, lot: l.lot }) : l.by === v.me ? t('st.giftBy', { lot: l.lot, to: l.to }) : t('st.gift', { name: l.by, lot: l.lot, to: l.to });
@@ -97,20 +112,20 @@
   }
   function status(v) {
     const txt = statusText(v), len = txt.replace(/<[^>]*>/g, '').length;
-    return '<div class="gg-status"><b class="gg-stxt' + (len > 36 ? ' xl' : len > 28 ? ' l' : '') + '">' + txt + '</b><button class="pk-guide-btn gg-rules-btn" data-act="gg-guide">' + t('rules.btn') + '</button></div>';
+    return '<div class="gg-status"><b class="gg-stxt' + (len > 44 ? ' xl' : len > 30 ? ' l' : '') + '">' + txt + '</b><button class="pk-guide-btn gg-rules-btn" data-act="gg-guide">' + t('rules.btn') + '</button></div>';
   }
   // every number in the catalogue: shown lots in their owner's colour, the one on the block in brass, the rest blank
   // (still to come, or withdrawn: nobody knows which until the end, when the withdrawn ones are struck through)
-  function strip(v, tv) {
+  function strip(v, tv, end) {
     const lo = v.low || 5, hi = v.high || 34, own = {};
     v.players.forEach(p => (p.lots || []).forEach(x => { own[x] = p.name; }));
     const out = v.out || [], up = v.lot != null ? v.lot : (v.stage === 'took' || v.stage === 'fin') && v.last ? v.last.lot : null;
     let h = '';
     for (let x = lo; x <= hi; x++) {
       const o = own[x], cls = x === up ? ' up' : o ? ' own' : out.indexOf(x) >= 0 ? ' out' : '';
-      h += '<i class="gg-k' + cls + '"' + (o && x !== up ? ' style="--oc:' + colorOf(o) + '"' : '') + '>' + x + '</i>';
+      h += '<i class="gg-k' + cls + '"' + (o && x !== up ? ' style="--oc:' + seatCol(v, o) + '"' : '') + '>' + x + '</i>';
     }
-    return '<div class="gg-strip' + (tv ? ' tv' : '') + '" style="--nk:' + (hi - lo + 1) + '" aria-label="' + t('unseen', { n: v.unseen || 0 }) + '">' + h + '</div>';
+    return '<div class="gg-strip' + (tv ? ' tv' : '') + (end ? ' end' : '') + '" style="--nk:' + (hi - lo + 1) + '" aria-label="' + t('unseen', { n: v.unseen || 0 }) + '">' + h + '</div>';
   }
 
   /* ---------- the table: the others in turn order from the player after me ---------- */
@@ -123,12 +138,16 @@
   function seatHTML(v, p, tv) {
     const pk = !tv && picking(v), can = pk && !p.gone && p.name !== v.me, sel = pk && gg.to === p.name;
     const cls = (p.turn ? ' turn' : '') + (p.gone ? ' gone' : '') + (can ? ' pick' : '') + (sel ? ' sel' : '') + (pk && !can ? ' nopick' : '');
+    // the picker's tag sits in the seat's header (where the fan was), never on the border
     const tag = can ? (() => { const n = giftNet(v, p); return '<i class="gg-adds' + (n <= 0 ? ' free' : '') + '">' + (n <= 0 ? t('gift.free') : t('gift.adds', { n })) + '</i>'; })() : '';
-    const lots = '<span class="gg-sets">' + lotsHTML(v, p, { rings: OPT.rings }) + '</span>';
-    return '<div class="gg-seat' + cls + '" data-gg-seat="' + esc(p.name) + '"' + (can ? ' data-act="gg-to" data-to="' + esc(p.name) + '" role="button"' : '') + '>' +
-      '<div class="gg-sh">' + av(p.name, tv ? 'md' : 'sm') + '<b class="' + (p.name.length > 8 ? 'long' : '') + '">' + esc(p.name) + '</b>' +
-      (p.gift ? '<span class="gg-hold" title="' + t('compliments.held') + '">' + FAN + '</span>' : '') + '</div>' +
-      '<div class="gg-sl">' + lots + '<em class="gg-pts" aria-label="' + t('pts', { n: p.points }) + '">' + p.points + '</em></div>' + tag + '</div>';
+    // a long row of sets shrinks its cards to fit the seat (phone: about 128px beside the points in two columns)
+    let sz = '';
+    if (!tv) { const ss = setsOf(p.lots || []), u = unitsOf(ss), W = v.players.length - 1 <= 2 ? 290 : 128; if (u) { const c = Math.floor((W - 4 * (ss.length - 1)) / u); if (c < 21) sz = ' style="--cw:' + Math.max(15, c) + 'px"'; } }
+    const lots = '<span class="gg-sets"' + sz + '>' + lotsHTML(v, p, { rings: OPT.rings }) + '</span>';
+    const side = tag || (p.gone ? '<i class="gg-leftp">' + t('seat.left') + '</i>' : p.gift ? '<span class="gg-hold" title="' + t('compliments.held') + '">' + FAN + '</span>' : '');
+    return '<div class="gg-seat' + cls + '" style="--sc:' + seatCol(v, p.name) + '" data-gg-seat="' + esc(p.name) + '"' + (can ? ' data-act="gg-to" data-to="' + esc(p.name) + '" role="button"' : '') + '>' +
+      '<div class="gg-sh">' + sav(v, p.name, tv ? 'md' : 'sm') + '<b class="' + (p.name.length > 8 ? 'long' : '') + '">' + esc(p.name) + '</b>' + side + '</div>' +
+      '<div class="gg-sl">' + lots + '<em class="gg-pts" aria-label="' + t('pts', { n: p.points }) + '">' + p.points + '</em></div></div>';
   }
   function table(v) {
     const others = ring(v).filter(p => p.name !== v.me), n = others.length;
@@ -137,12 +156,14 @@
   }
 
   /* ---------- the block: the lot on its plinth, the pot beside it ---------- */
-  // the pot as a heap of brass coins (rows of 5, 4, 3…), the newest dropping in; the count in brass beside it
+  // the pot as a heap of brass coins (rows of 3, 3, 2…, at most 13 drawn), the newest dropping in; the count in brass on top.
+  // It hangs beside the lot, so the lot stays centred on the plinth however big the pot grows
   function potHTML(n, tv) {
-    const W = [4, 3, 3, 2, 2, 1], coins = [];
+    const W = [3, 3, 2, 2, 1, 1, 1], coins = [];
     let i = 0;
-    W.forEach((w, row) => { for (let c = 0; c < w && i < n; c++, i++) coins.push('<i class="gg-pc" style="--x:' + (c + (4 - w) / 2 + (row % 2 ? 0.12 : 0)) + ';--y:' + row + '"></i>'); });
-    return '<div class="gg-pot' + (n ? '' : ' empty') + '"><span class="gg-heap" style="--hw:' + Math.max(1, Math.min(n, 4)) + '">' + coins.join('') + '</span><b class="gg-pn">' + n + '</b></div>';
+    W.forEach((w, row) => { for (let c = 0; c < w && i < n; c++, i++) coins.push('<i class="gg-pc" style="--x:' + (c + (3 - w) / 2 + (row % 2 ? 0.12 : 0)) + ';--y:' + row + '"></i>'); });
+    let rows = 0, k = 0; while (k < Math.min(n, 13)) k += W[rows++];
+    return '<div class="gg-pot' + (n ? '' : ' empty') + '"><b class="gg-pn">' + n + '</b><span class="gg-heap" style="--hr:' + Math.max(1, rows) + '">' + coins.join('') + '</span></div>';
   }
   function peekHTML(v) {
     if (v.cost == null || v.lot == null) return '';
@@ -158,15 +179,21 @@
     let lotH = '', stamp = '';
     if (sold) {
       lotH = card(l.lot, 'gg-lot sold' + (l.how === 'gift' ? ' gift' : ''), ' data-key="S' + v.game + '-' + l.i + '" data-gg-lot style="' + dl(-el) + '"');
-      stamp = '<i class="gg-stamp' + (l.how === 'gift' ? ' gift' : '') + '" data-key="st' + v.game + '-' + l.i + '">' + (l.how === 'gift' ? t('mo.gift') : t('mo.gone')) + '</i>';
+      // a take: the "Gone!" stamp (the nudge, every few turns). Compliments: the room's big moment, a banner across the
+      // block with the stamp big and who sent it to whom, while the lot flies across the table
+      stamp = l.how === 'gift'
+        ? '<div class="gg-gban" data-key="gb' + v.game + '-' + l.i + '"><i class="gg-stamp gift big">' + t('mo.gift') + '</i>' +
+          '<span class="gg-gwho">' + sav(v, l.by, tv ? 'md' : 'sm') + '<b>' + esc(who(v, l.by)) + '</b><i class="gg-arr">→</i>' + card(l.lot, 'gg-gcard') + '<i class="gg-arr">→</i>' + sav(v, l.to, tv ? 'md' : 'sm') + '<b>' + esc(who(v, l.to)) + '</b></span></div>'
+        : '<i class="gg-stamp" data-key="st' + v.game + '-' + l.i + '">' + t('mo.gone') + '</i>';
     } else if (v.lot != null) {
       lotH = card(v.lot, 'gg-lot' + (st === 'deal' ? ' rise' : ''), ' data-key="L' + v.game + '-' + v.sold + '" data-gg-lot' + (st === 'deal' ? ' style="' + dl(-el) + '"' : '')) + (tv ? '' : peekHTML(v));
     }
     const pot = sold ? 0 : v.pot || 0;
     const meta = '<span class="gg-meta">' + t('left', { n: v.left || 0 }) + ' · ' + t('hidden', { n: v.hidden || 0 }) + '</span>';
-    return '<div class="gg-block' + (tv ? ' tv' : '') + ' st-' + st + '">' + (tv ? '' : meta) +
-      '<div class="gg-stage"><div class="gg-on">' + lotH + stamp + '</div>' + potHTML(pot, tv) + '</div>' +
-      '<div class="gg-plinth"><i></i><i></i><i></i></div>' + (tv ? meta : '') + '</div>';
+    const gift = sold && l.how === 'gift';
+    return '<div class="gg-block' + (tv ? ' tv' : '') + ' st-' + st + (gift ? ' gifting' : '') + '">' +
+      '<div class="gg-stage"><div class="gg-on">' + lotH + (gift ? '' : stamp) + potHTML(pot, tv) + '</div></div>' +
+      '<div class="gg-plinth"><i></i><i></i><i></i></div>' + meta + (gift ? stamp : '') + '</div>';
   }
 
   /* ---------- my zone: my sets, my purse (private), my bill ---------- */
@@ -174,10 +201,10 @@
     const me = meOf(v); if (!me || !v.inGame) return '';
     const sets = '<span class="gg-sets">' + lotsHTML(v, me, { ghost: OPT.ghost }) + '</span>';
     const nLots = me.lots.length + (v.lot != null && me.wants != null && me.wants <= 0 ? 1 : 0);
-    return '<div class="gg-me' + (me.turn ? ' turn' : '') + (nLots > 9 ? ' many' : nLots > 6 ? ' more' : '') + '" data-gg-seat="' + esc(me.name) + '">' +
+    return '<div class="gg-me' + (me.turn ? ' turn' : '') + (nLots > 9 ? ' many' : nLots > 6 ? ' more' : '') + '" style="--sc:' + seatCol(v, me.name) + '" data-gg-seat="' + esc(me.name) + '">' +
       '<div class="gg-mlots">' + sets + '<em class="gg-pts">' + me.points + '</em></div>' +
       '<div class="gg-purse" aria-label="' + t('purse', { n: v.coins || 0 }) + '">' + coin('', v.coins == null ? '' : v.coins) + '<small>' + t('purse.only') + '</small></div>' +
-      '<div class="gg-bill"><small>' + t('bill.label') + '</small><b>' + (v.myScore != null ? v.myScore : '') + '</b>' + (v.myGift ? '<span class="gg-hold me" title="' + t('compliments.how') + '">' + FAN + '</span>' : '') + '</div></div>';
+      '<div class="gg-bill"><small>' + t('bill.label') + '</small><b>' + (v.myScore != null ? minus(v.myScore) : '') + '</b>' + (v.myGift ? '<span class="gg-hold me" title="' + t('compliments.how') + '">' + FAN + '</span>' : '') + '</div></div>';
   }
 
   /* ---------- phone ---------- */
@@ -201,20 +228,23 @@
     if (st === 'turn' && v.turn === v.me) {
       const zero = v.auto === 'take' ? t('clock.take') : t('clock.pass');
       if (picking(v)) {
-        const c = clk(zero, { pending: true });
-        const keep = '<button class="btn ghost gg-keep" data-act="gg-keep"><span class="gg-bl" data-fit>' + t('btn.cancel') + '</span></button>';
-        const send = '<button class="btn gg-send" data-act="gg-send"' + (gg.to ? '' : ' disabled') + '>' + FAN + '<span class="gg-bl" data-fit>' + t('btn.send') + '</span></button>';
-        return '<div class="pk-turn"><div class="pk-btns cols2 gg-pickrow' + (c ? ' timed' : '') + '">' + (c ? A.clock(c) : '') + keep + send + '</div></div>';
+        // the clock sits on Back (the way back to the No bid row) and says from the start what zero does
+        const c = clk(zero, { ring: true, pending: true });
+        const keep = '<button class="btn ghost gg-keep' + (c ? ' timed' : '') + '" data-act="gg-keep">' + (c ? A.clock(c) : '') + '<span class="gg-bl" data-fit>' + t('btn.cancel') + '</span></button>';
+        const send = '<button class="btn gg-send" data-act="gg-send"' + (gg.to ? '' : ' disabled') + '>' + FAN + '<span class="gg-bl" data-fit>' + (gg.to ? t('btn.sendTo', { name: gg.to }) : t('btn.send')) + '</span></button>';
+        return row(keep + send, 2, 'gg-pickrow');
       }
       const c = clk(zero, { ring: true, pending: true });
       const timed = k => (c && v.auto === k ? ' timed' : '');
       const pass = '<button class="btn gg-pass' + timed('pass') + '" data-act="gg-pass"' + (v.canPass ? '' : ' disabled') + '>' + (c && v.auto === 'pass' ? A.clock(c) : '') + '<span class="gg-bl" data-fit>' + t('btn.pass') + '</span></button>';
       const take = '<button class="btn gg-take' + timed('take') + '" data-act="gg-take">' + (c && v.auto === 'take' ? A.clock(c) : '') + '<span class="gg-bl" data-fit>' + t('btn.take') + '</span></button>';
-      const gift = OPT.giftButton && v.canGift ? '<button class="btn gg-gift" data-act="gg-gift">' + FAN + '<span class="gg-gl" data-fit>' + t('btn.gift') + '</span></button>' : '';
+      // Compliments keeps its slot once sent (dimmed), so No bid and Take it never move
+      const gift = !OPT.giftButton ? '' : v.canGift ? '<button class="btn gg-gift" data-act="gg-gift">' + FAN + '<span class="gg-gl" data-fit>' + t('btn.gift') + '</span></button>'
+        : '<div class="gg-spent" aria-hidden="true">' + FAN + '<span class="gg-gl" data-fit>' + t('compliments.used') + '</span></div>';
       return row(pass + take + gift, gift ? 3 : 2, gift ? 'gg-three' : '');
     }
     if (st === 'turn') return wait(t('wait.turn', { name: v.turn }), clk(t('clock.other')));
-    if (st === 'deal') return wait(v.turn === v.me ? t('wait.youNext') : t('wait.nameNext', { name: v.turn }));
+    if (st === 'deal') return wait(v.turn === v.me ? t('wait.youOpen') : t('wait.opens', { name: v.turn }));
     if (st === 'took' && l) return wait(l.to === v.me ? t('wait.youNext') : t('wait.nameNext', { name: l.to }));
     if (st === 'fin') return wait(t('wait.end'));
     return wait(t('wait.next'));
@@ -228,34 +258,48 @@
     const sub = v.why === 'host' ? t('end.host') : v.why === 'empty' ? t('end.empty') : t('end.lowest');
     // last place first, the winner last (the bill folds, then the purse opens, then the total)
     const R0 = 500, RS = tv ? 420 : 300;
-    // the lot cards shrink so the longest row's sets fit (a set is its front card plus half a card per tucked lot)
-    // (about 108px is left for them on a 390px phone, after the place, face, name, points, coins and bill; 3px between sets)
-    const cwFor = p => { const ss = setsOf(p.lots || []); const u = ss.reduce((a, s) => a + 1 + (s.length - 1) * 0.5, 0); return u ? (108 - 3 * (ss.length - 1)) / u : 99; };
-    // (on the TV the same sum in vh: about 40vh for the sets, .7vh between them)
-    const cwTv = p => { const ss = setsOf(p.lots || []); const u = ss.reduce((a, s) => a + 1 + (s.length - 1) * 0.5, 0); return u ? (40 - 0.7 * (ss.length - 1)) / u : 99; };
-    const cw = tv ? Math.max(1.6, Math.min(3.6, Math.min(...ps.map(cwTv)))).toFixed(2) + 'vh' : Math.max(9, Math.min(18, Math.floor(Math.min(...ps.map(cwFor))))) + 'px';
+    // the lot cards size to the measured sets column (container query): the widest row (in card widths, see unitsOf) fits;
+    // under the floor size a row's sets wrap to a second line instead of clipping
+    const U = Math.max(1, ...ps.map(p => unitsOf(setsOf(p.lots || [])))), NS = Math.max(1, ...ps.map(p => setsOf(p.lots || []).length));
+    const fitSets = '--u:' + U.toFixed(2) + ';--gs:' + (NS - 1) * (tv ? 0.7 : 3) + (tv ? 'vh' : 'px');
     const rows = '<ol class="gg-erank n' + n + '">' + ps.map((p, i) => {
       const at = R0 + (n - 1 - i) * RS;
       const sets = setsOf(p.lots || []).map(s => setHTML(s)).join('');
-      return '<li class="' + (W.indexOf(p.name) >= 0 ? 'win' : '') + (p.name === v.me ? ' me' : '') + (p.gone ? ' gone' : '') + '" style="' + dl(at - el) + '">' +
-        '<span class="gg-rpos">' + (p.place <= 3 && !p.gone ? ['🥇', '🥈', '🥉'][p.place - 1] : p.place || '') + '</span>' + av(p.name, tv ? 'md' : 'sm') +
-        '<b class="gg-rname">' + esc(who(v, p.name)) + '</b><span class="gg-sets"' + ' style="--cw:' + cw + '"' + '>' + sets + '</span>' +
+      return '<li class="' + (W.indexOf(p.name) >= 0 ? 'win' : '') + (p.name === v.me ? ' me' : '') + (p.gone ? ' gone' : '') + '" style="--sc:' + seatCol(v, p.name) + ';' + dl(at - el) + '">' +
+        '<span class="gg-rpos">' + (p.place <= 3 && !p.gone ? ['🥇', '🥈', '🥉'][p.place - 1] : p.place || '') + '</span>' + sav(v, p.name, tv ? 'md' : 'sm') +
+        '<b class="gg-rname">' + esc(who(v, p.name)) + '</b><span class="gg-sets" style="' + fitSets + '">' + sets + '</span>' +
         '<em class="gg-rpts">' + (p.points || 0) + '</em>' +
         '<span class="gg-rcoin" style="' + dl(at + 160 - el) + '">' + coin('sm') + '−' + (p.coins || 0) + '</span>' +
-        '<b class="gg-rbill" style="' + dl(at + 320 - el) + '">' + (p.score != null ? p.score : '') + '</b></li>';
+        '<b class="gg-rbill" style="' + dl(at + 320 - el) + '">' + (p.score != null ? minus(p.score) : '') + '</b></li>';
     }).join('') + '</ol>';
     const after = R0 + n * RS + 200;
-    const out = (v.out || []).length ? '<div class="gg-ebox gg-eout" style="' + dl(after - el) + '"><h4>' + t('end.out') + '</h4><div class="gg-outs">' + v.out.map(x => card(x, 'xo')).join('') + '</div></div>' : '';
+    // the whole catalogue: every lot in its owner's seat colour, the withdrawn ones struck through ("was my 24 ever coming?")
+    const out = (v.out || []).length ? '<div class="gg-ebox gg-eout" style="' + dl(after - el) + '"><h4>' + t('end.out') + '</h4>' + strip(v, tv, true) + '</div>' : '';
     const st = v.stats || {}, nm = Object.keys(st);
     const best = key => { let b = 0, w = []; nm.forEach(x => { const y = (st[x] || {})[key] || 0; if (y > b) { b = y; w = [x]; } else if (y === b && y > 0) w.push(x); }); return b ? { w, n: b } : null; };
     const hl = [], live = ps.filter(p => !p.gone).length, nmz = x => names2(x.w.slice(0, 2).map(q => who(v, q)));
     const say = (x, key, min) => { if (x && x.n >= (min || 1) && x.w.length < live) hl.push('<li>' + t(key, { name: nmz(x), n: x.n }) + '</li>'); };
     say(best('bestGift'), 'hl.gift', 1); say(best('bigPot'), 'hl.pot', 3); say(best('longSet'), 'hl.set', 3); say(best('worst'), 'hl.ouch', 10); say(best('passes'), 'hl.tight', 1);
-    const cap = tv ? 4 : n >= 6 ? 2 : 3;
+    const cap = tv ? 4 : n >= 7 ? 1 : n >= 5 ? 2 : 3;
     const hls = hl.length ? '<div class="gg-ebox gg-ehl" style="' + dl(after + 250 - el) + '"><h4>' + t('hl.title') + '</h4><ul>' + hl.slice(0, cap).join('') + '</ul></div>' : '';
     return '<div class="gg-end' + (tv ? ' tv' : '') + ' n' + n + '" data-key="' + k + '" data-keep="' + k + '">' +
-      '<div class="gg-ehead">' + GAVEL + '<div><h2>' + title + '</h2><p>' + sub + '</p></div></div>' +
-      '<div class="gg-ebox gg-erk"><h4>' + t('end.title') + '</h4>' + rows + '</div><div class="gg-eside">' + out + hls + '</div></div>';
+      '<div class="gg-ehead">' + GAVEL + '<div><h2>' + title + '</h2><p>' + sub + '</p></div></div>' + storyHTML(v, ps, W, tv, R0 + n * RS - el) +
+      '<div class="gg-ebox gg-erk"><h4>' + t('end.title') + '</h4>' + rows + '</div><div class="gg-eside">' + (tv && n < 6 ? '' : out) + hls + '</div>' + (tv && n < 6 ? out : '') + '</div>';
+  }
+
+  // the one line that decided the game: compliments to the winner that didn't stop them, a loser's worst buy, a winning
+  // bridge, or how close it was
+  function storyHTML(v, ps, W, tv, d) {
+    const H = v.hist || [], live = ps.filter(p => !p.gone), win = W[0];
+    let line = '';
+    const gw = H.filter(h => h.how === 'gift' && W.indexOf(h.to) >= 0).sort((a, b) => (b.delta - b.pot) - (a.delta - a.pot))[0];
+    const bad = H.filter(h => W.indexOf(h.to) < 0 && h.delta - h.pot >= 10).sort((a, b) => (b.delta - b.pot) - (a.delta - a.pot))[0];
+    const br = H.filter(h => h.to === win && h.delta < -1).sort((a, b) => a.delta - b.delta)[0];
+    if (gw) line = t('story.giftWon', { by: gw.by, to: gw.to, lot: gw.lot });
+    else if (bad) line = bad.how === 'gift' ? t('story.gift', { by: bad.by, to: bad.to, lot: bad.lot, d: bad.delta - bad.pot }) : t('story.ouch', { name: bad.to, lot: bad.lot, n: bad.pot, d: bad.delta - bad.pot });
+    else if (br) line = t('story.bridge', { name: br.to, lot: br.lot, d: -br.delta });
+    else if (live.length > 1 && W.length === 1 && live[1].score != null && live[0].score != null && live[1].score > live[0].score) line = t('story.close', { n: live[1].score - live[0].score });
+    return line ? '<p class="gg-story" style="' + dl(d) + '">' + line + '</p>' : '';
   }
 
   /* ---------- rules ---------- */
@@ -372,7 +416,7 @@
         at(40, () => {
           const lotEl = q(root, '.gg-lot'), to = seatEl(root, e.to);
           const html = card(e.lot, 'gg-lot fl' + (gift ? ' gift' : ''));
-          fly(lotEl, to, html, { ms: gift ? 900 : 620, s1: 0.35, arc: gift ? 70 : 40, mid: gift ? 1.15 : 1.05, cls: gift ? 'gift' : '' });
+          fly(gift ? q(root, '.gg-gcard') || lotEl : lotEl, to, html, { ms: gift ? 950 : 620, delay: gift ? 250 : 0, s1: 0.35, arc: gift ? 90 : 40, mid: gift ? 1.35 : 1.05, cls: gift ? 'gift' : '' });
           // the coins on it go with it
           if (e.pot) { const pot = q(root, '.gg-pot'); for (let i = 0; i < Math.min(e.pot, 6); i++) fly(pot, to, coin(), { w: tv ? 40 : 20, h: tv ? 40 : 20, ms: gift ? 900 : 620, delay: 60 + i * 40, s1: 0.7, cls: 'coin' }); }
           if (e.auto) sticker(seatEl(root, e.who), t('auto'), 'auto');
@@ -380,7 +424,7 @@
             // level 2: the room's big moment (the stamp on the block says it); the victim's phone gets the red edge and the buzz
             at(880, () => {
               if (loud || mine) A.sfx('gong', 0.5);
-              jolt(tv ? q(root, '.gg-salon') : q(root, '.gg-body'), tv ? 10 : (e.to === v.me ? 9 : 5));
+              if (tv && CT() && CT().shake) CT().shake(2); else jolt(q(root, '.gg-body'), e.to === v.me ? 9 : 5);
               if (!tv && e.to === v.me) { redEdge(); buzz([300, 100, 300]); }
             });
           } else {

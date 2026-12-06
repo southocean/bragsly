@@ -17,13 +17,12 @@
 .gg-c b { font-weight: 800; font-size: calc(var(--cw) * .56); line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
 /* a set folded: the scoring lot in front, the rest tucked behind to the right, only their numbers showing */
 .gg-set { display: inline-flex; flex: none; position: relative; border-radius: calc(var(--cw, 22px) * .16); }
-.gg-set .gg-c.t { margin-left: calc(var(--cw) * -.56); z-index: 0; background: #DCD0B3; }
-.gg-set .gg-c.t b { position: absolute; right: calc(var(--cw) * .06); top: calc(var(--cw) * .1); font-size: calc(var(--cw) * .38); opacity: .75; letter-spacing: -.06em; }
+.gg-set .gg-c.t { margin-left: calc(var(--cw) * -.44); z-index: 0; background: var(--gg-ivory); }
+.gg-set .gg-c.t b { position: absolute; right: calc(var(--cw) * .04); top: calc(var(--cw) * .08); font-size: max(10px, calc(var(--cw) * .46)); letter-spacing: -.07em; }
 .gg-set .gg-c.f { z-index: 1; }
-.gg-set .gg-c.f + .gg-c.t { margin-left: calc(var(--cw) * -.5); }
 /* the order is visual: the front card sits on top of the ones tucked behind it */
 .gg-set .gg-c:nth-child(1) { z-index: 9; } .gg-set .gg-c:nth-child(2) { z-index: 8; } .gg-set .gg-c:nth-child(3) { z-index: 7; } .gg-set .gg-c:nth-child(4) { z-index: 6; } .gg-set .gg-c:nth-child(5) { z-index: 5; }
-.gg-set.ring { outline: 2.5px solid var(--gg-sage); outline-offset: 2px; box-shadow: 0 0 0 1.5px var(--gg-ebony); }
+.gg-set.ring { box-shadow: 0 0 0 2px var(--gg-ebony), 0 0 0 5px var(--gg-sage), 0 0 0 6.5px var(--gg-ebony); margin: 0 4px; }
 .gg-c.ghost { background: transparent; border: 1.5px dashed var(--gg-ivory); box-shadow: none; color: var(--gg-ivory); }
 .gg-set .gg-c.t.ghost { background: rgba(28, 23, 20, .35); }
 .gg-set .gg-c.f.ghost { background: rgba(28, 23, 20, .35); }
@@ -46,7 +45,7 @@ body.pk-on .pk-ph.ggp .pk-act, body.pk-on.myturn .pk-ph.ggp .pk-act { padding: 1
 .pk-ph.ggp .pk-btns.cols2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 14px; }
 .pk-ph.ggp .pk-btns.cols3 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, .9fr); column-gap: 12px; }
 .pk-ph.ggp .pk-btns .btn { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; min-height: 64px; font-size: 21px; border-radius: 16px; white-space: nowrap; padding-left: 8px; padding-right: 8px; }
-.gg-bl, .gg-gl { min-width: 0; }
+.gg-bl, .gg-gl { display: block; min-width: 0; max-width: 100%; overflow: hidden; white-space: nowrap; }
 .pk-ph.ggp .btn.gg-pass { background: var(--gg-ivory); color: var(--gg-ebony); border: 2px solid var(--gg-ebony); }
 .pk-ph.ggp .btn.gg-take { background: var(--gg-brass); color: var(--gg-ebony); border: 2px solid var(--gg-ebony); }
 .pk-ph.ggp .btn.gg-pass:disabled { opacity: .35; }
@@ -58,7 +57,14 @@ body.pk-on .pk-ph.ggp .pk-act, body.pk-on.myturn .pk-ph.ggp .pk-act { padding: 1
 .pk-ph.ggp .btn.gg-send .gg-fan { width: 30px; height: 18px; }
 .pk-ph.ggp .btn.gg-send:disabled { opacity: .45; }
 .pk-ph.ggp .btn.gg-keep { color: var(--gg-ivory); border-color: rgba(237, 227, 204, .55); }
-.pk-ph.ggp .gg-pickrow.timed > .cchip { left: 0; right: 0; margin: 0 auto; width: max-content; max-width: 70%; }
+/* the picker: the clock on Back, its label shown from the start ("No bid · 10s") */
+.pk-ph.ggp .gg-keep.timed > .cchip { left: 0; right: 0; margin: 0 auto; width: max-content; max-width: calc(100% + 20px); }
+.pk-ph.ggp .gg-keep .cchip .cc-z { display: block; font-size: 13px; }
+.pk-ph.ggp .btn.gg-send .gg-bl { font-size: 19px; }
+/* Compliments sent: its slot stays, dimmed, so the other two buttons never move */
+.pk-ph.ggp .gg-spent { min-width: 0; min-height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; border-radius: 16px; border: 2px dashed rgba(157, 170, 140, .45); color: rgba(237, 227, 204, .55); opacity: .7; }
+.pk-ph.ggp .gg-spent .gg-fan { width: 26px; height: 16px; opacity: .55; }
+.pk-ph.ggp .gg-spent .gg-gl { font-size: 12px; font-weight: 800; }
 .pk-ph.ggp .gg-three .btn.timed > .cchip { left: 0; right: 0; margin: 0 auto; width: max-content; max-width: none; } /* three buttons: the chip centres on its narrow button and keeps its seconds whole */
 .pk-ph.ggp .btn .cchip.urgent.pend { max-width: calc(100% + 80px); }
 .pk-ph.ggp .btn .cchip.urgent.pend .cc-z { font-size: 13px; }
@@ -69,21 +75,31 @@ body.pk-on .pk-ph.ggp .pk-act, body.pk-on.myturn .pk-ph.ggp .pk-act { padding: 1
 
 /* ---------- status and the catalogue strip ---------- */
 .gg-status { display: flex; align-items: center; gap: 8px; padding: 3px 2px 0; min-height: 30px; }
-.gg-stxt { flex: 1; min-width: 0; font-size: 17px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gg-stxt { flex: 1; min-width: 0; font-size: 17px; font-weight: 800; line-height: 1.12; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
 .gg-stxt.l { font-size: 15px; } .gg-stxt.xl { font-size: 13px; }
 .pk-ph.ggp .gg-rules-btn { flex: none; margin: 0; font: inherit; font-size: 13px; font-weight: 800; padding: 3px 11px; border-radius: 99px; border: 1.5px solid rgba(237, 227, 204, .6); background: rgba(0, 0, 0, .2); color: var(--gg-ivory); cursor: pointer; }
 .gg-strip { display: grid; grid-template-columns: repeat(var(--nk), minmax(0, 1fr)); gap: 1px; height: 17px; padding: 1px; border-radius: 4px; background: var(--gg-ebony); }
 .gg-k { display: grid; place-items: center; font-style: normal; font-size: 9px; font-weight: 800; line-height: 1; letter-spacing: -.04em; border-radius: 2px;
-  background: var(--gg-wall2); color: rgba(237, 227, 204, .5); font-variant-numeric: tabular-nums; }
+  background: var(--gg-wall2); color: rgba(237, 227, 204, .72); font-variant-numeric: tabular-nums; }
 .gg-k.own { background: var(--oc); color: var(--gg-ebony); }
 .gg-k.up { background: var(--gg-brass); color: var(--gg-ebony); box-shadow: inset 0 0 0 1.5px var(--gg-ivory); }
-.gg-k.out { color: rgba(237, 227, 204, .35); text-decoration: line-through; }
+.gg-k.out { color: rgba(237, 227, 204, .5); text-decoration: line-through; text-decoration-thickness: 1.5px; }
+/* the end: the whole catalogue, owners in their seat colours, the withdrawn struck through */
+.gg-strip.end { height: auto; gap: 2px; grid-template-columns: repeat(15, minmax(0, 1fr)); grid-auto-rows: 21px; }
+.gg-strip.end .gg-k { font-size: 11.5px; }
+.gg-strip.end.tv { grid-template-columns: repeat(var(--nk), minmax(0, 1fr)); grid-auto-rows: auto; }
+.gg-strip.end .gg-k.out { background: var(--gg-ebony); }
+.gg-strip.end.tv { height: 4.6vh; margin: 0; gap: .3vh; } .gg-strip.end.tv .gg-k { font-size: 2.3vh; }
+.gg-end.tv > .gg-eout { grid-column: 1 / -1; }
+/* 6-7 players: the strip moves to the side column, in two rows of 15, so the rows keep the height */
+.gg-end.tv .gg-eside .gg-strip.end.tv { height: auto; grid-template-columns: repeat(15, minmax(0, 1fr)); grid-auto-rows: 3.8vh; }
 
 /* ---------- the table: the others ---------- */
 .gg-table { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
 .gg-table.c1 { grid-template-columns: minmax(0, 1fr); }
 .gg-seat { position: relative; min-width: 0; display: flex; flex-direction: column; gap: 3px; padding: 4px 6px 5px; border-radius: 10px; box-sizing: border-box;
-  background: rgba(28, 23, 20, .38); border: 1.5px solid rgba(237, 227, 204, .28); }
+  background: rgba(28, 23, 20, .38); border: 1.5px solid rgba(237, 227, 204, .28); border-left: 5px solid var(--sc, transparent); }
+.gg-table.picking .gg-seat, .gg-seat.turn { border-left-color: var(--sc, transparent) !important; }
 .gg-seat.turn { border-color: var(--gg-brass); box-shadow: 0 0 0 2px var(--gg-brass), inset 0 0 0 1px var(--gg-ebony); background: rgba(184, 137, 58, .22); }
 .gg-seat.gone { opacity: .42; }
 .gg-sh { display: flex; align-items: center; gap: 5px; min-width: 0; height: 19px; }
@@ -97,21 +113,23 @@ body.pk-on .pk-ph.ggp .pk-act, body.pk-on.myturn .pk-ph.ggp .pk-act { padding: 1
 .gg-seat .gg-c { --cw: 22px; }
 .gg-table.c2 .gg-seat .gg-sets { gap: 4px; }
 .gg-table.c2 .gg-seat .gg-c { --cw: 21px; }
-.gg-pts { flex: none; font-style: normal; font-weight: 800; font-size: 15px; color: var(--gg-ivory); font-variant-numeric: tabular-nums; }
+.gg-pts { flex: none; margin-left: auto; padding-left: 3px; font-style: normal; font-weight: 800; font-size: 15px; color: var(--gg-ivory); font-variant-numeric: tabular-nums; }
 .gg-pts::before { content: '= '; opacity: .55; font-weight: 700; }
 .gg-none { height: 26px; }
 /* picking a seat for Compliments: every seat you can send to is a big target with what the lot would do to them */
 .gg-table.picking .gg-seat.pick { cursor: pointer; border-style: dashed; border-color: var(--gg-sage); }
 .gg-table.picking .gg-seat.sel { border-style: solid; border-color: var(--gg-sage); box-shadow: 0 0 0 3px var(--gg-sage), 0 0 0 4.5px var(--gg-ebony); background: rgba(157, 170, 140, .28); }
 .gg-table.picking .gg-seat.nopick { opacity: .4; }
-.gg-adds { position: absolute; top: -8px; right: 6px; z-index: 3; padding: 0 7px; height: 17px; display: inline-flex; align-items: center; border-radius: 99px; font-style: normal;
+.gg-leftp { flex: none; font-style: normal; font-size: 10.5px; font-weight: 800; padding: 1px 6px; border-radius: 99px; background: var(--gg-ebony); color: var(--gg-ivory); white-space: nowrap; }
+.gg-seat.gone:has(.gg-leftp) { opacity: .62; }
+.gg-adds { flex: 0 1 auto; min-width: 0; overflow: hidden; padding: 0 7px; height: 17px; display: inline-flex; align-items: center; border-radius: 99px; font-style: normal;
   font-size: 11.5px; font-weight: 800; background: var(--gg-ivory); color: var(--gg-red); border: 1.5px solid var(--gg-ebony); white-space: nowrap; }
 .gg-adds.free { color: var(--gg-green); }
 
 /* ---------- the block: the lot on its plinth ---------- */
 .gg-block { flex: 1 1 auto !important; min-height: 118px; position: relative; container-type: size; display: flex; flex-direction: column; justify-content: flex-end; padding: 0 10px; }
-.gg-meta { position: absolute; top: 4px; left: 4px; font-size: 12.5px; font-weight: 700; color: rgba(237, 227, 204, .75); white-space: nowrap; }
-.gg-stage { --lw: clamp(52px, min(calc((100cqh - 82px) / 1.32), 40cqw), 150px); flex: 1; min-height: 0; display: flex; align-items: flex-end; justify-content: center; gap: calc(var(--lw) * .22); padding: 18px 0 0; }
+.gg-meta { flex: none; text-align: center; margin-top: 3px; font-size: 12px; font-weight: 700; color: rgba(237, 227, 204, .75); white-space: nowrap; }
+.gg-stage { --lw: clamp(52px, min(calc((100cqh - 62px) / 1.32), 44cqw), 190px); flex: 1; min-height: 0; display: flex; align-items: flex-end; justify-content: center; padding: 4px 0 0; }
 .gg-on { position: relative; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; }
 .gg-lot.gg-c { --cw: var(--lw, 80px); border-width: 2px; box-shadow: inset 0 0 0 calc(var(--cw) * .06) var(--gg-ivory), inset 0 0 0 calc(var(--cw) * .06 + 2px) var(--gg-brass), 3px 3px 0 var(--gg-ebony); }
 .gg-lot.rise { animation: ggRise .55s cubic-bezier(.2, 1.4, .5, 1) both; }
@@ -119,18 +137,28 @@ body.pk-on .pk-ph.ggp .pk-act, body.pk-on.myturn .pk-ph.ggp .pk-act { padding: 1
 .gg-stamp { position: absolute; bottom: calc(var(--lw, 80px) * .5); left: 50%; z-index: 4; transform: translateX(-50%) rotate(-8deg); padding: 0 9px; border: 3px solid var(--gg-ebony); border-radius: 6px; font-style: normal;
   font-size: 20px; font-weight: 800; background: var(--gg-brass); color: var(--gg-ebony); white-space: nowrap; animation: ggSlam .35s cubic-bezier(.3, 1.6, .5, 1) both; }
 .gg-stamp.gift { background: var(--gg-sage); border-color: var(--gg-brass); box-shadow: 0 0 0 2px var(--gg-ebony); }
+.gg-gban { position: absolute; left: 6px; right: 6px; top: 42%; z-index: 5; transform: translateY(-50%); display: flex; flex-direction: column; align-items: center; gap: 12px; pointer-events: none; }
+.gg-stamp.gift.big { position: static; transform: rotate(-6deg); font-size: 30px; padding: 2px 16px; border-width: 4px; border-radius: 8px; box-shadow: 0 0 0 2.5px var(--gg-ebony), 5px 5px 0 2.5px var(--gg-ebony); animation: ggSlamB .45s cubic-bezier(.3, 1.6, .5, 1) both; max-width: 100%; box-sizing: border-box; white-space: normal; text-align: center; }
+.gg-gwho { display: flex; align-items: center; gap: 6px; max-width: 100%; padding: 5px 12px; border-radius: 99px; background: var(--gg-ivory); color: var(--gg-ebony); border: 2px solid var(--gg-ebony); box-shadow: 3px 3px 0 var(--gg-ebony); font-size: 16px; animation: ggRiseIn .35s cubic-bezier(.25, .9, .35, 1) .2s both; box-sizing: border-box; }
+.gg-gwho b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gg-gwho .av.sm { width: 22px; height: 22px; font-size: 11px; margin: 0; flex: none; }
+.gg-gwho .gg-arr { font-style: normal; font-weight: 800; opacity: .6; flex: none; }
+.gg-gcard.gg-c { --cw: 26px; }
+.gg-block.gifting .gg-lot.sold { animation-duration: .35s; }
 /* the peek: what taking the lot does to my bill, on the lot's foot */
 .gg-peek { position: relative; z-index: 3; margin-top: -10px; display: flex; flex-direction: column; align-items: center; padding: 2px 10px 3px; border-radius: 9px; border: 2px solid var(--gg-ebony); background: var(--gg-ivory); color: var(--gg-ebony); line-height: 1.1; white-space: nowrap; }
 .gg-peek b { font-size: 15px; font-weight: 800; }
 .gg-peek.up b { color: var(--gg-red); } .gg-peek.down b { color: var(--gg-green); }
 .gg-peek small { font-size: 11px; font-weight: 800; opacity: .75; }
 /* the pot: a heap of brass coins, the count beside it */
-.gg-pot { display: flex; align-items: flex-end; gap: 6px; padding-bottom: 2px; min-width: calc(var(--lw, 80px) * .95); }
+.gg-pot { position: absolute; left: calc(100% + 10px); bottom: 2px; display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .gg-pot.empty { visibility: hidden; }
-.gg-heap { --pc: clamp(15px, calc(var(--lw, 80px) * .21), 28px); position: relative; width: calc(var(--pc) * (var(--hw, 4) + .2)); height: calc(var(--pc) * 3.3); }
-.gg-pc { position: absolute; left: calc((var(--x) - (4 - var(--hw, 4)) / 2) * var(--pc)); bottom: calc(var(--y) * var(--pc) * .52); width: var(--pc); height: calc(var(--pc) * .56); border-radius: 50%; box-sizing: border-box;
+.gg-heap { --pc: clamp(13px, calc(var(--lw, 80px) * .17), 26px); position: relative; width: calc(var(--pc) * 3.2); height: calc(var(--pc) * (.52 * (var(--hr, 1) - 1) + .58)); }
+.gg-av { display: contents; }
+.gg-av .av { background: var(--sc) !important; color: var(--gg-ebony) !important; }
+.gg-pc { position: absolute; left: calc(var(--x) * var(--pc)); bottom: calc(var(--y) * var(--pc) * .52); width: var(--pc); height: calc(var(--pc) * .56); border-radius: 50%; box-sizing: border-box;
   background: var(--gg-brass); border: 1.5px solid var(--gg-ebony); box-shadow: inset 0 -2px 0 var(--gg-brass2); animation: ggDrop .35s cubic-bezier(.3, 1.4, .5, 1) both; }
-.gg-pn { font-size: clamp(24px, calc(var(--lw, 80px) * .34), 40px); font-weight: 800; line-height: 1; color: var(--gg-brass); min-width: 1ch; }
+.gg-pn { font-size: clamp(22px, calc(var(--lw, 80px) * .26), 40px); font-weight: 800; line-height: 1; color: var(--gg-brass); min-width: 1ch; }
 .gg-pot.empty .gg-pn { opacity: .45; }
 /* the plinth: three flat steps (sage top, two wood tones), ivory stringing between them */
 .gg-plinth { flex: none; display: flex; flex-direction: column; align-items: center; }
@@ -148,7 +176,9 @@ body.pk-on .pk-ph.ggp .pk-act, body.pk-on.myturn .pk-ph.ggp .pk-act { padding: 1
 .gg-me .gg-c { --cw: 30px; }
 .gg-me.more .gg-c { --cw: 25px; } .gg-me.many .gg-c { --cw: 21px; }
 .gg-me .gg-sets { flex-wrap: nowrap; }
-.gg-me .gg-set .gg-c.ghost, .gg-rex .gg-set .gg-c.ghost { border-color: var(--gg-ebony); color: var(--gg-ebony); background: rgba(237, 227, 204, .5); }
+.gg-me .gg-set .gg-c.ghost, .gg-rex .gg-set .gg-c.ghost { border: 2px dashed var(--gg-brass2); color: var(--gg-ebony); background: rgba(237, 227, 204, .5); }
+.gg-me .gg-set .gg-c.ghost { opacity: .5; }
+.gg-me { border-left: 6px solid var(--sc, var(--gg-ebony)); }
 .gg-me .gg-pts { color: var(--gg-ebony); }
 .gg-purse { flex: none; display: flex; flex-direction: column; align-items: center; gap: 1px; }
 .gg-purse .gg-coin { --cs: 32px; }
@@ -195,18 +225,20 @@ body.pk-on .pk-ph.ggp .pk-act, body.pk-on.myturn .pk-ph.ggp .pk-act { padding: 1
   box-shadow: inset 0 0 0 2px var(--gg-ivory), inset 0 0 0 3px var(--gg-brass); animation: ggRiseIn .4s cubic-bezier(.25, .9, .35, 1) both; }
 .gg-ebox h4 { margin: 0 0 3px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; opacity: .65; }
 .pk-ph.ggp .gg-erk { flex: 0 0 auto; display: flex; flex-direction: column; }
+.gg-story { margin: 0 4px; font-size: 15px; font-weight: 800; font-style: italic; line-height: 1.25; color: var(--gg-brass); animation: ggRiseIn .4s cubic-bezier(.25, .9, .35, 1) both; }
 .gg-erank { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
 .pk-ph.ggp .gg-erank { flex: 1 0 auto; justify-content: center; }
-.gg-erank li { display: flex; align-items: center; gap: 6px; min-height: 32px; flex: 1 0 auto; max-height: 50px; font-size: 15px; font-weight: 800; border-radius: 8px; padding: 0 4px; animation: ggRiseIn .35s cubic-bezier(.25, .9, .35, 1) both; }
+.gg-erank li { display: flex; align-items: center; gap: 6px; min-height: 36px; flex: 0 0 auto; padding-top: 2px !important; padding-bottom: 2px !important; border-left: 4px solid var(--sc, transparent); font-size: 15px; font-weight: 800; border-radius: 8px; padding: 0 4px; animation: ggRiseIn .35s cubic-bezier(.25, .9, .35, 1) both; }
 .gg-erank li.win { background: var(--gg-sage); }
 .gg-erank li.gone { opacity: .5; }
 .gg-erank .av.sm { width: 21px; height: 21px; font-size: 11px; margin: 0; box-shadow: 0 0 0 1.5px var(--gg-ebony); }
 .gg-rpos { width: 22px; text-align: center; flex: none; }
 .gg-rname { flex: none; width: 62px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.gg-erank .gg-sets { gap: 3px; overflow: hidden; }
-.gg-erank .gg-sets { flex: 1; --cw: 17px; }
+/* the sets column is measured (container query): the widest row fits; under the floor its sets wrap to a second line */
+.gg-erank .gg-sets { flex: 1; min-width: 0; container-type: inline-size; flex-wrap: wrap; gap: 2px 3px; }
+.gg-erank .gg-sets > .gg-set { --cw: clamp(15px, calc((100cqi - var(--gs, 0px)) / var(--u, 4) - .5px), 24px); }
 .gg-erank .gg-sets .gg-c { --cw: inherit; }
-.gg-erank.n6 li, .gg-erank.n7 li { min-height: 27px; }
+.gg-erank.n6 li, .gg-erank.n7 li { min-height: 28px; }
 .gg-rpts { flex: none; font-style: normal; font-size: 13px; opacity: .7; min-width: 22px; text-align: right; }
 .gg-rcoin { flex: none; display: inline-flex; align-items: center; gap: 2px; font-size: 13px; color: var(--gg-brass2); min-width: 34px; animation: ggPop .4s cubic-bezier(.2, 1.4, .5, 1) both; }
 .gg-rbill { flex: none; min-width: 30px; text-align: right; font-size: 19px; animation: ggPop .45s cubic-bezier(.2, 1.4, .5, 1) both; }
@@ -241,7 +273,7 @@ body:has(.gg-tv) { background: var(--gg-wall2); }
   background: var(--gg-grain), var(--gg-wall); border: .3vh solid var(--gg-ebony); box-shadow: inset 0 0 0 1.2vh var(--gg-wall), inset 0 0 0 1.4vh var(--gg-ivory); }
 .gg-sun { position: absolute; left: 1.4vh; bottom: 1.4vh; width: 26vh; height: 26vh; pointer-events: none; }
 .gg-trow { position: relative; z-index: 1; display: flex; justify-content: center; gap: 1.4vh; padding: 0 1.4vh; }
-.gg-trow .gg-seat { flex: 0 1 34vh; padding: .8vh 1.2vh 1vh; gap: .6vh; border-radius: 1.2vh; border-width: .2vh; background: var(--gg-wall2); }
+.gg-trow .gg-seat { flex: 0 1 34vh; border-left-width: .8vh; padding: .8vh 1.2vh 1vh; gap: .6vh; border-radius: 1.2vh; border-width: .2vh; background: var(--gg-wall2); }
 .gg-trow .gg-seat.turn { box-shadow: 0 0 0 .4vh var(--gg-brass), inset 0 0 0 .1vh var(--gg-ebony); }
 .gg-trow .gg-sh { height: 4vh; gap: 1vh; }
 .gg-trow .gg-sh .av.md { width: 3.8vh; height: 3.8vh; font-size: 1.9vh; margin: 0; box-shadow: 0 0 0 .2vh var(--gg-ebony); }
@@ -257,12 +289,19 @@ body:has(.gg-tv) { background: var(--gg-wall2); }
 .gg-block.tv .gg-stage { --lw: clamp(10vh, calc((100cqh - 9vh) / 1.32), 24vh); padding-top: 1vh; }
 .gg-block.tv .gg-lot.gg-c { border-width: .35vh; box-shadow: inset 0 0 0 1vh var(--gg-ivory), inset 0 0 0 1.3vh var(--gg-brass), .6vh .6vh 0 var(--gg-ebony); }
 .gg-block.tv .gg-stamp { font-size: 4.2vh; border-width: .5vh; padding: 0 1.6vh; border-radius: 1vh; }
+.gg-block.tv .gg-gban { gap: 2.4vh; top: 52%; left: -20vh; right: -20vh; }
+.gg-block.tv .gg-stamp.gift.big { white-space: nowrap; font-size: 6.6vh; padding: .4vh 3vh; border-width: .8vh; border-radius: 1.4vh; box-shadow: 0 0 0 .5vh var(--gg-ebony), 1vh 1vh 0 .5vh var(--gg-ebony); }
+.gg-block.tv .gg-gwho { font-size: 3.6vh; gap: 1.4vh; padding: 1vh 2.6vh; border-width: .3vh; box-shadow: .6vh .6vh 0 var(--gg-ebony); }
+.gg-block.tv .gg-gwho .av.md { width: 4.6vh; height: 4.6vh; font-size: 2.2vh; margin: 0; }
+.gg-block.tv .gg-gcard.gg-c { --cw: 6vh; }
+.gg-block.tv .gg-pot { left: calc(100% + 2vh); }
+.gg-block.tv .gg-heap { --pc: clamp(2vh, calc(var(--lw) * .17), 4vh); }
 .gg-block.tv .gg-pot { gap: 1.4vh; }
 .gg-block.tv .gg-pc { border-width: .25vh; box-shadow: inset 0 -.4vh 0 var(--gg-brass2); }
 .gg-block.tv .gg-pn { font-size: calc(var(--lw) * .4); }
 .gg-block.tv .gg-plinth i { height: 1.8vh; border-width: .15vh; }
 .gg-block.tv .gg-plinth i:nth-child(1) { height: 2vh; }
-.gg-block.tv .gg-meta { position: static; text-align: center; font-size: 2.3vh; margin-top: .8vh; }
+.gg-block.tv .gg-meta { font-size: 2.3vh; margin-top: .8vh; }
 .gg-strip.tv { position: relative; z-index: 1; height: 3.6vh; gap: .2vh; padding: .2vh; border-radius: .6vh; margin: 0 1.4vh; }
 .gg-strip.tv .gg-k { font-size: 1.9vh; border-radius: .3vh; }
 .gg-strip.tv .gg-k.up { box-shadow: inset 0 0 0 .3vh var(--gg-ivory); }
@@ -284,7 +323,10 @@ body:has(.gg-tv) { background: var(--gg-wall2); }
 .gg-end.tv .gg-erank .av.md { width: 4.2vh; height: 4.2vh; font-size: 2vh; margin: 0; }
 .gg-end.tv .gg-rpos { width: 4vh; }
 .gg-end.tv .gg-rname { width: 16vh; }
-.gg-end.tv .gg-erank .gg-sets { gap: .7vh; }
+.gg-end.tv .gg-erank .gg-sets { gap: .4vh .7vh; }
+.gg-end.tv .gg-erank .gg-sets > .gg-set { --cw: clamp(2.6vh, calc((100cqi - var(--gs, 0px)) / var(--u, 4) - .1vh), 4.4vh); }
+.gg-end.tv .gg-story { font-size: 3vh; grid-column: 1 / -1; margin: 0 1vh; }
+.gg-end.tv .gg-erank li { border-left-width: .6vh; }
 .gg-end.tv .gg-rpts { font-size: 2.4vh; min-width: 5vh; }
 .gg-end.tv .gg-rcoin { font-size: 2.4vh; min-width: 7vh; gap: .5vh; }
 .gg-end.tv .gg-rcoin .gg-coin.sm { --cs: 2.6vh; }
@@ -293,7 +335,7 @@ body:has(.gg-tv) { background: var(--gg-wall2); }
 .gg-end.tv .gg-outs { gap: .8vh; }
 .gg-end.tv .gg-ehl li { font-size: 2.4vh; }
 .gg-eside { display: contents; }
-.gg-end.tv { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); column-gap: 2vh; row-gap: 1.6vh; height: 100%; max-height: 100%; }
+.gg-end.tv { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto; column-gap: 2vh; row-gap: 1.6vh; height: 100%; max-height: 100%; }
 .gg-end.tv .gg-ehead { grid-column: 1 / -1; }
 .gg-end.tv .gg-erk { min-height: 0; display: flex; flex-direction: column; }
 .gg-end.tv .gg-erank { flex: 1; justify-content: space-evenly; }
@@ -303,6 +345,7 @@ body:has(.gg-tv) { background: var(--gg-wall2); }
 /* ---------- keyframes ---------- */
 @keyframes ggRise { from { transform: translateY(40px) scale(.7); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes ggSold { 0% { opacity: 1; transform: none; } 30% { opacity: 1; transform: scale(1.04); } 100% { opacity: 0; transform: scale(.6) translateY(-10px); } }
+@keyframes ggSlamB { from { transform: rotate(-6deg) scale(2.4); opacity: 0; } 70% { transform: rotate(-6deg) scale(.95); opacity: 1; } to { transform: rotate(-6deg) scale(1); opacity: 1; } }
 @keyframes ggSlam { from { transform: translateX(-50%) rotate(-8deg) scale(2); opacity: 0; } to { transform: translateX(-50%) rotate(-8deg) scale(1); opacity: 1; } }
 @keyframes ggDrop { from { transform: translateY(-26px); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes ggLand { from { transform: scale(1.6); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -310,4 +353,21 @@ body:has(.gg-tv) { background: var(--gg-wall2); }
 @keyframes ggRiseIn { from { transform: translateY(10px); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes ggKnock { 0% { transform: rotate(-30deg); } 60% { transform: rotate(8deg); } 100% { transform: none; } }
 @keyframes ggSticker { 0% { transform: translate(-50%, -50%) scale(.4); opacity: 0; } 15% { transform: translate(-50%, -50%) scale(1.1); opacity: 1; } 25% { transform: translate(-50%, -50%) scale(1); } 80% { opacity: 1; transform: translate(-50%, -70%); } 100% { opacity: 0; transform: translate(-50%, -90%); } }
-@media (prefers-reduced-motion: reduce) { .gg-c.new, .gg-lot.rise, .gg-pc, .gg-stamp, .gg-sticker, .gg-ebox, .gg-erank li, .gg-rcoin, .gg-rbill { animation: none; } .gg-lot.sold { animation: none; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .gg-c.new, .gg-lot.rise, .gg-pc, .gg-stamp, .gg-gwho, .gg-story, .gg-sticker, .gg-ebox, .gg-erank li, .gg-rcoin, .gg-rbill { animation: none; } .gg-lot.sold { animation: none; opacity: 0; } }
+/* a full table on the big screen: smaller lot cards and rows, so seven rows and the catalogue strip fit */
+.gg-end.tv.n6 .gg-erank .gg-sets > .gg-set, .gg-end.tv.n7 .gg-erank .gg-sets > .gg-set { --cw: clamp(2.4vh, calc((100cqi - var(--gs, 0px)) / var(--u, 4) - .1vh), 3.3vh); }
+.gg-end.tv.n6 .gg-erank li, .gg-end.tv.n7 .gg-erank li { min-height: 4.4vh; font-size: 2.7vh; }
+.gg-end.tv.n6 .gg-erank, .gg-end.tv.n7 .gg-erank { gap: .3vh; }
+/* a short phone (390 x 650): the end folds tighter; at 6-7 players the highlights give way to the rows */
+@media (max-height: 700px) {
+  .pk-ph.ggp .gg-strip.end { grid-auto-rows: 17px; gap: 1.5px; }
+  .pk-ph.ggp .gg-strip.end .gg-k { font-size: 10px; }
+  .pk-ph.ggp .gg-ehead .gg-gavel { width: 40px; height: 34px; }
+  .pk-ph.ggp .gg-ehead h2 { font-size: 20px; }
+  .pk-ph.ggp .gg-story { font-size: 13.5px; }
+  .pk-ph.ggp .gg-end.n6 .gg-ehl, .pk-ph.ggp .gg-end.n7 .gg-ehl { display: none; }
+  .pk-ph.ggp .gg-erank li { min-height: 30px; }
+  .pk-ph.ggp .gg-end { gap: 4px; }
+  .pk-ph.ggp .gg-ehl li { font-size: 12.5px; }
+  .pk-ph.ggp .gg-erank.n6 li, .pk-ph.ggp .gg-erank.n7 li { min-height: 26px; }
+}

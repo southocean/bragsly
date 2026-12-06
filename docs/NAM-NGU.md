@@ -407,6 +407,33 @@ Colour has meaning, and the meaning stays fixed. Gold means you or a win; red me
 
 **Shell language:** host controls, the TV head and the waiting room are English by design; everything inside a Vietnamese game is Vietnamese.
 
+## D11. The game skeleton: every game has the same bones (Nam, 6 Dec 2026)
+Players learn one game and already know where everything is in the next. Every game's phone screen uses the D3 zones, in the same order and with the same jobs:
+1. **Header** (shell): the logo or game name, ☰ room menu, sound, me.
+2. **Status line** (sticky): whose turn or the phase, in one line. **The clock lives in the one place D12 picks.**
+3. **The table:** the game itself, with static geometry.
+4. **My private zone:** hand, secret word, my card.
+5. **The button row:** **[💬 reactions] [primary action] [secondary]**. The reactions button always sits at the far left of the row, the same size on every screen of every game, and never floats (D14).
+
+The big screen (a *screen* in the room, ROSTER.md) shows the shared table as a show: whose turn, the table, the log of what just happened, scores, the clock. It never shows anything private.
+
+Players always get the phone layout, also on a laptop, where it sits in a centred column. Layout follows the role (player or screen), never the device.
+
+## D13. Every string is translatable (Nam, 6 Dec 2026)
+We will add many languages later. Build for that now:
+- **No player-visible text in code.** Every string lives in the game's string table (`games/<id>/strings.js`, English first) or the shell's, and is drawn with `t('key', { name, n })`. That includes button labels, banners, logs, rules, tutorial text and the TV.
+- **Whole sentences with placeholders,** never sentences glued from pieces ("{name} drew {n} cards", not `name + ' drew ' + n + ' cards'`). Word order changes between languages.
+- **Plurals through the table** (`one` / `other` forms), never `n === 1 ? '' : 's'` in code.
+- **No text inside images.** Names and numbers are drawn in code (ART-RECIPE).
+- **Room to grow:** labels can be 40% longer in German or Finnish. Buttons and chips must survive that without wrapping or overflow (test with a long-text pseudo-locale).
+- Content such as words, prompts and questions lives in data files, per language.
+
+## D14. Reactions (Nam, 6 Dec 2026)
+- **Fixed place:** the reactions button is the first slot of the button row on every phone screen (lobby, play and end). It is never a floating button.
+- **Simple, standard emoji read fastest.** Nam's hypothesis, and the reasoning agrees: people spot familiar standard emoji at a glance, while expressive character art takes longer to read in a tray. The tray uses the device's own standard emoji (😂 👏 😮 😭 😡 🔥 ❤️ 👀 🤔 🙏 …), no painted stickers.
+- **Gamer phrases** as text chips, drawn in code and so translatable: GG, Nice!, Oops, Well played, Hurry up!, Rematch?, No way!
+- **Hello on join:** when a player joins the room, a 👋 floats up from them on every screen, automatically.
+
 ## D10. Art direction (Nam, 6 Dec 2026)
 - **Style follows the game.** There is no house illustration style: chibi is one option, not the brand. Pick the style that best represents the game's gameplay, vibe and mood: loud and cartoony, dark and elegant, or minimal like the Mộng Nam writing studio. The shell (logo, type, buttons) holds the site together.
 - **Keep the AI look down.** The biggest tell is filling every empty space. The others are even detail everywhere, plastic gloss, glow and haze, over-saturated colour, dead-centre symmetry, the generic blended look, mush on close inspection, and making everything epic. Use generous empty space, one focal subject, matte colour, a named technique and a limited palette, then edit by removing things.

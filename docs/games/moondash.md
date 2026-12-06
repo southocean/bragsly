@@ -82,7 +82,7 @@ A summer-night science fair gone big: home-made rockets on a launch pad, a crate
 - **Empty space:** at least half of every frame is plain paper or plain dotted sky.
 - **The cards:** fuel cells, cream tiles with a rounded cap like a battery; the number big in ink, the cell's band coloured by its copies: 1 copy blue, 2 light blue, 3 sunflower, 4 orange.
 - **The gremlin:** a small blue imp with big ears and orange eyes, holding a spanner: the only character in the game, drawn in two inks.
-- **Cover:** the Moon top right (cream paper left blank inside a field of blue dots), one orange rocket climbing diagonally with its flame, and a tiny gremlin clinging to its fin. The only cover on the shelf in riso inks on cream, with a diagonal climb.
+- **Cover:** a federal-blue night with cream halftone dots that grow towards a fat cream launch plume; one orange rocket lifting off nearly straight up; the gremlin dangling from its fin over the plume; the sunflower Moon top right (craters printed as orange dots, not paper holes, so it never reads as a cookie). The rocket and the gremlin sit on a paper knock-out so blue stays readable on blue. The first draft (cream paper, diagonal climb) read as High Board's twin at 300 px and was redrawn after Nam Int pass 1.
 - **In play:** the phone is cream paper with a band of dotted sky at the top; lanes for every rocket; the TV puts every lane on the left and the race to the Moon (a dotted sky column with a rocket per player climbing to the Moon) on the right.
 - Everything is hand-made SVG in `games/moondash/art.js`; the cover is rendered by `art/moondash/make_cover.py` from the same shapes.
 
@@ -158,3 +158,12 @@ One player follows a fixed rule; everyone else plays the adaptive bots; seats an
 ## Engine interface
 
 `make(Engine)` returns `{start, again, act, tick, due, needed, botMove, kick, view}` plus the constants, `buildCrate`, `rawOf`, `scoreOf`, `oddsOf`, `gainOf`, `botBurn`, `botJinx`. Moves: `burn`, `coast`, `jinx {to|null}`, `next`, `endgame`. Stages: `flip` (liftoff or a reveal, a beat), `count`, `lock` (a beat), `result`, `done` (a beat), then the phase `over`. `view()` gives every row in full, each flyer's odds, `locked` per player during a count, `myPick` (mine only), `last` (the newest reveal: every flip with its result, forced or not and by whom, every coast, the jinxes), `hist` (per launch: scores, gain, Gotchas, fizzles, totals), `stats` at the end.
+
+## Nam Int passes
+
+Reports (git-ignored): `admin/qa/moondash-pass1.md`, `-pass2.md`, `-pass3.md`.
+
+- **Pass 1** (21 tickets): a strong first pass; the loop teaches itself in one count and feels unlike High Board and Boom Brew. Fixed: the reveal pre-showed the gremlin's Gotcha (`pres()` now rewinds the gremlins too); stickers covered the cell that explains them; the cover was High Board's twin (redrawn night-blue); the Gotcha plural; 8 lanes at 650; the TV hid its race behind the result (now beside it, rockets twice the size, names); a TV Gotcha splash; my jinx target marked; readable Burn/Coast icons; the coasted look; the Launch label; the rules title contrast.
+- **Pass 2** (17 tickets): the big fixes landed. Fixed: stickers moved to the lane's top edge and replace the state they repeat; result and end rows fill the panel; the TV end keeps the race; the victim is told who jinxed them ("Gotcha! Erik jinxed you"); 2 players at 650 (lane rules scoped to the phone); TV rockets fly above the names; the splash lists every victim; shorter wait lines; the cover's gremlin over the plume.
+- **Pass 3** (11 tickets, verdict "not yet" for two P1s, both fixed after): the phone end's blank bottom third (the end now grows, highlights at the bottom); the TV race never reached the Moon (tracks run up under it, the winner lands with a sunflower flash). Also fixed: stickers hide the whole lane state they repeat, "Parachute!", a two-line wait slot for long locales, bigger 2–3 player lanes on tall phones.
+- **Left open on purpose:** result rows don't animate a re-sort; no gremlin→victim arc on the phone (the TV splash names both); a faint arc at the result panel's top-left (source not found in stills); a design note that a pilot who coasts at count 1 watches 4–6 counts (the gremlin role fixes it only for those who fizzle).

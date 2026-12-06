@@ -383,3 +383,29 @@ body.pk-on .pk-ph.hb .pk-act > * { max-width: 536px; margin: 0 auto; }
 .hb-towers.hb-tvm:is(.n1, .n2, .n3) .hb-slot { width: 8vh; height: 5.8vh; font-size: 2.2vh; }
 /* the Gold pill wraps inside my panel's score column (long languages) */
 .hb-myside small.hb-gl { white-space: normal; max-width: 100%; box-sizing: border-box; }
+
+/* ---------- pass 3 ---------- */
+/* a tower never squeezes its name or total: only the ladder gives (from the top, the empty slots) */
+.hb-tw > .hb-sc, .hb-tw > .hb-xs, .hb-tw > .hb-av, .hb-tw > .hb-nm, .hb-tw > .hb-tot { flex: none; }
+.hb-tw > .hb-stack { flex: 0 1 auto; min-height: 0; overflow: hidden; justify-content: flex-start; }
+.pk-ph.hb .hb-nm { line-height: 1.2; }
+.pk-ph.hb .hb-tot { line-height: 1.15; }
+/* my score column keeps one height whether or not the Ring chip and the Gold pill show, so the board never jumps */
+.pk-ph.hb .hb-myside { width: 96px; min-height: 122px; justify-content: flex-end; }
+.pk-ph.hb .hb-myside small.hb-gl { text-wrap: balance; }   /* English fits one line; a long language wraps evenly */
+/* once a climber is picked the others stop pulsing (they stay tappable) */
+.hb-tw.pickable.hb-calm, .hb-me.pickable.hb-calm { animation: none; }
+/* the big screen's moment reads from the sofa; a long caption gets a third line */
+.hb-tside .hb-cap b { font-size: 3.8vh; }
+.hb-tside .hb-cap small { font-size: 2.4vh; }
+.hb-cap b, .hb-cap small { -webkit-line-clamp: 3; }
+.hb-g.flop, .hb-g.hb-left { font-size: .82em; }
+/* the round result fills its panel: rows grow from under the title, the story sits under them */
+.pk-ph.hb .hb-res { justify-content: flex-start; }
+.pk-ph.hb .hb-res .hb-rows { flex: 1 1 auto; }
+.pk-ph.hb .hb-res .hb-rows > li { flex: 1 1 0; max-height: 92px; }
+/* the end at 2-3 players: the art and the rows take the room */
+.pk-ph.hb .hb-end.hb-endfew .hb-endart { width: 150px; height: 150px; }
+.pk-ph.hb .hb-end.hb-endfew .hb-endhead { flex-direction: column; text-align: center; }
+.pk-ph.hb .hb-end.hb-endfew .hb-rows li { min-height: 72px; }
+@media (max-height: 700px) { .pk-ph.hb .hb-end.hb-endfew .hb-endart { width: 110px; height: 110px; } .pk-ph.hb .hb-end.hb-endfew .hb-rows li { min-height: 56px; } }

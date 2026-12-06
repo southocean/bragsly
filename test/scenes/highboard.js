@@ -81,7 +81,7 @@ window.MORE_SCENES.push(rig => {
   }
   return {
     hblobby: () => { S.gameId = 'highboard'; claimAll(N5); S.hbOpts = { goal: 0, turnSec: 15 }; done(); },
-    hblobby8: () => { S.gameId = 'highboard'; claimAll(N8); S.hbOpts = { goal: 180, turnSec: 0 }; done(); },
+    hblobby8: () => { S.gameId = 'highboard'; claimAll(N8); S.hbOpts = { goal: 0, turnSec: 0 }; done(); },
     // round 1, my turn with nothing yet: Climb wears the clock
     hbfirst: () => { start(N5); turnTo(ME); done(); },
     // round 3, my turn with three rungs: Dive wears the clock, the flop odds show

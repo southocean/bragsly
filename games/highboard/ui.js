@@ -104,7 +104,7 @@
     const splashed = v.splash && v.splash.who === p.name ? ' splashed' : '';
     const G = goldNow(v), isGold = !!(G && G.who.indexOf(p.name) >= 0 && v.stage !== 'result' && v.stage !== 'done');
     const can = !pick && v.stage === 'target' && v.pick && v.pick.to.indexOf(p.name) >= 0 ? ' hb-canpick' : '';
-    return '<div class="hb-tw st-' + r.st + (turn ? ' hb-turn' : '') + (pick ? ' pickable' : '') + (sel ? ' hb-picked' : '') + (p.gone ? ' gone' : '') + fresh + splashed + can + '" data-key="tw-' + esc(p.name) + '"' +
+    return '<div class="hb-tw st-' + r.st + (turn ? ' hb-turn' : '') + (pick ? ' pickable' + (hb.sel && !sel ? ' hb-calm' : '') : '') + (sel ? ' hb-picked' : '') + (p.gone ? ' gone' : '') + fresh + splashed + can + '" data-key="tw-' + esc(p.name) + '"' +
       (pick ? ' data-act="hb-tap" data-n="' + esc(p.name) + '" role="button"' : '') + '>' +
       (p.gone ? '<b class="hb-sc hb-out">' + t('row.left') + '</b>' : scoreLabel(r, isGold)) + stackHTML(v, p, r, o.tv) + extras(r, o.tv) +
       '<span class="hb-av">' + av(p.name, o.tv ? 'lg' : 'sm') + ((v.stage === 'result' || v.stage === 'done') && p.ready ? '<i class="hb-ok">✓</i>' : '') + '</span>' +
@@ -133,7 +133,7 @@
       : L.res === 'pick' ? ['', t('card.name.' + L.c.k), '']
       : L.res === 'give' ? ['', t('card.name.ring'), '']
       : L.c.k !== 'n' ? ['', t('card.name.' + L.c.k), ''] : null;
-    if (L.shuf) cap = cap ? [cap[0], cap[1], cap[2] || t('mid.reshuffleN', { n: L.shuf })] : ['', t('mid.reshuffle'), t('mid.reshuffleN', { n: L.shuf })];
+    if (L.shuf) cap = cap ? [cap[0], cap[1], (cap[2] ? cap[2] + ' · ' : '') + t('mid.reshuffleN', { n: L.shuf })] : ['', t('mid.reshuffle'), t('mid.reshuffleN', { n: L.shuf })];
     return '<div class="hb-moment" data-key="' + k + '">' +
       '<span class="hb-fly' + (up ? ' hb-up' : ' hb-down') + (L.res === 'flop' ? ' flop' : '') + '" style="' + dl(-a) + '">' + card(L.c, { cls: 'hb-big' }) + '</span>' +
       (cap ? '<span class="hb-cap ' + cap[0] + '" style="' + dl(LAND - 150 - a) + '"><b>' + cap[1] + '</b>' + (cap[2] ? '<small>' + cap[2] + '</small>' : '') + '</span>' : '') + '</div>';
@@ -163,7 +163,7 @@
     const pick = pickList && pickList.indexOf(v.me) >= 0, sel = pick && hb.sel === v.me;
     const fresh = L && L.who === v.me && L.res === 'flop' ? ' freshflop' : '';
     const sc = r.st === 'flop' ? '<b class="hb-mysc flop">' + t('row.flop') + '</b>' : '<b class="hb-mysc' + (r.st === 'top' ? ' hb-ontop' : r.st === 'dove' ? ' dove' : '') + '">' + (r.nums.length || r.bonus.length || r.dbl ? r.score : 0) + '</b>';
-    return '<div class="hb-me st-' + r.st + (turn ? ' hb-turn' : '') + (pick ? ' pickable' : '') + (sel ? ' hb-picked' : '') + fresh + (v.splash && v.splash.who === v.me ? ' splashed' : '') + (!pick && v.stage === 'target' && v.pick && v.pick.to.indexOf(v.me) >= 0 ? ' hb-canpick' : '') + '"' + (pick ? ' data-act="hb-tap" data-n="' + esc(v.me) + '" role="button"' : '') + '>' +
+    return '<div class="hb-me st-' + r.st + (turn ? ' hb-turn' : '') + (pick ? ' pickable' + (hb.sel && !sel ? ' hb-calm' : '') : '') + (sel ? ' hb-picked' : '') + fresh + (v.splash && v.splash.who === v.me ? ' splashed' : '') + (!pick && v.stage === 'target' && v.pick && v.pick.to.indexOf(v.me) >= 0 ? ' hb-canpick' : '') + '"' + (pick ? ' data-act="hb-tap" data-n="' + esc(v.me) + '" role="button"' : '') + '>' +
       '<div class="hb-stairs">' + steps.join('') + (r.st === 'flop' && r.flopV != null ? card({ k: 'n', v: r.flopV }, { cls: 'dup', style: 'left:calc(' + ((Math.max(0, r.nums.indexOf(r.flopV)) + 0.5) * 100 / N).toFixed(1) + '% - 17px);bottom:' + (Math.max(0, r.nums.indexOf(r.flopV)) * 10 + 40) + 'px' }) : '') + '</div>' +
       '<div class="hb-myside">' + extras(r, true) + goldLine(v, r) + '<small>' + t('me.score') + '</small>' + sc + '<small class="hb-mytot">' + t('me.total') + ' <b>' + me.total + '</b> / ' + v.goal + '</small></div></div>';
   }
@@ -186,7 +186,14 @@
       const done = flipAgo(v) >= LAND;
       if (done && L.res === 'flop') return { a: t('st.flopMe'), cls: 'flop' };
       if (done && L.res === 'top') return { a: t('st.top'), cls: 'hb-ontop' };
+      if (done && L.res === 'saved') return { a: t('mid.saved'), cls: 'hb-mine' };
+      if (done && L.res === 'lost') return { a: t('st.ringLost') };
+      if (done) return { a: t('st.landed', { card: L.c.k === 'n' ? String(L.c.v) : t('card.name.' + L.c.k) }) };
       return { a: t('st.flipMe'), cls: 'hb-mine' };
+    }
+    // someone else's big moment (and every moment on the big screen) heads the board once the card lands
+    if (st === 'flip' && L && L.who && flipAgo(v) >= LAND && (L.res === 'flop' || L.res === 'top')) {
+      return L.res === 'flop' ? { a: t('st.flopBy', { name: who(v, L.who, tv) }), cls: 'flop' } : { a: t('st.topBy', { name: who(v, L.who, tv) }), cls: 'hb-ontop' };
     }
     if (v.turn === v.me && me && (st === 'turn' || st === 'flip')) { const r = (meOf(v) || {}).row || {}; return { a: (r.nums || []).length || (r.bonus || []).length || r.dbl ? t('st.you') : t('st.first'), cls: 'hb-mine' }; }
     if (v.turn) return { a: t('st.climbing', { name: (v.turn) }) };
@@ -206,7 +213,7 @@
       if (final) { let acc = 0; segs = H.map((x, j) => { const w = 100 * ((x.gain || {})[p.name] || 0) / max; const s = '<i class="hb-seg s' + (j % 2) + (j === H.length - 1 ? ' hb-last' : '') + '" style="left:' + acc.toFixed(1) + '%;width:' + w.toFixed(1) + '%"></i>'; acc += w; return s; }).join(''); }
       else segs = '<i class="hb-seg old" style="width:' + (100 * (p.total - g) / max).toFixed(1) + '%"></i><i class="hb-seg hb-new" style="left:' + (100 * (p.total - g) / max).toFixed(1) + '%;width:' + (100 * g / max).toFixed(1) + '%;' + dl(400 + i * 120 - el) + '"></i>';
       const medal = final && !p.gone && p.place && p.place <= 3 ? '<i class="hb-medal m' + p.place + '">' + p.place + '</i>' : '<i class="hb-medal">' + (i + 1) + '</i>';
-      const gainTxt = final ? '<em class="hb-g"></em>' : p.gone ? '<em class="hb-g hb-left">' + t('res.left') + '</em>' : flop ? '<em class="hb-g flop">' + t('res.flop') + '</em>' : '<em class="hb-g">+' + g + '</em>';
+      const gainTxt = final ? '<em class="hb-g"></em>' : p.gone ? '<em class="hb-g hb-left" data-fit>' + t('res.left') + '</em>' : flop ? '<em class="hb-g flop" data-fit>' + t('res.flop') + '</em>' : '<em class="hb-g">+' + g + '</em>';
       return '<li class="' + (p.name === v.me && !tv ? 'hb-mine' : '') + (gold ? ' gold' : '') + '" style="' + dl(150 + i * 90 - el) + '">' + medal + '<span class="hb-av">' + av(p.name, tv ? 'md' : 'sm') + (p.ready && !final ? '<i class="hb-ok">✓</i>' : '') + '</span>' +
         '<b class="hb-rn">' + whoH(v, p.name, tv) + '</b>' + (gold ? '<span class="hb-gold">' + icon('gold') + '</span>' : '<span class="hb-gold none"></span>') + gainTxt +
         '<span class="hb-bar">' + segs + '<i class="hb-goal"></i></span><b class="hb-rt">' + p.total + '</b></li>';
@@ -306,18 +313,25 @@
     const head = '<div class="hb-endhead">' + art + '<div><h2 class="hb-endt" data-fit>' + title + '</h2><p class="hb-ends">' + t('end.final', { n: v.round }) + ' · ' + t('top.goal', { n: v.goal }) + '</p></div></div>';
     const body = '<div class="hb-endrows" style="' + dl(300 - el) + '">' + resultRows(v, tv, true) + '</div>';
     const hl = highlights(v, tv);
-    return '<div class="hb-end' + (tv ? ' hb-tvm' : '') + (w ? ' hb-won' : '') + '" data-key="' + k + '">' + head + (tv ? '<div class="hb-endcols">' + body + (hl ? '<div><h4>' + t('hl.title') + '</h4>' + hl + '</div>' : '') + '</div>' : body + (hl ? '<h4>' + t('hl.title') + '</h4>' + hl : '')) + '</div>';
+    return '<div class="hb-end' + (tv ? ' hb-tvm' : '') + (w ? ' hb-won' : '') + (v.players.length < 4 ? ' hb-endfew' : '') + '" data-key="' + k + '">' + head + (tv ? '<div class="hb-endcols">' + body + (hl ? '<div><h4>' + t('hl.title') + '</h4>' + hl + '</div>' : '') + '</div>' : body + (hl ? '<h4>' + t('hl.title') + '</h4>' + hl : '')) + '</div>';
   }
 
   /* ---------- rules and lobby ---------- */
+  // the goal the rules promise: the game's own once it runs, else the lobby's choice (Auto: by the seats claimed)
+  function goalOf(v) {
+    const E = T();
+    if (!v) return E && E.autoGoal ? E.autoGoal(5) : 150;
+    if (v.phase === 'play' && v.goal) return v.goal;
+    return (v.hbOpts && +v.hbOpts.goal) || (E && E.autoGoal ? E.autoGoal((v.claims || []).length) : 150);
+  }
   function rules() {
     sprite();
-    const E = T() || { TOP_BONUS: 12, GOLD: 8 }, o = (hb.ctx && hb.ctx.view && hb.ctx.view.opts) || {};
+    const E = T() || { TOP_BONUS: 12, GOLD: 8 };
     const ex = [3, 7, 11].map((n, i) => card({ k: 'n', v: n }, { i })).join('') + '<span class="hb-rarrow">→</span>' + card({ k: 'n', v: 7 }, { i: 4, cls: 'dup' });
     const sp = ['ring', 'whistle', 'splash', 'dbl'].map(k => '<span class="hb-rsp">' + card({ k }) + '<b>' + t('card.name.' + k) + '</b></span>').join('');
     return '<div class="pk-rules hb-rules"><img class="rules-cover" src="art/highboard/cover.webp?v=3" alt="" onerror="this.remove()">' +
       '<p>' + t('rules.1') + '</p><p>' + t('rules.2') + '</p><div class="hb-rex">' + ex + '</div>' +
-      '<p>' + t('rules.3', { top: E.TOP_BONUS }) + '</p><p>' + t('rules.4', { gold: E.GOLD, goal: (hb.ctx && hb.ctx.view && hb.ctx.view.goal) || o.goal || (E.autoGoal ? E.autoGoal(((hb.ctx && hb.ctx.view && hb.ctx.view.claims) || []).length) : 150) }) + '</p>' +
+      '<p>' + t('rules.3', { top: E.TOP_BONUS }) + '</p><p>' + t('rules.4', { gold: E.GOLD, goal: goalOf((hb.ctx && hb.ctx.view && hb.ctx.view.phase === 'play') ? hb.ctx.view : (hb.lobbyV || (hb.ctx && hb.ctx.view))) }) + '</p>' +
       '<div class="hb-rex sp">' + sp + '</div><p>' + t('rules.cards') + '</p><p class="hb-rdeck">' + t('rules.deck') + '</p></div>';
   }
   function phoneModal(v) {
@@ -327,6 +341,7 @@
       '</div><button class="btn ghost" data-act="hb-guide">' + I18N.t('close') + '</button></div></div>';
   }
   function lobbyOptsHTML(v, attr) {
+    hb.lobbyV = v;   // the rules (drawn next) read the goal from here
     const E = T(), o = Object.assign({}, E ? E.DEFAULTS : { goal: 150, turnSec: 15 }, v.hbOpts || {});
     const row = (key, label, list) => '<div class="pk-opt"><span>' + label + '</span>' + list.map(x => '<button class="btn sm' + (String(o[key]) === String(x[0]) ? '' : ' ghost') + '" ' + attr + '="gopts" data-arg="' + key + '|' + x[0] + '">' + x[1] + '</button>').join('') + '</div>';
     return '<div class="pk-opts">' + row('goal', t('opt.goal'), (E ? E.OPTS_OK.goal : [0, 100, 150, 180]).map(n => [n, n ? t('opt.goal.n', { n }) : t('opt.goal.auto', { n: E ? E.autoGoal((v.claims || []).length) : 150 })])) +

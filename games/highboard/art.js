@@ -86,12 +86,13 @@
 
   /* ---------- the symbols (viewBox 0 0 100 100) ---------- */
   const ringSym = () => {
-    // a rubber ring: a green torus with four paper bands (cut as wedges laid over it)
-    const outer = blobE(50, 50, 42, 42, 0, 31, 0.05), inner = blobE(50, 50, 22, 22, 0, 32, 0.05);
-    const bands = [0, 90, 180, 270].map((a, i) => { const A = (a + 28) * Math.PI / 180, B = (a + 42) * Math.PI / 180;
-      const pt = (ang, rr) => [50 + Math.cos(ang) * rr, 50 + Math.sin(ang) * rr];
-      return closed([pt(A, 20), pt(A, 45), pt(B, 45), pt(B, 20)], 0.2); });
-    return '<path d="' + outer + ' ' + inner + '" fill="' + GREEN + '" fill-rule="evenodd"/><path d="' + bands.join(' ') + ' ' + inner + '" fill="' + PAPER + '" fill-rule="evenodd" clip-path="url(#hb-ringclip)"/>';
+    // a rubber ring: a paper-white torus with four coral bands and an open hole (the tile shows through)
+    const outer = blobE(50, 50, 43, 43, 0, 31, 0.04), inner = blobE(50, 50, 19, 19, 0, 32, 0.04);
+    const pt = (ang, rr) => [50 + Math.cos(ang) * rr, 50 + Math.sin(ang) * rr];
+    const bands = [0, 90, 180, 270].map(a => { const A = (a + 22) * Math.PI / 180, B = (a + 46) * Math.PI / 180, M = (a + 34) * Math.PI / 180;
+      return closed([pt(A, 21), pt(A, 40.5), pt(M, 41.5), pt(B, 40.5), pt(B, 21), pt(M, 20)], 0.15); });
+    return '<path d="' + outer + ' ' + inner + '" fill="' + PAPER + '" fill-rule="evenodd" stroke="' + INK + '" stroke-opacity=".3" stroke-width="2"/>' +
+      '<path d="' + bands.join(' ') + '" fill="' + CORAL + '"/>';
   };
   const SYM = {
     ring: ringSym(),
@@ -152,7 +153,7 @@
 
   // the end art: the winner's swan dive (or the flop when nobody won)
   const endArt = won => '<svg class="hb-endart" viewBox="0 0 100 100" aria-hidden="true">' +
-    (won ? '<path d="' + blobE(80, 18, 12, 12, 0, 81, 0.05) + '" fill="' + LEMON + '"/><path d="' + closed([[2, 70], [62, 66], [64, 74], [2, 78]], 0.2) + '" fill="' + CORAL + '"/><g transform="translate(14 0) scale(.23)">' + champ(BLUE) + '</g>'
+    (won ? '<path d="' + blobE(80, 18, 12, 12, 0, 81, 0.05) + '" fill="' + LEMON + '"/><path d="' + closed([[2, 70], [62, 66], [64, 74], [2, 78]], 0.2) + '" fill="' + CORAL + '"/><g transform="translate(14 2.6) scale(.23)">' + champ(BLUE) + '</g>'
       : '<g transform="translate(8 34) scale(.15)">' + flopper(CORAL) + '</g>') +
     '<path d="' + wavePath(0, 82, 100, 20, 2.4, 7) + '" fill="' + BLUE + '"/></svg>';
 

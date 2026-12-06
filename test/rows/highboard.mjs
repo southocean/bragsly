@@ -5,6 +5,7 @@ const click = sel => `(() => { const e = document.querySelector(${JSON.stringify
 const opts = `document.querySelector('.pk-opts') && document.querySelector('.pk-opts').scrollIntoView({ block: 'center' })`;
 export default [
   ['hb01-lobby', G, 'Waiting room set to High Board', 'Goal (Auto · 150 here, 120 at 7–8 players / 100 / 150 / 180) and the turn clock (10 / 15 / 20 s / off).', 'hblobby', P, ME, [opts]],
+  ['hb07-lobby-8', G, 'Eight seated: Auto is 120', 'The rules under it promise 120 too.', 'hblobby8', P, ME, [opts]],
   ['hb02-rules', G, 'Rules', 'The cover, four lines, a flop as the cards look in play, the four specials.', 'hbturn', P, ME, [click('[data-act=hb-guide]'), 'WAIT:300']],
   ['hb03-first', G, 'Round 1: my turn, nothing yet', 'Climb wears the clock (you must climb once); Dive is off.', 'hbfirst', P, ME, []],
   ['hb04-turn', G, 'Round 3: climb or dive?', 'Three rungs on my ladder; the flop odds; Dive wears the clock. Lukas dived, Erik flopped (his repeat 10 in coral), Amara holds a Ring, Mateo has the Twist.', 'hbturn', P, ME, []],
@@ -50,6 +51,7 @@ export default [
   ['hb57-tv-result', GT, 'Round scored', '', 'hbresult', T, TV, ['WAIT:900']],
   ['hb58-tv-result-8', GT, 'Round scored, eight players', '', 'hbresult8', T, TV, ['WAIT:900']],
   ['hb61-tv-turn-2', GT, 'Two players', '', 'hbturn2', T, TV, []],
+  ['hb63-tv-turn-3', GT, 'Three players', '', 'hbturn3', T, TV, []],
   ['hb62-tv-splash-wait', GT, 'A Whistle waits for the Splash', '', 'hbsplashwait', T, TV, ['WAIT:500']],
   ['hb59-tv-end', GT, 'The end', '', 'hbend', T, TV, ['WAIT:600']],
   ['hb60-tv-end-8', GT, 'The end, eight players', '', 'hbend8', T, TV, ['WAIT:600']]

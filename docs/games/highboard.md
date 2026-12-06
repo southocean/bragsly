@@ -183,6 +183,34 @@ Verdict NOT YET: one P1 and 20 P2s, nothing blocking play; 13 of the pass 1 tick
 - The TV result hides the towers behind the panel.
 - Row hb12 waits for the card to land.
 
+## Before pass 3 (coordinator, 6 Dec 2026)
+
+- **Length:** the Auto goal (150, or 120 at 7–8 players) is the default; the sim checks the median is at most 15 minutes and the 90th percentile at most 16 at every size (8 players: 10.9 min, 7.1–13.9). See Sim results.
+- **Scenes and rows:** a reshuffle (hb29; the flip that reshuffles says "Deck reshuffled · N cards shuffled back in"), a Ring nobody can take (hb30), a Whistle during a Splash and then its pick (hb31, hb32), a 2-player TV (hb61), a Whistle waiting on the TV (hb62).
+- **Cover:** the flopper's feet taper to points; the head joins the arm (no hairline gap).
+- **The 2-player TV:** the phone's n1/n2 card size leaked onto the TV; the TV towers at 2–3 players are now no wider than a tower, with bigger cards.
+
+## Pass 3 fixes (Nam Int, 6 Dec 2026)
+
+Verdict was SHIP AFTER FIXES (no P0; one P1). Report: admin/qa/highboard-pass3.md.
+
+1. **P1, tower names cut at 390×650:** the name's `overflow:hidden` let flex shrink it to nothing. Name, total, avatar, score and chips are `flex:none`; only the ladder gives (its empty top slots clip first).
+2. **The board jumped** when the Gold pill or my Ring chip came and went: my score column has a fixed minimum height (122 px), and the English pill fits one line ("Beat 27", "Ahead of 27"). Measured: my panel is 132 px in every state at 650.
+3. **The Ring icon** is a white life ring with four coral bands and an open hole (was green on green, read as a propeller).
+4. **"Here comes your card…"** gives way once the card lands: "Landed: 4", "Saved by the Ring", "Ring lost: nobody needs it". Someone else's flop or top board heads the board too ("Erik belly flops!"), so the TV header carries the moment.
+5. **The lobby rules** promise the lobby's own goal: Auto by the seats claimed (120 at 8), or the host's pick.
+6. **"Biggest splash"** is now "Hardest flop" (the Splash is a card).
+7. **The TV caption** is bigger (3.8vh title, 2.4vh line) and wraps to three lines.
+8. **Long languages:** "Flop" and "Left" in the result's gain column shrink to fit (`data-fit`); captions get a third line.
+9. **The round result** rows grow from under the title to fill the panel.
+10. **The end at 2–3 players:** bigger art over the title, taller rows.
+11. **After a pick** the other climbers stop pulsing (still tappable).
+12. **The winner** stands on the board (was floating 2 units above).
+13. A reshuffle on a flop keeps its line ("… · 20 cards shuffled back in").
+14. Rows: hb07 (eight seated, Auto 120), hb63 (3-player TV).
+
+Left as is: "Auto · 150" and "150" are the same game at 2–6 players; Auto still moves to 120 when the 7th player joins, so both stay.
+
 ## Sources (research)
 
 - [Flip 7 review (What's Eric Playing?)](https://whatsericplaying.com/): the core loop, the luck.

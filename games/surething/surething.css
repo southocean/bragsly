@@ -21,7 +21,7 @@ body.pk-on .pk-ph.qz .pk-act, body.pk-on.myturn .pk-ph.qz .pk-act { background: 
   border-radius: 16px; border: 2px dashed rgba(243, 233, 210, .22); color: rgba(243, 233, 210, .8); font-size: 17px; font-weight: 700; text-align: center; line-height: 1.25; }
 .pk-ph.qz .pk-wait-row b { color: var(--qc); }
 .pk-ph.qz .qz-wait.ok { color: var(--qc); }
-.pk-ph.qz .qz-wait.applause { border: 3px dotted var(--qc); background: var(--qo); color: var(--qk); font-size: 19px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; animation: qzPop .35s cubic-bezier(.2, 1.4, .5, 1) both; }
+.pk-ph.qz .qz-wait.applause { border: 3px dotted var(--qc); background: var(--qk); color: var(--qo); font-size: 19px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; animation: qzPop .35s cubic-bezier(.2, 1.4, .5, 1) both; }
 .pk-ph.qz .qz-wait.good { color: #9fd8c9; font-size: 19px; font-weight: 800; }
 .pk-ph.qz .qz-wait.bad { color: #ff9a8f; font-size: 19px; font-weight: 800; }
 .pk-ph.qz .qz-wait.host span { font-style: italic; color: var(--qc); }
@@ -39,14 +39,14 @@ body.pk-on .pk-ph.qz .pk-act, body.pk-on.myturn .pk-ph.qz .pk-act { background: 
 
 /* the read clock lasts 3–6 s, so the shell's "last 5 s = red" would make every question open in alarm red: while reading
    the chip and the plate keep their calm gold (the answer clock keeps the D12 rule). */
-body:has(.pk-ph.qz.st-read) .cchip.urgent { border-color: var(--line); animation: none; }
-body:has(.pk-ph.qz.st-read) .cchip.urgent .cc-pie { background: conic-gradient(var(--gold) var(--p), rgba(255, 248, 231, .14) 0); }
-body:has(.pk-ph.qz.st-read) .cchip.urgent .cc-s { background: none; color: var(--ink); padding: 0; margin-right: 0; }
-body:has(.pk-ph.qz.st-read) .timed.urgent .tring { background: conic-gradient(#fff8e7 var(--p), rgba(255, 248, 231, .12) 0); }
-.qz-tv.st-read .tvc-plate.urgent { border-color: rgba(242, 193, 78, .55); animation: none; }
-.qz-tv.st-read .tvc-plate.urgent .tvc-s { color: var(--gold); }
-.qz-tv.st-read .tvc-plate.urgent .tvc-bar i { background: var(--gold); }
-.qz-tv.st-read .tvc-plate.urgent .tvc-bar { animation: none; }
+:is(body:has(.pk-ph.qz.st-read), body:has(.pk-ph.qz.st-board)) .cchip.urgent { border-color: var(--line); animation: none; }
+:is(body:has(.pk-ph.qz.st-read), body:has(.pk-ph.qz.st-board)) .cchip.urgent .cc-pie { background: conic-gradient(var(--gold) var(--p), rgba(255, 248, 231, .14) 0); }
+:is(body:has(.pk-ph.qz.st-read), body:has(.pk-ph.qz.st-board)) .cchip.urgent .cc-s { background: none; color: var(--ink); padding: 0; margin-right: 0; }
+:is(body:has(.pk-ph.qz.st-read), body:has(.pk-ph.qz.st-board)) .timed.urgent .tring { background: conic-gradient(#fff8e7 var(--p), rgba(255, 248, 231, .12) 0); }
+:is(.qz-tv.st-read, .qz-tv.st-board) .tvc-plate.urgent { border-color: rgba(242, 193, 78, .55); animation: none; }
+:is(.qz-tv.st-read, .qz-tv.st-board) .tvc-plate.urgent .tvc-s { color: var(--gold); }
+:is(.qz-tv.st-read, .qz-tv.st-board) .tvc-plate.urgent .tvc-bar i { background: var(--gold); }
+:is(.qz-tv.st-read, .qz-tv.st-board) .tvc-plate.urgent .tvc-bar { animation: none; }
 
 /* ---------- status line ---------- */
 .qz-top { display: flex; align-items: center; gap: 8px; min-height: 28px; padding: 0 2px; }
@@ -205,6 +205,11 @@ body:has(.pk-ph.qz.st-read) .timed.urgent .tring { background: conic-gradient(#f
 .qz-rank em { font-style: normal; font-weight: 800; font-size: 15px; font-variant-numeric: tabular-nums; }
 .qz-rank.few li { min-height: 40px; } .qz-rank.few b, .qz-rank.few em { font-size: 17px; } .qz-rank.few .av { width: 28px; height: 28px; font-size: 13px; }
 .qz-end:not(.tv) .qz-rank:not(.two):not(.few) li { min-height: 34px; }
+@media (max-height: 700px) {
+  .qz-end:not(.tv) .qz-rank:not(.two):not(.few) li, .qz-end:not(.tv) .qz-rank.few li { min-height: 26px; }
+  .qz-end:not(.tv) .qz-rank:not(.two) { gap: 3px; }
+  .qz-end:not(.tv):has(.qz-rank:not(.two)) .qz-chart { min-height: 76px; }
+}
 .qz-chart { flex: 1 1 90px; min-height: 50px; display: flex; flex-direction: column; gap: 2px; }
 .qz-chart h4 { margin: 0; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: var(--qt); }
 .qz-chart svg { flex: 1; min-height: 0; width: 100%; background: var(--qc2); border-radius: 10px; }
@@ -246,12 +251,15 @@ body:has(.pk-ph.qz.st-read) .timed.urgent .tring { background: conic-gradient(#f
 .qz-card.tv .qz-qt.l1 { font-size: 4.2vh; } .qz-card.tv .qz-qt.l2 { font-size: 3.8vh; }
 .qz-cat { position: absolute; top: -1.8vh; left: 3vh; font-style: normal; font-size: 2.4vh; font-weight: 800; padding: .5vh 1.8vh; border-radius: 99px; background: var(--qo); color: var(--qk); }
 .qz-card.tv .qz-finx { display: block; position: absolute; top: -1.8vh; right: 3vh; font-style: normal; font-size: 2.4vh; font-weight: 800; padding: .5vh 1.8vh; border-radius: 99px; background: var(--qk); color: var(--qo); }
+.qz-applause { flex: 1; display: grid; place-items: center; border-radius: 3vh; border: .5vh dotted var(--qc); background: var(--qk); color: var(--qo);
+  font: 800 3.2vh/1 "Baloo 2", sans-serif; letter-spacing: .14em; text-transform: uppercase; box-shadow: .6vh .6vh 0 var(--qt2); animation: qzPop .35s cubic-bezier(.2, 1.4, .5, 1) both; }
 .qz-host { display: flex; justify-content: center; min-height: 4.6vh; }
 .qz-host span { display: inline-flex; align-items: center; padding: .6vh 2.4vh; border-radius: 99px; background: var(--qk); color: var(--qc); font-size: 2.6vh; font-weight: 700; font-style: italic; animation: qzIn .35s cubic-bezier(.25, .9, .35, 1) both; }
 .qz-host.none span { visibility: hidden; }
 .qz-tiles.tv { min-height: 0; max-height: none; gap: 1.6vh 1.2vw; padding: 1.6vh; border-radius: 3vh; background: var(--qk); box-shadow: 1vh 1vh 0 var(--qt2); }
 .qz-tiles.tv .qz-tile { border-radius: 2vh; padding: 1.6vh 2vh 1.6vh 9vh; justify-content: flex-start; text-align: left; font-size: 3.7vh; box-shadow: none; }
 .qz-tiles.tv .qz-tile.t3 { box-shadow: none; }
+.qz-tiles.tv .qz-ot { font-size: 1em; } .qz-tiles.tv .qz-ot.o1 { font-size: .88em; } .qz-tiles.tv .qz-ot.o2 { font-size: .78em; }
 .qz-tiles.tv.empty .qz-tile { box-shadow: none; border-width: .5vh; }
 .qz-tiles.tv.empty .t3 { border-color: var(--qc); }
 .qz-tiles.tv .qz-let { top: 50%; left: 2vh; transform: translateY(-50%); width: 5.4vh; height: 5.4vh; font-size: 3.4vh; }
@@ -282,7 +290,7 @@ body:has(.pk-ph.qz.st-read) .timed.urgent .tring { background: conic-gradient(#f
 .qz-desk .av { width: 6vh; height: 6vh; margin: 0; font-size: 2.8vh; box-shadow: 0 0 0 .35vh var(--qk); }
 .qz-desk.bad .av { filter: saturate(.35); }
 .qz-dav .qz-crown { position: absolute; left: 50%; top: -2.4vh; width: 3.6vh; height: 2.6vh; transform: translateX(-50%); }
-.qz-desk .qz-b { width: 2.8vh; height: 2.8vh; border-radius: 50%; font-size: 1.8vh; font-weight: 800; right: -1vh; bottom: -.6vh; }
+.qz-desk .qz-b { width: 2.8vh; height: 2.8vh; border-radius: 50%; font-size: 1.8vh; font-weight: 800; right: -1vh; top: -.8vh; }
 .qz-desk .qz-b.qzs { right: auto; bottom: auto; left: -2.4vh; top: -2.8vh; width: 5.4vh; height: 5.4vh; background: var(--qc); box-shadow: 0 0 0 .35vh var(--qk), .4vh .5vh 0 .35vh rgba(42, 28, 20, .3); animation: qzPop .45s cubic-bezier(.2, 1.6, .5, 1) both; }
 .qz-desk .qz-b.qzs .qz-star { width: 4.2vh; height: 4.2vh; stroke-width: 1.6; }
 .qz-desk .qz-b.qzs.burnt { background: var(--qr); animation: qzBurst .6s cubic-bezier(.2, 1.6, .5, 1) both; }
@@ -292,6 +300,7 @@ body:has(.pk-ph.qz.st-read) .timed.urgent .tring { background: conic-gradient(#f
 .qz-desk.burn { animation: qzShake .5s ease-out both; z-index: 2; }
 .qz-desk.burn::before { background: #ffd8d1; border-top-color: var(--qr); animation: qzFlash .7s ease-out both; }
 .qz-desk.win { z-index: 2; } .qz-desk.win::before { background: #e3f1ec; border-top-color: var(--qt); }
+.qz-desks.r2 .qz-desk.r1y.burn .qz-dpts, .qz-desks.r2 .qz-desk.r1y.win .qz-dpts { top: 1.2vh; right: auto; left: 1.4vw; z-index: 4; }
 .qz-desk.burn .qz-dpts, .qz-desk.win .qz-dpts { top: -5vh; right: .6vw; font-size: 4.2vh; padding: .3vh 1.6vh; box-shadow: .5vh .5vh 0 var(--qk); animation: qzSlamD .55s cubic-bezier(.3, 1.6, .5, 1) both; }
 .qz-dname { align-self: end; min-width: 0; color: var(--qk); font-size: 2.6vh; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 1vh; }
 .qz-dsc { align-self: start; color: var(--qk); font-style: normal; font-size: 2.6vh; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -306,7 +315,7 @@ body:has(.pk-ph.qz.st-read) .timed.urgent .tring { background: conic-gradient(#f
 .qz-show.tv .qz-showt p { font-size: 3vh; color: var(--qo); }
 .qz-show.tv .qz-showt q { margin: 3vh 0 0; max-width: 48vw; font-size: 3.6vh; }
 .qz-board.tv { width: min(84vw, 150vh); margin: 0 auto; flex: 1 1 auto; gap: 2vh; }
-.qz-board.tv h3 { font-size: 4.4vh; color: var(--qc); }
+.qz-board.tv h3 { font-size: 4.4vh; color: var(--qc); } .qz-board.tv h3 q { font-size: 4vh; }
 .qz-board.tv ol { max-height: calc(var(--n) * 10vh); }
 .qz-board.tv li { padding: .5vh 1vw; gap: 1.6vh; color: var(--qk); }
 .qz-board.tv li::before { inset: .5vh .6vw; border-radius: 1.8vh; box-shadow: .6vh .6vh 0 var(--qt2); }

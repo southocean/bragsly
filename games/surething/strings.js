@@ -57,6 +57,8 @@ I18N.add('surething', {
   'res.wrong': 'Not this time · {=place}',
   'res.none': 'Too slow · {=place}',
   'res.burnt': '{pts} · {=place}',
+  // the same lines while everyone is still level (a place would mean nothing)
+  'res.rightL': '+{pts}', 'res.wrongL': 'Not this time', 'res.noneL': 'Too slow', 'res.burntL': '{pts}',
   'res.up': '↑{n}',
   'res.down': '↓{n}',
   'res.fast': '{s} s',
@@ -104,6 +106,8 @@ I18N.add('surething', {
   'hl.sure': '⭐ Best Sure Thing',
   'hl.burnt': '🔻 Burnt',
   'and': '{a} and {b}',
+  'list': '{=a} and {b}',
+  'comma': ', ',
 
   // lobby
   'opt.q': 'Questions',
@@ -117,7 +121,7 @@ I18N.add('surething', {
   'r.read': '<b>Read:</b> the question shows first, on its own. Then the four answers appear. Tap one, once: no changing.',
   'r.speed': '<b>Fast and right:</b> a right answer is worth 1,000 at once, down to 500 at the buzzer. Wrong or no answer: 0 (unless you bet).',
   'r.streak': '<b>Streak:</b> 2 right in a row +100, 3 in a row +200, 4 or more +300.',
-  'r.sure': '<b>⭐ Sure Thing:</b> you get one for every 5 questions (4 in a 20-question show), for the whole show: spend them whenever you like, even all early. Arm one while you read the question, before the answers show. Right: your points double. Wrong or no answer: −1,000. Everyone sees who bet.',
+  'r.sure': '<b>⭐ Sure Thing:</b> you have one for every 5 questions (4 in a 20-question show) to spend whenever you like, even all at once. Arm one while you read the question, before the answers show. Right: your points double. Wrong or no answer: −1,000. Everyone sees who bet.',
   'r.final': '<b>The Final</b> (the last question) counts double, Sure Thing included: a right Sure Thing scores four times, a burnt one costs 2,000.',
   'r.win': 'Most points after the last question wins.'
 });

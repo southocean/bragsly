@@ -139,7 +139,7 @@
     ['sci19', 'sci', 2, 'What is the largest organ of the human body?', 'The skin', 'The liver', 'The brain', 'The lungs'],
     ['sci20', 'sci', 2, 'Roughly how fast does light travel?', '300,000 km per second', '30,000 km per second', '3,000 km per second', '3,000,000 km per second'],
     ['sci21', 'sci', 2, 'Which part of a cell holds most of its genetic material?', 'The nucleus', 'The cell wall', 'The ribosome', 'The membrane'],
-    ['sci22', 'sci', 2, 'Which blood cells fight infection?', 'White blood cells', 'Red blood cells', 'Platelets', 'Nerve cells'],
+    ['sci22', 'sci', 1, 'Which blood cells fight infection?', 'White blood cells', 'Red blood cells', 'Platelets', 'Nerve cells'],
     ['sci23', 'sci', 2, 'At what temperature in Fahrenheit does water freeze?', '32 °F', '0 °F', '100 °F', '212 °F'],
     ['sci24', 'sci', 2, 'What is the most common element in the universe?', 'Hydrogen', 'Helium', 'Oxygen', 'Carbon'],
     ['sci25', 'sci', 2, 'What is the unit of electrical resistance?', 'Ohm', 'Volt', 'Ampere', 'Watt'],
@@ -149,7 +149,7 @@
     ['sci29', 'sci', 2, 'Which metal is a liquid at room temperature?', 'Mercury', 'Lead', 'Aluminium', 'Zinc'],
     ['sci30', 'sci', 2, 'What does a seismograph record?', 'Earthquakes', 'Wind speed', 'Rainfall', 'Air pressure'],
     ['sci31', 'sci', 2, 'Roughly how long does sunlight take to reach Earth?', 'About 8 minutes', 'About 8 seconds', 'About 8 hours', 'About 1 second'],
-    ['sci32', 'sci', 2, 'Which particle in an atom has a negative charge?', 'Electron', 'Proton', 'Neutron', 'Nucleus'],
+    ['sci32', 'sci', 2, 'Which particle in an atom has a negative charge?', 'Electron', 'Proton', 'Neutron', 'Positron'],
     ['sci33', 'sci', 2, 'Who is often called the first computer programmer?', 'Ada Lovelace', 'Alan Turing', 'Grace Hopper', 'Charles Babbage'],
     ['sci34', 'sci', 2, 'Who invented the World Wide Web?', 'Tim Berners-Lee', 'Bill Gates', 'Steve Jobs', 'Alan Turing'],
     ['sci35', 'sci', 2, 'What is the chemical symbol for sodium?', 'Na', 'So', 'Sd', 'S'],
@@ -162,7 +162,7 @@
     ['sci42', 'sci', 3, 'Which organ makes insulin?', 'The pancreas', 'The liver', 'The kidneys', 'The stomach'],
     ['sci43', 'sci', 3, 'Roughly where is absolute zero on the Celsius scale?', '−273 °C', '−100 °C', '−459 °C', '−173 °C'],
     ['sci44', 'sci', 3, 'Which scientist first described the three laws of planetary motion?', 'Johannes Kepler', 'Nicolaus Copernicus', 'Tycho Brahe', 'Galileo Galilei'],
-    ['sci45', 'sci', 3, 'What is the SI unit of force?', 'Newton', 'Joule', 'Pascal', 'Watt'],
+    ['sci45', 'sci', 2, 'What is the SI unit of force?', 'Newton', 'Joule', 'Pascal', 'Watt'],
     ['sci46', 'sci', 3, 'Which noble gas is used in bright red advertising signs?', 'Neon', 'Argon', 'Xenon', 'Radon'],
 
     /* ---------- Nature ---------- */

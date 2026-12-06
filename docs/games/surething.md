@@ -164,12 +164,12 @@ Phone zones top to bottom: header (shell) · status line · table · my zone · 
 
 | Stage | Status line | Table | My zone | Button row (clock per D12) |
 |---|---|---|---|---|
-| intro | "Round 1 of 5" | the show card (cover art) | my tokens ★★★★★ | [💬][wait slot "The show starts"] (no chip: a 3 s moment) |
-| read | "Q 7/25 · 🎨 Art & Books" (+ "FINAL · double points") | the question card; below it the four answer tiles as empty frames (static geometry: they fill in place) | tokens, streak 🔥, score + place | [💬][**⭐ Sure thing** toggle][—]. Chip "Answers open · 3s" on the toggle when I hold a token (it is the thing zero acts on: arming locks), else on the wait slot "Read the question" |
-| ask | same | question card + four big A–D tiles (one tap: big separate targets, NAM-NGU §5a). My pick stays lit, the rest dim | ⭐ armed shows on my score | [💬][wait slot "Pick an answer" → "Locked in · 5/8"], chip "Answers lock · 12s" on the wait slot (same key before and after, so nothing restarts) |
-| reveal | "Q 7/25 · the answer" | the right tile lights teal ✓, mine red if wrong; face dots on each tile (who picked it); "fastest 1.4 s" on the fastest face | "+1,240" flies from my tile to my score; streak; ⭐ won/burnt | [💬][wait slot with my line "+1,240 · 3rd ↑2"]. No chip: a short reveal plays and moves on (§0) |
-| board | "Round 2 done" | standings, rows slide into place, ↑↓ per player, crown on first | — | [💬][wait slot "Round 3 starts"] chip on it |
-| end | shell end screen | final standings, highlights (most right, fastest, best streak, best Sure Thing, burnt), the question-by-question score chart | | shell end buttons |
+| intro | "Round 1 of 4" | the show card: the cabinet set, the title, the host’s line, the bet in one line ("⭐ Sure Thing? Bet before the answers show: right ×2, wrong −1,000.") | my tokens ★★★★ (no place while everyone is level) | [💬][wait slot "The show starts"] (no chip: a 3 s moment) |
+| read | "Q 7/20 · 🎨 Art & Books" (+ "Final ×2") | the faces strip (⭐ on whoever bet); the question card (a rounded CRT screen); below it the four answer tiles as empty lettered frames (static geometry: they fill in place). On question 1 the frames carry the bet line until you arm | tokens, streak 🔥, score + place; armed: the pill "×2 or −1,000" ("×2 or −2,000" on the Final) | [💬][**⭐ Sure Thing** toggle]. Chip "Answers open · 3s" on the toggle when I hold a token, else on the wait slot "Read the question". The chip stays gold (see Clocks) |
+| ask | same | question card + four big A–D tiles (one tap). Mine lifts with a cream-and-ink double ring; the rest go one grey-tan | the live ⭐ lifted, the armed pill | [💬][wait slot "Pick an answer" → "Locked in · 5/8"], chip "Answers lock · 12s" (red and widened in the last 5 s while my answer is open); the beat: the applause sign "Everyone’s in!" |
+| reveal | "Q 7/20 · the answer" | the right tile ✓ (teal ring), mine red ✗ if wrong, the rest grey-tan; faces drop onto the tiles they picked, the fastest on top under ⚡; the faces strip keeps only the stars (won / burnt) | the points fly from my tile to my score; streak; ⭐ won/burnt | [💬][wait slot: the host’s line, then my line "+1,240 · 3rd ↑2"; while everyone is still level, no place: "Not this time"]. No chip |
+| board | "Round 2 done" | the host’s line as the title; standings, rows slide into place (after round 1 they open sorted), the round’s gains, ↑↓, crown on first | — | [💬][wait slot "Next round starts"] with its chip (gold) |
+| end | Bragsly end row | who wins + the moment that decided it, final standings (two columns above 6), the question-by-question chart, highlights (most right, quickest, best streak, best Sure Thing, burnt) | | [💬][Back to room][Play again] |
 
 TV (no taps, no private info): status line; the question card top centre; the 2×2 answer grid under it (options appear in
 place after the read); the contestants' row along the bottom (2 rows of 6 at 12): face, name, score, a ✓ when locked in,
@@ -190,7 +190,7 @@ Labels at zero: read "Answers open", ask "Answers lock", board "Round n starts".
 
 ## Strings plan (D13)
 - `games/surething/strings.js` (made in the UI phase, on the shell's `I18N.add('surething', {...})`): name, blurb,
-  rules sheet, status lines ("Q {i}/{n} · {cat}", "Final · double points"), buttons (Sure thing, Locked in), wait-slot
+  rules sheet, status lines ("Q {i}/{n} · {cat}", "Final ×2"), buttons (Sure Thing, Locked in), wait-slot
   lines, clock labels ("Answers open", "Answers lock", "Round {n} starts"), result lines ("+{pts}", "{place} ↑{n}"),
   highlights, host quips (several per moment, picked at random), plurals via `one` / `other` ("{n} Sure Thing left").
 - **Content per language** lives in `questions.<lang>.js`. The English file is the master: id, category, difficulty,
@@ -293,30 +293,15 @@ Other choices:
   ×2"). The board after round 1 opens on the standings; the end fills the phone and says the moment that decided it.
   The question card is a rounded CRT screen in a cream bezel, tiles carry a halftone corner, "Everyone's in!" is the
   applause sign.
-- **The read clock** (3–6 s) would be red from its first frame under the shell's last-5-s rule; surething.css keeps it
-  gold while reading. The shell would need a short-stage option (e.g. `A.clock({ urgentAt: 1500 })` and the ticker
-  reading it from a data attribute) for the chip to turn red only in the read's last 1.5 s.
+- **The read clock** (3–6 s) and the board clock (6.5 s) would be red almost from their first frame under the shell's last-5-s rule; surething.css keeps them
+  gold on those two stages. The shell would need a short-stage option (e.g. `A.clock({ urgentAt: 1500 })` and the ticker
+  reading it from a data attribute) for the chip to turn red only in their last 1.5 s.
 - **Sounds:** the shell kit has no ding, buzzer, trombone, clink or applause yet; the UI uses the existing sounds
   (knock, nope, coin, gong and the like). Add the new ones to the kit later and swap them in `events()`.
 - **Art:** the cover is a code-drawn placeholder (the cabinet TV with a cream star on a tangerine screen, teal field,
   halftone patch, cut-paper edge filter). The phone and TV backgrounds are CSS (cream with halftone; teal studio wall
   with one tangerine arc and halftone). No piece sheet yet: the star, crown and TV set are inline SVG in ui.js.
 
-## Open questions (phase 1, now settled above)
-1. **Registration touches shared files** (not done here, by the brief): `games/surething/meta.js` (id `surething`,
-   global `SureThing`, ui `SureThingUI`, prefix `qz`, state `qz`, opts `qzOpts`, players [2, 12], cap 12, scripts
-   `questions.en.js`, `engine.js`, `strings.js`, `ui.js`), its id in `games/registry.js` and `tools/build.mjs`, and
-   **`games/brew/engine.js` `claim()`'s seat table needs `surething: 12`** (today it caps unknown games at 8; the sim
-   seats the table directly for that reason).
-2. **The phone must send `ms`** with each answer: `performance.now()` since it drew the options. Without it the engine
-   falls back to server time (fair, just no lag credit).
-3. **Public bets:** the star shows on the TV the moment someone arms it (and disarming shows too). That is the drama we
-   want, but it lets people copy a confident player. Keep public (recommended), or reveal the stars only when the
-   options open?
-4. **Default length:** settled: 20 questions (~8 min), 25 and 30 as the long games.
-5. **Host:** a text-only host voice (recommended) or a host character? A character would be the second host face on the
-   front page after Zingers.
-6. **Category names** live in the question files (content); the shell may want them in strings.js instead.
-7. **Translations:** which language first? The format is ready; 474 questions is a real translation job, and some
-   Words questions (anagrams, English plurals) need a local replacement rather than a translation.
-8. Show the answer time on the reveal ("1.4 s" on the fastest face only, recommended) or for everyone?
+## Open questions
+None open from phase 1: all eight were settled in "UI as built" above. Still for Nam: which language to translate
+first, and the painted cover (#29). For the next content pass: 5 hard Film & TV rows, European titles (pass 2, B4).

@@ -144,7 +144,7 @@
     const st = v.stage, s = seedOf(v), Q = k => esc(quip(k, s));
     if (st === 'intro') return Q('host.intro');
     if (st === 'board') return Q('host.board');
-    if (st === 'read') { if (v.players.some(p => p.armed)) return Q('host.armed'); if (v.q && v.q.final) return Q('host.final'); return v.q && v.q.i === 0 ? Q('host.first') : ''; }
+    if (st === 'read') { if (v.q && v.q.i === 0) return Q('host.first'); if (v.players.some(p => p.armed)) return Q('host.armed'); if (v.q && v.q.final) return Q('host.final'); return ''; }
     if (st === 'ask') { if (v.q && v.q.final) return Q('host.final'); return v.players.some(p => p.sure) ? Q('host.armed') : ''; }
     if (st === 'reveal' && v.res && subOf(v) >= 1) { const o = outcome(v.res); if (!o.who) return Q(o.key); const l = String(t(o.key, { who: whoOf(o.who) })).split('|'); return l[Math.abs(s) % l.length]; }
     return '';
@@ -245,7 +245,7 @@
     const sub = fresh ? 2 : subOf(v);
     const so = slots(ps, p => p.rb), sn = slots(ps, p => p.score), po = places(ps, p => p.rb), pn = places(ps, p => p.score);
     const cols = tv && n > 6 ? 2 : 1, per = Math.ceil(n / cols);
-    return '<div class="qz-board' + (tv ? ' tv' : '') + (n <= 6 ? ' roomy' : '') + '" style="--n:' + per + ';--c:' + cols + '"><h3>' + (tv ? t('board.title', { r: v.round }) : '<q>' + hostLine(v) + '</q>') + '</h3><ol>' + ps.map(p => {
+    return '<div class="qz-board' + (tv ? ' tv' : '') + (n <= 6 ? ' roomy' : '') + '" style="--n:' + per + ';--c:' + cols + '"><h3><q>' + hostLine(v) + '</q>' + '</h3><ol>' + ps.map(p => {
       const s = sub < 2 ? so[p.name] : sn[p.name], place = sub < 2 ? po[p.name] : pn[p.name], gain = p.score - p.rb, move = fresh ? 0 : po[p.name] - pn[p.name];
       return '<li class="' + (p.name === v.me ? 'me' : '') + (p.gone ? ' gone' : '') + (sub >= 2 && pn[p.name] === 1 && p.score > 0 ? ' lead' : '') + '" style="--y:' + (s % per) + ';--x:' + Math.floor(s / per) + '">' +
         '<span class="qz-bpos">' + place + '</span>' + av(p.name, tv ? 'md' : 'sm') + '<b class="qz-bname">' + esc(p.name) + '</b>' +
@@ -296,10 +296,11 @@
       const x = m.res, pl = places(v.players, p => p.score)[me.name], rb = v.res && v.res.rankBefore, level = !rb || Object.keys(rb).every(n => rb[n] === 1);
       const mv = level ? 0 : rb[me.name] - v.res.rankAfter[me.name]; // from a level start (everyone 0) a place change means nothing
       const place = '<b>' + ord(pl) + '</b>' + (mv ? ' <i class="qz-mv ' + (mv > 0 ? 'up' : 'dn') + '">' + (mv > 0 ? t('res.up', { n: mv }) : t('res.down', { n: -mv })) + '</i>' : '');
-      if (!x) return wait(place);
-      if (x.ok) return wait(t('res.right', { pts: num(x.pts), place }), null, 'good');
-      if (x.sure) return wait(t('res.burnt', { pts: ptsTxt(x.pts), place }), null, 'bad');
-      return wait(t(x.pick == null ? 'res.none' : 'res.wrong', { place }));
+      const still = v.players.every(p => p.score === v.players[0].score), L = still ? 'L' : ''; // everyone still level: the line without a place
+      if (!x) return wait(still ? '' : place);
+      if (x.ok) return wait(t('res.right' + L, { pts: num(x.pts), place }), null, 'good');
+      if (x.sure) return wait(t('res.burnt' + L, { pts: ptsTxt(x.pts), place }), null, 'bad');
+      return wait(t((x.pick == null ? 'res.none' : 'res.wrong') + L, { place }));
     }
     if (st === 'board') return wait(t('w.next'), clk(v, zeroOf(v)));
     return '';
@@ -354,7 +355,7 @@
   }
   function endHTML(v, tv) {
     const ranked = v.players.slice().sort((a, b) => (a.place || 99) - (b.place || 99) || b.score - a.score), W = v.winners || [], n = ranked.length;
-    const title = !W.length ? t('end.none') : W.length > 1 ? t('end.tie', { names: W.length === 2 ? t('and', { a: W[0], b: W[1] }) : W.map(esc).join(', ') }) : W[0] === v.me && !tv ? t('end.you') : t('end.win', { name: W[0] });
+    const title = !W.length ? t('end.none') : W.length > 1 ? t('end.tie', { names: W.length === 2 ? t('and', { a: W[0], b: W[1] }) : t('list', { a: W.slice(0, -1).map(esc).join(t('comma')), b: W[W.length - 1] }) }) : W[0] === v.me && !tv ? t('end.you') : t('end.win', { name: W[0] });
     const sub = v.why === 'host' ? t('end.host') : v.why === 'empty' ? t('end.empty') : decider(v);
     const rows = '<ol class="qz-rank' + (n > 6 ? ' two' : n <= 4 ? ' few' : '') + '" style="--rows:' + (n > 6 ? Math.ceil(n / 2) : n) + '">' + ranked.map((p, i) => '<li class="' + (p.place === 1 ? 'first' : '') + (p.name === v.me ? ' me' : '') + '" style="--i:' + (n - 1 - i) + '">' +
       '<span class="qz-rpos">' + (['🥇', '🥈', '🥉'][p.place - 1] || p.place) + '</span>' + av(p.name, tv ? 'md' : 'sm') + '<b>' + esc(p.name) + '</b><em>' + num(p.score) + '</em></li>').join('') + '</ol>';
@@ -395,7 +396,7 @@
       const star = (st === 'read' && p.armed) || ((st === 'ask' || st === 'reveal') && p.sure);
       const lead = pl[p.name] === 1 && sc(p) > 0 && st !== 'intro';
       let cls = 'qz-desk' + (p.gone ? ' gone' : '') + (st === 'ask' && (p.done || v.beat) ? ' in' : '') + (st === 'reveal' && sub >= 1 && x ? (x.ok ? ' good' : ' bad') : '') +
-        (showPts && x.sure ? (x.ok ? ' win' : ' burn') : '');
+        (showPts && x.sure ? (x.ok ? ' win' : ' burn') : '') + (rows > 1 && Math.floor(s / cols) === 1 ? ' r1y' : ''); // r1y: the second row (its slam stays on its own desk)
       return '<div class="' + cls + '" style="--x:' + (s % cols) + ';--y:' + Math.floor(s / cols) + '">' +
         '<span class="qz-dav">' + av(p.name, 'lg') + (lead ? CROWN : '') +
         (star ? '<i class="qz-b qzs' + (st === 'reveal' && sub >= 1 && x ? (x.ok ? ' won' : ' burnt') : '') + '">' + STAR + '</i>' : '') +
@@ -410,7 +411,8 @@
     armTimer(v, 'tTv', qz.rerender);
     const st = v.stage, A = K(), lv = live(v);
     const z = zeroOf(v), c = st === 'intro' || st === 'reveal' ? null : clk(v, z);
-    const clock = A.tvClock(c ? Object.assign(c, st === 'ask' ? { scope: 'all', done: v.beat ? lv.length : v.nIn, of: lv.length } : { scope: 'round' }) : null);
+    const clock = st === 'ask' && v.beat ? '<div class="tv-clock"><div class="qz-applause">' + t('w.allIn') + '</div></div>' // the studio's applause sign, as on the phones
+      : A.tvClock(c ? Object.assign(c, st === 'ask' ? { scope: 'all', done: v.nIn, of: lv.length } : { scope: 'round' }) : null);
     let mid = '';
     if (st === 'intro') mid = showCard(v, true);
     else if (st === 'board') mid = board(v, true);

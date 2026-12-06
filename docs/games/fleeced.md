@@ -234,6 +234,16 @@ never stalls the table (pass 1).
   - the `chose` event no longer says who;
   - wolf record chips on berry;
   - the doc's night rule.
+- **Pass 3** (admin/qa/fleeced-pass3.md): NOT YET, on one slipped edit. Fixed:
+  - the record overlay crashed (a stray variable in `fullRecord`);
+  - the TV record showed the voted-off role before the name;
+  - a fresh face's fleece faded and its tile shifted before the name;
+  - the end story now uses icons with full names;
+  - the end fills a tall phone (the frame's `flex: none` had held it at content height).
+
+  Left as P2:
+  - the open card's inner rows still differ by role (same size, fleece and ink);
+  - the TV end still has a band.
 
 ## Strings (D13)
 `games/fleeced/strings.js` holds every string: name and blurb, the four cards and their lines, the narrator's lines, status

@@ -190,7 +190,7 @@
     let h = '';
     for (let i = v.round; i >= 1; i--) {
       const x = N.find(y => y.n === i), d = D.find(y => y.n === i);
-      if (d) h += '<li' + lateD + '><h5>' + icon('sun') + t('end.day', { n: i }) + '</h5>' + dayRows(v, d) + '</li>';
+      if (d) h += '<li><h5>' + icon('sun') + t('end.day', { n: i }) + '</h5>' + dayRows(v, d) + '</li>';
       if (x) h += '<li><h5>' + icon('moon') + t('end.night', { n: i }) + '</h5><div class="fc-vrow">' + (x.taken ? av(x.taken, 'xs') + '<b>' + who(v, x.taken) + '</b><small class="r-' + x.role + '">' + roleName(x.role) + '</small>' : x.saved ? av(x.saved, 'xs') + '<b>' + who(v, x.saved) + '</b><small>' + t('rec.huddle') + '</small>' : '<small>' + t('end.quiet') + '</small>') + '</div></li>';
     }
     return '<div class="fc-open fc-hall" data-act="fc-rec"><div class="fc-hbox"><h4>' + t('rec.title') + '</h4><ol class="fc-hlist">' + (h || '<li>' + t('rec.empty') + '</li>') + '</ol></div></div>';
@@ -316,9 +316,9 @@
       const x = N.find(y => y.n === i), d = D.find(y => y.n === i);
       if (!x && !d) continue;
       const sn = Object.keys(S).map(k => (S[k] || []).find(y => y.n === i)).filter(Boolean);
-      const night = x ? (x.taken ? fcn(x.taken) + '<small>' + t('end.taken') + '</small>' : x.saved ? fcn(x.saved) + '<small>' + t('end.saved') + '</small>' : '<small>' + t('end.quiet') + '</small>') +
+      const night = x ? (x.taken ? fcn(x.taken) + icon('claw', 'fc-sxi') : x.saved ? fcn(x.saved) + icon('huddle', 'fc-sxi') : '<small>' + t('end.quiet') + '</small>') +
         (sn.length ? '<span class="fc-sn">' + icon('dog') + sn.map(y => fc2(y.who)).join('') + '</span>' : '') : '';
-      const day = d ? (d.out ? fcn(d.out) + '<small>' + t('end.out') + ' · ' + (d.tally[d.out] || 0) + '</small>' : '<small>' + t('end.noOut') + '</small>') : '';
+      const day = d ? (d.out ? fcn(d.out) + '<small>×' + (d.tally[d.out] || 0) + '</small>' : '<small>' + t('end.noOut') + '</small>') : '';
       // the night's choices, turned over: the pack and who it went for, and who stood beside them
       const st = (v.story || []).find(y => y.n === i);
       let how = '';
@@ -407,7 +407,7 @@
       const x = N.find(y => y.n === i), d = D.find(y => y.n === i), e0 = el0(v);
       const lateN = v.stage === 'dawn' && i === v.round ? ' class="fc-late" style="' + dl(AT.roleT - e0) + '"' : '';
       const lateD = v.stage === 'verdict' && i === v.round ? ' class="fc-late" style="' + dl(AT.roleV - e0) + '"' : '';
-      if (d) h += '<li><h5>' + icon('sun') + t('end.day', { n: i }) + '</h5>' + dayRows(v, d) + '</li>';
+      if (d) h += '<li' + lateD + '><h5>' + icon('sun') + t('end.day', { n: i }) + '</h5>' + dayRows(v, d) + '</li>';
       if (x) h += '<li' + lateN + '><h5>' + icon('moon') + t('end.night', { n: i }) + '</h5><div class="fc-vrow">' + (x.taken ? av(x.taken, 'xs') + '<b>' + esc(x.taken) + '</b><small class="r-' + x.role + '">' + roleName(x.role) + '</small>' : x.saved ? av(x.saved, 'xs') + '<b>' + esc(x.saved) + '</b><small>' + t('rec.huddle') + '</small>' : '<small>' + t('end.quiet') + '</small>') + '</div></li>';
     }
     return h ? '<ol class="fc-hlist tv">' + h + '</ol>' : '<p class="fc-tnone">' + t('rec.empty') + '</p>';

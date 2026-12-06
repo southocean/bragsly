@@ -64,7 +64,7 @@ body.pk-on .pk-ph.fc .pk-act > * { max-width: 536px; margin: 0 auto; }
 .fc-tile.out .fc-av > .av { filter: grayscale(1); opacity: .65; }
 .fc-tile.out .fc-wool { opacity: .55; }
 .fc-tile.gone { opacity: .45; }
-.fc-tile.fresh .fc-woolart { animation: fcGone 1s 2.2s both; }
+.fc-tile.fresh .fc-woolart { animation: none; }
 @keyframes fcGone { to { opacity: .5; } }
 .fc-nm { font-size: 13px; font-weight: 800; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.35; margin-top: -4px; }
 .fc-tag { font-size: 10.5px; font-weight: 800; padding: 0 6px; border-radius: 99px; background: var(--fc-soft); white-space: nowrap; line-height: 1.5; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
@@ -452,3 +452,15 @@ small.r-wolf { color: var(--fc-berry); }
   .pk-ph.fc .fc-end:not(.many) .fc-story { gap: 12px; }
   .pk-ph.fc .fc-end:not(.many) .fc-storyw { flex: 0 1 auto; }
 }
+
+/* ---------- pass 3 ---------- */
+/* a fresh face keeps its full fleece until the narrator names it (--fd), then fades with the face */
+.fc-tile.fresh.out .fc-wool { opacity: 1; animation: fcWoolOut .5s ease var(--fd, 0ms) both; }
+@keyframes fcWoolOut { from { opacity: 1; } to { opacity: .55; } }
+/* a fresh face's role tag sits under the name without moving the tile */
+.fc-tile.fresh { justify-content: center; }
+.fc-tag.fc-late { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); }
+.fc-tile.fresh .fc-vby { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); }
+/* the end really fills the phone (the frame's flex:none had kept it at its content height) */
+.pk-ph.fc > .fc-end { flex: 1 1 auto; min-height: 0; }
+.fc-fn b { max-width: 96px; }

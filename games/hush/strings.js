@@ -16,7 +16,7 @@ I18N.add('hush', {
 
   // lobby options
   'opt.legs': 'Journey',
-  'opt.legs.7': 'Short (7 legs)', 'opt.legs.11': 'Long (11 legs)',
+  'opt.legs.7': 'Short (7 legs)', 'opt.legs.11': 'Long (11 legs) · hard',
   'opt.lift': 'Show lifts',
   'opt.on': 'On', 'opt.off': 'Off',
   'opt.line': { one: '1 player · {f} feathers to start, tailwinds earned on the way', other: '{n} players · {f} feathers to start, tailwinds earned on the way' },

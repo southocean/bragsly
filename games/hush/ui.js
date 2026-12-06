@@ -334,7 +334,7 @@
   }
   function lobbyOptsHTML(v, attr) {
     const G = HU() || {}, o = Object.assign({ legs: 7, lift: 1 }, v.huOpts || {}), n = (v.claims || []).length;
-    const f = G.LIVES && G.LIVES[n] != null ? G.LIVES[n] + (o.legs === (G.OPTS_OK ? G.OPTS_OK.legs[1] : 11) ? (G.LONG_LIVES || 0) : 0) : null;
+    const f = G.LIVES && G.LIVES[n] != null ? G.LIVES[n] + (o.legs === (G.OPTS_OK ? G.OPTS_OK.legs[1] : 11) ? (G.LONG_LIVES ? G.LONG_LIVES[n] || 0 : 0) : 0) : null;
     const line = n >= 2 && n <= 8 && f != null ? '<p class="hu-lobline">' + t('opt.line', { n, f }) + '</p>' : '<p class="hu-lobline">' + t('opt.needs') + '</p>';
     const row = CT() && CT().optsRow ? CT().optsRow : (vv, a, key, label, list, oo) => '<div class="pk-opt"><span>' + label + '</span>' + list.map(x => '<button class="btn sm' + (String(oo[key]) === String(x[0]) ? '' : ' ghost') + '" ' + a + '="gopts" data-arg="' + key + '|' + x[0] + '">' + x[1] + '</button>').join('') + '</div>';
     const legs = (G.OPTS_OK && G.OPTS_OK.legs) || [7, 11];

@@ -57,11 +57,17 @@
     const TIE_MS = 200;            // two taps this close are simultaneous: nobody reacts that fast
     const DRIFT_WARN = 30000, DRIFT_MS = 50000;   // the drift net: a chip after 30 s of silence, the table's lowest lays itself at 50 s
     const LIFT_MAX = 8000;         // a lift older than this reads as settled (a phone that dropped mid-hold)
-    const MAX_LIVES = 7, MAX_WINDS = 2, WINDS0 = 0, LONG_LIVES = 2;   // no tailwind to start: the first is earned on the way
+    const MAX_LIVES = 7, MAX_WINDS = 2, WINDS0 = 0;   // no tailwind to start: the first is earned on the way
+    // the long journey (the hard mode): extra feathers to start, by table size, and its last legs a little lighter (tuned in
+    // the sim to about 12–20% bot wins at every size; pass 2)
+    const LONG_LIVES = { 2: 3, 3: 3, 4: 3, 5: 3, 6: 3, 7: 3, 8: 2 };
+    const LONG_SOFT = { from: 8, k: { 2: 0.6, 3: 0.5, 4: 0.75, 5: 0.5, 6: 0.5, 7: 0.5, 8: 0.5 }, density: { 5: 2.0 } };   // 5 was the long journey's dip
     // cards in the air per leg: about DENSITY × leg in all, at least one each. Difficulty is about how many neighbours on the
     // number line sit in different hands, which grows with the table: so big tables hold fewer cards each (tuned in the sim)
     const DENSITY = { 2: 2.75, 3: 2.3, 4: 2.0, 5: 2.25, 6: 2.0, 7: 1.85, 8: 1.5 };
-    const cardsFor = (leg, n) => Math.max(n, Math.round(leg * DENSITY[n]));
+    // on the long journey the deal grows more slowly from leg LONG_SOFT.from on (k a leg instead of 1): never fewer than the leg before
+    const effLeg = (leg, n, legs) => legs === OPTS_OK.legs[1] && leg >= LONG_SOFT.from ? LONG_SOFT.from - 1 + (leg - LONG_SOFT.from + 1) * LONG_SOFT.k[n] : leg;
+    const cardsFor = (leg, n, legs) => Math.max(n, Math.round(effLeg(leg, n, legs) * ((legs === OPTS_OK.legs[1] && LONG_SOFT.density[n]) || DENSITY[n])));
     // feathers to start, by table size; one tailwind
     const LIVES = { 2: 3, 3: 3, 4: 3, 5: 4, 6: 4, 7: 4, 8: 4 };
     // rewards for clearing a leg (not the last): t = a tailwind, f = a feather
@@ -101,7 +107,7 @@
       const tempo = {}; names.forEach(nm => { tempo[nm] = 1 + (Math.random() * 2 - 1) * BOT.tempo; });
       const n = names.length;
       s.hu = { legs: o.legs, route: ROUTES[o.legs].slice(), lift: !!o.lift, leg: 0, each: 0, cards: 0, odd: 0, stage: null, stageAt: 0, deadline: null,
-        lives: LIVES[n] + (o.legs === LONG ? LONG_LIVES : 0), winds: WINDS0, hands: {}, dealt: {}, pile: [], fell: [], v: 0, vAt: {}, lastAt: 0, wob: null,
+        lives: LIVES[n] + (o.legs === LONG ? LONG_LIVES[n] : 0), winds: WINDS0, hands: {}, dealt: {}, pile: [], fell: [], v: 0, vAt: {}, lastAt: 0, wob: null,
         lifts: {}, raise: {}, ready: [], big: null, plan: {}, wplan: {}, rplan: {}, tempo, res: null, legHist: [], squawks: 0, crossed: 0,
         stats: {}, closest: [], won: false, why: null, progress: 0, record: null, clock: 0 };
       log(s, 'start', { n, legs: o.legs });
@@ -113,7 +119,7 @@
     /* ---------- the flow ---------- */
     function deal(s, now) {
       const g = s.hu, all = s.players;
-      g.leg++; const n = all.length; g.cards = cardsFor(g.leg, n); g.each = Math.floor(g.cards / n);
+      g.leg++; const n = all.length; g.cards = cardsFor(g.leg, n, g.legs); g.each = Math.floor(g.cards / n);
       const deck = shuffle(Array.from({ length: TOP }, (_, i) => i + 1)), extra = g.cards - g.each * n, off = g.odd % n;
       g.hands = {}; g.dealt = {}; g.odd += extra;
       // the odd cards go round the table leg by leg, so no seat holds more more often
@@ -491,7 +497,7 @@
     }
 
     return { DEFAULTS, OPTS_OK, MIN_P, MAX_P, TOP, READY_MS, COUNT_MS, BREAK_MS, WIND_MS, CLEAR_MS, LAG_MS, TIE_MS, DRIFT_WARN, DRIFT_MS,
-      LIFT_MAX, MAX_LIVES, MAX_WINDS, WINDS0, LONG_LIVES, LIVES, REWARDS, ROUTES, BOT, DENSITY, cardsFor,
+      LIFT_MAX, MAX_LIVES, MAX_WINDS, WINDS0, LONG_LIVES, LONG_SOFT, LIVES, REWARDS, ROUTES, BOT, DENSITY, cardsFor,
       start, again, act, tick, due, needed, botMove, kick, view };
   }
 

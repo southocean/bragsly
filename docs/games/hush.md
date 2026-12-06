@@ -74,14 +74,17 @@ matters: up to 8 players with a tuned curve, the Lift, latency-fair Crossed wing
 progress score with a room record, and a different world and art.
 
 ## Rules as built
-- **Players:** 2–8. **Lobby options:** *Journey* short (7 legs, default) or long (11 legs); *Show lifts* on (default) or
+- **Players:** 2–8. **Lobby options:** *Journey* short (7 legs, default) or long (11 legs, labelled
+  "· hard" in the lobby: the hard mode); *Show lifts* on (default) or
   off (for purists).
-- **Start:** feathers (lives) 3 at 2–4 players, 4 at 5–8 (two more on the long journey), and **no tailwind**: the first
+- **Start:** feathers (lives) 3 at 2–4 players, 4 at 5–8 (three more on the long journey, two at 8 players), and **no tailwind**: the first
   is earned on the way.
 - **Each leg** (a stop on the route, named: Birch Lake, Heather Moor, … the Winter Lake):
   - **Deal:** about `DENSITY × leg` cards in all (at least one each), all different, from **1–90**. Hands differ by at
-    most one; the odd cards go round the table leg by leg. 2p 3/11/19/30 cards, 4p 4/8/14/22, 8p 8/8/11/17 (legs
-    1/4/7/11).
+    most one; the odd cards go round the table leg by leg. 2p 3/11/19 cards, 4p 4/8/14, 8p 8/8/11 (legs 1/4/7).
+    The long journey grows more slowly from leg 8 on (`LONG_SOFT`: about half a leg's worth more each leg, never fewer
+    than the leg before) and deals 5 players at 2.0 a leg number: 2p legs 8–11 21/23/24/26, 4p 16/17/19/20, 5p
+    15/16/17/18, 8p 11/12/13/14.
   - **Ready:** everyone looks at their numbers and taps Ready (the ritual), or 10 s runs out. Then 3·2·1, and the leg flies.
   - **Play:** no turns, no clock. Anyone may lay their **lowest** card at any moment. Hold the card to **lift** (every
     screen sees your goose lift, never your number); **swipe it up to lay it**; let go without the swipe and it settles.
@@ -101,20 +104,23 @@ progress score with a room record, and a different world and art.
 **Lite cuts from The Mind:** 7 legs instead of 12/10/8; no unanimous vote dialog for the star (a toggle, play continues);
 no pause-and-concentrate ritual mid-level (the Lift and the start ritual cover it); fewer cards each at big tables.
 
-## Numbers: away from The Mind (Phase 2, fixed after Nam Int pass 1)
+## Numbers: away from The Mind (Phase 2, fixed after Nam Int passes 1 and 2)
 ROSTER's rule is "distance includes the numbers". Phase 2 moved most of The Mind's numbers but wrongly called the starting
 tailwind "ours" (it is The Mind's one throwing star) and kept long-journey rewards at legs 8 and 9 (The Mind's star at 8,
-life at 9; legs 2 and 5 were also Mind reward levels). Pass 1 fixed every one, then re-tuned with the sim.
+life at 9; legs 2 and 5 were also Mind reward levels). Pass 1 fixed every one, then re-tuned with the sim. Pass 2 eased the
+long journey (2–14% wins was too harsh even for a hard mode) without touching the reward legs: more starting feathers and
+a slower-growing deal on its last four legs.
 
-| Number | The Mind | Phase 1 | Phase 2 | Now (pass 1) |
-|---|---|---|---|---|
-| Card range | 1–100 | 1–100 | 1–90 | **1–90** (`TOP`) |
-| Journey | 12 / 10 / 8 levels | 8 / 12 legs | 7 / 11 | **7 / 11** |
-| Starting star / tailwind | 1 | 1 | 1 | **0** (`WINDS0`): the first is earned |
-| Caps (lives / stars) | 5 / 3 | 5 / 3 | 6 / 2 | **7 / 2** |
-| Long-journey extra lives | none | +1 | +1 | **+2** (`LONG_LIVES`) |
-| Reward levels | star 2, 5, 8; life 3, 6, 9 | same | short 2 f, 4 t; long 2 f, 4 t, 5 f, 7 f, 8 t, 9 f | short **1 f, 4 t**; long **1 f, 4 t, 7 f, 10 t** |
-| Density (cards per leg number, 2→8p) | n per player | 2.4 … 1.4 | 2.75 / 2.3 / 2.0 / 2.25 / 2.0 / 1.85 / 1.5 | same |
+| Number | The Mind | Phase 1 | Phase 2 | Pass 1 | Now (pass 2) |
+|---|---|---|---|---|---|
+| Card range | 1–100 | 1–100 | 1–90 | 1–90 | **1–90** (`TOP`) |
+| Journey | 12 / 10 / 8 levels | 8 / 12 legs | 7 / 11 | 7 / 11 | **7 / 11** (11 labelled "hard") |
+| Starting star / tailwind | 1 | 1 | 1 | 0 | **0** (`WINDS0`): the first is earned |
+| Caps (lives / stars) | 5 / 3 | 5 / 3 | 6 / 2 | 7 / 2 | **7 / 2** |
+| Long-journey extra lives | none | +1 | +1 | +2 | **+3, +2 at 8p** (`LONG_LIVES`) |
+| Reward levels | star 2, 5, 8; life 3, 6, 9 | same | short 2 f, 4 t; long 2 f, 4 t, 5 f, 7 f, 8 t, 9 f | short 1 f, 4 t; long 1 f, 4 t, 7 f, 10 t | **same as pass 1** |
+| Density (cards per leg number, 2→8p) | n per player | 2.4 … 1.4 | 2.75 / 2.3 / 2.0 / 2.25 / 2.0 / 1.85 / 1.5 | same | **same**; long journey 5p 2.0 |
+| Long journey's last legs | (none) | full growth | full growth | full growth | **from leg 8, k a leg** (`LONG_SOFT.k`: 2p .6, 3p .5, 4p .75, 5–8p .5) |
 
 Starting feathers stay 3 at 2–4 players and 4 at 5–8: at 3 players that equals The Mind's 3 lives, but by a different
 formula (ours is per table size, not per player count), so it stays.
@@ -317,22 +323,25 @@ feeling the game has. The drift net is a safety for a sleeping table; its chip a
   card of every leg landed, fell or blew away; 0 drifts.
 - **Seat fairness:** cards laid and squawks caused even within noise at 3 and 6 players.
 
-**The difficulty curve after pass 1** (bot tables; one run, others within about ±5 points):
+**The difficulty curve after pass 2** (bot tables, 300 short / 400 long games a size; one run, others within about ±4
+points; a 5,000-game check of the long journey gave 19 / 17 / 18 / 17 / 13 / 15 / 18%):
 
 | Players | Short (7): win | avg reach | cleared leg 2 / 4 / 6 | Long (11): win | avg reach | cleared leg 2 / 6 / 10 |
 |---|---|---|---|---|---|---|
-| 2 | 37% | 6.1 | 100% / 96% / 63% | 7% | 8.3 | 100% / 91% / 18% |
-| 3 | 28% | 6.0 | 100% / 96% / 57% | 3% | 8.0 | 100% / 87% / 14% |
-| 4 | 32% | 6.0 | 100% / 94% / 59% | 9% | 8.3 | 100% / 90% / 21% |
-| 5 | 37% | 6.1 | 100% / 98% / 64% | 4% | 7.9 | 100% / 89% / 10% |
-| 6 | 33% | 6.0 | 100% / 97% / 63% | 5% | 8.3 | 100% / 92% / 15% |
-| 7 | 37% | 6.0 | 100% / 93% / 62% | 5% | 8.3 | 100% / 90% / 18% |
-| 8 | 36% | 5.8 | 100% / 90% / 58% | 12% | 8.3 | 100% / 86% / 23% |
+| 2 | 37% | 6.0 | 100% / 94% / 60% | 19% | 9.3 | 100% / 98% / 39% |
+| 3 | 28% | 5.9 | 100% / 94% / 57% | 16% | 9.2 | 100% / 98% / 35% |
+| 4 | 28% | 5.9 | 100% / 95% / 57% | 17% | 9.1 | 100% / 98% / 30% |
+| 5 | 31% | 6.0 | 100% / 97% / 60% | 17% | 9.1 | 100% / 98% / 37% |
+| 6 | 41% | 6.1 | 100% / 95% / 65% | 13% | 8.8 | 100% / 96% / 29% |
+| 7 | 28% | 5.9 | 100% / 93% / 59% | 12% | 8.8 | 100% / 95% / 30% |
+| 8 | 33% | 5.7 | 99% / 87% / 51% | 20% | 8.7 | 100% / 90% / 37% |
 
-Across runs the short journey lands at about 28–40% at every size, the long one at about 2–14% (the real challenge, as
-in Phase 1). Almost every table gets past leg 4 and about 6 in 10 reach the last leg of the short journey. Tried and
-dropped: a long journey of 1 f, 4 t, 7 t, 10 f (harder), and a 6-feather cap with +2 long lives (2–10%). **Game length:**
-bots ~3.5 min short / ~5 long; real tables about 7–11 / 11–14 minutes.
+Across runs the short journey lands at about 28–40% at every size, the long one (the labelled hard mode) at about
+12–20%; the sim fails if a long-journey size leaves 7–30%. Almost every table gets past leg 4 and about 6 in 10 reach the last leg of the short journey. Tried and
+dropped: a long journey of 1 f, 4 t, 7 t, 10 f (harder); a 6-feather cap with +2 long lives (2–10%); a lighter deal for
+5 players on both journeys (the short one jumped to 53%); cutting legs 10–11 below leg 9 (a visible step down); moving the
+leg-10 tailwind to leg 9 (a Mind level). **Game length:**
+bots ~3.5 min short / ~5.5 long; real tables about 7–11 / 11–14 minutes.
 
 ## Engine interface (for the UI phase)
 - `require('games/hush/engine.js')(E)` / `window.Hush = make(window.Engine)`. Standard: `start, again, act, tick, due,

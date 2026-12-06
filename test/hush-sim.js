@@ -50,12 +50,12 @@ function play(s, f) {
 { const s = E.newRoom(); s.gameId = 'hush'; NAMES.forEach((n, i) => { s.claims[n] = 'c' + i; }); assert(G.start(s), '9 is too many'); }
 for (let n = 2; n <= 8; n++) for (const legs of [SH, LG]) {
   const s = room(n, { legs }), g = s.hu;
-  assert.strictEqual(g.stage, 'ready'); assert.strictEqual(g.lives, G.LIVES[n] + (legs === LG ? G.LONG_LIVES : 0)); assert.strictEqual(g.winds, G.WINDS0); assert.strictEqual(g.route.length, legs);
+  assert.strictEqual(g.stage, 'ready'); assert.strictEqual(g.lives, G.LIVES[n] + (legs === LG ? G.LONG_LIVES[n] : 0)); assert.strictEqual(g.winds, G.WINDS0); assert.strictEqual(g.route.length, legs);
   assert.strictEqual(g.route[legs - 1], 'lake');
   for (let leg = 1; leg <= legs; leg++) {
     if (leg > 1) { g.leg = leg - 1; s.hu.stage = 'clear'; s.hu.deadline = s.hu.stageAt; G.tick(s, s.hu.deadline); }
     const all = [].concat(...Object.values(g.hands)), sizes = Object.values(g.hands).map(h => h.length);
-    assert.strictEqual(all.length, G.cardsFor(leg, n)); assert.strictEqual(new Set(all).size, all.length, 'every card once');
+    assert.strictEqual(all.length, G.cardsFor(leg, n, legs)); assert.strictEqual(new Set(all).size, all.length, 'every card once');
     assert(all.every(c => c >= 1 && c <= G.TOP)); Object.values(g.hands).forEach(h => assert.deepStrictEqual(h, h.slice().sort((a, b) => a - b)));
     assert(Math.max(...sizes) - Math.min(...sizes) <= 1, 'hands differ by at most one'); assert(Math.min(...sizes) >= 1, 'at least one each');
   }
@@ -67,7 +67,7 @@ for (let n = 2; n <= 8; n++) for (const legs of [SH, LG]) {
   for (let leg = 1; leg <= LG; leg++) { if (leg > 1) { g.stage = 'clear'; g.deadline = g.stageAt; G.tick(s, g.deadline); }
     s.players.forEach((p, i) => { if (g.hands[p.name].length > g.each) extra[i]++; }); }
   assert(Math.max(...extra) - Math.min(...extra) <= 1, 'odd cards spread: ' + extra); }
-ok('2–8 players (1 and 9 refused); each leg deals ' + [2, 4, 8].map(n => n + 'p ' + [1, 4, SH, LG].map(l => G.cardsFor(l, n)).join('/')).join(', ') + ' cards (legs 1/4/' + SH + '/' + LG + '), numbers 1–' + G.TOP + ', all different, sorted, hands within one; odd cards rotate; options checked');
+ok('2–8 players (1 and 9 refused); each leg deals ' + [2, 4, 8].map(n => n + 'p ' + [1, 4, SH, LG].map(l => G.cardsFor(l, n, l === LG ? LG : SH)).join('/')).join(', ') + ' cards (legs 1/4/' + SH + '/' + LG + '), numbers 1–' + G.TOP + ', all different, sorted, hands within one; odd cards rotate; options checked');
 
 /* ---------- the ritual: everyone taps Ready, or the clock ---------- */
 { const s = room(3), g = s.hu;
@@ -326,7 +326,7 @@ for (const [n, NG] of [[3, 300], [6, 200]]) { const laid = new Array(n).fill(0),
 /* ---------- the difficulty curve: how far bot tables get, by player count ---------- */
 const curve = {};
 for (const legs of [SH, LG]) { const rows = [];
-  for (let n = 2; n <= 8; n++) { const NG = legs === SH ? 300 : 150; let win = 0, prog = 0, sq = 0, ms = 0; const reach = [], hit = new Array(legs + 1).fill(0);
+  for (let n = 2; n <= 8; n++) { const NG = legs === SH ? 300 : 400; let win = 0, prog = 0, sq = 0, ms = 0; const reach = [], hit = new Array(legs + 1).fill(0);
     for (let gi = 0; gi < NG; gi++) { const s = room(n, { legs }, true); const t0 = s.hu.stageAt, t1 = play(s); const g = s.hu;
       if (g.won) win++; prog += g.progress; reach.push(g.progress); sq += g.squawks; ms += t1 - t0; for (let l = 1; l <= legs; l++) if (g.progress >= l) hit[l]++; }
     reach.sort((a, b) => a - b);
@@ -334,6 +334,7 @@ for (const legs of [SH, LG]) { const rows = [];
     rows.push(r); curve[legs + ':' + n] = r;
     // a playable curve: nobody walks it, nobody is hopeless
     if (legs === SH) { assert(r.win > 0.15 && r.win < 0.75, n + 'p short journey win rate ' + r.win); assert(r.avg > 4, n + 'p reach ' + r.avg); }
+    else assert(r.win > 0.07 && r.win < 0.3, n + 'p long journey (hard mode, aimed at 12–20%) win rate ' + r.win);
   }
   console.log('   ' + (legs === SH ? 'Short' : 'Long') + ' journey (' + legs + ' legs), bot tables: players | win | avg reach | median | cleared leg 2 / ' + Math.round(legs / 2) + ' / ' + (legs - 1) + ' | squawks | minutes');
   rows.forEach(r => console.log('     ' + r.n + 'p | ' + Math.round(100 * r.win) + '% | ' + r.avg.toFixed(1) + ' | ' + r.med.toFixed(1) + ' | ' +

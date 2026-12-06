@@ -115,7 +115,8 @@ else {
   let tvN = tv.states, pN = pp.map(p => p.states);
   pp[0].send({ type: 'draft', d: ink(0) }); pp[0].send({ type: 'draft', d: ink(0).concat(ink(1)) });
   await wait(600);
-  assert(tv.states === tvN && pp.every((p, i) => p.states === pN[i]) && !pp[0].errors.length, 'drafts are quiet: stored, but nobody is sent anything');
+  // a stray state (a clock tick, a join) may land in this window on a live server: the check is that no draft crosses the wire
+  assert([tv, ...pp].every(c => c.raw.indexOf(ink(0)[0]) < 0 && c.raw.indexOf(ink(1)[0]) < 0) && !pp[0].errors.length, 'drafts are quiet: stored, but nobody is sent them');
   pp[1].send({ type: 'draw', d: ink(2) });
   assert(await until(() => pp[1].view.task.done && pp[0].view.task.draft), 'a drawing goes in; the next update carries the drafter’s own draft back to them');
   assert(JSON.stringify(pp[0].view.blobs[pp[0].view.task.draft.ink]) === JSON.stringify(ink(0).concat(ink(1))), 'the draft reached the engine as sent');

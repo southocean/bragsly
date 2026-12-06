@@ -111,8 +111,7 @@
     return '<div class="ci-seat' + cls + '" data-seat="' + esc(p.name) + '"' + (xy ? ' style="--x:' + xy[0].toFixed(3) + ';--y:' + xy[1].toFixed(3) + '"' : '') + '>' +
       '<span class="ci-sav">' + K().av(p.name, tv ? 'lg' : 'md') + stars(p.streak) + '</span>' +
       '<b class="ci-sn">' + (p.name === v.me && !tv ? t('you') : esc(p.name)) + '</b>' +
-      '<span class="ci-srow">' + pill(v, p, tv) + '</span>' +
-      (tv ? '<em class="ci-stot">' + p.score + '</em>' : '') + '</div>';
+      '<span class="ci-srow">' + pill(v, p, tv) + (tv ? '<em class="ci-stot">' + p.score + '</em>' : '') + '</span></div>';
   }
   // the trick: each card on the line between its player and the centre, the winning one ringed; flies in from the seat;
   // in the trick's beat the cards hold, then sweep to the winner
@@ -360,8 +359,10 @@
     if (st === 'call') clock = clk(v, t('clock.call'), { scope: 'all', done: live.filter(p => p.called).length, of: live.length });
     else if (st === 'play' && v.turn) clock = clk(v, t('clock.playWho', { name: v.turn }), { scope: 'round' });
     else if (st === 'score') clock = clk(v, t('clock.next'), { scope: 'round' });
-    const head = '<div class="ci-thead">' + arc(v, true) + '<b>' + t('round.chip', { r: v.round, of: v.rounds }) + '</b><span>' + (st === 'call' ? t('st.call', { n: v.n }) : t('round.cards', { n: v.n })) + '</span>' + trumpTag(v, true) + '</div>';
-    const body = st === 'score' ? '<div class="ci-tvboard">' + boardHTML(v, true) + '</div>' : tableHTML(v, true);
+    const head = '<div class="ci-thead">' + arc(v, true) + '<b>' + t('round.chip', { r: v.round, of: v.rounds }) + '</b><span>' + (st === 'call' ? t('st.call', { n: v.n }) : t('round.cards', { n: v.n })) + '</span></div>';
+    // the turned trump card large beside the table, the rule under it (the one rule the room keeps asking about)
+    const side = '<aside class="ci-tvtrump">' + (v.trumpCard ? card(v.trumpCard, { trump: true }) + '<p>' + t('trumps', { suit: suitTag(v.trump, 2) }) + '</p>' : '<p>' + t('noTrumps') + '</p>') + '</aside>';
+    const body = st === 'score' ? '<div class="ci-tvboard">' + boardHTML(v, true) + '</div>' : '<div class="ci-tvplay">' + (st === 'deal' && !v.trumpCard ? '' : side) + tableHTML(v, true) + '</div>';
     return '<main class="ci-tv st-' + st + '">' + head + body + A.tvClock(clock) + '</main>';
   }
 

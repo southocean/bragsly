@@ -222,7 +222,9 @@ function playGame(n, o, f) {
   assert(rate > rRate + 0.15, 'bots call far better than chance');
   assert(rate > 0.4, 'bots hit at least 40% of their calls');
   assert(over > (over + under) * 0.3 && under > (over + under) * 0.3, 'the table calls over and under the tricks (the meter has tension)');
-  for (const n of [3, 5, 7]) { const row = []; for (let i = 0; i < n; i++) { const k = n + ':' + i; row.push(Math.round(100 * (wins[k] || 0) / (seats[k] || 1)) + '%'); } console.log('   seat wins at ' + n + ': ' + row.join(' ')); }
+  // about 50 games per seat count here, so a seat's share swings ±13 points by chance alone; 600 games a count (pass 1)
+  // came out flat within ±3 with and without the lazy (timed-out) players: read this line as noise, not balance
+  for (const n of [3, 5, 7]) { const row = []; let g = 0; for (let i = 0; i < n; i++) { const k = n + ':' + i; g = seats[k] || 0; row.push(Math.round(100 * (wins[k] || 0) / (seats[k] || 1)) + '%'); } console.log('   seat wins at ' + n + ' (' + g + ' games, noisy): ' + row.join(' ')); }
 }
 
 // game length with quick humans (2 s a move) and the default clocks

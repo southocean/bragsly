@@ -248,18 +248,30 @@ The open questions from phase 1, settled:
 Other screen decisions (against the Screens section above):
 - **The Call button says "Call"**, not "Call 2": the picked chip already shows the number (NAM-NGU P1, nothing twice).
   Before a pick it is dimmed but tappable (the picker shakes); at zero the engine calls the lean, else its estimate.
-- **The seat pill reads taken / called** ("1/2" = one of two), the way progress reads; gold when on target, tomato when over.
-- **The trump card sits in the status line**, not beside the centre: on a 390×650 phone the centre needs the room for up
-  to 7 trick cards. The TV shows it large in its top strip.
+- **The seat pill shows the call first** (pass 1, #3): the number called, then one hollow dot per trick called that fills as
+  tricks come in; a trick past the call is an extra red dot. Gold when on target, tomato when over. Language-free, and the
+  rules sheet shows three sample pills. Until the flip every seat (mine too) shows a neutral ✓.
+- **My own seat lives in my zone** (pass 1, #4), on the left of the help line, not at the bottom of the oval: the oval gets
+  the room and the trick cards stay clear of the plates at 7 players on 390×650. While calling, that row is the picker.
+- **Trick cards** sit on the line to their player (rings `--rx`/`--ry`, tighter at 6–7), smaller at 6–7, and stack so a card
+  further right or lower lies on top: it only ever covers the pip corner of the one beneath, never the number.
+- **The trump card sits in the status line** on the phone (the centre needs the room for the trick). The TV shows it
+  large beside the table with "Leaves are trumps" under it (pass 1, #21). In the hand, trumps carry a small starburst in
+  the card's own ink, the same mark as the turned card.
 - **No dealer chip and no last-trick stack** (P1): the dealer never matters in play (the leader is ringed on turn), the
   pills count every trick, and a finished trick holds on the table for its beat before it sweeps to the winner.
 - **The help line shows only on my turn**; the call picker stays on screen, locked, after I call (nothing jumps).
-- **Streak starbursts:** one per hit in a row up to three, then one starburst and ×n.
+- **Streak badge** (pass 1, #6): one fat starburst with the count inside (×2) on the avatar's corner, mustard, tomato from
+  ×3 so the table sees its target. A snap of 2 or more gets a SNAPPED stamp, a cracked badge with the lost count and a
+  groan (`miss`, quieter for 2; the shake from 3). A plain miss shows a grey 0 and an Over / Short tag.
+- **One meter vocabulary** (pass 1, #2): the reveal says "6 called · 4 tricks", the chip "6 needed · 4 left", the rules
+  explain it. The round chip is a bare "5/9" so the meter never truncates.
 - **The meter chip** (top strip, from the reveal on) is coloured by what it means: tomato when more tricks are wanted
   than are left (someone misses), mustard when it is even, teal when tricks are spare (someone goes over).
-- **Phone seats are compact** (avatar left, name over the pill) so 7 seats and 6 trick cards fit 390×650; the TV seats are
-  tall and also show each total.
+- **Seats are compact** (avatar left, name over the pill; the TV adds each total beside the pill) so 7 seats and the
+  trick fit 390×650 and the TV keeps names at 3vh and pills at 3.4vh+ without plates touching the trick.
 - **The end:** the winner line, the ranking with hits ("7/9 called"), a points chart round by round (one ink per player,
-  matching swatches in the ranking), and up to three story tiles: longest streak, zero heroes, clean sweeps, sharpest caller.
+  matching swatches in the ranking), and up to three story tiles: longest streak, biggest snap, zero heroes, clean sweeps, sharpest caller; a tile naming
+  the same people as one already shown is skipped.
 - **Cover:** a placeholder drawn in SVG to the cover brief (five fanned cards, the Sun tipping out, a small mustard
   starburst on flat navy); the painted cover comes later.

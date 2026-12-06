@@ -112,8 +112,8 @@ A tall, crooked old house on a windy night: four floors in a doll's-house cut-aw
 
 | Players | 3 | 4 | 5 | 6 | 7 | 8 |
 |---|---|---|---|---|---|---|
-| The Séance: objects needed | 2 | 3 | 3 | 3 | 3 | 3 |
-| The Séance: rounds to dawn | 5 | 5 | 5 | 5 | 5 | 5 |
+| The Séance: objects needed | 2 | 4 | 4 | 4 | 4 | 4 |
+| The Séance: rounds to dawn | 6 | 7 | 7 | 7 | 7 | 8 |
 | The Long Night: scares | 2 | 2 | 2 | 2 | 3 | 3 |
 | The Long Night: rounds to dawn | 8 | 8 | 6 | 6 | 9 | 9 |
 
@@ -129,19 +129,19 @@ A tall, crooked old house on a windy night: four floors in a doll's-house cut-aw
 - Seats 3–8 (2 and 9 refused); the house (12 rooms, 4 + 4 + 3 hidden, dark rooms show nothing); reach (one step, the Key's two through lit rooms only, the ghost's two through anything); the round (hidden final picks, the beat, first-in gets the find, the show's beats each carry a snapshot); every event; midnight (four hours by omens, the flicker or quiet rounds; the weighted possession, measured; the haunt card).
 - **Privacy:** before the ghost is out, for every hero, moving the possession to each other player leaves that hero's view byte-identical (at the haunt card and during a round, including the ghost's hidden BOO pick); no hero view contains the ghost's goal, its scare target or its name; spectators see nothing. After the BOO the ghost and its goal are public.
 - BOO (scares before moving, Salt, the drop), the ghost out (scare, shoo, Salt, no second BOO, nothing in the reveal round), the Camera (expose, clear, the rules), the séance (sitting a round, the hidden ghost not counting, everything in the circle goes down, the win), both dawns, the scares win, the winning moment before the end, clocks and no-clock, leavers, the host, strings.
-- **1200 mixed bot games** (3–8 players, every clock, a leaver in one game of seven, lazy players timing out): all end; 8.5 rounds a night (3.8 before midnight); the ghost comes out in about 70% of nights.
+- **1200 mixed bot games** (3–8 players, every clock, a leaver in one game of seven, lazy players timing out): all end; 9.3 rounds a night (3.9 before midnight); the ghost comes out in about 77% of nights.
 - **Fairness** (2000 seeded bot games per table size; the test asserts heroes 40–62% overall and each haunt 33–67%):
 
 | Players | Heroes | Ghost | The Séance: heroes | The Long Night: heroes |
 |---|---|---|---|---|
-| 3 | 52% | 48% | 45% | 60% |
-| 4 | 57% | 43% | 57% | 57% |
-| 5 | 52% | 48% | 56% | 48% |
-| 6 | 47% | 53% | 53% | 41% |
-| 7 | 57% | 43% | 50% | 63% |
-| 8 | 53% | 47% | 51% | 56% |
+| 3 | 56% | 44% | 55% | 56% |
+| 4 | 55% | 45% | 52% | 58% |
+| 5 | 51% | 49% | 54% | 48% |
+| 6 | 46% | 54% | 48% | 43% |
+| 7 | 52% | 48% | 43% | 61% |
+| 8 | 55% | 45% | 54% | 56% |
 
-- **Length:** a 6-player night where everyone takes 15 s a round runs 3 minutes at the median (2–4); a table that talks for the whole 30 s clock after midnight runs 5–8. That is shorter than the roster's "about 15": a night is one short story, and the end screen's Play again makes it two or three. Watch the first real tables; if nights feel too short, raise the dawn rounds (the sim keeps the balance).
+- **Length:** a 6-player night where everyone takes 15 s a round runs 3.3 minutes at the median (2–5); a table that talks for the whole 30 s clock after midnight runs 5–8. That is shorter than the roster's "about 15": a night is one short story, and the end screen's Play again makes it two or three. **Tonight's tally** carries across Play again (the ghost's win scores 2, each winning hero 1), so a table has a reason to play the next night. Watch the first real tables; if nights feel too short, raise the dawn rounds (the sim keeps the balance).
 - Caveat: bots don't talk, so they can't accuse, bluff or share a photo. The hero bots don't even suspect anyone. Human heroes will read the tells (the sputtering circle, the hoarder), and a human ghost will bluff better. Watch the first tables and move a dawn number if one side runs away.
 
 ## Engine interface
@@ -149,3 +149,6 @@ A tall, crooked old house on a windy night: four floors in a doll's-house cut-aw
 - Moves: `{ type: 'go', act: 'move', to }`, `{ type: 'go', act: 'stay' }`, `{ type: 'go', act: 'boo' }` (the hidden ghost only), `{ type: 'go', act: 'photo', target }`, `{ type: 'seen' }` (the haunt card), `{ type: 'endgame' }` (host).
 - Events: `start`, `round`, `locked`, `show` (its beat kinds), `found`, `photo`, `boo`, `scare`, `salt`, `shoo`, `placed`, `fizzle`, `haunt`, `seen`, `gameover`.
 - View: mine only: `role` (`hero` / `ghost`, after midnight), `myGoal`, `myPick`, `mySeen`, `reach`; the ghost also gets `ghostGoal` and `scareGoal` before it is out. The table: `players[]` (`done`, `ghost` once out, `cleared`), `stage`, `round`, `hour`, `night`, `dawn`, `haunted`, `scenario`, `heroGoal`, `need`, `revealed`, `ghost`, `midnightBy`, `rooms[]` (`lit`, `thing` once lit, `by`), `pos`, `hold`, `floor`, `placed`, `scares`, `cleared`, `show` (`beats[]`: `k`, `p`, `ms`, `snap` = the board after that beat), the timing fields, and at the end `side`, `winners`, `why`, `stats`, `story`.
+
+## Nam Int notes
+- **Pass 1** (admin/qa/whoboo-pass1.md): the held card now looks the same for both sides (the same clock picture, the same height, a line each); BOO names who was scared and bursts on the ghost's room; the end screen is a timeline of the night (R-tags, staggered) plus tonight's tally; avatars get two letters when initials collide; a midnight stamp and jolt; a clock hand; the player-facing words are "cursed object" and "the house wakes" (no omen/haunt vocabulary from Betrayal on screen); the cover's night is plum and the ghost wears striped socks. The Séance needs 4 objects at 4+ players with a later dawn, so nights run longer. Left: the engine's English start errors (the lobby gates counts, as in Mutiny) and the shell lobby's seating line (shell code).

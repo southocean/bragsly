@@ -61,7 +61,7 @@
     // the long journey (the hard mode): extra feathers to start, by table size, and its last legs a little lighter (tuned in
     // the sim to about 12–20% bot wins at every size; pass 2)
     const LONG_LIVES = { 2: 3, 3: 3, 4: 3, 5: 3, 6: 3, 7: 3, 8: 2 };
-    const LONG_SOFT = { from: 8, k: { 2: 0.6, 3: 0.5, 4: 0.75, 5: 0.5, 6: 0.5, 7: 0.5, 8: 0.5 }, density: { 5: 2.0 } };   // 5 was the long journey's dip
+    const LONG_SOFT = { from: 8, k: { 2: 0.6, 3: 0.5, 4: 0.75, 5: 0.5, 6: 0.3, 7: 0.5, 8: 0.5 }, density: { 5: 2.0 } };   // 5 was the long journey's dip
     // cards in the air per leg: about DENSITY × leg in all, at least one each. Difficulty is about how many neighbours on the
     // number line sit in different hands, which grows with the table: so big tables hold fewer cards each (tuned in the sim)
     const DENSITY = { 2: 2.75, 3: 2.3, 4: 2.0, 5: 2.25, 6: 2.0, 7: 1.85, 8: 1.5 };

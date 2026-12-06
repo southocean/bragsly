@@ -120,7 +120,7 @@ a slower-growing deal on its last four legs.
 | Long-journey extra lives | none | +1 | +1 | +2 | **+3, +2 at 8p** (`LONG_LIVES`) |
 | Reward levels | star 2, 5, 8; life 3, 6, 9 | same | short 2 f, 4 t; long 2 f, 4 t, 5 f, 7 f, 8 t, 9 f | short 1 f, 4 t; long 1 f, 4 t, 7 f, 10 t | **same as pass 1** |
 | Density (cards per leg number, 2→8p) | n per player | 2.4 … 1.4 | 2.75 / 2.3 / 2.0 / 2.25 / 2.0 / 1.85 / 1.5 | same | **same**; long journey 5p 2.0 |
-| Long journey's last legs | (none) | full growth | full growth | full growth | **from leg 8, k a leg** (`LONG_SOFT.k`: 2p .6, 3p .5, 4p .75, 5–8p .5) |
+| Long journey's last legs | (none) | full growth | full growth | full growth | **from leg 8, k a leg** (`LONG_SOFT.k`: 2p .6, 3p .5, 4p .75, 5p .5, 6p .3 since pass 3, 7–8p .5) |
 
 Starting feathers stay 3 at 2–4 players and 4 at 5–8: at 3 players that equals The Mind's 3 lives, but by a different
 formula (ours is per table size, not per player count), so it stays.
@@ -333,7 +333,7 @@ feeling the game has. The drift net is a safety for a sleeping table; its chip a
 - **Seat fairness:** cards laid and squawks caused even within noise at 3 and 6 players.
 
 **The difficulty curve after pass 2** (bot tables, 300 short / 400 long games a size; one run, others within about ±4
-points; a 5,000-game check of the long journey gave 19 / 17 / 18 / 17 / 13 / 15 / 18%):
+points; a 5,000-game check of the long journey gave 19 / 17 / 18 / 18 / 17 / 16 / 17% after pass 3 lightened 6p's last legs; the 400-game sim puts 6p at 12–17%):
 
 | Players | Short (7): win | avg reach | cleared leg 2 / 4 / 6 | Long (11): win | avg reach | cleared leg 2 / 6 / 10 |
 |---|---|---|---|---|---|---|
@@ -341,7 +341,7 @@ points; a 5,000-game check of the long journey gave 19 / 17 / 18 / 17 / 13 / 15 
 | 3 | 28% | 5.9 | 100% / 94% / 57% | 16% | 9.2 | 100% / 98% / 35% |
 | 4 | 28% | 5.9 | 100% / 95% / 57% | 17% | 9.1 | 100% / 98% / 30% |
 | 5 | 31% | 6.0 | 100% / 97% / 60% | 17% | 9.1 | 100% / 98% / 37% |
-| 6 | 41% | 6.1 | 100% / 95% / 65% | 13% | 8.8 | 100% / 96% / 29% |
+| 6 | 41% | 6.1 | 100% / 95% / 65% | 14% | 8.8 | 100% / 95% / 32% |
 | 7 | 28% | 5.9 | 100% / 93% / 59% | 12% | 8.8 | 100% / 95% / 30% |
 | 8 | 33% | 5.7 | 99% / 87% / 51% | 20% | 8.7 | 100% / 90% / 37% |
 

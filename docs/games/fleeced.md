@@ -123,8 +123,9 @@ night), **clouds** (the taken), the **shadow** (the clouds' extra vote), **chase
      choice (the table below), nobody is taken; never the same sheep two nights in a row.
    - **Clouds** (the taken and the chased off): cast their shadow on a living face. The face most clouds chose (a clear lead)
      carries one extra vote at the next vote.
-   - The night ends when every living player has chosen (a beat), or at the clock (30 s): a missing choice is no choice. The
-     night never waits for clouds.
+   - The night ends when everyone in the room has chosen, clouds included (a beat), or at the clock (30 s): a missing choice
+     is no choice. Once the living are done, the clouds get 8 s more at most; the night never ends before 12 s, so the end
+     never shows who chose last (pass 1).
 4. **Dawn.** The narrator tells it: who was taken and their card, or who the flock huddled, or a quiet night; then the shadow.
 5. **Talk.** The room talks. Anyone alive taps **Vote now**; more than half ready, or the talk clock (60 / 90 / 120 / 180 s
    / off; default 90), starts the vote.
@@ -221,6 +222,18 @@ never stalls the table (pass 1).
   - shorter cloud wait copy, lower-case roles in sentences, "Black Sheep" everywhere;
   - the rules' night paragraph split per card;
   - the log plural and the engine header.
+- **Pass 2** (admin/qa/fleeced-pass2.md): no P0; 14 of pass 1's 20 fixed, 6 partly. Fixed:
+  - a fresh face greys, and the head count drops, only when the narrator says the name (CSS on the same delays);
+  - every animation delay comes from the stage clock frozen at the first draw, so a re-render (holding the card,
+    another phone's Play again) never pulls the beats forward;
+  - the end's story rows at 650 no longer overlap;
+  - the held card keeps one block of lines for every role;
+  - the 12 s minimum night keeps the night clock on "All in";
+  - the TV has no empty record slab before the first record, one sky, and the role on the day's voted-off face;
+  - the rules give one line per card;
+  - the `chose` event no longer says who;
+  - wolf record chips on berry;
+  - the doc's night rule.
 
 ## Strings (D13)
 `games/fleeced/strings.js` holds every string: name and blurb, the four cards and their lines, the narrator's lines, status
@@ -240,7 +253,7 @@ wolf clouds, a sheep).
   swap; another player's night choice or vote never changes it; the pack sees the pack, the Sheepdog its sniffs; cards turn
   over only on leaving the meadow, everything at the end; the TV (spectator) view has no role.
 - Every rule above: one choice each, never yourself, no packmates, the split pack, the huddle and its two-nights rule, the
-  quiet night, the shadow (and that the night waits only for the living), clouds can't vote, the vote and its ties and
+  quiet night, the shadow (and the clouds' 8 s grace, never under a 12 s night), clouds can't vote, the vote and its ties and
   minimum, Vote now from more than half, every ending (with the Black Sheep winning alongside), the host, leavers, no-clock
   games, reserved message types, every log key in strings.js.
 - **1600 mixed bot games** (5–12 players, every clock, Black Sheep on and off, a leaver in one game of nine, lazy players

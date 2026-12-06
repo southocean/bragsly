@@ -218,7 +218,7 @@
         if (x === name) return 'Not yourself';
         if (p.alive && isWolf(s, name) && isWolf(s, x)) return 'Not a packmate';
         g.picks[name] = x;
-        ev(s, { type: 'chose', who: name });   // the UI never draws who: every phone is busy at night
+        ev(s, { type: 'chose' });   // no who: a phone must not learn who has chosen, or when
         nightCheck(s, now);
         return null;
       }
@@ -430,7 +430,7 @@
         nights: g.nights.map(x => ({ n: x.n, taken: x.taken, role: x.role, saved: x.saved, shadow: x.shadow, quiet: x.quiet })),
         days: g.days.map(x => JSON.parse(JSON.stringify(x))),
         beat: !!g.beat, beatAgo: g.beat ? now - g.beat.at : null,
-        ms: g.deadline ? Math.max(0, g.deadline - now) : null, msTotal: g.beat ? DONE_MS : total, stageAgo: g.stageAt ? now - g.stageAt : 0,
+        ms: g.deadline ? Math.max(0, g.deadline - now) : null, msTotal: g.beat ? (st === 'night' ? total : g.beat.until - g.beat.at) : total, stageAgo: g.stageAt ? now - g.stageAt : 0,
         side: g.side || null, blackWon: !!g.blackWon, winners: g.winners || [], why: g.why || null,
         roles: over ? Object.assign({}, g.roles) : null,
         story: over ? g.nights.map(x => ({ n: x.n, picks: Object.assign({}, x.picks), beside: x.beside.slice() })) : null,

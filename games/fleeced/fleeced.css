@@ -410,3 +410,27 @@ small.r-wolf { color: var(--fc-berry); }
 .pk-ph.fc .fc-end.many .fc-endart { width: 64px; height: 54px; }
 .pk-ph.fc .fc-end.many .fc-hl li:nth-child(n+2) { display: none; }
 .pk-ph.fc .fc-storyw { overflow: hidden; }
+
+/* ---------- pass 2 ---------- */
+/* a fresh face greys when the narrator names it (--fd: the frozen delay), not before */
+.fc-tile.fresh.out .fc-av > .av { animation: fcGrey .5s ease var(--fd, 0ms) both; }
+@keyframes fcGrey { from { filter: none; opacity: 1; } to { filter: grayscale(1); opacity: .65; } }
+.fc-cs { display: inline-grid; }
+.fc-cs > span { grid-area: 1 / 1; white-space: nowrap; }
+/* the held card: the same block of lines for every role */
+.fc-cxs { min-height: 112px; justify-content: flex-start; }
+@media (max-height: 700px) { .fc-cxs { min-height: 92px; } }
+/* the end at 650: rows grow with their second line */
+@media (max-height: 700px) { .pk-ph.fc .fc-story li { height: auto; min-height: 22px; } }
+.fc-end.tv .fc-story .av, .fc-end.tv .fc-sx .av { width: 4.4vh; height: 4.4vh; font-size: 2vh; }
+/* record chips: a wolf reads from a sheep at a glance */
+.fc-rr.r-wolf { background: var(--fc-berry); border-radius: 50%; padding: 1px; box-sizing: border-box; }
+.pk-ph.fc .fc-roles.two .fc-rname { font-size: 9.5px; }
+.fc-end.tv .fc-roles .fc-rname { font-size: 2vh; }
+/* the TV before there's a record: the meadow takes the room */
+.fc-tbody.norec { grid-template-columns: 1fr; }
+/* rules: one line per card */
+.fc-rlist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.fc-rlist li { display: flex; align-items: center; gap: 8px; }
+.fc-rlist .fc-i { width: 28px; height: 28px; }
+@media (prefers-reduced-motion: reduce) { .fc-tile.fresh.out .fc-av > .av, .fc-cs > span { animation: none !important; } }

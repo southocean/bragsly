@@ -177,7 +177,11 @@ I18N.add('fleeced', {
 
   // rules sheet
   'rules.1': 'A few of you are wolves in sheep’s clothing, and they know each other. One sheep is the Sheepdog (two in some bigger flocks). Everyone else is a sheep.',
-  'rules.2': 'Night: everyone taps a face on their phone, and every phone looks the same. Wolves: the pack takes its choice. Sheepdog: sniff yours (wolf or sheep). Sheep: stand beside yours. Enough sheep beside the wolves’ choice save them (your card says how many), never the same face two nights running.',
+  'rules.2': 'Night: everyone taps a face on their phone, and every phone looks the same.',
+  'rules.2.wolf': 'Wolves: the pack takes its choice.',
+  'rules.2.dog': 'Sheepdog: sniffs theirs, wolf or sheep.',
+  'rules.2.sheep': 'Sheep: stand beside theirs.',
+  'rules.2b': 'Enough sheep beside the wolves’ choice save them (your card says how many), never the same face two nights running.',
   'rules.3': 'Day: talk, then vote. The face with the most votes (at least 2) leaves the meadow and shows their card. A tie sends nobody.',
   'rules.4': 'The taken become clouds. They keep talking, and each night their shadow puts one extra vote on a face.',
   'rules.5': 'The flock wins when every wolf is gone. The wolves win when they are as many as the rest. From 7 players there may be a Black Sheep, who wins (as well as whoever wins later) if the flock votes them off.'

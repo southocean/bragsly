@@ -24,6 +24,15 @@
   const fc = { peek: false, peekKey: '', peekT: 0, recOpen: false, guide: false, endAsk: 0, seen: 0, ctx: null, v: null, sel: null, selKey: '', autoT: 0, sent: '' };
   const since = (v, ago) => (ago || 0) + (Date.now() - (v.receivedAt || Date.now()));
   const dl = ms => 'animation-delay:' + Math.round(ms) + 'ms';
+  // how far into the stage this screen was when it was first drawn: every delay is computed from this one number, so a
+  // later re-render writes the same animation-delay and nothing jumps forward (pass 2). Logic uses the live time.
+  const born = {};
+  function el0(v) {
+    const k = v.game + ':' + v.phase + ':' + v.stage + ':' + v.round, b = born[k];
+    if (b != null) return b + 0;
+    for (const x in born) delete born[x];
+    return (born[k] = since(v, v.stageAgo));
+  }
   const meOf = v => v.players.find(p => p.name === v.me);
   const who = (v, n, tv) => (n === v.me && !tv ? t('you') : esc(n));
   const andList = l => (l.length < 2 ? l.join('') : t('and', { a: l.slice(0, -1).join(', '), b: l[l.length - 1] }));
@@ -56,8 +65,15 @@
   /* ---------- the top strip, the status and the narrator ---------- */
   function top(v, tv) {
     const sky = isNight(v) ? icon('moon', 'fc-sky') : icon('sun', 'fc-sky');
-    const round = '<b class="fc-round">' + sky + '</b>';
-    const counts = '<span class="fc-counts"><span class="w">' + t('top.wolves', { n: wolvesLeft(v) }) + '</span><span>' + t('top.flock', { n: living(v).length }) + '</span></span>';
+    const round = tv ? '' : '<b class="fc-round">' + sky + '</b>';
+    const d = v.dawn, r = v.verdict, e0 = el0(v);
+    const gone = v.stage === 'dawn' && d && d.taken ? [d.taken, d.role, AT.name] : v.stage === 'verdict' && r && r.out ? [r.out, r.role, AT.out] : null;
+    // before the name: the old count; then the new one (both drawn, swapped by the same frozen delays as the narrator)
+    const swap = (now, before, at) => (before === now ? now : '<span class="fc-cs"><span style="animation:fcLOut .25s ease ' + Math.round(at - e0) + 'ms forwards">' + before + '</span><span style="animation:fcLIn .35s ease ' + Math.round(at - e0) + 'ms both">' + now + '</span></span>');
+    const W = wolvesLeft(v), N = living(v).length;
+    const w = gone ? swap(t('top.wolves', { n: W }), t('top.wolves', { n: W + (gone[1] === 'wolf' ? 1 : 0) }), gone[2]) : t('top.wolves', { n: W });
+    const f = gone ? swap(t('top.flock', { n: N }), t('top.flock', { n: N + 1 }), gone[2]) : t('top.flock', { n: N });
+    const counts = '<span class="fc-counts"><span class="w">' + w + '</span><span>' + f + '</span></span>';
     return round + counts + (tv ? '' : '<button class="pk-guide-btn fc-guide" data-act="fc-guide">' + t('land.rules') + '</button>');
   }
   function status(v) {
@@ -97,7 +113,7 @@
   }
   // each line fades in at its moment and out when the next comes (negative delays: a re-render never restarts them)
   function sayHTML(v, tv) {
-    const L = lines(v), el = since(v, v.stageAgo);
+    const L = lines(v), el = el0(v);
     const ls = L.l.map((x, i) => { const nx = L.l[i + 1];
       const anim = 'animation:fcLIn .35s ease ' + Math.round(x[1] - el) + 'ms both' + (nx ? ',fcLOut .25s ease ' + Math.round(nx[1] - 250 - el) + 'ms forwards' : '');
       return '<span class="fc-l" style="' + anim + '">' + x[0] + '</span>'; }).join('');
@@ -108,7 +124,7 @@
   /* ---------- the meadow: a grid of faces ---------- */
   const cols = n => (n <= 6 ? 3 : n <= 9 ? 3 : 4);
   function tileHTML(v, p, o) {
-    const st = v.stage, el = since(v, v.stageAgo), d = v.dawn, r = v.verdict;
+    const st = v.stage, el = since(v, v.stageAgo), e0 = el0(v), d = v.dawn, r = v.verdict;
     const me = meOf(v), mate = st === 'night' && v.role === 'wolf' && me && me.alive && (v.mates || []).indexOf(p.name) >= 0;
     const can = o.pick && p.alive && p.name !== v.me && !mate;   // a packmate is like your own face: not a choice, no reaction
     const sel = o.pick && o.sel === p.name;
@@ -119,21 +135,22 @@
     const shade = (st === 'talk' || st === 'vote' || (st === 'dawn' && el > AT.roleT)) && v.shadow === p.name;
     // a card that turned over this very moment shows after its show (§5c), the others at once
     const fresh = (taken || outNow), showRole = p.role && (!fresh || el > (taken ? AT.roleT : AT.roleV));
+    const greyAt = taken ? AT.name : outNow ? AT.out : 0;
     const cls = 'fc-tile' + (p.name === v.me && !o.tv ? ' me' : '') + (p.alive ? '' : ' out') + (p.gone ? ' gone' : '') + (can ? ' can' : '') + (sel ? ' sel' : '') +
       (fresh ? ' fresh' : '') + (p.role === 'wolf' && !p.alive ? ' wolf' : '') + (shade ? ' shaded' : '');
     const token = p.alive || fresh ? '<span class="fc-wool">' + icon('sheep', 'fc-woolart') + '</span>' : '<span class="fc-wool">' + icon('cloud', 'fc-woolart') + '</span>';
-    const fx = (taken ? '<span class="fc-claw" style="' + dl(AT.name - el) + '">' + icon('claw') + '</span>' : '') +
-      (saved ? '<span class="fc-puff" style="' + dl(AT.name - el) + '">' + icon('huddle') + '</span>' : '') +
-      (outNow ? '<i class="fc-stamp ' + (r.role === 'wolf' ? 'wolf' : '') + '" style="' + dl(AT.out - el) + '">' + t('stamp.' + r.role) + '</i>' : '') +
-      (taken ? '<i class="fc-stamp taken" style="' + dl(AT.stampT - el) + '">' + t('stamp.' + d.role) + '</i>' : '') +
-      (saved ? '<i class="fc-stamp huddle" style="' + dl(AT.name + 600 - el) + '">' + t('stamp.huddle') + '</i>' : '');
+    const fx = (taken ? '<span class="fc-claw" style="' + dl(AT.name - e0) + '">' + icon('claw') + '</span>' : '') +
+      (saved ? '<span class="fc-puff" style="' + dl(AT.name - e0) + '">' + icon('huddle') + '</span>' : '') +
+      (outNow ? '<i class="fc-stamp ' + (r.role === 'wolf' ? 'wolf' : '') + '" style="' + dl(AT.out - e0) + '">' + t('stamp.' + r.role) + '</i>' : '') +
+      (taken ? '<i class="fc-stamp taken" style="' + dl(AT.stampT - e0) + '">' + t('stamp.' + d.role) + '</i>' : '') +
+      (saved ? '<i class="fc-stamp huddle" style="' + dl(AT.name + 600 - e0) + '">' + t('stamp.huddle') + '</i>' : '');
     const by = votes ? Object.keys(r.votes).filter(x => r.votes[x] === p.name) : [];
-    const vby = by.length || (votes && r.shadow === p.name) ? '<span class="fc-vby" style="' + dl(AT.votes + 200 - el) + '">' + by.slice(0, 5).map(x => av(x, 'xs')).join('') + (by.length > 5 ? '<i>+' + (by.length - 5) + '</i>' : '') + (r.shadow === p.name ? icon('shadow', 'fc-vbysh') : '') + '</span>' : '';
+    const vby = by.length || (votes && r.shadow === p.name) ? '<span class="fc-vby" style="' + dl(AT.votes + 200 - e0) + '">' + by.slice(0, 5).map(x => av(x, 'xs')).join('') + (by.length > 5 ? '<i>+' + (by.length - 5) + '</i>' : '') + (r.shadow === p.name ? icon('shadow', 'fc-vbysh') : '') + '</span>' : '';
     const tag = p.gone ? '<small class="fc-tag">' + t('seat.left') + '</small>' : showRole && !fresh ? '<small class="fc-tag r-' + p.role + '">' + roleName(p.role) + '</small>' : '';
-    return '<div class="' + cls + '" data-key="t-' + esc(p.name) + '"' + (can ? ' data-act="fc-pick" data-n="' + esc(p.name) + '" role="button"' : '') + '>' +
+    return '<div class="' + cls + '" data-key="t-' + esc(p.name) + '"' + (fresh ? ' style="--fd:' + Math.round(greyAt - e0) + 'ms"' : '') + (can ? ' data-act="fc-pick" data-n="' + esc(p.name) + '" role="button"' : '') + '>' +
       '<span class="fc-av">' + token + av(p.name, o.tv ? 'lg' : 'md') + (done && !p.gone ? '<i class="fc-ok">✓</i>' : '') +
       (shade ? '<span class="fc-shade" title="' + t('seat.shadow') + '">' + icon('shadow') + '<b>+1</b></span>' : '') +
-      (votes ? '<b class="fc-votes" style="' + dl(AT.votes - el) + '">' + votes + '</b>' : '') + fx + '</span>' +
+      (votes ? '<b class="fc-votes" style="' + dl(AT.votes - e0) + '">' + votes + '</b>' : '') + fx + '</span>' +
       '<b class="fc-nm">' + who(v, p.name, o.tv) + '</b>' + (vby || tag) + '</div>';
   }
   function meadowHTML(v, tv) {
@@ -164,7 +181,7 @@
   // the whole record with every vote, over the meadow while open (phone), in the side column (TV)
   function dayRows(v, d) {
     const by = {}; Object.keys(d.votes).forEach(x => { const y = d.votes[x]; if (y) (by[y] = by[y] || []).push(x); });
-    const rows = Object.keys(d.tally).sort((a, b) => d.tally[b] - d.tally[a]).map(x => '<div class="fc-vrow' + (x === d.out ? ' out' : '') + '">' + av(x, 'xs') + '<b>' + who(v, x) + '</b><span class="fc-vn">' + d.tally[x] + '</span><span class="fc-vfs">' + (by[x] || []).map(y => av(y, 'xs')).join('') + (d.shadow === x ? icon('shadow', 'fc-vsh') : '') + '</span></div>');
+    const rows = Object.keys(d.tally).sort((a, b) => d.tally[b] - d.tally[a]).map(x => '<div class="fc-vrow' + (x === d.out ? ' out' : '') + '">' + av(x, 'xs') + '<b>' + who(v, x) + '</b>' + (x === d.out && d.role ? '<small class="r-' + d.role + '">' + roleName(d.role) + '</small>' : '') + '<span class="fc-vn">' + d.tally[x] + '</span><span class="fc-vfs">' + (by[x] || []).map(y => av(y, 'xs')).join('') + (d.shadow === x ? icon('shadow', 'fc-vsh') : '') + '</span></div>');
     return rows.join('') || '<div class="fc-vrow none">' + t('rec.none') + '</div>';
   }
   function fullRecord(v) {
@@ -213,11 +230,11 @@
     const A = K(), me = meOf(v);
     if (!me || me.gone) return '';
     const st = v.stage, end = (v.receivedAt || Date.now()) + (v.ms || 0);
-    const clk = zero => (v.ms != null && !v.beat && v.msTotal && st !== 'dawn' && st !== 'verdict' ? { end, total: v.msTotal, zero } : null);
+    const clk = zero => (v.ms != null && (!v.beat || st === 'night') && v.msTotal && st !== 'dawn' && st !== 'verdict' ? { end, total: v.msTotal, zero } : null);
     const wait = (txt, zero) => '<div class="pk-turn"><div class="pk-btns cols1">' + A.clockIn('<div class="pk-wait-row fc-wait"><span data-fit>' + txt + '</span></div>', zero ? clk(zero) : null) + '</div></div>';
     const one = (b, zero) => '<div class="pk-turn"><div class="pk-btns cols1">' + A.clockIn(b, clk(zero) && Object.assign(clk(zero), { pending: true })) + '</div></div>';
     const left = list => (list.length <= 2 ? t('wait.names', { who: list.map(esc).join(', ') }) : t('wait.n', { n: list.length }));
-    if (v.beat) return wait(t('wait.all'));
+    if (v.beat) return wait(t('wait.all'), st === 'night' ? t('clock.night') : null);
     if (st === 'deal') {
       if (!v.seen) return one('<button class="btn timed fc-go" data-act="fc-seen"><span data-fit>' + t('btn.seen') + '</span></button>', t('clock.deal'));
       return wait(left(v.players.filter(p => !p.done && !p.gone).map(p => p.name)), t('clock.deal'));
@@ -315,7 +332,7 @@
     return '<ol class="fc-story' + (tv ? ' tv' : '') + '">' + rows.join('') + '</ol>';
   }
   function endHTML(v, tv) {
-    const side = v.side, el = since(v, v.stageAgo), R = v.roles || {};
+    const side = v.side, el = el0(v), R = v.roles || {};
     const title = side === 'flock' ? t('end.flock') : side === 'wolves' ? t('end.wolves') : v.why === 'empty' ? t('end.empty') : t('end.host');
     const won = v.winners.indexOf(v.me) >= 0;
     const black = v.blackWon ? v.players.find(p => R[p.name] === 'black') : null;
@@ -343,7 +360,7 @@
     const card = r => '<span class="fc-rcard">' + icon(r) + '<b>' + roleName(r) + '</b></span>';
     return '<div class="pk-rules fc-rules"><img class="rules-cover" src="art/fleeced/cover.webp?v=1" alt="" onerror="this.remove()">' +
       '<p>' + t('rules.1') + '</p><div class="fc-rex">' + ['wolf', 'dog', 'sheep', 'black'].map(card).join('') + '</div>' +
-      '<p>' + t('rules.2') + '</p><p>' + t('rules.3') + '</p><p class="fc-rcl">' + icon('cloud') + t('rules.4') + '</p><p>' + t('rules.5') + '</p></div>';
+      '<p>' + t('rules.2') + '</p><ul class="fc-rlist">' + ['wolf', 'dog', 'sheep'].map(r => '<li>' + icon(r) + '<span>' + t('rules.2.' + r) + '</span></li>').join('') + '</ul><p>' + t('rules.2b') + '</p><p>' + t('rules.3') + '</p><p class="fc-rcl">' + icon('cloud') + t('rules.4') + '</p><p>' + t('rules.5') + '</p></div>';
   }
   function phoneModal(v) {
     if (!fc.guide) return '';
@@ -370,7 +387,7 @@
     if (v.phase === 'over') return '<main class="fc-tv over ' + tod(v) + '">' + hillSVG(tod(v)) + endHTML(v, true) + '</main>';
     const st = v.stage, end = (v.receivedAt || Date.now()) + (v.ms || 0), L = living(v);
     let clock = null;
-    if (v.ms != null && !v.beat && v.msTotal && st !== 'dawn' && st !== 'verdict') {
+    if (v.ms != null && (!v.beat || st === 'night') && v.msTotal && st !== 'dawn' && st !== 'verdict') {
       if (st === 'deal') clock = { end, total: v.msTotal, zero: t('clock.deal'), scope: 'round' };
       else if (st === 'night') clock = { end, total: v.msTotal, zero: t('clock.night'), scope: 'round' };   // no count: a slow phone is a tell
       else if (st === 'talk') clock = { end, total: v.msTotal, zero: t('tv.clock.talk', { done: v.readyCount, of: L.length }), scope: 'round' };
@@ -378,8 +395,8 @@
     }
     return '<main class="fc-tv ' + tod(v) + ' st-' + st + '">' + hillSVG(tod(v)) + '<div class="fc-tsky">' + icon(isNight(v) ? 'moon' : 'sun') + '</div>' +
       '<div class="fc-thead">' + top(v, true) + '</div>' +
-      '<div class="fc-tbody"><div class="fc-tleft"><div class="fc-tst"><b data-fit>' + status(v) + '</b></div><p class="fc-tsay" data-key="tsay-' + v.stage + v.round + '">' + sayHTML(v, true) + '</p>' + meadowHTML(v, true) + '</div>' +
-      '<aside class="fc-tlog"><h4>' + t('rec.title') + '</h4>' + tvRecord(v) + '</aside></div>' + K().tvClock(clock) + '</main>';
+      '<div class="fc-tbody' + ((v.nights || []).some(x => !(st === 'dawn' && x.n === v.round)) ? '' : ' norec') + '"><div class="fc-tleft"><div class="fc-tst"><b data-fit>' + status(v) + '</b></div><p class="fc-tsay" data-key="tsay-' + v.stage + v.round + '">' + sayHTML(v, true) + '</p>' + meadowHTML(v, true) + '</div>' +
+      ((v.nights || []).some(x => !(st === 'dawn' && x.n === v.round)) ? '<aside class="fc-tlog"><h4>' + t('rec.title') + '</h4>' + tvRecord(v) + '</aside>' : '') + '</div>' + K().tvClock(clock) + '</main>';
   }
   // the TV's record: every day with its votes, every night (newest first, what fits)
   function tvRecord(v) {

@@ -1,4 +1,4 @@
-// node test/drop-sim.js — Dead Drop engine: seats 4–10, the rings and handlers, the deal (20 cards: 7 + 7 drops, 5 blanks,
+// node test/drop-sim.js — Fox & Owl engine: seats 4–10, the rings and handlers, the deal (20 cards: 7 + 7 drops, 5 blanks,
 // 1 burn), key privacy in view() at every stage, the brief (switch, take the handler's seat, ready), the dispatch (both clues
 // at once, hidden until both are in, the clue check), the guess (pins, open, number + 1, blank / gift / burn, stop), the order
 // that alternates each round, every way to end, clocks and timeouts, leavers, the host, again (handlers move on), string

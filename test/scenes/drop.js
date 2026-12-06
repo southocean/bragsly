@@ -1,4 +1,4 @@
-/* Dead Drop harness rigs (scene droprec is the recording). Sofia is the phone (seat c0). The rings, the handlers, the board
+/* Fox & Owl harness rigs (scene droprec is the recording). Sofia is the phone (seat c0). The rings, the handlers, the board
    and the key are fixed so the shots are stable: Fox = Sofia, Erik (handler), Mateo, Noah; Owl = Lukas (handler), Amara,
    Chloé, Ingrid. Fox's drops are sea and sky words, Owl's are music and garden words; ISLAND is the burn. Every state is
    reached with real engine moves; a stage that should stay on screen is held (its deadline pushed out). */

@@ -1,9 +1,9 @@
-/* Dead Drop: every player-visible string (NAM-NGU D13), English first, UK spelling. The engine never writes text: its log
+/* Fox & Owl: every player-visible string (NAM-NGU D13), English first, UK spelling. The engine never writes text: its log
    lines are { k: 'drop.log.<key>', p: { … } }; rings ('fox', 'owl'), card kinds and stages are keys drawn from here.
    Placeholders: {name} is escaped, {=x} raw (markup the UI built: a face, a stamp). Plurals use { one, other }.
    The board's words are content, not strings: games/drop/words.js. */
 I18N.add('drop', {
-  name: 'Dead Drop',
+  name: 'Fox & Owl',
   desc: 'Two spy rings, twenty typed cards, one-word clues. Both handlers write at once, then race to find their drops.',
 
   // the rings and the cards
@@ -114,7 +114,7 @@ I18N.add('drop', {
   'hl.burn': 'The burn: {name} opened {word}',
 
   // the play-by-play (engine log keys)
-  'log.start': { one: '🗂️ Dead Drop · {n} player', other: '🗂️ Dead Drop · {n} players' },
+  'log.start': { one: '🗂️ Fox & Owl · {n} player', other: '🗂️ Fox & Owl · {n} players' },
   'log.round': '📨 Round {n}: both handlers write',
   'log.clue': '📨 {name}: {word} · {n}',
   'log.open.own': '✅ {name} opens {word}: a drop',

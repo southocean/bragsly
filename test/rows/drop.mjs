@@ -1,11 +1,11 @@
-// Dead Drop shots: [file, group, title, note, scene, 'phone'|'tv', extra, steps]
+// Fox & Owl shots: [file, group, title, note, scene, 'phone'|'tv', extra, steps]
 const P = 'phone', T = 'tv', ME = '&room=DEMO&cid=c0', TV = '&host&code=DEMO', LONG = ME + '&lang=xx-long';
-const G = 'Dead Drop — phone', GE = 'Dead Drop — the end', GT = 'Dead Drop — big screen', GL = 'Dead Drop — long locale';
+const G = 'Fox & Owl — phone', GE = 'Fox & Owl — the end', GT = 'Fox & Owl — big screen', GL = 'Fox & Owl — long locale';
 const click = sel => `(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) throw new Error('missing ${sel}'); e.click(); })()`;
 const opts = `document.querySelector('.pk-opts') && document.querySelector('.pk-opts').scrollIntoView({ block: 'center' })`;
 const type = w => `(() => { const i = document.querySelector('#dd-word'); i.value = ${JSON.stringify(w)}; i.dispatchEvent(new Event('input', { bubbles: true })); })()`;
 export default [
-  ['dd01-lobby', G, 'Waiting room set to Dead Drop', 'The clue clock: 60 / 90 / 120 s / off.', 'ddlobby', P, ME, [opts]],
+  ['dd01-lobby', G, 'Waiting room set to Fox & Owl', 'The clue clock: 60 / 90 / 120 s / off.', 'ddlobby', P, ME, [opts]],
   ['dd02-lobby-10', G, 'Waiting room: 10 players, clock off', '', 'ddlobby10', P, ME, [opts]],
   ['dd03-rules', G, 'Rules', 'The cover, four lines, the four kinds of card as they look opened.', 'ddguess', P, ME, [click('[data-act=dd-guide]'), 'WAIT:300']],
   ['dd04-brief', G, 'The brief: the two rings', 'Tap your own name to take the handler seat; Switch ring moves you over. Got it wears the clock.', 'ddbrief', P, ME, []],

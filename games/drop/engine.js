@@ -1,4 +1,4 @@
-/* Dead Drop: two rival spy rings, one table of twenty typed index cards, one-word clues (our lite take on the team word-clue
+/* Fox & Owl: two rival spy rings, one table of twenty typed index cards, one-word clues (our lite take on the team word-clue
    genre). Pure state machine on the room (s.dd). Browser: window.DeadDrop = make(window.Engine, window.DeadDropWords).
    Node / server: require(...)(E).
    4–10 players in two rings, FOX and OWL; each ring has one HANDLER, who sees the key. The table is 4 × 5 = 20 cards:
@@ -78,8 +78,8 @@
     function start(s) {
       if (s.phase === 'play') return 'Game already running';
       const ns = E.seatOrder(s);
-      if (ns.length < MIN) return 'Dead Drop needs at least 4 players';
-      if (ns.length > MAX) return 'Dead Drop is for 4–10 players';
+      if (ns.length < MIN) return 'Fox & Owl needs at least 4 players';
+      if (ns.length > MAX) return 'Fox & Owl is for 4–10 players';
       s.game = (s.game || 0) + 1;
       s.phase = 'play'; s.winner = null; s.awards = null; s.log = []; s.events = []; s.stats = {};
       s.players = ns.map(nm => ({ name: nm, chips: 0, score: 0, alive: true, place: null, hand: [] }));

@@ -1,4 +1,4 @@
-"""Dead Drop cover, drawn in code (no image generation): docs/games/drop.md, Art direction.
+"""Fox & Owl cover, drawn in code (no image generation): docs/games/drop.md, Art direction.
 One index card on a manila folder, tilted and off-centre, its typed lines blacked out with marker bars; a round amber fox
 stamp struck across its lower corner; a paperclip biting the top edge. Flat office print: no text, no gradients, no glow.
 The picture comes from games/drop/art.js (via node), so the cover and the game share one hand.

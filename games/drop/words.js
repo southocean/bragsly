@@ -1,4 +1,4 @@
-/* Dead Drop: the word list (content, D13: per language). Our own English list, UK spelling: short, concrete nouns, many with
+/* Fox & Owl: the word list (content, D13: per language). Our own English list, UK spelling: short, concrete nouns, many with
    two meanings (bank, bat, palm, seal, trunk, pitch), nothing regional and nothing East-Asian coded (docs/games/drop.md).
    THEMES doubles as the bots' head: a bot handler gives a theme's key as its clue (SEA · 3), and bot agents open the tiles
    that theme lists. A word may sit in several themes. Board words are every themed word, minus the theme keys themselves

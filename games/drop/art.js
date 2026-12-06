@@ -1,4 +1,4 @@
-/* Dead Drop: the art, drawn in code (docs/games/drop.md, Art direction). Mid-century office ephemera from a declassified
+/* Fox & Owl: the art, drawn in code (docs/games/drop.md, Art direction). Mid-century office ephemera from a declassified
    file: typed index cards, round rubber stamps struck a little off-register with worn rubber, black redaction bars laid on
    with a marker, a scorched hole, a paperclip, on a manila folder. Flat print: no gradients, no glow, no gloss.
    - sprite(): the symbols, put into the page once (outside #app); icon(k) <use>s them.

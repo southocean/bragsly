@@ -1,4 +1,4 @@
-/* Dead Drop: the phone and the big screen. Twenty typed index cards on a manila folder; round rubber stamps for the two
+/* Fox & Owl: the phone and the big screen. Twenty typed index cards on a manila folder; round rubber stamps for the two
    rings, Fox (amber) and Owl (teal); redaction bars for blanks; a scorched hole for the burn (games/drop/art.js).
    Design: docs/games/drop.md ("UI as built").
    Phone (D11 zones): the top strip (each ring's drops still to find, the round, Rules) · the status line · the wire (the two

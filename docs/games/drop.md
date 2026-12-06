@@ -1,4 +1,8 @@
-# Dead Drop (`drop`)
+# Fox & Owl (`drop`)
+
+**Renamed 6 Dec 2026:** was "Dead Drop". "Dead Drop" is a published 2015 spy card game in the same space and "[Redacted]" a 2014
+word party game, so both are out. Fox & Owl names the two rings; the dossier art carries the spy mood. The id `drop`, its
+folders, the `dd` prefix and the code globals (`DeadDrop`, `DeadDropUI`, `DeadDropWords`, `DeadDropArt`) stay as they are.
 
 Game #16 on the roster (docs/ROSTER.md): **team word clue**, lite. Built from the mechanics of Codenames (2015); every name,
 word, rule text and picture is ours. 4–10 players in two rings, about 12–15 minutes, under a minute to start.
@@ -17,9 +21,9 @@ is blown and loses on the spot.
 
 | Option | For | Against |
 |---|---|---|
-| **Dead Drop** (pick) | The real spy term for a hidden handover point, and exactly what the cards are: places where your ring left something. Two short, punchy words with a beat ("Dead Drop!"), easy in any accent, a good cover title. Says spy without saying the famous game. | A known term, so other products use it (a 2015 spy card game is called Dead Drop: only names of the famous game in our genre are off limits, but Nam should know). "Dead" is mildly grim (it's the term; nobody dies). |
-| Fox & Owl | Names the two rings: friendly, visual, international; a lovely end line ("Owl wins") | Says nothing about clues or spies; sounds like a children's book |
-| Redacted | Names the blanks (a black bar over the word); sharp, one word | Less known to non-native speakers; reads like a puzzle about censorship |
+| Dead Drop (first pick, dropped) | The real spy term for a hidden handover point, and exactly what the cards are: places where your ring left something. Two short, punchy words with a beat ("Dead Drop!"), easy in any accent, a good cover title. Says spy without saying the famous game. | A known term, so other products use it (a 2015 spy card game is called Dead Drop: only names of the famous game in our genre are off limits, but Nam should know). "Dead" is mildly grim (it's the term; nobody dies). |
+| **Fox & Owl** (pick, 6 Dec) | Names the two rings: friendly, visual, international; a lovely end line ("Owl wins") | Says nothing about clues or spies; sounds like a children's book |
+| Redacted (out: a 2014 word party game) | Names the blanks (a black bar over the word); sharp, one word | Less known to non-native speakers; reads like a puzzle about censorship |
 
 Id `drop` (state `s.dd`, options `s.ddOpts`, prefix `dd`, globals `DeadDrop` / `DeadDropUI` / `DeadDropWords` / `DeadDropArt`).
 
@@ -68,7 +72,7 @@ one card loses the game, opening all your words wins even when the other ring op
 
 ## Distance (the numbers)
 
-| | Codenames | Codenames Pictures | Mật Mã (BA) | **Dead Drop** |
+| | Codenames | Codenames Pictures | Mật Mã (BA) | **Fox & Owl** |
 |---|---|---|---|---|
 | Grid | 5 × 5 = 25 | 5 × 4 = 20 | 5 × 5 | **4 × 5 = 20, portrait** |
 | Team words | 9 / 8 (first team 9) | 8 / 7 | 9 / 8 | **7 / 7** |

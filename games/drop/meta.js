@@ -1,4 +1,4 @@
-/* Dead Drop: what the platform needs to know about the game (games/registry.js lists it). Name and blurb: strings.js. */
+/* Fox & Owl: what the platform needs to know about the game (games/registry.js lists it). Name and blurb: strings.js. */
 (function (root) {
   const meta = {
     id: 'drop',
@@ -6,7 +6,7 @@
     state: 'dd', opts: 'ddOpts',                          // where the game keeps its state and its lobby settings on the room
     icon: '🗂️', players: [4, 10], cap: 10,
     noSeats: true,                                        // the rings are dealt inside the game: seat order means nothing
-    scripts: ['words.js', 'engine.js', 'strings.js', 'art.js', 'ui.js'], css: ['drop.css'], v: '202612072100',
+    scripts: ['words.js', 'engine.js', 'strings.js', 'art.js', 'ui.js'], css: ['drop.css'], v: '202612072300',
     art: ['drop'], cover: 1,
     scenes: true                                          // test/scenes/drop.js; the recording scene is droprec
   };

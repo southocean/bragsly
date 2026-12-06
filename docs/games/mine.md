@@ -6,7 +6,10 @@ Dobble / Spot It! (2009); every name, symbol, word and picture is ours. 2–10 p
 settings, explained in one sentence.
 
 Phase 1 (6 Dec 2026): research, this doc, `games/mine/engine.js`, `games/mine/strings.js`, `test/mine-sim.js` (all green,
-stable over repeated runs). No UI, no registry entry, no meta.js, no art yet.
+stable over repeated runs).
+Phase 2 (7 Dec 2026): the UI (`games/mine/ui.js`, `mine.css`, `meta.js`), the 57 symbols and the crown in code
+(`games/mine/symbols.js`), a placeholder cover (`art/mine/make_cover.py`), harness scenes (`test/scenes/mine.js`, recording
+scene `minerec`) and shot rows (`test/rows/mine.mjs`, prefix `mn`). See "Phase 2: the UI as built" below.
 
 **Pitch:** the Lost & Found office of a grand old railway station. Round claim discs are full of lost things, and any two
 discs share exactly one. Spot the thing your disc shares with the one on the counter, tap it, and shout **Mine!**
@@ -307,7 +310,8 @@ thing), then a Showdown pair with the crown.
 - a challenger wins a Showdown: level 2, "−1" slams on the old holder (red edge, buzz on the victim), the crown slides;
 - the crown changes hands otherwise: level 1, the crown slides;
 - last disc of a round: "Last disc!" slam (level 2); the game's winner: confetti (level 3).
-New sounds for the kit: `stamp`, `drumroll`, `clink` (crown). Check every name exists in `LIB`.
+New sounds for the kit: `stamp`, `drumroll`, `clink` (crown). Check every name exists in `LIB`. (Phase 2: none of the three
+exist yet; the UI uses kit sounds instead, see below.)
 
 ## Clocks (D12)
 
@@ -391,9 +395,48 @@ disc clock is a safety net for a stuck table (sim: a sleepy table of very slow b
   `left`, `centre`, `next` (beat only), `show { crown, card }`, `crown`, `cards { id: [keys] }` (every disc on screen),
   `my { card, target, head, frozen, got }`, `players[]` (`card`, `crown`, `head`, `got`, `frozen`, `misses`, `streak`,
   `score`, `gain`, `before`, `done`, `gone`), `res` (beat: `who`, `sym`, `t`, `card`, `show`, `stole`, `runner`, `skip`,
-  `last`, and `matches` on a skip), `ms` / `msTotal` / `flipAgo`, `hist` and `stats` at the end.
+  `last`, `from` = the winner's disc before the win, and `matches` on a skip), `ms` / `msTotal` / `flipAgo`, `hist` and `stats` at the end.
 - **meta.js** (with the UI): id `mine`, global `Mine`, ui `MineUI`, prefix `mn`, state `mn`, opts `mnOpts`,
   players [2, 10], cap 10, scripts `engine.js`, `strings.js`, (`symbols.js`), `ui.js`.
+
+## Phase 2: the UI as built
+
+**Choices for the open questions** (the most player-friendly option each time). Questions 2, 3, 5 and 6 are switches in
+`CHOICE` at the top of `games/mine/ui.js`, so each is a one-line change:
+
+| # | Question | Choice | Where |
+|---|---|---|---|
+| 2 | Button row in the race | Keep the D11/D14 row: [💬][wait slot], clock chip on the slot | `actions()` |
+| 3 | Head start look | Chalk veil over my counter disc for `my.head` ms ("Head start for the others"), and "+0.4 s" on every seat that has one | `CHOICE.veil`, `CHOICE.headTag` |
+| 4 | Head start strength | Kept as tuned (150 ms a point beyond 2, max 0.9 s); the lobby can turn it off | engine `HEAD` |
+| 5 | Tick seats on `got` | Yes: a ✓ on the seat the moment someone taps right, before the settle | `CHOICE.tickGot` |
+| 6 | Photo finish sticker | Under 150 ms | `CHOICE.photoMs` |
+
+7 (Showdown cadence), 8 (easy deck length) and 9 (symbols) as in Phase 1: every 10th disc plus the last, the easy deck
+stays short, the 57 symbols are drawn (checked on a contact sheet at phone size: each a distinct silhouette).
+
+**Phone, as built:** the counter disc top left and my disc bottom right on a diagonal, each as large as the table allows
+(~226 px at 390 × 650, ~235 px at 760); the other players sit in the two free corners (top right: half of them; bottom
+left: me first, then the rest), as compact pills (avatar, name, score, 👑, ✓ / ✗, head tag), 5 a corner at 10 players
+(not a row over the counter disc). A Showdown puts the crown holder's disc in my slot with their avatar and 👑 on its rim,
+my own disc as a mini chip at its lower left. The tap path: one capture `pointerdown` listener on the phone panel, a
+lookup of `data-mn` on the symbol, the send, then local feedback (pop + `snap` + buzz, or the freeze), with no layout
+reads. On my own win my slot keeps my old disc (`res.from`) through the beat until the counter disc lands on it.
+
+**Big screen, as built:** the counter disc huge at centre, players' tiles down both sides (mini disc + seat), the
+Showdown pair side by side on a darker saffron band, the clock plate at the bottom. No log column (the beat stickers and
+the tile highlight carry it; a log would crowd the 10-player sides).
+
+**End:** the ranking (two columns from 6 players), the strip "Who claimed each disc" coloured by seat from a 10-ink
+palette (avatar colours repeat across a table, so they cannot tell ten players apart; a swatch beside each ranking row is
+the key), a dark foot on Showdown discs, highlights from `stats`.
+
+**Sounds used** (the doc's `stamp`, `drumroll`, `clink` are not in the kit; app.js is shared, so nothing was added):
+my right tap `snap`; a disc won `snap` (mine: `chipsWin`) + `thump` on the slam; a Showdown starts `rattle` + `thump`;
+a steal: `steal` for the room, `miss` + red edge + buzz on the victim; crown changes `coin`; last disc `thump`, then
+`chips`; skip `fizz`; round `gong`; board `chips`; wrong tap `nope`; the game's winner `win` + confetti.
+
+**Known gaps:** no TV log; the three new sounds above; the cover is a code-drawn placeholder.
 
 ## Open questions for the UI phase (and Nam)
 1. **Name:** Mine! (recommended), Same Same or Eagle Eye. And the theme (Lost & Found) and the twist (Showdown).

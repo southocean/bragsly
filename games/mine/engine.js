@@ -192,6 +192,7 @@
       // the runner-up (for the photo finish on screen): the next best right tap, by time
       const others = Object.keys(g.taps).filter(n => n !== who).sort((x, y) => g.taps[x].t - g.taps[y].t || g.taps[x].at - g.taps[y].at);
       const runner = others.length ? { who: others[0], gap: g.taps[others[0]].t - b.t } : null;
+      const from = g.hand[who];                                                           // the winner's disc before (shown through the win beat)
       addScore(s, who, 1); g.hand[who] = card;
       let stole = null;
       if (g.show && who !== g.show.crown) {
@@ -204,7 +205,7 @@
       statMax(s, who, 'bestStreak', g.streak[who]);
       updateCrown(s);
       const last = !g.pile.length;
-      g.res = { who, sym: SYMS[sym], t: b.t, card, show: g.show ? g.show.crown : null, stole, runner, skip: false, last };
+      g.res = { who, sym: SYMS[sym], t: b.t, card, from, show: g.show ? g.show.crown : null, stole, runner, skip: false, last };
       g.hist.push({ r: g.round, i: g.idx, card, who, t: b.t, show: g.show ? g.show.crown : null, stole, runner, skip: false });
       g.next = last ? null : g.pile[0];
       g.stage = 'won'; g.stageAt = at; g.deadline = at + (last ? LAST_MS : WIN_MS); g.settleAt = null; g.plan = {};
@@ -396,7 +397,7 @@
       // player's own disc (public: they sit face up on the table and the TV), and the Showdown disc
       const cards = {};
       const put = id => { if (s.mn && id != null && !(id in cards)) cards[id] = symsOf(g, id); };
-      if (s.mn && st !== 'end') { if (st !== 'intro') put(g.centre); if (reveal) put(g.next); s.players.forEach(p => put(g.hand[p.name])); if (g.show) put(g.show.card); }
+      if (s.mn && st !== 'end') { if (st !== 'intro') put(g.centre); if (reveal) { put(g.next); if (g.res) put(g.res.from); } s.players.forEach(p => put(g.hand[p.name])); if (g.show) put(g.show.card); }
       const styles = STYLES[g.rounds || o.rounds];
       const total = { intro: INTRO_MS, race: g.cardEnd ? o.cardSec * 1000 : 0, won: g.res && g.res.last ? LAST_MS : WIN_MS, skip: SKIP_MS, board: BOARD_MS }[st] || 0;
       return {

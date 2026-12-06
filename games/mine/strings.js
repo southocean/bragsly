@@ -86,6 +86,20 @@ I18N.add('mine', {
   'log.roundEnd': { one: '🏅 Round {r}: most found {names} (1)', other: '🏅 Round {r}: most found {names} ({pts})' },
   'log.win': '🏆 Most found: {names}',
 
+  // added with the UI
+  'you': 'You',
+  'seat.head': '+{s} s',
+  'me.disc': 'Your disc',
+  'wait.intro': 'Get ready to spot',
+  'wait.next': 'Next disc coming',
+  'pop.plus': '+{n}',
+  'pop.minus': '−1',
+  'opt.line': { one: '1 player · about 10 minutes', other: '{n} players · about 10 minutes' },
+  'opt.needs': 'For 2 to 10 players',
+  'opt.sec': '{n}s',
+  'end.early': 'The host ended the game early',
+  'end.empty': 'Everyone else left',
+
   // rules sheet
   'rules.1': 'Any two discs share exactly one thing. Find the thing your disc shares with the disc in the middle and tap it, on either disc.',
   'rules.2': 'Fastest right tap wins the middle disc: it becomes your disc, +1. A wrong tap freezes you for a moment.',

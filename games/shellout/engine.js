@@ -1,4 +1,4 @@
-/* Shell Out: a snail derby you bet on (our lite take on the bet-on-a-race genre, mechanics of Camel Up). Pure state machine on the
+/* Shell Out: a snail derby you bet on (our lite take on the bet-on-a-race genre). Pure state machine on the
    room (state in s.sh, lobby options in s.shOpts). Browser: window.ShellOut = make(window.Engine). Node / server: require(...)(E).
    2–8 players. Four snails (r Ruby, b Sky, y Sunny, g Moss) race up a 15-stone garden path to the lettuce. Nobody owns a snail:
    everyone bets. A snail carries every snail on its back and lands on top of whatever is on its stone (piggyback).

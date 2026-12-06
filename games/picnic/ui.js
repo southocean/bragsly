@@ -1,0 +1,463 @@
+/* Picnic Pass: the phone and the big screen (docs/games/picnic.md "Screens"). A sunny harbour market, drawn as a 1950s–60s
+   food poster: harbour blue, cream paper, four flat inks (games/picnic/art.js draws every food and the gull).
+   Phone (D11, one screen at 390 × 650 with 8 players):
+     status   the round dots, what to do now, Rules
+     table    every basket as one row of the same seven columns (strawberries, baguettes, cheese, olives, fish points, lemons
+              waiting, chocolate), the score and the pick slot (a face-down card once they've picked, face up at the reveal);
+              my row last, in lemon yellow, with progress pips. Olive and chocolate leaders wear a crown.
+     pass     who gets my hand ("Your hand goes to Erik"); while I hold a gull, what Erik picks from (the hand I passed)
+     hand     my cards in two rows: art, name, scoring line, the +N hint (what it adds now). Tap to lift, Pick (or tap it
+              again) to confirm; change it until the last pick is in.
+     row      [💬] [Pick] with the D12 ring, or the wait slot with the chip. Tally / chocolate: [Next].
+   Big screen: blankets on a checked cloth (the baskets as growing family stacks), the direction ring and the crate in the
+   middle, face-down tiles that flip at the reveal, the gull's flight, the tally popping on each blanket, the log at the side.
+   The shell routes data-act="pc-…" clicks here. */
+(function () {
+  'use strict';
+  const t = I18N.scope('picnic');
+  const K = () => window.Arena;
+  const CT = () => window.CardTable;
+  const ART = () => window.PicnicArt;
+  /* The open UI questions (docs/games/picnic.md "Open"), settled the player-friendly way; each is one switch here.
+     hints:  the +N badge on every card in hand (what it adds to my basket now)
+     passed: 'gull' = the hand my target picks from shows only while I hold a gull; 'always' = every pick from the second
+     (the gull's target is automatic: the player you pass to; the engine has no other mode) */
+  const OPT = { hints: true, passed: 'gull' };
+  const COLS = ['straw', 'bag', 'cheese', 'olive', 'fish', 'lemon', 'choc'];
+  const COLICO = { straw: 'straw', bag: 'bag', cheese: 'cheese', olive: 'olive2', fish: 'salmon', lemon: 'lemon', choc: 'choc' };
+  const TFAMS = ['straw', 'bag', 'cheese', 'olive', 'fish'];
+  const FISH = { 3: 'sardine', 6: 'salmon', 9: 'lobster' };
+  const pc = { guide: false, mark: null, seen: 0, flyKey: '' };
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+  const since = v => Date.now() - ((v.receivedAt || Date.now()) - (v.stageAgo || 0));
+  const dl = ms => 'animation-delay:' + Math.round(ms) + 'ms';
+  const meOf = v => (v.players || []).find(p => p.name === v.me);
+  const byName = (v, n) => (v.players || []).find(p => p.name === n);
+  const famOf = (v, k) => (v.kinds && v.kinds[k] ? v.kinds[k].fam : k);
+  const ico = (k, cls) => '<svg class="pc-ico' + (cls ? ' ' + cls : '') + '" viewBox="0 0 100 80" aria-hidden="true"><use href="#pc-k-' + k + '"></use></svg>';
+  const sprite = () => ART() ? ART().sprite() : '';
+  const dirWord = v => t(v.dir > 0 ? 'dir.left' : 'dir.right');
+  const turnKey = v => v.game + ':' + v.round + ':' + v.turn;
+  const av = (n, cls) => K().av(n, cls);
+  const names2 = l => l.length === 2 ? t('end.and', { a: l[0], b: l[1] }) : l.join(', ');
+
+  /* ---------- a card face: the art fills the top, the name and its scoring line in the family's band ---------- */
+  function card(v, c, o) {
+    o = o || {};
+    const k = c.k, fam = famOf(v, k), tag = o.act ? 'button' : 'div';
+    const how = fam === 'olive' ? t('how.olive') : k === 'gull' ? (o.target ? t('how.gull', { name: o.target }) : t('how.gullAny')) : t('how.' + k);
+    const n = v.kinds && v.kinds[k] ? v.kinds[k].olives : 0;
+    return '<' + tag + ' class="pc-card f-' + fam + ' k-' + k + (o.up ? ' up' : '') + (o.picked ? ' picked' : '') + (o.dim ? ' dim' : '') + (o.cls ? ' ' + o.cls : '') + '"' +
+      (o.act ? ' data-act="pc-card" data-id="' + c.id + '"' : '') + (c.id != null ? ' data-id="' + c.id + '" data-key="c' + c.id + '"' : '') + '>' +
+      '<span class="pc-art">' + ico(k) + (n ? '<i class="pc-pips" aria-label="' + n + '">' + '<b></b>'.repeat(n) + '</i>' : '') + '</span>' +
+      '<span class="pc-band"><b>' + t('card.' + k) + '</b><small>' + how + '</small></span>' +
+      (o.hint != null ? '<i class="pc-hint' + (o.hint ? '' : ' zero') + '">+' + o.hint + '</i>' : '') +
+      (o.picked ? '<i class="pc-ok">✓</i>' : '') + '</' + tag + '>';
+  }
+  const back = cls => '<i class="pc-back' + (cls ? ' ' + cls : '') + '"></i>';
+
+  /* ---------- what each basket holds ---------- */
+  function counts(v, p) {
+    const c = { straw: 0, bag: 0, cheese: 0, olive: 0, fish: 0, lemon: 0, choc: p.choc || 0 }, K2 = v.kinds || {};
+    (p.basket || []).forEach(x => {
+      const kd = K2[x.k] || {}, f = kd.fam;
+      if (f === 'olive') c.olive += kd.olives || 0;
+      else if (f === 'fish') c.fish += (kd.pts || 0) * (x.x3 ? 3 : 1);
+      else if (f === 'lemon') { if (!x.used) c.lemon++; }
+      else if (f in c) c[f]++;
+    });
+    return c;
+  }
+  // the crowns: the most olives this round, the most chocolate so far (nobody when everyone is level or at zero)
+  function leaders(v) {
+    const ps = v.players.filter(p => !p.gone), cs = ps.map(p => counts(v, p)), out = { olive: [], choc: [] };
+    ['olive', 'choc'].forEach(f => {
+      const vals = cs.map(c => c[f]), hi = Math.max(0, ...vals), lo = Math.min(...vals);
+      if (hi > 0 && hi !== lo) out[f] = ps.filter((p, i) => cs[i][f] === hi).map(p => p.name);
+    });
+    return out;
+  }
+  // what landed in each basket at this reveal (own pick, a steal, a squawk)
+  function revealOf(v) {
+    const r = v.reveal, out = {};
+    if (!r) return out;
+    r.picks.forEach(x => { out[x.who] = { k: x.k, auto: x.auto }; });
+    r.steals.forEach(x => { out[x.by].stole = x.k; out[x.from].robbed = x.by; });
+    r.squawks.forEach(x => { out[x.by].squawk = true; });
+    return out;
+  }
+  // rows from the player after me round the table, me last (seat order never changes, so nothing jumps between rounds)
+  function seatRing(v) {
+    const ps = v.players.slice(), i = ps.findIndex(p => p.name === v.me);
+    return i < 0 ? ps : ps.slice(i + 1).concat(ps.slice(0, i + 1));
+  }
+
+  /* ---------- phone: status ---------- */
+  function status(v) {
+    const st = v.stage, dots = '<span class="pc-dots">' + [1, 2, 3].map(r => '<i class="' + (r < v.round ? 'past' : r === v.round ? 'on' : '') + '"></i>').join('') + '</span>';
+    let txt = '';
+    if (st === 'intro') txt = t('st.intro', { r: v.round });
+    else if (st === 'pick') txt = v.beat ? t('st.allIn') : (v.hand.length === 1 ? t('st.last') : t('st.pick'));
+    else if (st === 'reveal') txt = t('st.reveal');
+    else if (st === 'tally') txt = t('st.tally', { r: v.round });
+    else if (st === 'final') txt = t('st.final');
+    return '<div class="pc-status">' + dots + '<b class="pc-stxt">' + txt + '</b><button class="pk-guide-btn pc-rules-btn" data-act="pc-guide">' + t('rules.btn') + '</button></div>';
+  }
+
+  /* ---------- the table: one row per basket ---------- */
+  function table(v, tv) {
+    const lead = leaders(v), rv = revealOf(v), st = v.stage, ring = seatRing(v), n = ring.length;
+    const head = '<div class="pc-tr pc-th"><span class="pc-tn"></span>' + COLS.map(f => '<span class="pc-tc" title="' + t('fam.' + f) + '">' + ico(COLICO[f]) + '</span>').join('') +
+      '<span class="pc-ts">' + t('col.pts') + '</span><span class="pc-tp"></span></div>';
+    const rows = ring.map(p => {
+      const c = counts(v, p), me = p.name === v.me, r = rv[p.name];
+      const cells = COLS.map(f => {
+        const x = c[f], crown = (f === 'olive' || f === 'choc') && lead[f].indexOf(p.name) >= 0;
+        let pips = '';
+        if (me && !tv) {
+          const full = f === 'straw' ? 5 : f === 'bag' ? 2 : f === 'cheese' ? 3 : 0, on = f === 'straw' ? Math.min(5, x) : f === 'bag' ? x % 2 : f === 'cheese' ? x % 3 : 0;
+          if (full) pips = '<i class="pc-prog">' + Array.from({ length: full }, (_, j) => '<b class="' + (j < on ? 'on' : '') + '"></b>').join('') + '</i>';
+        }
+        return '<span class="pc-tc' + (x ? '' : ' nil') + (crown ? ' crown' : '') + '" data-key="' + p.name + f + x + '">' + (x ? '<em>' + x + '</em>' : '<em>·</em>') + pips + '</span>';
+      }).join('');
+      let slot = '';
+      if (st === 'pick') slot = p.done || v.beat ? back() : '<i class="pc-empty"></i>';
+      else if (st === 'reveal' && r) slot = '<i class="pc-face' + (r.robbed ? ' robbed' : '') + '" data-key="rv' + v.turn + p.name + '">' + ico(r.stole || r.k) + (r.stole || r.robbed || r.squawk ? '<i class="pc-gmark">' + ico('gull') + '</i>' : '') + '</i>';
+      else if ((st === 'tally' || st === 'final') && p.done) slot = '<i class="pc-ready">✓</i>';
+      return '<div class="pc-tr' + (me ? ' me' : '') + (p.gone ? ' gone' : '') + (p.name === v.down && !tv ? ' target' : '') + '" data-pc-seat="' + esc(p.name) + '">' +
+        '<span class="pc-tn">' + av(p.name, 'sm') + '<b>' + esc(p.name) + '</b></span>' + cells +
+        '<span class="pc-ts"><b>' + (st === 'tally' || st === 'final' ? '' : p.score) + '</b></span><span class="pc-tp">' + slot + '</span></div>';
+    }).join('');
+    return '<div class="pc-table n' + n + '" style="--n:' + n + '">' + head + rows + '</div>';
+  }
+
+  /* ---------- the pass line: who gets my hand; while I hold a gull, what they pick from ---------- */
+  function passLine(v) {
+    const st = v.stage;
+    if (!v.down || v.down === v.me) return '<div class="pc-pass"></div>';
+    const gull = st === 'pick' && !v.beat && v.hand.some(c => c.k === 'gull') && v.hand.length > 1;
+    const showPassed = v.passed && v.passed.length && st === 'pick' && !v.beat && (OPT.passed === 'always' || gull);
+    if (showPassed) {
+      const ks = v.passed.slice().sort((a, b) => v.order.indexOf(a) - v.order.indexOf(b));
+      return '<div class="pc-pass gull">' + (gull ? ico('gull', 'pc-pgull') : '') + '<span>' + t('picksFrom', { name: v.down }) + '</span><span class="pc-pks">' + ks.map(k => '<i class="pc-pk f-' + famOf(v, k) + '">' + ico(k) + '</i>').join('') + '</span></div>';
+    }
+    if (gull) return '<div class="pc-pass gull">' + ico('gull', 'pc-pgull') + '<span>' + t('gullOn', { name: v.down }) + '</span></div>';
+    return '<div class="pc-pass"><i class="pc-arrow">' + (v.dir > 0 ? '→' : '←') + '</i><span>' + t('passTo', { name: v.down }) + '</span></div>';
+  }
+
+  /* ---------- my hand ---------- */
+  const markOf = v => (pc.mark && pc.mark.key === turnKey(v) ? pc.mark.id : v.mark);
+  function handHTML(v) {
+    const st = v.stage, can = st === 'pick' && !v.beat && v.inGame && v.hand.length > 1, mark = markOf(v);
+    const cols = v.turns > 8 ? 5 : 4;
+    const hand = v.hand.slice().sort((a, b) => v.order.indexOf(a.k) - v.order.indexOf(b.k) || a.id - b.id);
+    const key = 'hd' + turnKey(v) + (st === 'intro' ? 'i' : '');
+    return '<div class="pc-hand c' + cols + (v.dir > 0 ? ' from-r' : ' from-l') + (can ? '' : ' idle') + '" style="--cols:' + cols + '" data-key="' + key + '">' + hand.map(c =>
+      card(v, c, { act: can, up: can && c.id === mark, picked: st === 'pick' && c.id === v.pick, dim: !can && st !== 'intro', hint: OPT.hints && c.hint != null ? c.hint : null, target: v.down !== v.me ? v.down : null })).join('') + '</div>';
+  }
+
+  /* ---------- tally: my basket's lines, then the ranking ticking up ---------- */
+  function tallyHTML(v, tv) {
+    const T = v.tally, el = since(v), me = v.me, fin = T.final;
+    const rows = T.rows.slice(), row = n => rows.find(r => r.name === n) || {};
+    const ps = v.players.slice().sort((a, b) => b.score - a.score || a.seat - b.seat);
+    const POP = 380, base = 300;
+    let mine = '';
+    if (!tv && me && row(me).name) {
+      const r = row(me);
+      if (!fin) mine = '<div class="pc-tmine">' + TFAMS.map((f, i) => '<span class="pc-tf' + (r[f] ? '' : ' nil') + '" style="' + dl(base + i * POP - el) + '">' + ico(COLICO[f]) + '<b>' + (r[f] ? '+' + r[f] : '0') + '</b></span>').join('') +
+        '<span class="pc-tf tot" style="' + dl(base + TFAMS.length * POP - el) + '"><small>' + t('tal.total') + '</small><b>+' + r.total + '</b></span></div>';
+      else mine = '<div class="pc-tmine choc">' + chocLine(v, r, el) + '</div>';
+    }
+    const start = base + (fin ? 1 : TFAMS.length + 1) * POP;
+    const pos = p => ps.findIndex(q => q.score === p.score) + 1;
+    const list = '<ol class="pc-rank n' + ps.length + '">' + ps.map((p, i) => {
+      const r = row(p.name), g = p.score - p.before, x = fin ? r : null;
+      const extra = fin ? '<span class="pc-rch">' + ico('choc') + '<b>' + (x.chocs || 0) + '</b>' + (x.choc > 0 ? '<i class="pc-ribbon" style="' + dl(start - el) + '"></i>' : x.choc < 0 ? '<i class="pc-cloud" style="' + dl(start - el) + '"></i>' : '') + '</span>' : '';
+      return '<li class="' + (p.name === me ? 'me' : '') + (p.gone ? ' gone' : '') + '" style="--i:' + i + '"><span class="pc-rpos">' + pos(p) + '</span>' + av(p.name, tv ? 'md' : 'sm') + '<b class="pc-rname">' + esc(p.name) + '</b>' + extra +
+        '<i class="pc-rgain' + (g < 0 ? ' neg' : g ? '' : ' zero') + '" style="' + dl(start + i * 90 - el) + '">' + (g > 0 ? '+' + g : g < 0 ? '−' + Math.abs(g) : '0') + '</i>' +
+        '<em class="pc-rtot"><span class="o" style="' + dl(start + 700 - el) + '">' + p.before + '</span><span class="n" style="' + dl(start + 700 - el) + '">' + p.score + '</span></em></li>';
+    }).join('') + '</ol>';
+    const k = 'tl' + v.game + '-' + T.round + (tv ? 't' : '');
+    return '<div class="pc-tally' + (fin ? ' fin' : '') + '" data-key="' + k + '" data-keep="' + k + '">' + mine + list + '</div>';
+  }
+  function chocLine(v, r, el) {
+    const lvl = v.tally.rows.every(x => x.chocs === v.tally.rows[0].chocs);
+    const lab = lvl ? t('tal.level') : r.choc > 0 ? t('tal.most') : r.choc < 0 ? t('tal.fewest') : '';
+    return '<span class="pc-cbar">' + Array.from({ length: Math.min(12, r.chocs || 0) }, (_, i) => '<i style="' + dl(300 + i * 120 - el) + '">' + ico('choc') + '</i>').join('') + '</span>' +
+      '<span class="pc-cpr' + (r.choc > 0 ? ' up' : r.choc < 0 ? ' dn' : '') + '" style="' + dl(500 + (r.chocs || 0) * 120 - el) + '"><b>' + (r.choc > 0 ? '+' + r.choc : r.choc < 0 ? '−' + Math.abs(r.choc) : '0') + '</b>' + (lab ? '<small>' + lab + '</small>' : '') + '</span>';
+  }
+
+  /* ---------- the round card (intro) ---------- */
+  const banner = v => '<div class="pc-banner" data-key="bn' + v.game + '-' + v.round + '"><b>' + t('round', { r: v.round }) + '</b><span><i>' + (v.dir > 0 ? '→' : '←') + '</i>' + t('roundSub', { dir: dirWord(v) }) + '</span></div>';
+
+  /* ---------- phone ---------- */
+  function phone(v, ctx) {
+    if (v.phase === 'over') return '<section class="pk-ph pc over">' + sprite() + endHTML(v, false) + '<div class="pk-act"><div class="pk-turn pc-endbar">' + K().backBtn(v, v.receivedAt || Date.now(), true) + '</div></div></section>';
+    const st = v.stage;
+    let body = '';
+    if (st === 'tally' || st === 'final') body = '<div class="pc-top">' + table(v, false) + '</div>' + tallyHTML(v, false);
+    else body = '<div class="pc-top">' + table(v, false) + (st === 'intro' ? banner(v) : '') + '</div>' + passLine(v) + handHTML(v);
+    return '<section class="pk-ph pc st-' + st + (v.beat ? ' beat' : '') + '">' + sprite() + status(v) + '<div class="pc-body">' + body + '</div><div class="pk-act">' + actions(v) + '</div></section>';
+  }
+  function actions(v) {
+    const A = K(), me = meOf(v);
+    if (!me || me.gone) return '';
+    const end = (v.receivedAt || Date.now()) + (v.ms || 0);
+    const clk = zero => (v.ms != null && v.msTotal && !v.beat ? { end, total: v.msTotal, zero } : null);
+    const row = h => '<div class="pk-turn"><div class="pk-btns cols1">' + h + '</div></div>';
+    const wait = (txt, o) => row(A.clockIn('<div class="pk-wait-row pc-wait"><span>' + txt + '</span></div>', o));
+    const btn = (act, label, o, cls) => row('<button class="btn' + (o ? ' timed' : '') + ' pc-go' + (cls ? ' ' + cls : '') + '" data-act="' + act + '">' + (o ? A.clock(Object.assign({ ring: true, pending: true }, o)) : '') + label + '</button>');
+    const waitFor = () => {
+      const left = v.players.filter(p => !p.gone && !p.done && p.name !== v.me).map(p => p.name);
+      return left.length && left.length <= 2 ? t('st.wait', { who: names2(left), n: left.length }) : t('st.waitN', { n: left.length });
+    };
+    const st = v.stage;
+    if (st === 'intro') return wait(t('st.intro', { r: v.round }));
+    if (st === 'pick') {
+      if (v.beat) return wait(t('st.allIn'));
+      if (v.hand.length <= 1) return wait(t('st.last'));
+      const mark = markOf(v);
+      if (v.pick == null || (mark != null && mark !== v.pick)) return btn('pc-pick', v.pick == null ? t('btn.pick') : t('btn.picked'), clk(t('clock.pick')), mark == null ? 'dim' : '');
+      return wait(waitFor(), clk(t('clock.pick')));
+    }
+    if (st === 'reveal') return wait(t('handsMove', { dir: dirWord(v) }));
+    if (st === 'tally' || st === 'final') {
+      const zero = st === 'final' ? t('clock.end') : v.round < 3 ? t('clock.round') : t('st.final');
+      if (!me.done) return btn('pc-next', t('btn.next'), clk(zero));
+      return wait(waitFor(), clk(zero));
+    }
+    return '';
+  }
+
+  /* ---------- the end: the winner, the ranking with each round's bar, the highlights ---------- */
+  function endHTML(v, tv) {
+    const ps = v.players.slice().sort((a, b) => (a.place || 99) - (b.place || 99) || b.score - a.score), W = v.winners || [];
+    const hist = v.hist || [], el = since(v), k = 'pcend' + v.game + (tv ? 't' : '');
+    const title = !W.length ? t('end.title') : W.length === 1 && W[0] === v.me ? t('end.you') : t('end.win', { names: names2(W), n: W.length });
+    const sub = v.why === 'host' ? t('end.host') : v.why === 'empty' ? t('end.empty') : '';
+    const parts = n => hist.map(h => { const r = h.rows.find(x => x.name === n) || {}; return h.final ? r.choc || 0 : r.total || 0; });
+    const max = Math.max(1, ...ps.map(p => parts(p.name).reduce((a, x) => a + Math.max(0, x), 0)));
+    const R0 = 500, RS = 160;
+    const rows = '<ol class="pc-erank n' + ps.length + '">' + ps.map((p, i) => {
+      const segs = parts(p.name).map((x, j) => x > 0 ? '<i class="sg s' + j + '" style="width:' + (x / max * 100).toFixed(2) + '%"></i>' : '').join('');
+      const neg = parts(p.name).reduce((a, x) => a + Math.min(0, x), 0);
+      return '<li class="' + (W.indexOf(p.name) >= 0 ? 'win' : '') + (p.name === v.me ? ' me' : '') + (p.gone ? ' gone' : '') + '" style="' + dl(R0 + (ps.length - 1 - i) * RS - el) + '">' +
+        '<span class="pc-rpos">' + (p.place <= 3 && !p.gone ? ['🥇', '🥈', '🥉'][p.place - 1] : p.place || '') + '</span>' + av(p.name, tv ? 'md' : 'sm') + '<b class="pc-rname">' + esc(p.name) + '</b>' +
+        '<span class="pc-ebar">' + segs + (neg ? '<em class="neg">−' + Math.abs(neg) + '</em>' : '') + '</span><em class="pc-escore">' + p.score + '</em></li>';
+    }).join('') + '</ol>';
+    const legend = '<div class="pc-elegend">' + hist.map((h, j) => '<span><i class="sg s' + j + '"></i>' + (h.final ? ico('choc') : t('end.r', { r: h.round })) + '</span>').join('') + '</div>';
+    const st = v.stats || {}, nm = Object.keys(st);
+    const best = key => { let b = 0, who = []; nm.forEach(n => { const x = (st[n] || {})[key] || 0; if (x > b) { b = x; who = [n]; } else if (x === b && x > 0) who.push(n); }); return b ? { who, n: b } : null; };
+    const hl = [], s1 = best('steals'), s2 = best('robbed'), s3 = best('bestLemon'), s4 = best('bestRound');
+    if (s1) hl.push('<li>' + ico('gull') + '<span>' + t('hl.steals', { name: names2(s1.who.slice(0, 2)), n: s1.n }) + '</span></li>');
+    if (s2) hl.push('<li>' + ico('salmon') + '<span>' + t('hl.robbed', { name: names2(s2.who.slice(0, 2)), n: s2.n }) + '</span></li>');
+    if (s3 && FISH[s3.n]) hl.push('<li>' + ico('lemon') + '<span>' + t('hl.lemon', { name: names2(s3.who.slice(0, 2)), card: t('lc.' + FISH[s3.n]), n: s3.n }) + '</span></li>');
+    if (s4) hl.push('<li>' + ico('basket') + '<span>' + t('hl.round', { name: names2(s4.who.slice(0, 2)), n: s4.n }) + '</span></li>');
+    const after = R0 + ps.length * RS + 200;
+    return '<div class="pc-end' + (tv ? ' tv' : '') + '" data-key="' + k + '" data-keep="' + k + '">' +
+      '<div class="pc-ehead">' + ico('basket', 'pc-ebasket') + '<div><h2>' + title + '</h2>' + (sub ? '<p>' + sub + '</p>' : '') + '</div></div>' +
+      '<div class="pc-ebox"><h4>' + t('end.chart') + '</h4>' + legend + rows + '</div>' +
+      (hl.length ? '<div class="pc-ebox pc-ehl" style="' + dl(after - el) + '"><h4>' + t('hl.title') + '</h4><ul>' + hl.join('') + '</ul></div>' : '') + '</div>';
+  }
+
+  /* ---------- rules ---------- */
+  function rules() {
+    const fake = { kinds: (window.Picnic || {}).KINDS || {} };
+    return '<div class="pk-rules pc-rules">' + sprite() + '<p class="pc-rwho">' + t('rules.who') + '</p>' +
+      '<p>' + t('rules.1') + '</p><p>' + t('rules.2') + '</p>' +
+      '<h4>' + t('rules.cards') + '</h4>' +
+      '<div class="pc-rgrid">' + ['straw', 'bag', 'cheese', 'olive2', 'salmon', 'lemon', 'choc', 'gull'].map(k => card(fake, { k }, { cls: 'sm' })).join('') + '</div>' +
+      '<p class="pc-rfish">' + ['sardine', 'salmon', 'lobster'].map(k => ico(k) + '<b>' + t('how.' + k) + '</b>').join('') + '<span>·</span>' + ['olive1', 'olive2', 'olive3'].map((k, i) => ico(k) + '<b>' + t('olives', { n: i + 1 }) + '</b>').join('') + '</p>' +
+      '<h4>' + t('rules.gull') + '</h4>' +
+      '<div class="pc-rstrip"><span>' + ico('gull', 'sw') + '<small>' + t('rules.swoop') + '</small></span><span>' + ico('gull', 'gr') + ico('lobster', 'gc') + '<small>' + t('rules.grab') + '</small></span><span>' + ico('basket', 'bk') + ico('lobster', 'bc') + '<small>' + t('rules.fly') + '</small></span></div>' +
+      '<p>' + t('rules.3') + '</p><p>' + t('rules.4') + '</p>' + (OPT.hints ? '<p class="pc-rhint"><i class="pc-hint">+5</i>' + t('rules.hint') + '</p>' : '') + '</div>';
+  }
+  function phoneModal() {
+    if (!pc.guide) return '';
+    return '<div class="modal-bg" data-act="pc-guide"><div class="modal pc-modal"><div class="pc-mscroll"><h3>' + t('name') + '</h3>' + rules() + '</div><button class="btn ghost pc-close" data-act="pc-guide">' + t('rules.close') + '</button></div></div>';
+  }
+  function lobbyOptsHTML(v, attr) {
+    const o = Object.assign({ pickSec: 30 }, v.pcOpts || {}), n = (v.claims || []).length, H = (window.Picnic || {}).HAND || {};
+    const line = n >= 2 && n <= 8 ? '<p class="pc-lobline">' + t('lob.line', { n, h: H[n] || '' }) + '</p>' : '<p class="pc-lobline">' + t('lob.needs') + '</p>';
+    const row = CT() && CT().optsRow ? CT().optsRow : (vv, a, key, label, list, oo) => '<div class="pk-opt"><span>' + label + '</span>' + list.map(x => '<button class="btn sm' + (String(oo[key]) === String(x[0]) ? '' : ' ghost') + '" ' + a + '="gopts" data-arg="' + key + '|' + x[0] + '">' + x[1] + '</button>').join('') + '</div>';
+    return '<div class="pk-opts">' + line + row(v, attr, 'pickSec', t('opt.pick'), [20, 30, 45].map(s => [s, t('opt.sec', { n: s })]).concat([[0, t('opt.off')]]), o) + '</div>';
+  }
+
+  /* ---------- big screen ---------- */
+  function blanket(v, p, lead, rv, el) {
+    const c = counts(v, p), st = v.stage, r = rv[p.name], T = v.tally, tr = T ? T.rows.find(x => x.name === p.name) : null;
+    const stacks = COLS.map((f, i) => {
+      const x = c[f]; if (!x) return '';
+      const n = Math.min(4, f === 'fish' || f === 'olive' ? Math.ceil(x / 2) : x), crown = (f === 'olive' || f === 'choc') && lead[f].indexOf(p.name) >= 0;
+      const pts = tr && !T.final && TFAMS.indexOf(f) >= 0 && tr[f] ? '<i class="pc-bpop" style="' + dl(300 + i * 380 - el) + '">+' + tr[f] + '</i>' : '';
+      return '<span class="pc-stk f-' + f + (crown ? ' crown' : '') + '" data-key="' + p.name + 'k' + f + x + '">' + Array.from({ length: n }, (_, j) => '<i style="--j:' + j + '">' + ico(COLICO[f]) + '</i>').join('') + '<b>' + x + '</b>' + pts + '</span>';
+    }).join('');
+    let tile = '';
+    if (st === 'pick') tile = p.done || v.beat ? back('big') : '<i class="pc-empty big"></i>';
+    else if (st === 'reveal' && r) tile = '<i class="pc-flip" data-key="fl' + v.turn + p.name + '"><i class="b">' + back('big') + '</i><i class="f">' + card(v, { k: r.stole || r.k }, { cls: 'tile' + (r.robbed ? ' robbed' : '') }) + '</i></i>';
+    else if ((st === 'tally' || st === 'final') && tr) tile = '<i class="pc-btot' + (tr.total < 0 ? ' neg' : '') + '" style="' + dl((T.final ? 900 : 300 + TFAMS.length * 380) - el) + '">' + (tr.total < 0 ? '−' + Math.abs(tr.total) : '+' + tr.total) + '</i>';
+    const choc = T && T.final && tr ? (tr.choc > 0 ? '<i class="pc-ribbon big" style="' + dl(900 - el) + '"></i>' : tr.choc < 0 ? '<i class="pc-cloud big" style="' + dl(900 - el) + '"></i>' : '') : '';
+    return '<div class="pc-blk' + (p.gone ? ' gone' : '') + (p.done && st === 'pick' ? ' done' : '') + '" data-pc-seat="' + esc(p.name) + '">' +
+      '<header>' + av(p.name, 'md') + '<b>' + esc(p.name) + '</b><span class="pc-bscore">' + ico('basket') + '<em>' + p.score + '</em></span></header>' +
+      '<div class="pc-stacks">' + stacks + '</div><div class="pc-tile">' + tile + choc + '</div></div>';
+  }
+  function tvHTML(v) {
+    if (v.phase === 'over') return '<main class="pc-tv over">' + sprite() + endHTML(v, true) + '</main>';
+    const A = K(), st = v.stage, ps = v.players, n = ps.length, top = Math.ceil(n / 2), lead = leaders(v), rv = revealOf(v), el = since(v);
+    // seats go clockwise: the top row left to right, then the bottom row right to left (a pass "left" is clockwise)
+    const topRow = ps.slice(0, top), botRow = ps.slice(top).reverse();
+    const live = ps.filter(p => !p.gone), done = live.filter(p => p.done).length;
+    let clock = null;
+    if (v.ms != null && v.msTotal && !v.beat) {
+      const end = (v.receivedAt || Date.now()) + v.ms;
+      if (st === 'pick') clock = { end, total: v.msTotal, zero: t('clock.lock'), scope: 'all', done, of: live.length };
+      else if (st === 'tally') clock = { end, total: v.msTotal, zero: v.round < 3 ? t('clock.round') : t('st.final'), scope: 'round' };
+      else if (st === 'final') clock = { end, total: v.msTotal, zero: t('clock.end'), scope: 'round' };
+    }
+    const label = st === 'intro' ? t('roundSub', { dir: dirWord(v) }) : st === 'pick' ? (v.beat ? t('st.allIn') : t('tv.picking')) : st === 'reveal' ? t('st.reveal') : st === 'tally' ? t('st.tally', { r: v.round }) : t('st.final');
+    const mid = '<div class="pc-mid">' +
+      '<div class="pc-ring' + (v.dir > 0 ? ' cw' : ' ccw') + '" data-key="rg' + v.dir + '">' + ico('crate', 'pc-crate') + '<i class="a1">' + (v.dir > 0 ? '➜' : '➜') + '</i><i class="a2">➜</i></div>' +
+      '<div class="pc-mtxt"><em>' + t('round', { r: v.round }) + '</em><b data-key="ml' + st + v.round + '">' + label + '</b>' +
+      (st === 'pick' && !v.beat ? '<small>' + v.turn + ' / ' + v.turns + '</small>' : '') + '</div></div>';
+    const logs = (v.log || []).slice(-9).reverse().map((l, i) => '<li class="' + (i ? '' : 'new') + '">' + logText(l) + '</li>').join('');
+    return '<main class="pc-tv st-' + st + ' n' + n + '">' + sprite() +
+      '<div class="pc-cloth"><div class="pc-trow t">' + topRow.map(p => blanket(v, p, lead, rv, el)).join('') + '</div>' + mid +
+      '<div class="pc-trow b">' + botRow.map(p => blanket(v, p, lead, rv, el)).join('') + '</div>' +
+      (st === 'intro' ? '<div class="pc-banner tv" data-key="bnt' + v.game + '-' + v.round + '"><b>' + t('round', { r: v.round }) + '</b><span><i>' + (v.dir > 0 ? '↻' : '↺') + '</i>' + t('roundSub', { dir: dirWord(v) }) + '</span></div>' : '') + '</div>' +
+      '<aside class="pc-tlog"><h3>' + t('tv.log') + '</h3><ul>' + logs + '</ul></aside>' + A.tvClock(clock) + '</main>';
+  }
+  function logText(l) {
+    if (!l) return '';
+    if (typeof l === 'string') return esc(l);
+    const p = Object.assign({}, l.p || {});
+    if (p.card) p.card = t('lc.' + p.card);
+    if (Array.isArray(p.names)) { p.n = p.names.length; p.names = names2(p.names); }
+    return t(l.k.replace(/^picnic\./, ''), p);
+  }
+
+  /* ---------- moments: sounds, the cards flying into baskets, the gull ---------- */
+  const at = (ms, f) => setTimeout(f, Math.max(0, ms));
+  const seatEl = (root, n) => document.querySelector(root + ' [data-pc-seat="' + (window.CSS && CSS.escape ? CSS.escape(n) : n) + '"]');
+  function flyIcon(k, from, to, o) {
+    o = o || {};
+    if (!from || !to || !from.width || !to.width) return;
+    const f = document.createElement('div'); f.className = 'pc-fly' + (o.cls ? ' ' + o.cls : '');
+    f.innerHTML = o.html || ico(k); document.body.appendChild(f);
+    const s = o.size || 44, x0 = from.left + from.width / 2 - s / 2, y0 = from.top + from.height / 2 - s / 2, x1 = to.left + to.width / 2 - s / 2, y1 = to.top + to.height / 2 - s / 2;
+    f.style.width = s + 'px'; f.style.height = s * 0.8 + 'px';
+    f.animate([{ transform: 'translate(' + x0 + 'px,' + y0 + 'px) scale(' + (o.s0 || 1.4) + ')', opacity: 1 },
+      { transform: 'translate(' + (x0 + x1) / 2 + 'px,' + (Math.min(y0, y1) - (o.arc || 40)) + 'px) scale(1.1)', opacity: 1, offset: 0.5 },
+      { transform: 'translate(' + x1 + 'px,' + y1 + 'px) scale(' + (o.s1 || 0.6) + ')', opacity: o.fade ? 0 : 1 }], { duration: o.ms || 560, easing: 'cubic-bezier(.25,.9,.35,1)', delay: o.delay || 0, fill: 'both' }).onfinish = () => f.remove();
+  }
+  // the gull: from the thief to the victim, a grab, then home with the card in its beak
+  function gullRun(root, x, tv, onHit) {
+    const a = seatEl(root, x.by), b = seatEl(root, x.from);
+    if (!a || !b) return;
+    const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect(), s = tv ? 120 : 64;
+    const g = document.createElement('div'); g.className = 'pc-gullfly' + (tv ? ' tv' : '');
+    g.innerHTML = ico('gull', 'g') + '<span class="c">' + ico(x.k) + '</span>'; document.body.appendChild(g);
+    g.style.width = s + 'px'; g.style.height = s * 0.8 + 'px';
+    const P = (r, dx) => [Math.max(4, Math.min(innerWidth - s - 4, r.left + r.width * (tv ? 0.5 : 0.62) - s / 2 + (dx || 0))), r.top + r.height / 2 - s * 0.4];
+    const [x0, y0] = P(ra), [x1, y1] = P(rb), flip = x1 > x0 ? -1 : 1;
+    const tf = (x2, y2, sc, rot, fl) => 'translate(' + x2 + 'px,' + y2 + 'px) scale(' + (fl * sc) + ',' + sc + ') rotate(' + rot + 'deg)';
+    const up = Math.min(y0, y1) - (tv ? 160 : 70);
+    const anim = g.animate([
+      { transform: tf(x0, y0, 0.4, 0, flip), opacity: 0 },
+      { transform: tf((x0 + x1) / 2, up, 1.1, -14, flip), opacity: 1, offset: 0.25 },
+      { transform: tf(x1, y1, 1.2, 10, flip), opacity: 1, offset: 0.45 },
+      { transform: tf(x1, y1 - 8, 1.15, -6, -flip), opacity: 1, offset: 0.55 },
+      { transform: tf((x0 + x1) / 2, up, 1.05, -10, -flip), opacity: 1, offset: 0.78 },
+      { transform: tf(x0, y0, 0.7, 0, -flip), opacity: 0.9 }], { duration: tv ? 2000 : 1600, easing: 'cubic-bezier(.45,.05,.4,1)', fill: 'both' });
+    at((tv ? 2000 : 1600) * 0.47, () => { g.classList.add('has'); if (onHit) onHit(b); });
+    anim.onfinish = () => g.remove();
+  }
+  function sticker(el, text, cls) {
+    if (!el) return;
+    const r = el.getBoundingClientRect(); if (!r.width) return;
+    const s = document.createElement('div'); s.className = 'pc-sticker' + (cls ? ' ' + cls : ''); s.textContent = text;
+    s.style.left = (r.left + r.width / 2) + 'px'; s.style.top = (r.top + r.height / 2) + 'px';
+    document.body.appendChild(s); setTimeout(() => s.remove(), 1700);
+  }
+  function jolt(el, n) { if (el && el.animate) el.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-' + n + 'px)' }, { transform: 'translateX(' + n + 'px)' }, { transform: 'translateX(0)' }], { duration: 300, iterations: 2 }); }
+  function redEdge() { const d = document.createElement('div'); d.className = 'ct-hit me'; document.body.appendChild(d); d.animate([{ opacity: 0 }, { opacity: 1, offset: 0.15 }, { opacity: 0 }], { duration: 800, easing: 'ease-out' }).onfinish = () => d.remove(); }
+
+  function events(evs, v, ctx, first, tv) {
+    if (first) return;
+    const A = K(), quiet = !tv && v.tvs, loud = tv || !quiet, buzz = p => { if (!tv && ctx && ctx.buzz) ctx.buzz(p); };
+    const root = tv ? '.pc-tv' : '.pk-ph.pc';
+    evs.forEach(e => {
+      if (e.type === 'round') { if (loud) A.sfx('gong', 0.5); }
+      else if (e.type === 'pick') { if (loud && e.turn > 1) A.sfx('deal', 0.45); pc.mark = null; }
+      else if (e.type === 'picked') { if (tv) A.sfx('blip', 0.35); else if (e.who === v.me) A.sfx('snap', 0.5); }
+      else if (e.type === 'reveal') {
+        if (loud) A.sfx('flip', 0.55);
+        // my card leaves the hand for my row (the old hand is still on screen now; the new screen is drawn next)
+        if (!tv && v.me) {
+          const old = document.querySelector('.pk-ph.pc .pc-card.picked') || document.querySelector('.pk-ph.pc .pc-card.up');
+          const r0 = old && old.getBoundingClientRect(), k = old && (old.className.match(/\bk-(\w+)/) || [])[1];
+          if (r0 && k && k !== 'gull') at(30, () => { const row = seatEl(root, v.me); if (row) flyIcon(k, r0, row.querySelector('.pc-tp').getBoundingClientRect(), { size: 60, s0: 1.2, s1: 0.4, fade: true }); });
+        }
+        (e.steals || []).forEach((x, i) => at(350 + i * 260, () => {
+          const mine = x.from === v.me, thief = x.by === v.me;
+          if (loud || mine || thief) A.sfx('steal', mine ? 0.9 : 0.6);
+          gullRun(root, x, tv, b => {
+            sticker(b, t('snatched'), 'hit');
+            if (mine) { redEdge(); buzz([300, 100, 300]); jolt(b, 6); } else if (tv) jolt(b, 10); else jolt(b, 3);
+            if (loud || mine) A.sfx('thump', 0.6);
+          });
+        }));
+        (e.squawks || []).forEach((x, i) => at(400 + i * 200, () => {
+          if (loud || x.by === v.me || x.from === v.me) A.sfx('boing', 0.6);
+          sticker(seatEl(root, x.by), t('squawkShort'), 'sq'); sticker(seatEl(root, x.from), t('squawkShort'), 'sq');
+        }));
+      }
+      else if (e.type === 'tally') { if (loud) { A.sfx('chips', 0.5); TFAMS.forEach((f, i) => at(300 + i * 380, () => A.sfx('chip', 0.4))); } }
+      else if (e.type === 'ready') { if (tv) A.sfx('tick', 0.3); }
+      else if (e.type === 'final') { if (loud) { A.sfx('chips', 0.5); at(900, () => A.sfx('chipsWin', 0.5)); } }
+      else if (e.type === 'gameover') {
+        const won = (e.winners || []).indexOf(v.me) >= 0;
+        at(900, () => { if (loud || won) A.sfx('win', 0.8); if (CT() && (tv || won)) CT().confetti(tv ? 110 : 70); if (won) buzz([100, 50, 100, 50, 300]); });
+      }
+    });
+  }
+
+  /* ---------- taps ---------- */
+  function nope(el) { if (!el) return; el.classList.remove('pc-nope'); void el.offsetWidth; el.classList.add('pc-nope'); K().sfx('nope', 0.35); }
+  function onAct(a, el, ctx) {
+    const v = ctx.view;
+    if (a === 'pc-guide') { pc.guide = !pc.guide; ctx.render(); return; }
+    if (!v || v.phase !== 'play' || !v.inGame) return;
+    if (a === 'pc-card') {
+      if (v.stage !== 'pick' || v.beat || v.hand.length <= 1) return;
+      const id = +el.dataset.id, mark = markOf(v);
+      if (mark === id && v.pick !== id) { K().sfx('snap', 0.5); ctx.send({ type: 'pick', id }); return; } // a second tap on the lifted card picks it
+      if (mark === id) return;
+      pc.mark = { key: turnKey(v), id }; K().sfx('tick', 0.35); ctx.send({ type: 'mark', id }); ctx.render(); return;
+    }
+    if (a === 'pc-pick') {
+      const id = markOf(v);
+      if (id == null) { nope(document.querySelector('.pc-hand')); return; }
+      K().sfx('snap', 0.5); ctx.send({ type: 'pick', id }); return;
+    }
+    if (a === 'pc-next') { K().sfx('tick', 0.4); ctx.send({ type: 'ready' }); }
+  }
+
+  window.PicnicUI = {
+    phone, tvHTML, onAct, phoneModal, lobbyOptsHTML, rulesHTML: rules, OPT,
+    onEvents: (evs, v, ctx, first) => events(evs, v, ctx, first, false),
+    tvEvents: (evs, v, first) => { const L0 = pc.seen || 0; events(evs.filter(e => e.seq > L0), v, null, first, true); pc.seen = evs.length ? evs[evs.length - 1].seq : L0; },
+    // the recording: bots at a quick human pace; my phone lifts its card, then taps Pick
+    recGap: 700,
+    recGapFor: (S, m) => (m.type === 'pick' ? 380 : m.type === 'ready' ? 600 : 700),
+    recTap(m) {
+      const q = s => document.querySelector('.pk-ph.pc ' + s);
+      if (m.type === 'pick') {
+        const c = q('.pc-card[data-act=pc-card][data-id="' + m.id + '"]'); if (!c) return false;
+        c.click(); setTimeout(() => { const b = q('[data-act=pc-pick]'); if (b) b.click(); }, 650); return true;
+      }
+      if (m.type === 'ready') { const b = q('[data-act=pc-next]'); if (b) { b.click(); return true; } return false; }
+      return false;
+    }
+  };
+})();

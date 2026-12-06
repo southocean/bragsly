@@ -6,7 +6,7 @@ I18N.add('picnic', {
   desc: 'Pick one treat, pass the rest. Fill your basket at the harbour market in three quick rounds, and watch out for the gull.',
 
   // the cards: name and the one-line scoring rule printed on the card
-  'card.straw': 'Strawberries', 'how.straw': '1 · 3 · 6 · 10 · 15',
+  'card.straw': 'Strawberries', 'how.straw': '1·3·6·10·15',
   'card.bag': 'Baguette', 'how.bag': '2 = 5',
   'card.cheese': 'Cheese', 'how.cheese': '3 = 10',
   'card.olive1': 'Olives', 'card.olive2': 'Olives', 'card.olive3': 'Olives', 'how.olive': 'Most 6 · 2nd 3',
@@ -16,40 +16,80 @@ I18N.add('picnic', {
   'card.lemon': 'Lemon', 'how.lemon': 'Next fish ×3',
   'card.choc': 'Chocolate', 'how.choc': 'End: most +6 · fewest −6',
   'card.gull': 'Gull', 'how.gull': 'Snatch {name}’s pick',
-  'how.gullAny': 'Snatch the pick of the player you pass to',
+  'how.gullAny': 'Snatch a pick',
+  'olives': { one: '1 olive', other: '{n} olives' },
+  // a card's name inside a sentence (the log, the highlights)
+  'lc.straw': 'strawberries', 'lc.bag': 'baguette', 'lc.cheese': 'cheese', 'lc.olive1': 'olive', 'lc.olive2': 'olives', 'lc.olive3': 'olives',
+  'lc.sardine': 'sardine', 'lc.salmon': 'salmon', 'lc.lobster': 'lobster', 'lc.lemon': 'lemon', 'lc.choc': 'chocolate', 'lc.gull': 'gull',
 
   // score lines (tally rows)
   'fam.straw': 'Strawberries', 'fam.bag': 'Baguettes', 'fam.cheese': 'Cheese', 'fam.olive': 'Olives', 'fam.fish': 'Fish', 'fam.choc': 'Chocolate',
+  'fam.lemon': 'Lemons waiting',
+  'col.pts': 'Pts',
 
   // status line
   'st.intro': 'Round {r} of 3',
   'st.pick': 'Pick one, pass the rest',
   'st.pickLeft': 'Pick one, pass {dir}',
+  'st.last': 'The last card drops in',
   'st.wait': { one: 'Waiting for {who}', other: 'Waiting for {who}' },
+  'st.waitN': { one: 'Waiting for 1 player', other: 'Waiting for {n} players' },
+  'st.allIn': 'All picked!',
   'st.reveal': 'Into the baskets!',
   'st.tally': 'Round {r} scores',
   'st.final': 'The chocolate count',
   'dir.left': 'left', 'dir.right': 'right',
   'passTo': 'Your hand goes to {name}',
+  'gullOn': 'Your gull snatches {name}’s pick',
+  'picksFrom': '{name} picks from',
+  'round': 'Round {r}',
+  'roundSub': 'Pass {dir}',
+  'handsMove': 'Hands move {dir}',
 
   // buttons and the clock (D12: the label is what happens at zero)
   'btn.pick': 'Pick',
   'btn.picked': 'Change',
+  'btn.next': 'Next',
   'clock.pick': 'Auto-pick',
+  'clock.lock': 'Picks lock',
   'clock.next': 'Next pick',
   'clock.round': 'Next round starts',
   'clock.end': 'Final scores',
   'tv.clock.pick': 'Picks lock · {done}/{of} in',
+  'tv.picking': 'Everyone picks one',
+  'tv.log': 'At the market',
 
   // the reveal
   'steal': '{=gull} {by} snatched {name}’s {=card}!',
   'squawk': 'Squawk! Two gulls, no lunch',
   'robbed': 'The gull got your {=card}!',
+  'snatched': 'Snatched!',
+  'squawkShort': 'Squawk!',
   'auto': 'Picked for you',
+
+  // tally and the chocolate count
+  'tal.total': 'Round',
+  'tal.most': 'Most chocolate',
+  'tal.fewest': 'Fewest chocolate',
+  'tal.level': 'Everyone level: no chocolate prize',
+
+  // lobby
+  'opt.pick': 'Picking time',
+  'opt.off': 'Off',
+  'opt.sec': '{n}s',
+  'lob.line': '{n} players · {h} cards a hand · 3 rounds',
+  'lob.needs': 'Needs 2–8 players',
 
   // the end
   'end.title': 'Best basket',
   'end.win': { one: '{names} wins the picnic', other: '{names} share the picnic' },
+  'end.you': 'Your picnic wins!',
+  'end.host': 'The host packed up early',
+  'end.empty': 'Everyone else went home',
+  'end.chart': 'Round by round',
+  'end.and': '{a} and {b}',
+  'end.r': 'R{r}',
+  'hl.title': 'Highlights',
   'hl.steals': { one: 'Gull boss: {name} (1 snatch)', other: 'Gull boss: {name} ({n} snatches)' },
   'hl.robbed': { one: 'Most robbed: {name} (1 card)', other: 'Most robbed: {name} ({n} cards)' },
   'hl.lemon': 'Best squeeze: {name}, a lemon {=card} for {n}',
@@ -67,8 +107,15 @@ I18N.add('picnic', {
   'log.win': '🏆 Best picnic: {names}',
 
   // rules sheet
+  'rules.who': '2–8 players · about 15 minutes',
+  'rules.cards': 'The market',
+  'rules.gull': 'The Gull',
+  'rules.swoop': 'You play it', 'rules.grab': 'It snatches', 'rules.fly': 'Into your basket',
   'rules.1': 'Everyone picks one card from their hand at the same time, then passes the rest on. Left in rounds 1 and 3, right in round 2.',
   'rules.2': 'Your cards go into your basket. Score at the end of each round; chocolate waits until the end of the game.',
   'rules.3': 'The Gull snatches the card picked by the player you pass to. Two gulls on one card just squawk.',
-  'rules.4': 'Three rounds. The most points wins.'
+  'rules.4': 'Three rounds. The most points wins.',
+  'rules.hint': 'The +number on a card in your hand is what it adds to your basket right now.',
+  'rules.close': 'Close',
+  'rules.btn': 'Rules'
 });

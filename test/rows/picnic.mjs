@@ -1,0 +1,65 @@
+// Picnic Pass shots (ONLY='^pc'): [file, group, title, note, scene, 'phone'|'tv', extra, steps]. Scenes: test/scenes/picnic.js.
+const P = 'phone', T = 'tv', ME = '&room=DEMO&cid=c0', TV = '&host&code=DEMO';
+const G = 'Picnic Pass — phone', G8 = 'Picnic Pass — phone, 8 and 2 players', GT = 'Picnic Pass — big screen';
+const click = sel => `(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) throw new Error('missing ${sel}'); e.click(); })()`;
+const opts = `document.querySelector('.pk-opts') && document.querySelector('.pk-opts').scrollIntoView({ block: 'center' })`;
+const GO = 'window.__pcGo()';
+const card = n => `(() => { const c = document.querySelectorAll('.pc-card[data-act=pc-card]')[${n}]; if (!c) throw new Error('no card ${n}'); c.click(); })()`;
+export default [
+  ['pc01-lobby', G, 'Waiting room set to Picnic Pass', 'The table line (players, cards a hand, 3 rounds) and the picking clock.', 'pclobby', P, ME, [opts]],
+  ['pc02-rules', G, 'Rules', 'The rules sheet: the market as real cards, fish and olive values, the gull in three frames.', 'pcintro', P, ME, [click('[data-act=pc-guide]'), 'WAIT:300']],
+  ['pc03-intro', G, 'Round 1: the round card', 'The hand is dealt; the round card says which way it goes.', 'pcintro', P, ME, ['WAIT:600']],
+  ['pc04-pick', G, 'The first pick', 'Every basket as one row; who has picked shows a face-down card. My hand with the +N hints; Pick wears the clock.', 'pcpick', P, ME, []],
+  ['pc05-mark', G, 'A card lifted', 'Tap lifts a card (a mark the clock will honour); Pick lights up.', 'pcmark', P, ME, []],
+  ['pc06-tap', G, 'Tap, then Pick', 'Tapping a card lifts it.', 'pcpick', P, ME, [card(2), 'WAIT:300']],
+  ['pc07-picked', G, 'Picked, waiting', 'The picked card keeps its ✓; the wait slot names who we wait for and carries the chip.', 'pcpicked', P, ME, [card(1), click('[data-act=pc-pick]'), 'WAIT:300']],
+  ['pc08-change', G, 'Changing a pick', 'Tap another card after picking: Change confirms it.', 'pcpicked', P, ME, [card(1), click('[data-act=pc-pick]'), 'WAIT:200', card(3), 'WAIT:300']],
+  ['pc09-urgent', G, 'The last 5 seconds', 'The chip turns red and says what zero does.', 'pcurgent', P, ME, ['WAIT:300']],
+  ['pc10-gull', G, 'Holding a gull', 'From the second pick: what Lukas (my gull’s target) picks from, the hand I passed.', 'pcgull', P, ME, []],
+  ['pc11-gull1', G, 'A gull on the first pick', 'Nothing passed yet: the line just says whose pick the gull would take.', 'pcgull1', P, ME, []],
+  ['pc12-beat', G, 'All picked', 'The engine beat: every row shows its face-down card before the flip.', 'pcbeat', P, ME, []],
+  ['pc13-reveal', G, 'The reveal', 'Picks flip face up on every row; my card flies to my row.', 'pcreveal', P, ME, [GO, 'WAIT:800']],
+  ['pc14-steal', G, 'My gull snatches Lukas’s lobster', 'The gull flies from my row to Lukas’s and back with the lobster.', 'pcsteal', P, ME, [GO, 'WAIT:1250']],
+  ['pc15-steal-end', G, 'After the snatch', 'The lobster is in my basket (fish column), Lukas’s slot is greyed with the gull mark.', 'pcsteal', P, ME, [GO, 'WAIT:2600']],
+  ['pc16-robbed', G, 'A gull on me', 'Amara’s gull takes my lobster: red edge, buzz, Snatched! on my row.', 'pcrobbed', P, ME, [GO, 'WAIT:1300']],
+  ['pc17-squawk', G, 'Squawk', 'Lukas and I both sent a gull: nothing moves.', 'pcsquawk', P, ME, [GO, 'WAIT:900']],
+  ['pc18-last', G, 'The last card drops in', 'Not a choice: it goes in by itself.', 'pclast', P, ME, []],
+  ['pc19-tally', G, 'Round 1 scores', 'My basket line by line (strawberries, baguettes, cheese, olives, fish), then the ranking ticking up. Next wears the clock.', 'pctally', P, ME, ['WAIT:2600']],
+  ['pc20-tally-ready', G, 'Scores: ready', 'After Next: the wait slot with the chip; ✓ on the rows.', 'pctallyme', P, ME, ['WAIT:300']],
+  ['pc21-intro2', G, 'Round 2 goes right', 'The round card flips the direction.', 'pcintro2', P, ME, ['WAIT:600']],
+  ['pc22-round2', G, 'Round 2: holding a gull', 'The gull’s target follows the pass: now the player before me.', 'pcround2', P, ME, []],
+  ['pc23-final', G, 'The chocolate count', 'My chocolate bars, the prize (+6 most, −6 fewest), the ribbon and the rain cloud.', 'pcfinalend', P, ME, ['WAIT:300']],
+  ['pc24-end', G, 'The end', 'Who wins the picnic, every round as a bar, the highlights; Back to room and Play again.', 'pcend', P, ME, ['WAIT:300']],
+  ['pc25-noclock', G, 'No clock', 'Picking time off: Pick has no ring.', 'pcnoclock', P, ME, []],
+  ['pc26-left', G, 'A player left', 'Mateo’s row greys out; the gulls pick for him.', 'pcleft', P, ME, []],
+  ['pc27-revealed', G, 'Reveal settled', 'Amara’s gull took my salmon: the slot on my row is greyed with the gull mark.', 'pcrevealed', P, ME, []],
+  // 8 and 2 players
+  ['pc30-lobby8', G8, 'Waiting room: 8 players', '', 'pclobby8', P, ME, [opts]],
+  ['pc31-8-intro', G8, '8 players: the round card', '', 'pc8intro', P, ME, ['WAIT:600']],
+  ['pc32-8-pick', G8, '8 players: the pick', 'Eight rows of the same seven columns; crowns on the olive and chocolate leaders.', 'pc8pick', P, ME, []],
+  ['pc33-8-gull', G8, '8 players: holding a gull', '', 'pc8gull', P, ME, []],
+  ['pc34-8-steal', G8, '8 players: Mateo’s gull on Chloé', '', 'pc8steal', P, ME, [GO, 'WAIT:1250']],
+  ['pc35-8-robbed', G8, '8 players: a gull on me', '', 'pc8robbed', P, ME, [GO, 'WAIT:1300']],
+  ['pc36-8-tally', G8, '8 players: scores', '', 'pc8tally', P, ME, ['WAIT:300']],
+  ['pc37-8-final', G8, '8 players: chocolate', '', 'pc8final', P, ME, ['WAIT:300']],
+  ['pc38-8-end', G8, '8 players: the end', '', 'pc8end', P, ME, ['WAIT:300']],
+  ['pc39-2-pick', G8, '2 players: ten cards, five a row', '', 'pc2pick', P, ME, []],
+  ['pc40-2-end', G8, '2 players: the end', '', 'pc2end', P, ME, ['WAIT:300']],
+  ['pc41-5-pick', G8, '5 players: the pick', '', 'pc5pick', P, ME, []],
+  // the big screen
+  ['pc50-tv-intro', GT, 'Round 1', 'Blankets round a checked cloth; the round card; the direction ring with the crate.', 'pcintro', T, TV, ['WAIT:900']],
+  ['pc51-tv-pick', GT, 'Picking', 'Face-down tiles on the blankets that have picked; the plate counts the picks in.', 'pcpick', T, TV, []],
+  ['pc52-tv-reveal', GT, 'The flip', 'All tiles flip at once; the new cards land on the stacks.', 'pcreveal', T, TV, [GO, 'WAIT:900']],
+  ['pc53-tv-steal', GT, 'The gull flies', 'From Amara’s blanket to Sofia’s and back with the lobster.', 'pcrobbed', T, TV, [GO, 'WAIT:1500']],
+  ['pc54-tv-squawk', GT, 'Squawk', '', 'pcsquawk', T, TV, [GO, 'WAIT:900']],
+  ['pc55-tv-tally', GT, 'Round 1 scores', 'Each family’s points pop on its stack, the round total on the tile.', 'pctally', T, TV, ['WAIT:2600']],
+  ['pc56-tv-intro2', GT, 'Round 2 goes right', 'The ring turns round.', 'pcintro2', T, TV, ['WAIT:900']],
+  ['pc57-tv-final', GT, 'The chocolate count', '', 'pcfinalend', T, TV, ['WAIT:300']],
+  ['pc58-tv-end', GT, 'The end', '', 'pcend', T, TV, ['WAIT:300']],
+  ['pc59-tv-8-pick', GT, '8 players: picking', 'Four blankets a side.', 'pc8pick', T, TV, []],
+  ['pc60-tv-8-steal', GT, '8 players: the gull', '', 'pc8steal', T, TV, [GO, 'WAIT:1500']],
+  ['pc61-tv-8-tally', GT, '8 players: scores', '', 'pc8tally', T, TV, ['WAIT:300']],
+  ['pc62-tv-8-end', GT, '8 players: the end', '', 'pc8end', T, TV, ['WAIT:300']],
+  ['pc63-tv-2-pick', GT, '2 players', '', 'pc2pick', T, TV, []],
+  ['pc64-tv-lobby', GT, 'Waiting room on the big screen', 'The rules sheet as How to play.', 'pclobby', T, TV, []]
+];

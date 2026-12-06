@@ -166,11 +166,17 @@ At zero in the pick: a marked card goes in; no mark = the bots' choice for you, 
 - View: `hand` (mine, with `hint`), `mark`, `pick`, `down` / `up`, `passed` (the hand my target picks from, from pick 2), `players[]` (`basket`, `choc`, `olives`, `handN`, `done`, `down`, scores and gains), `reveal`, `tally`, `hist` and `stats` at the end, the timing fields every engine has.
 - A meta.js for the registry (id `picnic`, global `Picnic`, prefix `pc`, state `pc`, opts `pcOpts`, players [2, 8], cap 8) comes with the UI.
 
-## Open (for the UI phase and Nam)
+## UI choices (phase 2, 6 Dec 2026; each one is a switch, easy to flip)
+- Hint badges (+N on each card in my hand) are always on: `OPT.hints` at the top of `games/picnic/ui.js`.
+- The hand I passed shows only while I hold a gull (it is what my gull's target picks from): `OPT.passed = 'gull'` (or `'always'`).
+- The gull's target stays automatic (the player you pass to). No second step after the reveal.
+- Tapping a card lifts it (a mark the clock honours); tapping the lifted card again, or Pick, picks it. Change after picking is the same two taps.
+- The PTS column is blank during the scores screens (the tally panel shows the round's points instead).
+- The TV log maps the engine's `{ k, p }` entries through `t()` in the UI (`logText()`), card kinds through `lc.<kind>`.
+- Sounds reuse the shell kit (gong, deal, snap, flip, steal, thump, boing, chips, tick, win, nope); no new sounds yet.
+- Art: all drawn in code in `games/picnic/art.js` (the 12 faces, the gull, basket, crate); the placeholder cover is `art/picnic/make_cover.py`.
+
+## Open (for Nam)
 - Nam to pick the name (Picnic Pass / Market Gulls / Grab & Go) and approve the theme and the gull.
-- The shell's TV log draws `v.log` entries as strings; this engine's entries are `{ k, p }` keys. The shell needs to `t()` them (or the UI maps them) before the game is registered.
-- Show the hint badges always, or only for new players / a setting? (P1 says only what's needed; the badge is the scoring-clarity fix.)
-- Show the passed hand only when I hold a gull (proposed), or always?
-- Should a gull be allowed to target a player of your choice instead (more control, but a second step after the reveal and a slower game)? The sim and design assume the automatic target.
-- Sounds: a gull cry, a squawk, a basket thump, a cash-register-ish tally tick, a chocolate box. They go into the sound kit with the UI.
-- Harness: `node test/picnic-sim.js`. Shots and scenes come with the UI (`test/scenes/picnic.js`, `test/rows/picnic.mjs`).
+- A real gull cry / squawk sound for the kit.
+- Harness: `node test/picnic-sim.js`; shots `ONLY='^pc' node test/shots.mjs <dir> http://localhost:<port>` (ONLY matches the row file names, `pc..`).

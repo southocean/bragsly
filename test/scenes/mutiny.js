@@ -81,13 +81,15 @@ window.MORE_SCENES.push(rig => {
     // two legs in, a watch turned down: the log and the leg dots carry the story
     mumid: () => { midGame(); mark('Mateo', ['Mateo']); hold(50000); done(); },
     mumid10: () => { midGame(N10); mark('Mateo', ['Mateo', 'Yusuf']); hold(50000); done(); },
+    // a player who left: Noah's seat stays, struck, the bots play it
+    muleft: () => { midGame(); Gm.kick(S, 'Noah'); mark('Mateo', ['Mateo']); hold(50000); done(); },
     // the third call: two watches turned down, Noah's sails without a vote
     muthird: () => { toPick(); down('Erik', ['Erik', 'Chloé'], ['Sofia', 'Lukas', 'Amara', 'Mateo']); down('Lukas', ['Lukas', 'Sofia'], ['Erik', 'Chloé', 'Noah', 'Mateo']); cap('Noah'); mark('Noah', ['Noah']); hold(40000); done(); },
     muthirdme: () => { toPick(); down('Erik', ['Erik', 'Chloé'], ['Sofia', 'Lukas', 'Amara', 'Mateo']); down('Lukas', ['Lukas', 'Amara'], ['Erik', 'Chloé', 'Noah', 'Mateo']); cap(ME); hold(40000); done(); },
     // the ends
     muendcrew: () => { midGame(); leg('Mateo', ['Mateo', 'Lukas', 'Amara'], ['Erik'], []); leg('Amara', ['Amara', 'Lukas', ME], ['Erik', 'Noah'], []); g().stageAt = now() - 12000; F.lobbyIn = 24000; done(); },
-    muendmut: () => { midGame(N10); leg('Mateo', ['Mateo', 'Yusuf', 'Lukas', 'Amara'], [], ['Yusuf']); leg('Yusuf', ['Yusuf', 'Chloé', ME, 'Lukas', 'Amara'], [ME, 'Ingrid'], ['Yusuf', 'Chloé']); g().stageAt = now() - 12000; F.lobbyIn = 24000; done(); },
-    muend5: () => { start(N5); seeAll(); leg('Erik', ['Erik', ME], [], ['Erik']); leg('Amara', ['Amara', ME, 'Lukas'], [], []); leg('Mateo', ['Mateo', 'Lukas'], [], ['Mateo']); leg('Lukas', ['Lukas', 'Amara', ME], [], []); leg('Erik', ['Erik', 'Lukas', 'Amara'], [], ['Erik']); g().stageAt = now() - 12000; F.lobbyIn = 24000; done(); },
+    muendmut: () => { midGame(N10); leg('Mateo', ['Mateo', 'Yusuf', 'Lukas', 'Amara', 'Ingrid'], [], ['Yusuf']); leg('Yusuf', ['Yusuf', 'Chloé', ME, 'Lukas', 'Amara'], [ME, 'Ingrid'], ['Yusuf', 'Chloé']); g().stageAt = now() - 12000; F.lobbyIn = 24000; done(); },
+    muend5: () => { start(N5); seeAll(); leg('Erik', ['Erik', ME], [], ['Erik']); leg('Amara', ['Amara', ME, 'Lukas'], [], []); leg('Mateo', ['Mateo', 'Lukas', 'Amara'], [], ['Mateo']); leg('Lukas', ['Lukas', ME], [], []); leg('Erik', ['Erik', 'Lukas', 'Amara'], [], ['Erik']); g().stageAt = now() - 12000; F.lobbyIn = 24000; done(); },
     // the recording: a fresh 7-seat game, Sofia and six bots (record.mjs plays everyone through the real engine)
     mutinyrec: () => { start(N7, { seed: 5, opts: { talkSec: 60 } }); g().deadline = later(25000); }
   };

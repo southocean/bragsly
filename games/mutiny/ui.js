@@ -22,11 +22,12 @@
     countsInTrack: true, // Q3: mutineers and whispers aboard sit in the track strip, all game (and on the deal plate)
     holdToSee: true,     // Q4: my card is the held card: hold to see it, any time; closed it shows nothing (no side colour)
     legDots: true,       // Q6: each seat carries five leg dots (on a made / lost watch): the record of who sailed when
-    logRows: 3,          // Q6: the log under the table shows the last calls (2 on a short phone, by CSS)
+    logSailed: true,     // Q6: the log keeps one row per sailed leg (watch + Nays) all game, plus the current leg's latest
+                         //     turned-down call; tap the log for every call in place of the table
     showCut: true,       // Q8: crew see a Cut button too (phones look the same from across the table); it shakes, no words
     quietPhones: true    // Q9: with a big screen in the room, phones only sound for your own moves
   };
-  const mu = { peek: false, guide: false, endAsk: 0, seen: 0, ctx: null, v: null, marks: null, markKey: '' };
+  const mu = { peek: false, peekKey: '', peekT: 0, logOpen: false, guide: false, endAsk: 0, seen: 0, ctx: null, v: null, marks: null, markKey: '' };
   const since = (v, ago) => (ago || 0) + (Date.now() - (v.receivedAt || Date.now()));
   const dl = ms => 'animation-delay:' + Math.round(ms) + 'ms';
   const meOf = v => v.players.find(p => p.name === v.me);
@@ -58,8 +59,7 @@
     const legs = (v.sizes || []).map((size, i) => {
       const r = res[i], now = !r && i + 1 === v.leg && v.phase === 'play', two = (v.needs || [])[i] === 2;
       const cls = r ? (r.ok ? 'made' : 'lost') : now ? 'now' : 'next';
-      const pips = now ? '<span class="mu-pips">' + [1, 2, 3].map(k => '<i class="' + (k < v.tries ? 'past' : k === v.tries ? 'on' : '') + (k === 3 ? ' third' : '') + '"></i>').join('') + '</span>' : '';
-      return '<li class="' + cls + (two ? ' two' : '') + '" title="' + (two ? t('leg.two') : '') + '"><span class="mu-med">' + (r ? icon(r.ok ? 'gknot' : 'gcut') : '<b>' + size + '</b>') + '</span>' + pips + '</li>';
+      return '<li class="' + cls + (two ? ' two' : '') + '" title="' + (two ? t('leg.two') : '') + '"><span class="mu-med">' + (r ? icon(r.ok ? 'gknot' : 'gcut') : '<b>' + size + '</b>') + '</span></li>';
     });
     const port = '<li class="port' + (v.side === 'crew' ? ' lit' : '') + '">' + icon('port') + '</li>';
     return '<ol class="mu-track' + (tv ? ' tv' : '') + '">' + legs.join('<li class="dash" aria-hidden="true"></li>') + '<li class="dash" aria-hidden="true"></li>' + port + '</ol>';
@@ -80,7 +80,7 @@
       return { a: t('st.marking', { name: v.captain, n: v.size }) };
     }
     if (st === 'vote') return { a: t('st.vote') };
-    if (st === 'votes') return { a: v.reveal && v.reveal.ok ? t('st.votesOk') : t('st.votesNo'), cls: v.reveal && v.reveal.ok ? 'ok' : '' };
+    if (st === 'votes') return { a: t('st.votes') };   // the stamp on the plate says the result
     if (st === 'sail') return { a: me && v.team.indexOf(v.me) >= 0 && !v.myCard ? t('st.sailMe') : t('st.sail'), cls: me && v.team.indexOf(v.me) >= 0 && !v.myCard ? 'me' : '' };
     if (st === 'flip') {
       const f = v.flip, el = since(v, v.stageAgo), F = flipT(), doneAt = f ? F.base + F.card * f.order.length : 0;
@@ -93,8 +93,18 @@
   /* ---------- the table: seats round an oval, me at the bottom ---------- */
   const se = (c, k) => Math.sign(c) * Math.pow(Math.abs(c), k);
   function seatXY(k, n, tv) {
+    if (!tv && n >= 8) return rectXY(k, n);
     const a = Math.PI / 2 + (k / n) * Math.PI * 2, ex = tv ? 0.62 : 0.6;
     return { x: 50 + se(Math.cos(a), ex) * (tv ? 44 : 41), y: 50 + se(Math.sin(a), ex) * (tv ? 41 : 42) };
+  }
+  // 8-10 on a phone: seats spaced evenly along a rectangle's edge (units of a 272 x 214 px table), me at bottom centre,
+  // walking clockwise (left along the bottom, up the left, along the top, down the right): no two neighbours squeeze (§4b)
+  function rectXY(k, n) {
+    const W = 272, H = 214, P = 2 * (W + H);
+    const legs = [[W / 2, t => [W / 2 - t, H]], [H, t => [0, H - t]], [W, t => [t, 0]], [H, t => [W, t]], [W / 2, t => [W - t, H]]];
+    let r = (k / n) * P, xy = [W / 2, H];
+    for (const [len, f] of legs) { if (r <= len) { xy = f(r); break; } r -= len; }
+    return { x: 10 + (xy[0] / W) * 80, y: 8 + (xy[1] / H) * 84 };
   }
   function legDots(v, name) {
     if (!CHOICE.legDots) return '';
@@ -105,13 +115,13 @@
   function seatHTML(v, p, k, n, o) {
     const q = seatXY(k, n, o.tv), watch = watchOf(v), on = watch.indexOf(p.name) >= 0 && v.stage !== 'flip' && v.stage !== 'deal';
     const markable = o.mark && !p.gone;
-    const done = (v.stage === 'deal' || v.stage === 'vote' || v.stage === 'sail') && p.done;
+    const done = (v.stage === 'deal' || v.stage === 'vote') && p.done;   // never in the sail: the slow card is the real choice
     const tok = v.stage === 'votes' && p.vote != null ? '<i class="mu-tok ' + (p.vote ? 'aye' : 'nay') + '" style="' + dl(120 + k * 70 - since(v, v.stageAgo)) + '">' + t(p.vote ? 'btn.aye' : 'btn.nay') + '</i>' : '';
     const cls = (p.name === v.me && !o.tv ? ' me' : '') + (p.captain && v.phase === 'play' ? ' cap' : '') + (on ? ' on' : '') + (p.gone ? ' gone' : '') + (markable ? ' markable' : '');
     return '<div class="mu-seat' + cls + '" data-key="s-' + esc(p.name) + '" data-pname="' + esc(p.name) + '" style="left:' + q.x.toFixed(1) + '%;top:' + q.y.toFixed(1) + '%"' +
       (markable ? ' data-act="mu-mark" data-n="' + esc(p.name) + '" role="button"' : '') + '>' +
       '<span class="mu-av">' + av(p.name, o.tv ? 'lg' : 'md') + (p.captain && v.phase === 'play' ? icon('hat', 'mu-hat') : '') + (done ? '<i class="mu-ok">✓</i>' : '') + tok + '</span>' +
-      '<b class="mu-nm">' + (p.gone ? '<s>' + who(v, p.name, o.tv) + '</s>' : who(v, p.name, o.tv)) + '</b>' + legDots(v, p.name) + '</div>';
+      '<b class="mu-nm">' + (p.gone ? '<s>' + who(v, p.name, o.tv) + '</s>' : who(v, p.name, o.tv)) + '</b>' + (p.gone ? '<small class="mu-left">' + t('seat.left') + '</small>' : legDots(v, p.name)) + '</div>';
   }
   function tableHTML(v, tv) {
     const n = v.players.length, mi = tv ? -1 : v.players.findIndex(p => p.name === v.me), base = mi < 0 ? 0 : mi;
@@ -127,8 +137,7 @@
     for (let i = 0; i < size; i++) {
       const n = list[i];
       if (!n) { out.push('<span class="mu-slot empty"></span>'); continue; }
-      const p = v.players.find(q => q.name === n) || {};
-      out.push('<span class="mu-slot" data-key="sl-' + esc(n) + '">' + av(n, 'sm') + (cards ? '<i class="mu-cback' + (p.done ? ' in' : '') + '"></i>' : '') + '</span>');
+      out.push('<span class="mu-slot" data-key="sl-' + esc(n) + '">' + av(n, 'sm') + (cards ? '<i class="mu-cback"></i>' : '') + '</span>');
     }
     return '<div class="mu-slots n' + size + '">' + out.join('') + '</div>';
   }
@@ -143,7 +152,8 @@
       const two = (v.needs || [])[v.leg - 1] === 2 ? '<small class="mu-two">' + t('leg.two') + '</small>' : '';
       h = head + slots(v, watchOf(v), v.size) + (st === 'vote' && v.auto ? '<small class="mu-auto">' + t('auto.pick') + '</small>' : two);
     } else if (st === 'votes' && v.reveal) {
-      h = '<b class="mu-tally ' + (v.reveal.ok ? 'ok' : 'no') + '" style="' + dl(900 - el) + '">' + t('plate.tally', { ayes: v.reveal.ayes.length, nays: v.reveal.nays.length }) + '</b>' + slots(v, v.team, v.size);
+      h = '<b class="mu-tally" style="' + dl(900 - el) + '">' + t('plate.tally', { ayes: v.reveal.ayes.length, nays: v.reveal.nays.length }) + '</b>' + slots(v, v.team, v.size) +
+        '<b class="mu-stamp ' + (v.reveal.ok ? 'ok' : 'no') + '" style="' + dl(1100 - el) + '">' + t(v.reveal.ok ? 'st.votesOk' : 'st.votesNo') + '</b>';
     } else if (st === 'sail') {
       h = slots(v, v.team, v.size, true) + ((v.needs || [])[v.leg - 1] === 2 ? '<small class="mu-two">' + t('leg.two') + '</small>' : '');
     } else if (st === 'flip' && v.flip) {
@@ -154,29 +164,49 @@
     return '<div class="mu-plate st-' + st + '">' + h + '</div>';
   }
 
-  /* ---------- the log: the last calls ---------- */
+  /* ---------- the log: one row per sailed leg, plus the current leg's latest call ---------- */
+  // a row: the leg medallion (made / lost once public) with the call as pips, the captain, the watch, a tick or cross, the Nays
   function logRow(v, h, tv) {
-    const nays = h.forced ? '' : h.nays.length ? '<span class="mu-nays"><em>' + t('btn.nay') + '</em>' + h.nays.map(n => av(n, 'xs')).join('') + '</span>' : '';
-    const res = h.forced ? '<span class="mu-lres third">' + t('hist.noVote') + '</span>' : '<span class="mu-lres ' + (h.ok ? 'ok' : 'no') + '">' + t(h.ok ? 'hist.sailed' : 'hist.down') + '</span>';
-    return '<li class="' + (h.ok ? 'ok' : 'no') + '"><i class="mu-ltag">' + h.leg + '·' + h.try + '</i><span class="mu-lcap">' + av(h.captain, 'xs') + icon('hat', 'mu-lhat') + '</span>' +
-      '<span class="mu-lteam">' + h.team.map(n => av(n, 'xs')).join('') + '</span>' + res + nays + '</li>';
+    const res = shown(v)[h.leg - 1], med = res && h.ok ? (res.ok ? ' made' : ' lost') : '';
+    const pips = '<span class="mu-lpips">' + [1, 2, 3].map(k => '<i class="' + (k <= h.try ? 'on' : '') + '"></i>').join('') + '</span>';
+    const mark = h.forced ? '<i class="mu-lres third" title="' + t('hist.noVote') + '">3</i>' : '<i class="mu-lres ' + (h.ok ? 'ok' : 'no') + '" title="' + t(h.ok ? 'hist.sailed' : 'hist.down') + '">' + (h.ok ? '✓' : '✗') + '</i>';
+    const nays = !h.forced && h.nays.length ? '<span class="mu-nays"><em>' + t('btn.nay') + '</em><span class="mu-fs">' + h.nays.map(n => av(n, 'xs')).join('') + '</span></span>' : '';
+    return '<li class="' + (h.forced ? 'third' : h.ok ? 'ok' : 'no') + '" data-key="h' + h.leg + '-' + h.try + '"><span class="mu-ltag"><span class="mu-lmed' + med + '">' + h.leg + '</span>' + pips + '</span>' +
+      '<span class="mu-lcap">' + icon('hat', 'mu-lhat') + av(h.captain, 'xs') + '</span><span class="mu-lteam mu-fs">' + h.team.map(n => av(n, 'xs')).join('') + '</span>' + mark + nays + '</li>';
+  }
+  // the newest call joins the log once its tally has landed (§5c: the log must not spoil the vote reveal)
+  function histOf(v) {
+    const H = (v.hist || []).slice();
+    return v.stage === 'votes' && H.length && since(v, v.stageAgo) < 900 ? H.slice(0, -1) : H;
   }
   function logHTML(v, tv) {
-    const H = (v.hist || []).slice().reverse().slice(0, tv ? 12 : CHOICE.logRows);
-    if (!H.length) return '<ol class="mu-log' + (tv ? ' tv' : '') + ' empty"><li class="none">' + t('tv.logEmpty') + '</li></ol>';
-    return '<ol class="mu-log' + (tv ? ' tv' : '') + '">' + H.map(h => logRow(v, h, tv)).join('') + '</ol>';
+    const H = histOf(v), cls = 'mu-log' + (tv ? ' tv' : '');
+    if (!H.length) return '<ol class="' + cls + ' empty"><li class="none">' + t('tv.logEmpty') + '</li></ol>';
+    let rows;
+    if (tv || !CHOICE.logSailed) rows = H.slice().reverse().slice(0, tv ? 12 : 3);
+    else {
+      // every sailed call (one per leg), and the latest call of the leg in hand if it was turned down
+      const sailed = H.filter(h => h.ok), last = H[H.length - 1];
+      rows = sailed.slice(); if (!last.ok) rows.push(last);
+      rows.reverse();
+    }
+    return '<ol class="' + cls + '"' + (tv ? '' : ' data-act="mu-log" role="button"') + '>' + rows.map(h => logRow(v, h, tv)).join('') + '</ol>';
   }
+  // the whole record (every call), over the table while open
+  const fullLog = v => (mu.logOpen ? '<div class="mu-open mu-hall" data-act="mu-log"><div class="mu-hbox"><h4>' + t('tv.log') + '</h4><ol class="mu-log all">' + histOf(v).slice().reverse().map(h => logRow(v, h, false)).join('') + '</ol></div></div>' : '');
 
   /* ---------- my card: the held card (private) ---------- */
-  function names2(a) { return { a: a[0], b: a[1] }; }
+  const face = n => '<span class="mu-mate">' + av(n, 'sm') + esc(n) + '</span>';
+  const faces2 = a => ({ a: face(a[0]), b: face(a[1]) });
   function cardFace(v) {
     const mut = v.role === 'mut';
-    let h = '<div class="mu-cf ' + (mut ? 'mut' : 'crew') + '">' + icon(mut ? 'knife' : 'cap', 'mu-cfart') + '<h3>' + t('role.' + v.role) + '</h3><p class="mu-cfl">' + t(mut ? 'deal.mut' : 'deal.crew') + '</p>';
+    // one size, one ink for both sides: from across the table an open card says nothing (no colour, no height)
+    let h = '<div class="mu-cf">' + icon(mut ? 'knife' : 'cap', 'mu-cfart') + '<h3>' + t('role.' + v.role) + '</h3><p class="mu-cfl">' + t(mut ? 'deal.mut' : 'deal.crew') + '</p>';
     if (mut) {
       const mates = (v.mates || []).filter(n => n !== v.me);
-      h += '<p class="mu-mates">' + t('deal.mates', { n: mates.length, faces: mates.map(n => '<span class="mu-mate">' + av(n, 'sm') + esc(n) + '</span>').join('') }) + '</p>';
-      if (CHOICE.cover && v.cover) h += '<div class="mu-wh cover">' + icon('whisper') + '<p><small>' + t('cover.title') + '</small>' + t('cover.line', names2(v.cover)) + '</p></div>';
-    } else if (v.whisper) h += '<div class="mu-wh">' + icon('lantern') + '<p><small>' + t('whisper.title') + '</small>' + t('whisper.line', names2(v.whisper)) + '</p></div>';
+      h += '<p class="mu-mates">' + t('deal.mates', { n: mates.length, faces: mates.map(face).join('') }) + '</p>';
+      if (CHOICE.cover && v.cover) h += '<div class="mu-wh cover">' + icon('whisper') + '<p><small>' + t('cover.title') + '</small>' + t('cover.line', faces2(v.cover)) + '</p></div>';
+    } else if (v.whisper) h += '<div class="mu-wh">' + icon('lantern') + '<p><small>' + t('whisper.title') + '</small>' + t('whisper.line', faces2(v.whisper)) + '</p></div>';
     else if (v.whisperCount) h += '<div class="mu-wh none"><p>' + t('whisper.none') + '</p></div>';
     h += '<p class="mu-cfc">' + t('deal.count', { n: v.mutCount }) + (v.whisperCount ? ' · ' + t('whisper.count', { n: v.whisperCount }) : '') + '</p></div>';
     return h;
@@ -184,7 +214,7 @@
   function mineHTML(v) {
     const me = meOf(v); if (!me || !v.role) return '';
     const big = v.stage === 'deal' && !v.seen;
-    return '<div class="mu-mine' + (big ? ' call' : '') + (mu.peek ? ' open' : '') + '" data-act="mu-peek"><span class="mu-back">' + icon('hat') + '</span><b>' + (mu.peek ? t('my.close') : big ? t('my.peekBig') : t('my.peek')) + '</b></div>';
+    return '<div class="mu-mine' + (big ? ' call' : '') + (mu.peek ? ' open' : '') + '" data-act="mu-peek"><span class="mu-back"></span><b>' + (mu.peek ? t('my.close') : big ? t('my.peekBig') : t('my.peek')) + '</b></div>';
   }
   // the open card lies over the table while it is held (the table is the biggest zone: the card is big)
   const openCard = v => (mu.peek && v.role ? '<div class="mu-open" data-act="mu-peek">' + cardFace(v) + '</div>' : '');
@@ -211,7 +241,7 @@
     }
     if (st === 'vote') {
       if (v.myVote == null) return two('<button class="btn timed mu-aye" data-act="mu-vote" data-aye="1"><span data-fit>' + t('btn.aye') + '</span></button>', '<button class="btn ghost mu-nay" data-act="mu-vote" data-aye="0"><span data-fit>' + t('btn.nay') + '</span></button>', t('clock.vote'));
-      return wait(t('wait.voted', { n: v.players.filter(p => !p.done && !p.gone).length }), t('clock.vote'));
+      return wait(t('wait.voted', { v: t(v.myVote ? 'btn.aye' : 'btn.nay'), n: v.players.filter(p => !p.done && !p.gone).length }), t('clock.vote'));
     }
     if (st === 'votes') {
       const r = v.reveal || {};
@@ -220,22 +250,28 @@
     if (st === 'sail') {
       if (v.team.indexOf(v.me) >= 0 && !v.myCard) return two('<button class="btn timed mu-hold" data-act="mu-card" data-cut="0">' + icon('hold', 'mu-bi') + '<span data-fit>' + t('btn.hold') + '</span></button>',
         CHOICE.showCut || v.role === 'mut' ? '<button class="btn ghost mu-cut" data-act="mu-card" data-cut="1">' + icon('cut', 'mu-bi') + '<span data-fit>' + t('btn.cut') + '</span></button>' : '', t('clock.sail'));
-      if (v.team.indexOf(v.me) >= 0) return wait(t('wait.played', { n: v.team.filter(n => { const p = v.players.find(q => q.name === n); return p && !p.done && !p.gone; }).length }), t('clock.sail'));
-      return wait(left(v.team.filter(n => { const p = v.players.find(q => q.name === n); return p && !p.done; })), t('clock.sail'));
+      // no names and no count: whoever is still deciding is the one with a real choice
+      return wait(v.team.indexOf(v.me) >= 0 ? t('wait.played') : t('wait.sail'), t('clock.sail'));
     }
-    if (st === 'flip') return wait(t('wait.need', { n: (v.flip && v.flip.need) || 1 }));
+    if (st === 'flip') {
+      const f = v.flip || {}, F = flipT(), done = since(v, v.stageAgo) >= F.base + F.card * (f.order || []).length;
+      if (!done) return wait(t('wait.need', { n: f.need || 1 }));
+      return wait(v.made >= 3 || v.lost >= 3 ? t('wait.end') : t('wait.next', { leg: v.leg + 1 }));
+    }
     return '';
   }
 
   /* ---------- phone ---------- */
   function phone(v, ctx) {
     sprite(); mu.ctx = ctx; mu.v = v;
+    const key = v.phase + ':' + v.stage + ':' + v.leg + ':' + v.tries;
+    if (mu.peekKey !== key) { mu.peekKey = key; if (!holding) mu.peek = false; mu.logOpen = false; }
     if (v.phase === 'over') { mu.peek = false; return '<section class="pk-ph mu over">' + endHTML(v, false) + '<div class="pk-act"><div class="pk-turn mu-endbar">' + K().backBtn(v, v.receivedAt || Date.now(), true) + '</div></div></section>'; }
     const s = status(v);
     return '<section class="pk-ph mu st-' + v.stage + '">' +
       '<div class="mu-top">' + track(v) + counts(v) + '<button class="pk-guide-btn" data-act="mu-guide">' + t('land.rules') + '</button></div>' +
       '<div class="mu-st' + (s.cls ? ' ' + s.cls : '') + '"><b data-fit>' + s.a + '</b></div>' +
-      '<div class="mu-mid">' + tableHTML(v, false) + openCard(v) + '</div>' +
+      '<div class="mu-mid">' + tableHTML(v, false) + fullLog(v) + openCard(v) + '</div>' +
       logHTML(v, false) + mineHTML(v) +
       '<div class="pk-act">' + actions(v) + '</div></section>';
   }
@@ -253,10 +289,26 @@
     if (h.length === 1) out.push(t('hl.hidden', { name: who(v, h[0], tv), n: st[h[0]].legs }));
     return out.length ? '<ul class="mu-hl">' + out.slice(0, tv ? 5 : 3).map(x => '<li>' + x + '</li>').join('') + '</ul>' : '';
   }
-  function crossing(v, tv) {
-    const res = v.results || [];
+  // the crossing: a row per leg with the call that sailed (captain, watch) and who said Aye; mutineers ringed in oxblood
+  function crossing(v, tv, el, t0) {
+    const res = v.results || [], R = v.roles || {}, H = v.hist || [];
     if (!res.length) return '';
-    return '<ol class="mu-cross' + (tv ? ' tv' : '') + '">' + res.map(r => '<li class="' + (r.ok ? 'made' : 'lost') + '"><span class="mu-med">' + icon(r.ok ? 'gknot' : 'gcut') + '</span><span class="mu-cw">' + r.team.map(n => av(n, 'xs')).join('') + '</span></li>').join('') + '</ol>';
+    const fc = n => '<span class="mu-f' + (R[n] === 'mut' ? ' m' : '') + '">' + av(n, 'xs') + '</span>';
+    return '<ol class="mu-cross' + (tv ? ' tv' : '') + '">' + res.map((r, i) => {
+      const h = H.filter(x => x.leg === r.leg && x.ok).pop() || { captain: r.captain, ayes: [], forced: r.forced };
+      const ayes = h.forced ? '<span class="mu-cay"><em class="third">' + t('hist.noVote') + '</em></span>' : '<span class="mu-cay"><em>' + t('btn.aye') + '</em><span class="mu-fs">' + h.ayes.map(fc).join('') + '</span></span>';
+      return '<li class="' + (r.ok ? 'made' : 'lost') + '" style="' + dl(t0 + i * 220 - el) + '"><span class="mu-med">' + icon(r.ok ? 'gknot' : 'gcut') + '</span>' +
+        '<span class="mu-ccap">' + icon('hat', 'mu-lhat') + fc(h.captain) + '</span><span class="mu-cw mu-fs">' + r.team.map(fc).join('') + '</span>' + ayes + '</li>';
+    }).join('') + '</ol>';
+  }
+  // the decisive moment: the last leg, and who voted it through
+  function decided(v, tv) {
+    const res = v.results || [], r = res[res.length - 1], R = v.roles || {};
+    if (!r || !v.side) return '';
+    const h = (v.hist || []).filter(x => x.leg === r.leg && x.ok).pop() || { ayes: [], forced: r.forced };
+    const muts = r.team.filter(n => R[n] === 'mut').map(n => '<b>' + who(v, n, tv) + '</b>').join(', ');
+    const k = v.side === 'mut' ? (h.forced ? 'end.dec.mutThird' : 'end.dec.mut') : (h.forced ? 'end.dec.crewThird' : 'end.dec.crew');
+    return '<p class="mu-dec">' + t(k, { leg: r.leg, n: h.ayes.length, names: muts }) + '</p>';
   }
   function endHTML(v, tv) {
     const side = v.side, el = since(v, v.stageAgo), R = v.roles || {}, W = v.whispers || {};
@@ -267,12 +319,13 @@
     const R0 = 500, RS = 260, n = order.length;
     const rows = '<ol class="mu-roles' + (n > 5 ? ' two' : '') + '" style="--rows:' + (n > 5 ? Math.ceil(n / 2) : n) + '">' + order.map((p, i) => { const r = R[p.name], w = W[p.name];
       return '<li class="' + r + (p.name === v.me && !tv ? ' me' : '') + '" style="' + dl(R0 + i * RS - el) + '">' + av(p.name, tv ? 'md' : 'sm') +
-        '<span class="mu-rn"><b>' + who(v, p.name, tv) + '</b>' + (w ? '<small>' + icon('lantern') + t('end.heard', { a: w[0], b: w[1] }) + '</small>' : '') + '</span>' +
+        '<span class="mu-rn"><b>' + who(v, p.name, tv) + '</b>' + (w ? '<small>' + icon('lantern') + t('end.heard', { a: who(v, w[0], tv), b: who(v, w[1], tv) }) + '</small>' : '') + '</span>' +
         (r === 'mut' ? '<i class="mu-rstamp" style="' + dl(R0 + i * RS + 160 - el) + '">' + t('end.stamp.mut') + '</i>' : '<i class="mu-rcrew">' + t('role.crew') + '</i>') + '</li>'; }).join('') + '</ol>';
     const after = R0 + n * RS + 300;
-    const head = '<div class="mu-endhead">' + (side ? icon(side === 'crew' ? 'port' : 'flag', 'mu-endart') : '') + '<div><h2 class="mu-endt" data-fit>' + title + '</h2>' +
+    const art = side && ART() && ART().endArt ? ART().endArt(side, el) : side ? icon(side === 'crew' ? 'port' : 'flag', 'mu-endart') : '';
+    const head = '<div class="mu-endhead">' + art + '<div><h2 class="mu-endt" data-fit>' + title + '</h2>' +
       (!tv && v.inGame && side ? '<p class="mu-mine-res ' + (won ? 'won' : '') + '">' + t(won ? 'end.won' : 'end.lost') + '</p>' : '') + '</div></div>';
-    const story = '<div class="mu-story" style="' + dl(after - el) + '"><h4>' + t('end.crossing') + '</h4>' + crossing(v, tv) + highlights(v, tv) + '</div>';
+    const story = '<div class="mu-story" style="' + dl(after - el) + '"><h4>' + t('end.crossing') + '</h4>' + crossing(v, tv, el, after) + decided(v, tv) + highlights(v, tv) + '</div>';
     const k = 'end' + v.game + (tv ? 't' : '');
     return '<div class="mu-end side-' + (side || 'none') + (tv ? ' tv' : '') + '" data-key="' + k + '">' + head +
       (tv ? '<div class="mu-endcols"><div><h4>' + t('end.roles') + '</h4>' + rows + '</div>' + story + '</div>' : '<h4>' + t('end.roles') + '</h4>' + rows + story) + '</div>';
@@ -281,7 +334,7 @@
   /* ---------- rules and lobby ---------- */
   function rules() {
     sprite();
-    return '<div class="pk-rules mu-rules"><img class="rules-cover" src="art/mutiny/cover.webp?v=1" alt="" onerror="this.remove()">' +
+    return '<div class="pk-rules mu-rules"><img class="rules-cover" src="art/mutiny/cover.webp?v=2" alt="" onerror="this.remove()">' +
       '<p>' + t('rules.1') + '</p><p>' + t('rules.2') + '</p>' +
       '<div class="mu-rex"><span class="mu-rcard hold">' + icon('hold') + '<b>' + t('card.hold') + '</b></span><span class="mu-rcard cut">' + icon('cut') + '<b>' + t('card.cut') + '</b></span></div>' +
       '<p>' + t('rules.3') + '</p><p class="mu-rwh">' + icon('lantern') + t('rules.4') + '</p></div>';
@@ -315,7 +368,7 @@
       if (st === 'deal') clock = { end, total: v.msTotal, zero: t('clock.deal'), scope: 'round' };
       else if (st === 'pick') clock = { end, total: v.msTotal, zero: t('tv.clock.pick', { name: v.captain }), scope: 'round' };
       else if (st === 'vote') clock = { end, total: v.msTotal, zero: t('tv.clock.vote', { done: live.filter(p => p.done).length, of: live.length }), scope: 'round' };
-      else if (st === 'sail') clock = { end, total: v.msTotal, zero: t('tv.clock.sail', { done: v.players.filter(p => p.done && v.team.indexOf(p.name) >= 0).length, of: v.team.length }), scope: 'round' };
+      else if (st === 'sail') clock = { end, total: v.msTotal, zero: t('clock.sail'), scope: 'round' };   // no x/y: a slow card is a tell
     }
     return '<main class="mu-tv st-' + st + '">' + horizonSVG() +
       '<div class="mu-thead">' + track(v, true) + counts(v, true) + '</div>' +
@@ -346,7 +399,6 @@
       else if (e.type === 'voted') { if (tv) A.sfx('tick', 0.4); }
       else if (e.type === 'votes') { if (loud) { A.sfx('flip', 0.6); later(900, () => A.sfx(e.ok ? 'knock' : 'miss', 0.5)); } }
       else if (e.type === 'sail') { if (!tv && (e.team || []).indexOf(v.me) >= 0) { A.sfx('yourturn', 0.6); buzz([40, 30, 40]); } else if (loud) A.sfx('blip', 0.4); }
-      else if (e.type === 'played') { if (tv) A.sfx('tick', 0.4); }
       else if (e.type === 'flip') {
         const F = flipT(), order = (v.flip && v.flip.order) || [];
         order.forEach((c, i) => later(F.base + i * F.card + 260, () => {
@@ -359,7 +411,7 @@
         const won = (e.winners || []).indexOf(v.me) >= 0;
         later(400, () => {
           if (e.side === 'mut') { if (loud || won) { A.sfx('attack', 0.6); later(500, () => A.sfx('shout', 0.5)); } jolt(base, tv ? 14 : 10); }
-          else if (e.side === 'crew') { if (loud || won) A.sfx('win', 0.7); }
+          else if (e.side === 'crew') { if (loud || won) { A.sfx('win', 0.7); [0, 1, 2, 3, 4].forEach(i => later(200 + i * 350, () => A.sfx('chip', 0.25))); } }
           if (won) buzz([100, 50, 100, 50, 300]);
         });
       }
@@ -372,7 +424,9 @@
     const v = ctx.view;
     if (a === 'mu-guide') { mu.guide = !mu.guide; ctx.render(); return; }
     if (a === 'mu-endgame') { if (!mu.endAsk) { mu.endAsk = 1; ctx.render(); setTimeout(() => { mu.endAsk = 0; ctx.render(); }, 4000); } else { mu.guide = false; ctx.send({ type: 'endgame' }); } return; }
-    if (a === 'mu-peek') { if (!holding) { mu.peek = !mu.peek; ctx.render(); } return; } // desktop: a click toggles; phones hold (below)
+    if (a === 'mu-log') { mu.logOpen = !mu.logOpen; ctx.render(); return; }
+    // desktop: a click opens the card for 4 s (or until clicked again, or the stage moves on); phones hold (below)
+    if (a === 'mu-peek') { if (!holding) { mu.peek = !mu.peek; clearTimeout(mu.peekT); if (mu.peek) mu.peekT = setTimeout(() => { mu.peek = false; mu.ctx && mu.ctx.render(); }, 4000); ctx.render(); } return; }
     if (!v || v.phase !== 'play' || v.beat) return;
     if (a === 'mu-seen') { mu.peek = false; K().sfx('flip', 0.4); ctx.send({ type: 'seen' }); return; }
     if (a === 'mu-mark') {

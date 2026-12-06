@@ -37,6 +37,8 @@
     }
     return out.join('');
   }
+  const SHORE = '<path d="M0 62 C 14 58, 26 50, 40 52 C 52 54, 60 46, 72 46 C 84 46, 92 52, 100 54 V 66 H 0 Z" fill="url(#mu-eng)"/>';
+  const LIGHTS = [[22, 54], [44, 51], [58, 48], [76, 47], [88, 51]];
   const SYM = {
     // the captain's hat: a bicorne, engraved, a brass cockade
     hat: '<path d="M6 66 C 16 30, 40 22, 50 22 C 60 22, 84 30, 94 66 C 78 58, 22 58, 6 66 Z" fill="url(#mu-eng)" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"/>' +
@@ -46,11 +48,12 @@
     hold: rope('M4 70 C 22 70, 30 62, 40 50 C 50 36, 66 32, 70 42 C 74 52, 60 60, 50 52 C 42 46, 48 34, 60 30 C 74 26, 84 30, 96 30', 'mu-lay', 9),
     // Cut: the rope parted, the cut strands fraying in oxblood
     cut: rope('M4 72 C 18 68, 30 62, 40 56', 'mu-lay', 9) + fray(42, 55, -28, OX, 7) + rope('M62 44 C 72 38, 84 32, 96 28', 'mu-lay', 9) + fray(60, 46, 152, OX, 11),
-    // crew: a knitted cap over a coil of rope
-    cap: '<path d="M22 58 C 22 28, 78 28, 78 58 Z" fill="url(#mu-eng2)" stroke="' + INK + '" stroke-width="3"/>' +
-      '<path d="M18 56 h64 v12 h-64 Z" fill="' + INK + '"/><path d="M22 60 h56 M22 64 h56" stroke="' + BONE + '" stroke-width="1.1"/>' +
-      '<circle cx="50" cy="24" r="6" fill="' + INK + '"/>' +
-      '<ellipse cx="50" cy="86" rx="30" ry="7" fill="none" stroke="' + SLATE + '" stroke-width="4"/><ellipse cx="50" cy="86" rx="20" ry="4.5" fill="none" stroke="' + SLATE + '" stroke-width="4"/><ellipse cx="50" cy="86" rx="30" ry="7" fill="none" stroke="' + INK + '" stroke-width="1" stroke-dasharray="2 3"/>',
+    // crew: a sailor's watch cap, knitted: ribbed crown, a thick rolled brim, a little knot on top
+    cap: '<path d="M20 70 C 18 34, 34 18, 50 18 C 66 18, 82 34, 80 70 Z" fill="' + BONE + '" stroke="' + INK + '" stroke-width="3.5" stroke-linejoin="round"/>' +
+      [-24, -16, -8, 0, 8, 16, 24].map(x => '<path d="M' + (50 + x * 1.25) + ' 68 C ' + (50 + x * 1.2) + ' 46, ' + (50 + x * 0.8) + ' 30, ' + (50 + x * 0.35) + ' 21" fill="none" stroke="' + INK + '" stroke-width="' + (x % 16 ? 1.3 : 2.4) + '"/>').join('') +
+      '<path d="M14 66 C 14 60, 86 60, 86 66 L 87 84 C 87 90, 13 90, 13 84 Z" fill="url(#mu-eng2)" stroke="' + INK + '" stroke-width="3.5" stroke-linejoin="round"/>' +
+      [20, 30, 40, 50, 60, 70, 80].map(x => '<path d="M' + x + ' 64 v24" stroke="' + BONE + '" stroke-width="1.6"/>').join('') +
+      '<path d="M44 20 C 42 12, 58 12, 56 20" fill="' + INK + '"/><circle cx="50" cy="13" r="5" fill="' + INK + '"/>',
     // mutineer: a knife through a belt, an oxblood rag tied to the grip
     knife: '<path d="M8 62 h84 v12 h-84 Z" fill="url(#mu-eng)" stroke="' + INK + '" stroke-width="2.5"/>' +
       '<path d="M30 18 L 46 20 L 62 70 L 56 76 Z" fill="' + BONE + '" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"/><path d="M36 24 L 54 66" stroke="' + INK + '" stroke-width="1.1"/>' +
@@ -71,8 +74,9 @@
       '<path d="M32 12 C 48 6, 58 18, 76 12 C 82 10, 88 12, 92 14 C 86 24, 88 32, 92 40 C 76 34, 64 46, 48 40 C 42 38, 36 38, 32 40 Z" fill="' + OX + '" stroke="' + INK + '" stroke-width="2.5" stroke-linejoin="round"/>' +
       '<path d="M40 18 C 52 16, 62 24, 80 20 M40 28 C 54 26, 64 32, 84 28" fill="none" stroke="' + INK + '" stroke-width="1.1"/>',
     // home port: the harbour lights on a dark shore, brass
-    port: '<path d="M0 62 C 14 58, 26 50, 40 52 C 52 54, 60 46, 72 46 C 84 46, 92 52, 100 54 V 66 H 0 Z" fill="url(#mu-eng)"/>' +
-      [[22, 54], [44, 51], [58, 48], [76, 47], [88, 51]].map(([x, y]) => '<circle cx="' + x + '" cy="' + (y - 3) + '" r="2.6" fill="' + BRASS + '" stroke="' + INK + '" stroke-width="1"/><path d="M' + x + ' ' + (y + 18) + ' v10 M' + (x - 2) + ' ' + (y + 32) + ' h4" stroke="' + BRASS + '" stroke-width="1.6"/>').join(''),
+    shore: SHORE,
+    port: SHORE +
+      LIGHTS.map(([x, y]) => '<circle cx="' + x + '" cy="' + (y - 3) + '" r="2.6" fill="' + BRASS + '" stroke="' + INK + '" stroke-width="1"/><path d="M' + x + ' ' + (y + 18) + ' v10 M' + (x - 2) + ' ' + (y + 32) + ' h4" stroke="' + BRASS + '" stroke-width="1.6"/>').join(''),
     // the knot and the cut, as small glyphs for the track (a made leg, a lost leg)
     gknot: '<path d="M14 66 C 30 66, 36 50, 50 38 C 62 28, 74 36, 66 50 C 58 62, 42 52, 50 40 C 58 30, 74 32, 86 32" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round"/>',
     gcut: '<path d="M10 72 L 38 52" stroke="currentColor" stroke-width="9" stroke-linecap="round"/><path d="M62 46 L 90 26" stroke="currentColor" stroke-width="9" stroke-linecap="round"/>' +
@@ -83,6 +87,16 @@
       Object.keys(SYM).map(k => '<symbol id="mu-' + k + '" viewBox="0 0 100 100" overflow="visible">' + SYM[k] + '</symbol>').join('') + '</defs></svg>';
   }
   const icon = (k, cls) => '<svg class="mu-i mu-i-' + k + (cls ? ' ' + cls : '') + '" viewBox="0 0 100 100" aria-hidden="true"><use href="#mu-' + k + '"/></svg>';
+
+  /* ---------- the end's vignette (inline, so its parts can move): ms is the end screen's age ---------- */
+  function endArt(side, ms) {
+    const d = x => 'animation-delay:' + Math.round(x - (ms || 0)) + 'ms';
+    if (side === 'crew') return '<svg class="mu-i mu-endart mu-endport" viewBox="0 0 100 100" aria-hidden="true"><use href="#mu-shore"/>' +
+      LIGHTS.map(([x, y], i) => '<g class="mu-light" style="' + d(600 + i * 350) + '"><circle cx="' + x + '" cy="' + (y - 4) + '" r="4.2" fill="' + BRASS + '" stroke="' + INK + '" stroke-width="1.3"/><path d="M' + x + ' ' + (y + 16) + ' v12 M' + (x - 2.5) + ' ' + (y + 31) + ' h5" stroke="' + BRASS + '" stroke-width="2.2"/></g>').join('') + '</svg>';
+    return '<svg class="mu-i mu-endart mu-endflag" viewBox="0 0 100 100" aria-hidden="true"><path d="M30 8 v90" stroke="' + INK + '" stroke-width="4"/><path d="M26 98 h8" stroke="' + INK + '" stroke-width="4"/>' +
+      '<g class="mu-flagup" style="' + d(500) + '"><path d="M32 12 C 48 6, 58 18, 76 12 C 82 10, 88 12, 92 14 C 86 24, 88 32, 92 40 C 76 34, 64 46, 48 40 C 42 38, 36 38, 32 40 Z" fill="' + OX + '" stroke="' + INK + '" stroke-width="2.5" stroke-linejoin="round"/>' +
+      '<path d="M40 18 C 52 16, 62 24, 80 20 M40 28 C 54 26, 64 32, 84 28" fill="none" stroke="' + INK + '" stroke-width="1.1"/></g></svg>';
+  }
 
   /* ---------- the engraved sea ---------- */
   // o: { seed, lines, amp, edge (0..1 how far in the break-up reaches), top (0..1 the band's top), ink }
@@ -108,52 +122,76 @@
     return out.join('');
   }
 
-  /* ---------- the cover: a taut rope on a diagonal, a knife blade halfway through it, the cut strands fraying in oxblood ----- */
+  /* ---------- the cover: a broad sailor's knife sawing through a laid rope over a night sea ---------- */
+  // White-line engraving: the sea is a black band low across the frame, cut with fine bone lines, and it fades into the paper
+  // at its top edge (the ink lines thin out and break) and at the sides (they break into dashes). The rope parts under the
+  // blade; four thick oxblood strands spring apart from the cut. Ink, bone, the rope's slate and the oxblood: nothing else.
+  function nightSea(W, H, top, seed) {
+    const r = rng(seed), out = [], step = 7;
+    for (let y = top; y < H + step; y += step) {
+      const depth = Math.min(1, (y - top) / ((H - top) * 0.55));         // 0 at the band's top edge, 1 from about half way down
+      const sw = 0.6 + depth * 9, k = 0.006 + r() * 0.004, ph = r() * 6.28, amp = 2 + depth * 3;
+      let x = -r() * 30;
+      while (x < W) {
+        const ex = Math.min(1, Math.min(x, W - x) / (W * 0.2)), dd = Math.min(ex, 0.15 + depth * 1.6);
+        if (dd < 0.1 || r() > 0.3 + dd) { x += 10 + r() * 30; continue; }
+        const L = 20 + dd * dd * (260 + r() * 500), pts = [];
+        for (let t = 0; t <= L; t += 10) { const xx = Math.min(W, x + t); pts.push(f1(xx) + ' ' + f1(y + Math.sin(xx * k + ph) * amp)); }
+        out.push('<path d="M' + pts.join('L') + '" stroke="' + INK + '" stroke-width="' + f1(sw * Math.max(0.35, dd)) + '" fill="none" stroke-linecap="round"/>');
+        x += L + 2 + (1 - dd) * 34 + r() * 4;
+      }
+    }
+    return out.join('');
+  }
   function cover() {
     const W = 1536, H = 864, p = ['<rect width="' + W + '" height="' + H + '" fill="' + BONE + '"/>'];
-    // a sliver of engraved night sea behind, low and to the left, breaking up into paper
-    p.push('<g transform="translate(-40 540)">' + sea(1180, 330, { seed: 9, lines: 46, amp: 5, edge: 0.42, fadeTop: 0.55, heavy: 2.6 }) + '</g>');
-    // the rope: from off the lower left up to the upper right, off-centre; its two parts nearly apart where the knife is
-    // a laid rope the engraver's way: an ink edge, slate body, and the strands as slanted curved cuts every few px along it
-    const ropeAt = (x1, y1, x2, y2, w) => {
+    p.push(nightSea(W, H, 500, 9));
+    // a laid rope on a gentle diagonal: ink edge, slate body, the strands as slanted cuts with a bone light on each
+    const ropeAt = (x1, y1, x2, y2, w, id) => {
       const L = Math.hypot(x2 - x1, y2 - y1), ax = (x2 - x1) / L, ay = (y2 - y1) / L, nx = -ay, ny = ax, h = w / 2, out = [];
-      out.push('<path d="M' + f1(x1) + ' ' + f1(y1) + ' L ' + f1(x2) + ' ' + f1(y2) + '" stroke="' + INK + '" stroke-width="' + (w + 12) + '"/>');
+      out.push('<path d="M' + f1(x1) + ' ' + f1(y1) + ' L ' + f1(x2) + ' ' + f1(y2) + '" stroke="' + INK + '" stroke-width="' + (w + 14) + '"/>');
       out.push('<path d="M' + f1(x1) + ' ' + f1(y1) + ' L ' + f1(x2) + ' ' + f1(y2) + '" stroke="' + SLATE + '" stroke-width="' + w + '"/>');
-      for (let t = -20; t < L + 20; t += 24) {
-        // one strand boundary: from one edge to the other, leaning 30 px along the rope, bowed
-        const sx = x1 + ax * t + nx * h, sy = y1 + ay * t + ny * h, ex = x1 + ax * (t + 52) - nx * h, ey = y1 + ay * (t + 52) - ny * h;
-        const cx2 = (sx + ex) / 2 + ax * 9, cy2 = (sy + ey) / 2 + ay * 9;
-        out.push('<path d="M' + f1(sx) + ' ' + f1(sy) + ' Q ' + f1(cx2) + ' ' + f1(cy2) + ' ' + f1(ex) + ' ' + f1(ey) + '" fill="none" stroke="' + INK + '" stroke-width="7"/>');
-        // a fine white line inside each strand (the light on the twist)
-        const bx = x1 + ax * (t + 12) + nx * h * 0.55, by = y1 + ay * (t + 12) + ny * h * 0.55, dx = x1 + ax * (t + 40) - nx * h * 0.2, dy = y1 + ay * (t + 40) - ny * h * 0.2;
-        out.push('<path d="M' + f1(bx) + ' ' + f1(by) + ' L ' + f1(dx) + ' ' + f1(dy) + '" stroke="' + BONE + '" stroke-width="2" stroke-linecap="round"/>');
+      for (let t = -40; t < L + 40; t += 30) {
+        const sx = x1 + ax * t + nx * h, sy = y1 + ay * t + ny * h, ex = x1 + ax * (t + 62) - nx * h, ey = y1 + ay * (t + 62) - ny * h;
+        out.push('<path d="M' + f1(sx) + ' ' + f1(sy) + ' Q ' + f1((sx + ex) / 2 + ax * 12) + ' ' + f1((sy + ey) / 2 + ay * 12) + ' ' + f1(ex) + ' ' + f1(ey) + '" fill="none" stroke="' + INK + '" stroke-width="8"/>');
+        const bx = x1 + ax * (t + 14) + nx * h * 0.55, by = y1 + ay * (t + 14) + ny * h * 0.55, dx = x1 + ax * (t + 46) - nx * h * 0.15, dy = y1 + ay * (t + 46) - ny * h * 0.15;
+        out.push('<path d="M' + f1(bx) + ' ' + f1(by) + ' L ' + f1(dx) + ' ' + f1(dy) + '" stroke="' + BONE + '" stroke-width="2.4" stroke-linecap="round"/>');
       }
-      return '<g clip-path="url(#cv-c' + Math.round(x1) + ')"><clipPath id="cv-c' + Math.round(x1) + '"><path d="M' + f1(x1 + nx * (h + 6)) + ' ' + f1(y1 + ny * (h + 6)) + ' L ' + f1(x2 + nx * (h + 6)) + ' ' + f1(y2 + ny * (h + 6)) + ' L ' + f1(x2 - nx * (h + 6)) + ' ' + f1(y2 - ny * (h + 6)) + ' L ' + f1(x1 - nx * (h + 6)) + ' ' + f1(y1 - ny * (h + 6)) + ' Z"/></clipPath>' + out.join('') + '</g>';
+      const c = 'M' + f1(x1 + nx * (h + 7)) + ' ' + f1(y1 + ny * (h + 7)) + ' L ' + f1(x2 + nx * (h + 7)) + ' ' + f1(y2 + ny * (h + 7)) + ' L ' + f1(x2 - nx * (h + 7)) + ' ' + f1(y2 - ny * (h + 7)) + ' L ' + f1(x1 - nx * (h + 7)) + ' ' + f1(y1 - ny * (h + 7)) + ' Z';
+      return '<clipPath id="' + id + '"><path d="' + c + '"/></clipPath><g clip-path="url(#' + id + ')">' + out.join('') + '</g>';
     };
-    const ang = Math.atan2(-520, 1260), ux = Math.cos(ang), uy = Math.sin(ang), cx = 900, cy = 400;
-    p.push('<defs><pattern id="cv-lay" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(52)"><rect width="22" height="22" fill="' + SLATE + '"/><rect y="13" width="22" height="9" fill="' + INK + '"/></pattern></defs>');
-    p.push(ropeAt(cx - ux * 1100, cy - uy * 1100, cx - ux * 26, cy - uy * 26, 64));
-    p.push(ropeAt(cx + ux * 26, cy + uy * 26, cx + ux * 900, cy + uy * 900, 64));
-    // the strands still holding across the cut (bone with ink), and the cut ones fraying out in oxblood
-    const r = rng(21);
-    for (let i = 0; i < 4; i++) { const off = (i - 1.5) * 13; p.push('<path d="M' + f1(cx - ux * 30 - uy * off) + ' ' + f1(cy - uy * 30 + ux * off) + ' L ' + f1(cx + ux * 30 - uy * off) + ' ' + f1(cy + uy * 30 + ux * off) + '" stroke="' + INK + '" stroke-width="7"/>'); }
-    for (let side = -1; side <= 1; side += 2) for (let i = 0; i < 9; i++) {
-      const off = (i - 4) * 9 + (r() - 0.5) * 4, bx = cx + side * ux * 26 - uy * off, by = cy + side * uy * 26 + ux * off;
-      const L = 30 + r() * 46, sp = (r() - 0.5) * 1.2 + (i - 4) * 0.12, a = Math.atan2(side * uy, side * ux) + sp;
-      p.push('<path d="M' + f1(bx) + ' ' + f1(by) + ' Q ' + f1(bx + Math.cos(a) * L * 0.6 + (r() - 0.5) * 10) + ' ' + f1(by + Math.sin(a) * L * 0.6 + (r() - 0.5) * 10) + ' ' + f1(bx + Math.cos(a + sp) * L) + ' ' + f1(by + Math.sin(a + sp) * L) + '" fill="none" stroke="' + OX + '" stroke-width="' + (i % 2 ? 4 : 6) + '" stroke-linecap="round"/>');
+    const ang = Math.atan2(-300, 1600), ux = Math.cos(ang), uy = Math.sin(ang), cx = 760, cy = 400, gap = 118, RW = 86;
+    p.push(ropeAt(cx - ux * 1000, cy - uy * 1000, cx - ux * gap, cy - uy * gap, RW, 'cv-r1'));
+    p.push(ropeAt(cx + ux * gap, cy + uy * gap, cx + ux * 1000, cy + uy * 1000, RW, 'cv-r2'));
+    // the cut strands: four thick oxblood strands springing out of each cut end, curling away (ink edge first)
+    const r = rng(23), strands = [], nx = -uy, ny = ux;
+    for (const side of [-1, 1]) for (let i = 0; i < 4; i++) {
+      // from the cut end of each part, the four strands spring towards the gap and splay up and down out of the rope's line
+      const off = (i - 1.5) * 20, ex0 = cx + side * ux * gap, ey0 = cy + side * uy * gap, dx = -side * ux, dy = -side * uy;
+      const sx = ex0 + nx * off * 0.8, sy = ey0 + ny * off * 0.8, L = 74 + r() * 26, th = Math.atan2(ny, nx) * (i < 2 ? -1 : 1) * 0 + Math.atan2((i < 2 ? -1 : 1) * ny, (i < 2 ? -1 : 1) * nx) + (i < 2 ? -1 : 1) * side * ((i === 0 || i === 3) ? 0.15 : 0.75);
+      const curl = side * (i < 2 ? 0.45 : -0.45), qx = sx + Math.cos(th) * L, qy = sy + Math.sin(th) * L;
+      const mx = sx + Math.cos(th + curl) * L * 0.6, my = sy + Math.sin(th + curl) * L * 0.6;
+      const d = 'M' + f1(sx) + ' ' + f1(sy) + ' Q ' + f1(mx) + ' ' + f1(my) + ' ' + f1(qx) + ' ' + f1(qy);
+      strands.push('<path d="' + d + '" fill="none" stroke="' + INK + '" stroke-width="30" stroke-linecap="round"/>');
+      strands.push('<path d="' + d + '" fill="none" stroke="' + OX + '" stroke-width="21" stroke-linecap="round"/>');
+      strands.push('<path d="' + d + '" fill="none" stroke="' + INK + '" stroke-width="2.2" stroke-dasharray="6 8" stroke-linecap="round"/>');
     }
-    // the knife: one blade, one edge, coming down from the top edge into the rope; the grip cropped by the frame
-    const kx = cx + 6, ky = cy - 10, bl = '<g transform="translate(' + kx + ' ' + ky + ') rotate(-14)">' +
-      '<path d="M-30 -330 L 26 -330 L 22 -40 C 20 -10, 8 14, -6 30 C -18 4, -28 -30, -30 -60 Z" fill="' + BONE + '" stroke="' + INK + '" stroke-width="10" stroke-linejoin="round"/>' +
-      [0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => '<path d="M' + (-16 + i * 0.6) + ' ' + (-300 + i * 30) + ' L ' + (12 - i * 0.6) + ' ' + (-300 + i * 30 - 9) + '" stroke="' + INK + '" stroke-width="3"/>').join('') +
-      '<path d="M18 -320 L 14 -60" stroke="' + INK + '" stroke-width="4"/>' +
-      '<path d="M-58 -360 L 54 -360 L 54 -330 L -58 -330 Z" fill="' + INK + '"/>' +
-      '<path d="M-26 -560 L 22 -560 L 22 -360 L -26 -360 Z" fill="url(#cv-grip)" stroke="' + INK + '" stroke-width="8"/></g>';
-    p.push('<defs><pattern id="cv-grip" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(-8)"><rect width="12" height="12" fill="' + INK + '"/><rect y="8" width="12" height="3" fill="' + BONE + '"/></pattern></defs>');
-    p.push(bl);
+    p.push(strands.join(''));
+    // the knife: a broad sheath knife, one edge with a belly, a straight spine, a riveted wooden grip; its edge in the cut,
+    // the grip up and to the left, the point past the rope over the sea (local x along the knife, y towards the edge)
+    const K = 42, kx = cx - 96 * Math.cos(K * Math.PI / 180) + 4, ky = cy - 96 * Math.sin(K * Math.PI / 180) - 44;
+    const grip = '<path d="M-330 -40 C -350 -40, -356 -10, -352 8 C -350 34, -342 52, -318 52 L -26 50 L -26 -50 Z" fill="url(#cv-wood)" stroke="' + INK + '" stroke-width="9" stroke-linejoin="round"/>' +
+      [-280, -180, -80].map(x => '<circle cx="' + x + '" cy="2" r="11" fill="' + BONE + '" stroke="' + INK + '" stroke-width="5"/>').join('');
+    const bolster = '<path d="M-30 -60 L 6 -60 L 6 66 L -30 66 Z" fill="' + BONE + '" stroke="' + INK + '" stroke-width="8"/><path d="M-20 -50 v108 M-8 -50 v108" stroke="' + INK + '" stroke-width="2.4"/>';
+    const blade = '<path d="M4 -52 L 352 -52 C 392 -44, 424 -18, 448 14 C 360 70, 200 78, 4 64 Z" fill="' + BONE + '" stroke="' + INK + '" stroke-width="9" stroke-linejoin="round"/>' +
+      // the bevel and the engraver's shading under the spine: long lines along the blade, never across it
+      '<path d="M14 28 C 160 36, 320 30, 430 8" fill="none" stroke="' + INK + '" stroke-width="3.5"/>' +
+      [-40, -32, -24, -16].map((y, i) => '<path d="M' + (30 + i * 20) + ' ' + y + ' L ' + (330 - i * 30) + ' ' + y + '" stroke="' + INK + '" stroke-width="' + (2.6 - i * 0.5) + '" stroke-linecap="round"/>').join('');
+    p.push('<defs><pattern id="cv-wood" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(-4)"><rect width="16" height="16" fill="' + INK + '"/><rect y="10" width="16" height="3.2" fill="' + BONE + '"/></pattern></defs>');
+    p.push('<g transform="translate(' + f1(kx) + ' ' + f1(ky) + ') rotate(' + K + ')">' + grip + bolster + blade + '</g>');
     return '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '"><defs>' + PATTERNS + '</defs>' + p.join('') + '</svg>';
   }
 
-  const api = { INK, BONE, SLATE, OX, BRASS, sprite, icon, sea, cover, SYM };
+  const api = { INK, BONE, SLATE, OX, BRASS, sprite, icon, sea, cover, endArt, SYM };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.MutinyArt = api;
 })(this);

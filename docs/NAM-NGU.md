@@ -290,7 +290,7 @@ Colour has meaning, and the meaning stays fixed. Gold means you or a win; red me
 
 | Need | Use | Rule |
 |---|---|---|
-| A clock | Phone: `A.ring(end, total)` on the default button, or `A.tbar(end, total, label)` in the row, which style.css draws as a badge on the status's top-right corner. Big screen: `A.tbar` as a bar. | Always draining with the seconds; never a bar line on the phone (§5). The label (read by screen readers, shown on the TV) says **what happens at zero**. Clocks never live inside a button's text. |
+| A clock | `A.clock({...})`, see D12: the chip (plus ring) on the element zero acts on; on TV, the clock plate in the bottom-centre slot. | Always draining with the seconds; never a bar line on the phone (§5). The label (read by screen readers, shown on the TV) says **what happens at zero**. Clocks never live inside a button's text. |
 | Buttons | `.btn` (gold), `.btn.ghost`, red for turn-ending | Label = what happens, a verb (Đánh, Bốc, Hạ, Gửi, DRAW). Disabled buttons stay in place, dimmed. |
 | Turn banner | `.ph-turn` (gold, pulsing for my turn) | One line big, one line small. |
 | Toasts | `A.toast(html)` | One short line, top of the screen; never for something the table already shows. |
@@ -370,7 +370,7 @@ Colour has meaning, and the meaning stays fixed. Gold means you or a win; red me
   - "Hết giờ: <what happens>", e.g. "Hết giờ: đổi lượt", "Hết giờ: tự bắt đầu";
   - between rounds, "Ván sau / Vòng sau tự bắt đầu sau".
   - Never just a name ("Linh"), and never repeat what the wait slot already says.
-- **One clock per screen.** When a button will be pressed by the clock, the button wears the ring and the badge hides itself (Ma Sói checkpoints, card games' Ready, Tranh Kể's result). Never a badge AND a ring.
+- **One clock per screen.** Superseded by D12: one clock chip on the element that zero acts on (a button the clock presses wears the ring as well).
 
 **Fitting the phone**
 - Subtract the live-measured action block: `min-height: calc(100dvh - <header>px - var(--pk-act-h))`, not a hard-coded total.
@@ -418,6 +418,44 @@ Players learn one game and already know where everything is in the next. Every g
 The big screen (a *screen* in the room, ROSTER.md) shows the shared table as a show: whose turn, the table, the log of what just happened, scores, the clock. It never shows anything private.
 
 Players always get the phone layout, also on a laptop, where it sits in a centred column. Layout follows the role (player or screen), never the device.
+
+## D12. The clock: one chip, on the thing that happens at zero (Nam, 6 Dec 2026)
+Chosen after surveying every timer in both sites (11 different presentations, three different reds). This rule replaces the older clock notes in §5, D4 and D8.
+
+- **One clock per screen.** It is a **clock chip** on the top-right corner of *the element that zero acts on*. It sits nowhere else: not on seats, panels or modals, never as its own bar, and never in a button's text.
+
+**Phone** (the clock is always in the button row):
+- **My action is timed** (there is a default): the default button gets the ring around its edge, and the chip sits on its corner.
+- **Everyone acts at once:**
+  - before I act, the default button carries the clock as above;
+  - if there is no default, the hint or wait slot carries the chip;
+  - after I act, the wait slot carries the same chip (same key, so nothing restarts).
+- **I'm waiting for others:** the chip sits on the wait slot, whose text says who.
+
+**The chip:**
+- **Shape:** 28 px tall, straddling the host's top border (so the row never changes height). A draining gold pie, then the seconds in Baloo 2 800 ("26s"), on a dark glass pill with a thin gold border.
+- **The ring:** 4 px. The old corner seconds are gone; the chip replaces them.
+- **Last 5 seconds:**
+  - it turns `--red` with one pop (never a shake);
+  - if my action is still pending, it widens once to show what happens at zero ("Votes lock · 4s").
+
+**The label** is always the outcome at zero, from `t()`: "Votes lock", "Auto hint", "Next round starts". Never a name.
+
+**At 0:**
+- the chip holds "0s" in red; the server moves the game on;
+- a button the clock pressed plays its pressed animation, so players see that the clock did it.
+
+**TV:** one **clock plate** in a reserved slot at the bottom centre, which keeps its space when empty: a dark glass pill about 6vh tall and 40vw wide, holding the label (2.6vh), a gold bar and the seconds (3.6vh), readable from the sofa. By case:
+- **a player's turn:** that player leads the label ("Linh · auto-draw at zero");
+- **everyone acting:** shows progress ("Votes lock · 4/7 in");
+- **between rounds:** "Next round starts".
+
+**API:** `A.clock({ end, total, zero, scope: 'turn' | 'all' | 'round', who, done, of, tv })`. `A.tbar` and `A.ring` are retired.
+
+**Never:**
+- a full-screen countdown overlay (use the wait slot);
+- a ring on a seat avatar;
+- an urgent red outside `--red`.
 
 ## D13. Every string is translatable (Nam, 6 Dec 2026)
 We will add many languages later. Build for that now:

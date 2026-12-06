@@ -50,7 +50,7 @@ At the end of every round, the **best dive** (highest round score; ties share) e
 | Bonus | 7 different: +15 | **6 different: +12** |
 | Twist | none | **Gold: +8 for the best dive of each round** |
 | Deck | 94 cards | **53 cards** |
-| Target | 200 | **150 (lobby: 100 / 150 / 180)** |
+| Target | 200 | **Auto: 150, or 120 at 7–8 players (lobby: Auto / 100 / 150 / 180)** |
 | Start | one card dealt to everyone | **no deal: climb first** |
 | Theme | abstract numbers | **a lido diving tower** |
 
@@ -69,7 +69,7 @@ A summer lido on a hot afternoon: the tower, the ladder, the pool. Climbing is d
 
 ## Rules as built
 
-- **Players** 2–8. **Goal** 100 / 150 / 180 (default 150). **Turn clock** 10 / 15 / 20 s / off (default 15).
+- **Players** 2–8. **Goal** Auto / 100 / 150 / 180 (default Auto: 150 at 2–6 players, 120 at 7–8, so every default game ends inside 15 minutes; the lobby button reads "Auto · 150" or "Auto · 120" for the table in the room). **Turn clock** 10 / 15 / 20 s / off (default 15).
 - **The deck:** 53 cards: rungs 1–12, ceil(N/2) copies each (1×1, 1×2, 2×3, 2×4 … 6×12), and the specials. Cards in play stay out until the deck runs out, then the discard is shuffled back in.
 - **A round:** the dealer moves one seat each round; turns go round from the seat after the dealer. On your turn: **Climb** (flip the top card onto your ladder) or **Dive** (bank your score; you must have climbed at least once). A climb is a short beat (1.3 s) so everyone sees the card.
 - **Belly flop:** a rung you already hold: your round scores 0 and you sit out the rest of it.
@@ -106,19 +106,19 @@ EV-based: a bot climbs while the chance of a flop times what it would lose is le
 
 ## Sim results (`node test/highboard-sim.js`, all green)
 
-Rules tests (turns, flops, the Ring, Twist, top board, Gold, Whistle, Splash and its queue, the spare Ring, clocks, the end and ties, leavers, the host, the reshuffle, string keys), then 600 bot games at each size, goal 150. Length model: 4 s a decision, 1.3 s a flip, 8 s a result.
+Rules tests (turns, flops, the Ring, Twist, top board, Gold, Whistle, Splash and its queue, the spare Ring, clocks, the end and ties, leavers, the host, the reshuffle, string keys), then 600 bot games at each size on the Auto goal (150, or 120 at 7–8 players). The length check fails if the median passes 15 minutes or the 90th percentile passes 16. Length model: 4 s a decision, 1.3 s a flip, 8 s a result.
 
 | Players | Rounds | Flop | Top board | Banked avg | Median length (10–90%) | Leader after round 3 lost |
 |---|---|---|---|---|---|---|
-| 2 | 5.1 | 23% | 4.4% | 29.2 | 4.4 min (3.4–5.5) | 29% |
-| 3 | 4.8 | 26% | 5.9% | 30.5 | 6.1 min (4.7–7.8) | 39% |
-| 4 | 4.7 | 28% | 7.0% | 30.8 | 7.9 min (5.3–9.9) | 37% |
-| 5 | 4.6 | 29% | 6.6% | 31.1 | 9.5 min (6.7–12.2) | 43% |
-| 6 | 4.5 | 30% | 7.4% | 31.3 | 10.7 min (7.9–14.3) | 50% |
-| 7 | 4.6 | 29% | 6.7% | 30.4 | 13.2 min (9.4–16.5) | 56% |
-| 8 | 4.6 | 30% | 6.7% | 30.3 | 14.8 min (10.3–18.7) | 52% |
+| 2 | 5.1 | 23% | 4.3% | 28.9 | 4.4 min (3.4–5.5) | 26% |
+| 3 | 4.8 | 26% | 6.4% | 30.4 | 6.1 min (4.8–7.7) | 35% |
+| 4 | 4.6 | 28% | 7.1% | 31.0 | 7.8 min (5.5–9.9) | 39% |
+| 5 | 4.7 | 28% | 6.8% | 30.8 | 9.8 min (7.3–12.2) | 48% |
+| 6 | 4.5 | 29% | 7.3% | 31.1 | 11.3 min (7.7–14.3) | 50% |
+| 7 (goal 120) | 3.5 | 29% | 6.6% | 30.2 | 9.5 min (6.4–12.7) | 34% |
+| 8 (goal 120) | 3.4 | 30% | 6.5% | 30.1 | 10.9 min (7.1–13.9) | 34% |
 
-Wins by seat are even (within a few points at every size). Goal 100 gave only ~3 rounds, too short for a comeback; 150 gives 4–5.
+Wins by seat are even (within a few points at every size). Goal 100 gave only ~3 rounds, too short for a comeback; 150 gives 4–5. At 7–8 players a round is long, so 150 ran 14.8 min median and 18.7 at the 90th percentile (the table before Auto: 7 players 13.2 min, 9.4–16.5; 8 players 14.8, 10.3–18.7). Auto drops it to 120 there: about 3.5 rounds, with a leader still caught a third of the time. A host who picks 150 or 180 at 7–8 players chooses a longer game on purpose.
 
 ## Engine interface
 
@@ -155,7 +155,7 @@ Verdict: culture, distance and English clean; 24 tickets. All fixed except where
 16. The rules modal sets the `--guide-*` colours (ink title on chalk).
 17. Long-locale captions wrap to two lines.
 18. The flopped repeat now lands on top of its tower in the stack (no overlap with "Flop" or "+12"); my ladder is hidden under the result panel (no coral sliver).
-19. Rules line 4: "When someone reaches 150, the top total wins (a tie climbs again)."
+19. Rules line 4 (with the real goal of the table): "When someone reaches 150, the top total wins (a tie climbs again)."
 20. A tucked result comes back from a "Scores" chip on the status line.
 21. TV result: the side column hides, the status names the round once.
 22. The end rows have no last-round gain (it read as the whole game).

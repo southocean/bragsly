@@ -11,7 +11,7 @@ I18N.add('highboard', {
   'card.name.ring': 'Ring', 'card.name.whistle': 'Whistle', 'card.name.splash': 'Splash',
 
   // lobby options
-  'opt.goal': 'Goal', 'opt.goal.n': '{n}',
+  'opt.goal': 'Goal', 'opt.goal.n': '{n}', 'opt.goal.auto': 'Auto · {n}',
   'opt.turnSec': 'Each turn', 'opt.turnSec.n': '{n}s', 'opt.turnSec.0': 'Off',
 
   // the top strip

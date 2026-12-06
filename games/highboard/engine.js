@@ -23,8 +23,10 @@
   'use strict';
 
   function make(E) {
-    const DEFAULTS = { goal: 150, turnSec: 15 };
-    const OPTS_OK = { goal: [100, 150, 180], turnSec: [10, 15, 20, 0] };
+    // goal 0 = Auto: scaled by the table so every game stays inside about 15 minutes (docs/games/highboard.md, Our numbers)
+    const DEFAULTS = { goal: 0, turnSec: 15 };
+    const OPTS_OK = { goal: [0, 100, 150, 180], turnSec: [10, 15, 20, 0] };
+    const autoGoal = n => (n >= 7 ? 120 : 150);
     const MIN = 2, MAX = 8;
     const TOP_N = 6, TOP_BONUS = 12, GOLD = 8;
     // the deck (docs/games/highboard.md, "Our numbers")
@@ -78,10 +80,11 @@
       s.phase = 'play'; s.winner = null; s.awards = null; s.log = []; s.events = []; s.stats = {};
       s.players = ns.map(nm => ({ name: nm, chips: 0, score: 0, alive: true, place: null, hand: [] }));
       const totals = {}; ns.forEach(n => { totals[n] = 0; });
-      s.hb = { goal: o.goal, turnSec: o.turnSec, round: 0, dealer: -1, deck: shuffle(buildDeck()), disc: [], rows: {}, order: [], turn: null, tIdx: -1,
+      const goal = o.goal || autoGoal(ns.length);
+      s.hb = { goal, turnSec: o.turnSec, round: 0, dealer: -1, deck: shuffle(buildDeck()), disc: [], rows: {}, order: [], turn: null, tIdx: -1,
         stage: null, stageAt: 0, deadline: null, beat: null, last: null, pick: null, splash: null, queue: [], totals, hist: [], ready: [],
         stats: {}, winners: [], why: null, seqFlip: 0 };
-      log(s, 'start', { n: ns.length, goal: o.goal });
+      log(s, 'start', { n: ns.length, goal });
       startRound(s, Date.now());
       return null;
     }
@@ -371,7 +374,7 @@
             ready: st === 'result' || st === 'done' ? g.ready.indexOf(p.name) >= 0 : false,
             row: { nums: r.nums.slice(), bonus: r.bonus.slice(), dbl: r.dbl, ring: r.ring, st: r.st, why: r.why, flopV: r.flopV, lost: r.lost || 0, score: scoreOf(r) } };
         }),
-        stage: st, round: g.round || 0, goal: g.goal || o.goal, turnSec: g.turnSec != null ? g.turnSec : o.turnSec, turn: g.turn || null,
+        stage: st, round: g.round || 0, goal: g.goal || o.goal || autoGoal(E.seatOrder(s).length), turnSec: g.turnSec != null ? g.turnSec : o.turnSec, turn: g.turn || null,
         order: (g.order || []).slice(), dealer: s.hb && s.players[g.dealer] ? s.players[g.dealer].name : null,
         deck: (g.deck || []).length, disc: (g.disc || []).length, deckSize: DECK_SIZE, odds: odds ? { p: odds.p, dup: odds.dup } : null,
         last: g.last ? JSON.parse(JSON.stringify(g.last)) : null, pick: g.pick && st === 'target' ? { who: g.pick.who, card: g.pick.card, to: targetsOf(s, g.pick) } : null,
@@ -386,7 +389,7 @@
       };
     }
 
-    return { DEFAULTS, OPTS_OK, MIN, MAX, TOP_N, TOP_BONUS, GOLD, COPIES, SPECIALS, PLUS, SPLASH_N, FLIP_MS, DONE_MS, NEXT_MS, PICK_SEC, DECK_SIZE,
+    return { DEFAULTS, OPTS_OK, autoGoal, MIN, MAX, TOP_N, TOP_BONUS, GOLD, COPIES, SPECIALS, PLUS, SPLASH_N, FLIP_MS, DONE_MS, NEXT_MS, PICK_SEC, DECK_SIZE,
       buildDeck, scoreOf, oddsOf, botClimb, botTarget, NERVE,
       start, again, act, tick, due, needed, botMove, kick, view };
   }

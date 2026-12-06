@@ -316,7 +316,7 @@
     const sp = ['ring', 'whistle', 'splash', 'dbl'].map(k => '<span class="hb-rsp">' + card({ k }) + '<b>' + t('card.name.' + k) + '</b></span>').join('');
     return '<div class="pk-rules hb-rules"><img class="rules-cover" src="art/highboard/cover.webp?v=2" alt="" onerror="this.remove()">' +
       '<p>' + t('rules.1') + '</p><p>' + t('rules.2') + '</p><div class="hb-rex">' + ex + '</div>' +
-      '<p>' + t('rules.3', { top: E.TOP_BONUS }) + '</p><p>' + t('rules.4', { gold: E.GOLD, goal: o.goal || (E.DEFAULTS ? E.DEFAULTS.goal : 150) }) + '</p>' +
+      '<p>' + t('rules.3', { top: E.TOP_BONUS }) + '</p><p>' + t('rules.4', { gold: E.GOLD, goal: (hb.ctx && hb.ctx.view && hb.ctx.view.goal) || o.goal || (E.autoGoal ? E.autoGoal(((hb.ctx && hb.ctx.view && hb.ctx.view.claims) || []).length) : 150) }) + '</p>' +
       '<div class="hb-rex sp">' + sp + '</div><p>' + t('rules.cards') + '</p><p class="hb-rdeck">' + t('rules.deck') + '</p></div>';
   }
   function phoneModal(v) {
@@ -328,7 +328,7 @@
   function lobbyOptsHTML(v, attr) {
     const E = T(), o = Object.assign({}, E ? E.DEFAULTS : { goal: 150, turnSec: 15 }, v.hbOpts || {});
     const row = (key, label, list) => '<div class="pk-opt"><span>' + label + '</span>' + list.map(x => '<button class="btn sm' + (String(o[key]) === String(x[0]) ? '' : ' ghost') + '" ' + attr + '="gopts" data-arg="' + key + '|' + x[0] + '">' + x[1] + '</button>').join('') + '</div>';
-    return '<div class="pk-opts">' + row('goal', t('opt.goal'), (E ? E.OPTS_OK.goal : [100, 150, 180]).map(n => [n, t('opt.goal.n', { n })])) +
+    return '<div class="pk-opts">' + row('goal', t('opt.goal'), (E ? E.OPTS_OK.goal : [0, 100, 150, 180]).map(n => [n, n ? t('opt.goal.n', { n }) : t('opt.goal.auto', { n: E ? E.autoGoal((v.claims || []).length) : 150 })])) +
       row('turnSec', t('opt.turnSec'), (E ? E.OPTS_OK.turnSec : [10, 15, 20, 0]).map(n => [n, n ? t('opt.turnSec.n', { n }) : t('opt.turnSec.0')])) + '</div>';
   }
 

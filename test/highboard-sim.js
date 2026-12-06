@@ -163,7 +163,10 @@ function playOut(n, o, lazy) {
   s.log.forEach(l => used.add(l.k));
   return s;
 }
-for (let i = 0; i < 300; i++) playOut(2 + (i % 7), { turnSec: [10, 15, 20, 0][i % 4], goal: [100, 150, 180][i % 3] }, i % 5 === 0);
+for (let i = 0; i < 300; i++) playOut(2 + (i % 7), { turnSec: [10, 15, 20, 0][i % 4], goal: [0, 100, 150, 180][i % 4] }, i % 5 === 0);
+// Auto (the default) scales the goal by the table
+[2, 6, 7, 8].forEach(n => assert.strictEqual(room(n).hb.goal, n >= 7 ? 120 : 150));
+assert.strictEqual(room(8, { goal: 180 }).hb.goal, 180);
 used.forEach(k => { const key = k.replace(/^highboard\./, ''); assert(STR[key] != null, 'missing string ' + key); });
 Object.keys(STR).forEach(k => { const v = STR[k]; assert(typeof v === 'string' || (v && typeof v.one === 'string' && typeof v.other === 'string'), 'string ' + k); });
 ok('every log key written in 300 games exists (' + used.size + ' keys); every value is a string or a one/other pair');
@@ -174,7 +177,7 @@ const feel = {};
 for (let n = 2; n <= 8; n++) {
   const R = { games: 0, rounds: 0, flips: 0, rows: 0, flops: 0, tops: 0, dives: 0, banked: 0, secs: [], winSeat: Array(n).fill(0), golds: 0, specials: 0, comebacks: 0 };
   for (let i = 0; i < 600; i++) {
-    const s = room(n, { goal: 150 }), g = s.hb; let secs = 0, k = 0, lastRound = 0, leaderAt3 = null;
+    const s = room(n), g = s.hb; let secs = 0, k = 0, lastRound = 0, leaderAt3 = null;
     while (s.phase === 'play' && k++ < 20000) {
       if (g.beat) { pass(s); continue; }
       const need = G.needed(s); if (!need.length) { pass(s); continue; }
@@ -196,6 +199,6 @@ for (let n = 2; n <= 8; n++) {
   const med = R.secs[R.secs.length >> 1] / 60, lo = R.secs[Math.floor(R.secs.length * 0.1)] / 60, hi = R.secs[Math.floor(R.secs.length * 0.9)] / 60;
   console.log('  ' + n + ' players: ' + (R.rounds / R.games).toFixed(1) + ' rounds, flop ' + (100 * R.flops / R.rows).toFixed(0) + '% of rows, top board ' + (100 * R.tops / R.rows).toFixed(1) + '%, banked dive avg ' + (R.banked / Math.max(1, R.dives)).toFixed(1) +
     ', length median ' + med.toFixed(1) + ' min (' + lo.toFixed(1) + 'â€“' + hi.toFixed(1) + '), wins by seat ' + R.winSeat.map(x => Math.round(100 * x / R.games) + '%').join(' ') + ', leader after 3 rounds lost ' + Math.round(100 * R.comebacks / R.games) + '%');
-  if (!process.env.NOLEN) assert(med >= (n < 4 ? 4 : 7) && med <= 18, 'length ' + n + ' players: ' + med.toFixed(1) + ' min');
+  if (!process.env.NOLEN) assert(med >= (n < 4 ? 4 : 7) && med <= 15 && hi <= 16, 'length ' + n + ' players: ' + med.toFixed(1) + ' min, 90% ' + hi.toFixed(1));
 }
-ok('600 bot games at each size 2â€“8 end, inside 6â€“20 minutes at the median');
+ok('600 bot games at each size 2â€“8 end; with the Auto goal the median is 4–15 minutes and 90% of games end inside 16');

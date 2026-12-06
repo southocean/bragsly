@@ -146,7 +146,7 @@
       (saved ? '<i class="fc-stamp huddle" style="' + dl(AT.name + 600 - e0) + '">' + t('stamp.huddle') + '</i>' : '');
     const by = votes ? Object.keys(r.votes).filter(x => r.votes[x] === p.name) : [];
     const vby = by.length || (votes && r.shadow === p.name) ? '<span class="fc-vby" style="' + dl(AT.votes + 200 - e0) + '">' + by.slice(0, 5).map(x => av(x, 'xs')).join('') + (by.length > 5 ? '<i>+' + (by.length - 5) + '</i>' : '') + (r.shadow === p.name ? icon('shadow', 'fc-vbysh') : '') + '</span>' : '';
-    const tag = p.gone ? '<small class="fc-tag">' + t('seat.left') + '</small>' : showRole && !fresh ? '<small class="fc-tag r-' + p.role + '">' + roleName(p.role) + '</small>' : '';
+    const tag = p.gone ? '<small class="fc-tag">' + t('seat.left') + '</small>' : p.role && fresh ? '<small class="fc-tag fc-late r-' + p.role + '" style="' + dl((taken ? AT.roleT : AT.roleV) - e0) + '">' + roleName(p.role) + '</small>' : showRole ? '<small class="fc-tag r-' + p.role + '">' + roleName(p.role) + '</small>' : '';
     return '<div class="' + cls + '" data-key="t-' + esc(p.name) + '"' + (fresh ? ' style="--fd:' + Math.round(greyAt - e0) + 'ms"' : '') + (can ? ' data-act="fc-pick" data-n="' + esc(p.name) + '" role="button"' : '') + '>' +
       '<span class="fc-av">' + token + av(p.name, o.tv ? 'lg' : 'md') + (done && !p.gone ? '<i class="fc-ok">✓</i>' : '') +
       (shade ? '<span class="fc-shade" title="' + t('seat.shadow') + '">' + icon('shadow') + '<b>+1</b></span>' : '') +
@@ -163,12 +163,12 @@
   function recChips(v) {
     const out = [];
     const N = v.nights || [], D = v.days || [];
-    const shownN = N.filter(x => !(v.stage === 'dawn' && x.n === v.round && since(v, v.stageAgo) < AT.roleT));
-    const shownD = D.filter(x => !(v.stage === 'verdict' && x.n === v.round && since(v, v.stageAgo) < AT.roleV));
+    const shownN = N, shownD = D, e0 = el0(v);
+    const late = (k, i) => ((k === 'n' && v.stage === 'dawn' && i === v.round) ? ' fc-late" style="' + dl(AT.roleT - e0) : (k === 'd' && v.stage === 'verdict' && i === v.round) ? ' fc-late" style="' + dl(AT.roleV - e0) : '');
     for (let i = 1; i <= v.round; i++) {
       const x = shownN.find(y => y.n === i), d = shownD.find(y => y.n === i);
-      if (x) out.push('<li class="n" data-key="rn' + i + '"><em>' + icon('moon') + i + '</em>' + (x.taken ? av(x.taken, 'xs') + icon(x.role, 'fc-rr r-' + x.role) : x.saved ? av(x.saved, 'xs') + icon('huddle', 'fc-rr') : '<small>' + t('rec.quiet') + '</small>') + '</li>');
-      if (d) out.push('<li class="d" data-key="rd' + i + '"><em>' + icon('sun') + i + '</em>' + (d.out ? av(d.out, 'xs') + icon(d.role, 'fc-rr r-' + d.role) : '<small>' + t('rec.none') + '</small>') + '</li>');
+      if (x) out.push('<li class="n' + late('n', i) + '" data-key="rn' + i + '"><em>' + icon('moon') + i + '</em>' + (x.taken ? av(x.taken, 'xs') + icon(x.role, 'fc-rr r-' + x.role) : x.saved ? av(x.saved, 'xs') + icon('huddle', 'fc-rr') : '<small>' + t('rec.quiet') + '</small>') + '</li>');
+      if (d) out.push('<li class="d' + late('d', i) + '" data-key="rd' + i + '"><em>' + icon('sun') + i + '</em>' + (d.out ? av(d.out, 'xs') + icon(d.role, 'fc-rr r-' + d.role) : '<small>' + t('rec.none') + '</small>') + '</li>');
     }
     return out;
   }
@@ -190,7 +190,7 @@
     let h = '';
     for (let i = v.round; i >= 1; i--) {
       const x = N.find(y => y.n === i), d = D.find(y => y.n === i);
-      if (d) h += '<li><h5>' + icon('sun') + t('end.day', { n: i }) + '</h5>' + dayRows(v, d) + '</li>';
+      if (d) h += '<li' + lateD + '><h5>' + icon('sun') + t('end.day', { n: i }) + '</h5>' + dayRows(v, d) + '</li>';
       if (x) h += '<li><h5>' + icon('moon') + t('end.night', { n: i }) + '</h5><div class="fc-vrow">' + (x.taken ? av(x.taken, 'xs') + '<b>' + who(v, x.taken) + '</b><small class="r-' + x.role + '">' + roleName(x.role) + '</small>' : x.saved ? av(x.saved, 'xs') + '<b>' + who(v, x.saved) + '</b><small>' + t('rec.huddle') + '</small>' : '<small>' + t('end.quiet') + '</small>') + '</div></li>';
     }
     return '<div class="fc-open fc-hall" data-act="fc-rec"><div class="fc-hbox"><h4>' + t('rec.title') + '</h4><ol class="fc-hlist">' + (h || '<li>' + t('rec.empty') + '</li>') + '</ol></div></div>';
@@ -310,14 +310,15 @@
   function storyRows(v, tv, el, t0) {
     const N = v.nights || [], D = v.days || [], R = v.roles || {}, S = v.allSniffs || {};
     const fc2 = n => '<span class="fc-f r-' + (R[n] || '') + '">' + av(n, 'xs') + '</span>';
+    const fcn = n => '<span class="fc-fn r-' + (R[n] || '') + '">' + av(n, 'xs') + '<b>' + who(v, n, tv) + '</b></span>';   // a face with its name
     const rows = [];
     for (let i = 1; i <= v.round; i++) {
       const x = N.find(y => y.n === i), d = D.find(y => y.n === i);
       if (!x && !d) continue;
       const sn = Object.keys(S).map(k => (S[k] || []).find(y => y.n === i)).filter(Boolean);
-      const night = x ? (x.taken ? fc2(x.taken) + '<small>' + t('end.taken') + '</small>' : x.saved ? fc2(x.saved) + '<small>' + t('end.saved') + '</small>' : '<small>' + t('end.quiet') + '</small>') +
+      const night = x ? (x.taken ? fcn(x.taken) + '<small>' + t('end.taken') + '</small>' : x.saved ? fcn(x.saved) + '<small>' + t('end.saved') + '</small>' : '<small>' + t('end.quiet') + '</small>') +
         (sn.length ? '<span class="fc-sn">' + icon('dog') + sn.map(y => fc2(y.who)).join('') + '</span>' : '') : '';
-      const day = d ? (d.out ? fc2(d.out) + '<small>' + t('end.out') + ' · ' + (d.tally[d.out] || 0) + '</small>' : '<small>' + t('end.noOut') + '</small>') : '';
+      const day = d ? (d.out ? fcn(d.out) + '<small>' + t('end.out') + ' · ' + (d.tally[d.out] || 0) + '</small>' : '<small>' + t('end.noOut') + '</small>') : '';
       // the night's choices, turned over: the pack and who it went for, and who stood beside them
       const st = (v.story || []).find(y => y.n === i);
       let how = '';
@@ -403,10 +404,11 @@
     const N = v.nights || [], D = v.days || [];
     let h = '';
     for (let i = v.round; i >= 1 && i > v.round - 3; i--) {
-      const x = N.find(y => y.n === i && !(v.stage === 'dawn' && y.n === v.round && since(v, v.stageAgo) < AT.roleT));
-      const d = D.find(y => y.n === i && !(v.stage === 'verdict' && y.n === v.round && since(v, v.stageAgo) < AT.roleV));
+      const x = N.find(y => y.n === i), d = D.find(y => y.n === i), e0 = el0(v);
+      const lateN = v.stage === 'dawn' && i === v.round ? ' class="fc-late" style="' + dl(AT.roleT - e0) + '"' : '';
+      const lateD = v.stage === 'verdict' && i === v.round ? ' class="fc-late" style="' + dl(AT.roleV - e0) + '"' : '';
       if (d) h += '<li><h5>' + icon('sun') + t('end.day', { n: i }) + '</h5>' + dayRows(v, d) + '</li>';
-      if (x) h += '<li><h5>' + icon('moon') + t('end.night', { n: i }) + '</h5><div class="fc-vrow">' + (x.taken ? av(x.taken, 'xs') + '<b>' + esc(x.taken) + '</b><small class="r-' + x.role + '">' + roleName(x.role) + '</small>' : x.saved ? av(x.saved, 'xs') + '<b>' + esc(x.saved) + '</b><small>' + t('rec.huddle') + '</small>' : '<small>' + t('end.quiet') + '</small>') + '</div></li>';
+      if (x) h += '<li' + lateN + '><h5>' + icon('moon') + t('end.night', { n: i }) + '</h5><div class="fc-vrow">' + (x.taken ? av(x.taken, 'xs') + '<b>' + esc(x.taken) + '</b><small class="r-' + x.role + '">' + roleName(x.role) + '</small>' : x.saved ? av(x.saved, 'xs') + '<b>' + esc(x.saved) + '</b><small>' + t('rec.huddle') + '</small>' : '<small>' + t('end.quiet') + '</small>') + '</div></li>';
     }
     return h ? '<ol class="fc-hlist tv">' + h + '</ol>' : '<p class="fc-tnone">' + t('rec.empty') + '</p>';
   }

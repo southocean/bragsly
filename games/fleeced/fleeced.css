@@ -434,3 +434,21 @@ small.r-wolf { color: var(--fc-berry); }
 .fc-rlist li { display: flex; align-items: center; gap: 8px; }
 .fc-rlist .fc-i { width: 28px; height: 28px; }
 @media (prefers-reduced-motion: reduce) { .fc-tile.fresh.out .fc-av > .av, .fc-cs > span { animation: none !important; } }
+
+/* ---------- pass 3 prep ---------- */
+/* drawn now, shown at the reveal (the frozen delay): this round's record chip and a fresh face's role tag */
+.fc-late { animation: fcPop .35s ease both; }
+.fc-hlist .fc-late, .fc-rec li.fc-late { animation-name: fcPop; }
+/* the end story names its faces */
+.fc-fn { display: inline-flex; align-items: center; gap: 3px; min-width: 0; flex: 0 1 auto; }
+.fc-fn b { font-size: 11.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 76px; }
+.fc-fn.r-wolf .av { box-shadow: 0 0 0 2px var(--fc-berry); }
+.fc-end.tv .fc-fn b { font-size: 2.2vh; max-width: 14vw; }
+/* a tall phone: the end spreads over the room instead of leaving a band */
+@media (min-height: 701px) {
+  .pk-ph.fc .fc-end { justify-content: space-between; }
+  .pk-ph.fc .fc-end:not(.many) .fc-roles { grid-auto-rows: 46px; }
+  .pk-ph.fc .fc-end:not(.many) .fc-roles.two { grid-template-rows: repeat(var(--rows), 46px); }
+  .pk-ph.fc .fc-end:not(.many) .fc-story { gap: 12px; }
+  .pk-ph.fc .fc-end:not(.many) .fc-storyw { flex: 0 1 auto; }
+}

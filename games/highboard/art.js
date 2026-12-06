@@ -68,14 +68,15 @@
     p.push(blobE(92, 24, 20, 10, -70, 19)); p.push(blobE(36, 102, 20, 10, -40, 20));      // the feet
     return p.map(d => '<path d="' + d + '" fill="' + col + '"/>').join('');
   }
-  // the diver in a clean swan dive, arms back, going in head first (a 300 × 300 box, travelling down-right)
+  // the diver in a clean swan dive: head first, arms spread wide like wings (a 300 × 300 box, travelling down-right)
   function swan(col) {
     const p = [];
-    p.push(limb([[60, 70], [110, 110], [160, 150], [205, 196]], [26, 40, 44, 36], 21));   // legs to body
-    p.push(blobE(226, 218, 26, 24, 0, 22));                                               // the head
-    p.push(limb([[178, 166], [146, 138], [118, 124], [96, 122]], [20, 16, 13, 11], 23));   // an arm swept back
-    p.push(limb([[184, 176], [160, 186], [132, 196], [112, 206]], [20, 16, 13, 11], 24));  // the other
-    p.push(blobE(52, 62, 16, 9, 40, 25));                                                // the feet together
+    p.push(limb([[44, 52], [96, 98], [150, 146], [196, 190]], [22, 34, 44, 40], 21));    // legs to body
+    p.push(blobE(222, 214, 25, 23, 0, 22));                                              // the head
+    p.push(limb([[176, 164], [212, 126], [248, 98], [280, 82]], [22, 18, 15, 12], 23));  // an arm spread wide, up
+    p.push(limb([[166, 176], [128, 214], [98, 248], [80, 278]], [22, 18, 15, 12], 24));  // the other, down
+    p.push(blobE(288, 78, 14, 8, -30, 26)); p.push(blobE(76, 286, 14, 8, -60, 27));      // the hands
+    p.push(blobE(36, 42, 16, 9, 45, 25));                                                // the feet together
     return p.map(d => '<path d="' + d + '" fill="' + col + '"/>').join('');
   }
 
@@ -143,7 +144,10 @@
   }
 
   // the end art: the winner's swan dive (or the flop when nobody won)
-  const endArt = won => '<svg class="hb-endart" viewBox="0 0 100 100" aria-hidden="true"><use href="#hb-' + (won ? 'swan' : 'flop') + '"/></svg>';
+  const endArt = won => '<svg class="hb-endart" viewBox="0 0 100 100" aria-hidden="true">' +
+    (won ? '<path d="' + blobE(80, 20, 13, 13, 0, 81, 0.05) + '" fill="' + LEMON + '"/><g transform="translate(4 0) scale(.27)">' + swan(BLUE) + '</g>'
+      : '<g transform="translate(8 34) scale(.15)">' + flopper(CORAL) + '</g>') +
+    '<path d="' + wavePath(0, 82, 100, 20, 2.4, 7) + '" fill="' + BLUE + '"/></svg>';
 
   const api = { PAPER, BLUE, CORAL, LEMON, GREEN, INK, sprite, icon, wave, cover, endArt, SYM, flopper, swan };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.HighBoardArt = api;

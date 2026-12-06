@@ -22,7 +22,8 @@
   const born = k => (hb.born[k] || (hb.born[k] = Date.now()));
   const ago = k => Date.now() - born(k);
   const meOf = v => v.players.find(p => p.name === v.me);
-  const who = (v, n, tv) => (n === v.me && !tv ? t('you') : esc(n));
+  const who = (v, n, tv) => (n === v.me && !tv ? t('you') : n);   // raw: t() escapes {name}; HTML sites use whoH
+  const whoH = (v, n, tv) => esc(who(v, n, tv));
   const av = (n, s) => K().av(n, s);
   const icon = (k, cls) => (ART() ? ART().icon(k, cls) : '');
   function sprite() { if (typeof document === 'undefined' || document.getElementById('hb-sprite') || !ART()) return; const d = document.createElement('div'); d.innerHTML = ART().sprite(); document.body.appendChild(d.firstChild); }
@@ -96,9 +97,9 @@
     const splashed = v.splash && v.splash.who === p.name ? ' splashed' : '';
     return '<div class="hb-tw st-' + r.st + (turn ? ' turn' : '') + (pick ? ' pickable' : '') + (sel ? ' picked' : '') + (p.gone ? ' gone' : '') + fresh + splashed + '" data-key="tw-' + esc(p.name) + '"' +
       (pick ? ' data-act="hb-tap" data-n="' + esc(p.name) + '" role="button"' : '') + '>' +
-      scoreLabel(r) + stackHTML(v, p, r, o.tv) + extras(r, o.tv) +
+      (p.gone ? '<b class="hb-sc out">' + t('row.left') + '</b>' : scoreLabel(r)) + stackHTML(v, p, r, o.tv) + extras(r, o.tv) +
       '<span class="hb-av">' + av(p.name, o.tv ? 'lg' : 'sm') + ((v.stage === 'result' || v.stage === 'done') && p.ready ? '<i class="hb-ok">✓</i>' : '') + '</span>' +
-      '<b class="hb-nm">' + who(v, p.name, o.tv) + '</b><small class="hb-tot">' + p.total + '</small></div>';
+      '<b class="hb-nm">' + whoH(v, p.name, o.tv) + '</b><small class="hb-tot">' + p.total + '</small></div>';
   }
   function othersOf(v, players) {
     const n = players.length, mi = players.findIndex(p => p.name === v.me);
@@ -151,7 +152,7 @@
     const fresh = L && L.who === v.me && L.res === 'flop' ? ' freshflop' : '';
     const sc = r.st === 'flop' ? '<b class="hb-mysc flop">' + t('row.flop') + '</b>' : '<b class="hb-mysc' + (r.st === 'top' ? ' top' : r.st === 'dove' ? ' dove' : '') + '">' + (r.nums.length || r.bonus.length || r.dbl ? r.score : 0) + '</b>';
     return '<div class="hb-me st-' + r.st + (turn ? ' turn' : '') + (pick ? ' pickable' : '') + (sel ? ' picked' : '') + fresh + (v.splash && v.splash.who === v.me ? ' splashed' : '') + '"' + (pick ? ' data-act="hb-tap" data-n="' + esc(v.me) + '" role="button"' : '') + '>' +
-      '<div class="hb-stairs">' + steps.join('') + (r.st === 'flop' && r.flopV != null ? card({ k: 'n', v: r.flopV }, { cls: 'dup' }) : '') + '</div>' +
+      '<div class="hb-stairs">' + steps.join('') + (r.st === 'flop' && r.flopV != null ? card({ k: 'n', v: r.flopV }, { cls: 'dup', style: 'left:calc(' + ((Math.max(0, r.nums.indexOf(r.flopV)) + 0.5) * 100 / N).toFixed(1) + '% - 17px);bottom:' + (Math.max(0, r.nums.indexOf(r.flopV)) * 10 + 40) + 'px' }) : '') + '</div>' +
       '<div class="hb-myside">' + extras(r, true) + '<small>' + t('me.score') + '</small>' + sc + '<small class="hb-mytot">' + t('me.total') + ' <b>' + me.total + '</b> / ' + v.goal + '</small></div></div>';
   }
 
@@ -159,11 +160,11 @@
   function status(v, tv) {
     const st = v.stage, me = !tv && v.me, L = v.last;
     if (st === 'result' || st === 'done') return { a: v.tie ? t('st.tie') : t('st.result', { n: v.round }) };
-    if (st === 'target' && v.pick) { if (me && v.pick.who === v.me) return { a: t('st.pickMe.' + v.pick.card), cls: 'me' }; return { a: t('st.pick.' + v.pick.card, { name: esc(v.pick.who) }) }; }
+    if (st === 'target' && v.pick) { if (me && v.pick.who === v.me) return { a: t('st.pickMe.' + v.pick.card), cls: 'me' }; return { a: t('st.pick.' + v.pick.card, { name: (v.pick.who) }) }; }
     if (st === 'flip' && v.splash) return { a: t('st.splash', { name: who(v, v.splash.who, tv) }) };
     if (st === 'flip' && L && flipAgo(v) >= LAND && (L.res === 'flop' || L.res === 'top')) return { a: t(L.res === 'flop' ? 'st.flop' : 'st.top'), cls: L.res };
     if (v.turn === v.me && me && (st === 'turn' || st === 'flip')) { const r = (meOf(v) || {}).row || {}; return { a: (r.nums || []).length || (r.bonus || []).length || r.dbl ? t('st.you') : t('st.first'), cls: 'me' }; }
-    if (v.turn) return { a: t('st.climbing', { name: esc(v.turn) }) };
+    if (v.turn) return { a: t('st.climbing', { name: (v.turn) }) };
     return { a: '' };
   }
 
@@ -181,15 +182,15 @@
       else segs = '<i class="hb-seg old" style="width:' + (100 * (p.total - g) / max).toFixed(1) + '%"></i><i class="hb-seg new" style="left:' + (100 * (p.total - g) / max).toFixed(1) + '%;width:' + (100 * g / max).toFixed(1) + '%;' + dl(400 + i * 120 - el) + '"></i>';
       const medal = final && !p.gone && p.place && p.place <= 3 ? '<i class="hb-medal m' + p.place + '">' + p.place + '</i>' : '<i class="hb-medal">' + (i + 1) + '</i>';
       const gainTxt = p.gone ? '<em class="hb-g left">' + t('res.left') + '</em>' : flop ? '<em class="hb-g flop">' + t('res.flop') + '</em>' : '<em class="hb-g">+' + g + '</em>';
-      return '<li class="' + (p.name === v.me && !tv ? 'me' : '') + (gold ? ' gold' : '') + '" style="' + dl(150 + i * 90 - el) + '">' + medal + av(p.name, tv ? 'md' : 'sm') + (p.ready && !final ? '<i class="hb-ok r">✓</i>' : '') +
-        '<b class="hb-rn">' + who(v, p.name, tv) + '</b>' + (gold ? '<span class="hb-gold">' + icon('gold') + '</span>' : '<span class="hb-gold none"></span>') + gainTxt +
+      return '<li class="' + (p.name === v.me && !tv ? 'me' : '') + (gold ? ' gold' : '') + '" style="' + dl(150 + i * 90 - el) + '">' + medal + '<span class="hb-av">' + av(p.name, tv ? 'md' : 'sm') + (p.ready && !final ? '<i class="hb-ok">✓</i>' : '') + '</span>' +
+        '<b class="hb-rn">' + whoH(v, p.name, tv) + '</b>' + (gold ? '<span class="hb-gold">' + icon('gold') + '</span>' : '<span class="hb-gold none"></span>') + gainTxt +
         '<span class="hb-bar">' + segs + '<i class="hb-goal"></i></span><b class="hb-rt">' + p.total + '</b></li>';
     }).join('') + '</ol>';
   }
   function resultHTML(v, tv) {
     const h = (v.hist || [])[v.hist.length - 1] || {};
-    const gold = (h.gold || []).length ? '<p class="hb-rgold">' + icon('gold') + t('mid.gold', { n: v.consts.GOLD }) + ' · ' + andList(h.gold.map(n => '<b>' + who(v, n, tv) + '</b>')) + '</p>' : '';
-    return '<div class="hb-res' + (tv ? ' tv' : '') + '"' + (tv ? '' : ' data-act="hb-tuck"') + '><h3>' + t('res.title', { n: v.round }) + '</h3>' + gold + resultRows(v, tv, false) + '</div>';
+    const gold = (h.gold || []).length ? '<p class="hb-rgold">' + icon('gold') + t('mid.gold', { n: v.consts.GOLD }) + ' · ' + andList(h.gold.map(n => '<b>' + whoH(v, n, tv) + '</b>')) + '</p>' : '';
+    return '<div class="hb-res' + (tv ? ' tv' : '') + '"' + (tv ? '' : ' data-act="hb-tuck"') + '>' + (tv ? '<h3>' + t('res.title', { n: v.round }) + '</h3>' : '') + gold + resultRows(v, tv, false) + '</div>';
   }
 
   /* ---------- the buttons ---------- */
@@ -217,7 +218,7 @@
         const lab = v.pick.card === 'ring' ? t('btn.give') : t('card.name.' + v.pick.card);
         return row('<button class="btn timed hb-go" data-act="hb-pick"' + (ok ? '' : ' disabled') + '>' + icon(v.pick.card, 'hb-bi') + '<span data-fit>' + lab + '</span></button>', t('clock.pick'), 'cols1');
       }
-      return wait(t('wait.picked', { name: esc(v.pick.who) }), t('clock.auto'));
+      return wait(t('wait.picked', { name: (v.pick.who) }), t('clock.auto'));
     }
     if (st === 'flip') {
       if (r.st !== 'in') return wait(t('wait.out.' + (r.st === 'top' ? 'top' : r.st === 'flop' ? 'flop' : 'dove'), { n: r.score }));
@@ -226,7 +227,7 @@
     if (st === 'result') {
       if (!me.ready) return row('<button class="btn timed hb-go" data-act="hb-next"><span data-fit>' + t('btn.next') + '</span></button>', t('clock.next'), 'cols1');
       const left = v.players.filter(p => !p.gone && !p.ready);
-      return wait(t('wait.ready', { n: left.length, who: left.length === 1 ? esc(left[0].name) : '' }), t('clock.next'));
+      return wait(t('wait.ready', { n: left.length, who: left.length === 1 ? (left[0].name) : '' }), t('clock.next'));
     }
     if (st === 'done') return wait(t('wait.beat'));
     return '';
@@ -264,14 +265,14 @@
   function highlights(v, tv) {
     const st = v.stats || {}, names = v.players.map(p => p.name), out = [];
     const best = (key, min) => { let b = null, l = []; names.forEach(n => { const x = (st[n] || {})[key] || 0; if (x < (min || 1)) return; if (b == null || x > b) { b = x; l = [n]; } else if (x === b) l.push(n); }); return b != null && l.length <= 2 ? { l, n: b } : null; };
-    const nm = l => andList(l.map(n => '<b>' + who(v, n, tv) + '</b>'));
+    const nm = l => andList(l.map(n => '<b>' + whoH(v, n, tv) + '</b>'));
     const add = (k, key, min) => { const x = best(key, min); if (x) out.push(t(k, { name: nm(x.l), n: x.n })); };
     add('hl.best', 'bestDive', 1); add('hl.top', 'tops'); add('hl.gold', 'golds', 2); add('hl.flops', 'flops', 2); add('hl.bigFlop', 'bigFlop', 15); add('hl.saved', 'saved'); add('hl.whistles', 'whistles', 2);
     return out.length ? '<ul class="hb-hl">' + out.slice(0, tv ? 6 : 4).map(x => '<li>' + x + '</li>').join('') + '</ul>' : '';
   }
   function endHTML(v, tv) {
     const w = v.winners[0], won = w && w === v.me && !tv, k = 'end' + v.game + (tv ? 't' : ''), el = ago(k);
-    const title = w ? (won ? t('end.youWon') : t('end.won', { name: esc(w) })) : v.why === 'empty' ? t('end.empty') : t('end.host');
+    const title = w ? (won ? t('end.youWon') : t('end.won', { name: (w) })) : v.why === 'empty' ? t('end.empty') : t('end.host');
     const art = ART() ? ART().endArt(!!w) : '';
     const head = '<div class="hb-endhead">' + art + '<div><h2 class="hb-endt" data-fit>' + title + '</h2><p class="hb-ends">' + t('end.final', { n: v.round }) + ' · ' + t('top.goal', { n: v.goal }) + '</p></div></div>';
     const body = '<div class="hb-endrows" style="' + dl(300 - el) + '">' + resultRows(v, tv, true) + '</div>';

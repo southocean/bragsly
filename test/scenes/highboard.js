@@ -46,8 +46,10 @@ window.MORE_SCENES.push(rig => {
   // the flip beat, held at `ago` ms in
   const holdFlip = ago => { g().beat.at = now() - ago; g().beat.until = later(60000); g().deadline = g().beat.until; g().stageAt = g().beat.at; };
   // round 3 at five: Lukas dived, Erik flopped, Amara climbs with a Ring; Sofia's turn
+  // the laid-out round starts from a fresh deck (the earlier rounds would have thinned it)
+  const fresh = () => { const d = HB().buildDeck(); for (let i = d.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [d[i], d[j]] = [d[j], d[i]]; } g().deck = d; g().disc = []; g().order.forEach(n => { g().rows[n].cards = []; }); };
   function mid5(o) {
-    start(N5, o); playTo(3);
+    start(N5, o); playTo(3); fresh();
     lay('Lukas', [9, 4, 11], { st: 'dove', bonus: ['plus3'] });
     lay('Erik', [7, 2, 10], { st: 'flop', flopV: 10 });
     lay('Amara', [12, 6], { ring: true });
@@ -55,7 +57,7 @@ window.MORE_SCENES.push(rig => {
     lay(ME, [8, 11, 6]);
   }
   function mid8(o) {
-    start(N8, o); playTo(3);
+    start(N8, o); playTo(3); fresh();
     lay('Lukas', [9, 4, 11], { st: 'dove', bonus: ['plus3'] });
     lay('Erik', [7, 2, 10], { st: 'flop', flopV: 10 });
     lay('Amara', [12, 6], { ring: true });

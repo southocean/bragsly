@@ -1,0 +1,144 @@
+# High Board (`highboard`)
+
+Game #19 on the roster (docs/ROSTER.md): **a push-your-luck card race**, lite. 2–8 players, about 5–15 minutes, under a minute to start. Built 6–7 Dec 2026: research, this doc, `games/highboard/engine.js`, `strings.js`, `test/highboard-sim.js` (all green), then the UI, the art and the cover, the scenes and rows, and two Nam Int passes (see the end of this doc).
+
+**Pitch:** a summer lido, a diving tower, and everyone climbing their own ladder one card at a time. Each card is a rung. **Climb** to flip another, **Dive** to bank what you have. Flip a rung you already hold and you **belly flop**: nothing this round. Six different rungs is the **top board**: a bonus, and the round ends for everyone. The best dive of each round wins **Gold**. First past the goal wins.
+
+**Brag hook:** "Five rungs, 30% to flop, and I climbed. Top board."
+
+## Name
+
+| Option | For | Against |
+|---|---|---|
+| **High Board** (pick) | Says the place and the dare at once; two short words everyone knows; "board" doubles as a game board; no other game by this name came up in a web search (Dec 2026) | A little plain; doesn't name the flop |
+| Belly Flop | Funny; names the bust | **Taken:** a published card game (Miniature Market, BLG09336) |
+| Top Board | The goal of every round | Sounds like a leaderboard app |
+| Cannonball | Fun, loud | A known kids' game name; the move is a jump, not a climb |
+
+Id `highboard` (state `s.hb`, options `s.hbOpts`, prefix `hb`).
+
+## Research notes
+
+**Flip 7** (The Op, 2024): each turn you flip a card from a shared deck onto your own row or stop. A number you already have busts you for the round. Seven different numbers is a bonus and ends the round. Number cards 0–12 with N copies of N (79 cards), score modifiers (+2 to +10, ×2), and three action cards (Freeze, Flip Three, Second Chance). First to 200.
+
+What reviewers love: it teaches in a minute, every flip is a small drama the whole table watches, the deck composition makes the odds feel readable, and it plays 3–18 people. What they complain about:
+1. **Luck is heavy**: the best strategy is barely better than a coin flip at times.
+2. **Downtime for the busted**: once you bust, you watch the rest of the round.
+3. **Multiplayer solitaire**: the only interaction is the three action cards; you mostly ignore each other.
+4. **Score tracking** with pen and paper is fiddly and slows the rounds.
+
+Bubble Arena's Bày Lá was read as a mechanics reference only (its round flow and its odds chip idea); no text, theme or art came across.
+
+## The lite cuts
+
+- **No opening deal.** Flip 7 deals one card to everyone at the start of a round; here the first move of every turn is yours (you must climb at least once). One less rule, and round 1 starts with a decision.
+- **Six rungs, not seven.** Rounds are shorter and the top board is reachable (about 7% of rows).
+- **Three action cards, two copies each, not three.** Fewer interruptions; the round stays about climbing.
+- **The app keeps score.** Every total, the round gain, the bar to the goal (complaint 4, gone).
+
+## The twist: Gold
+
+At the end of every round, the **best dive** (highest round score; ties share) earns **Gold: +8**. It answers complaint 3: the last climber of the round knows exactly what to beat, the turn order matters, and a modest dive can still steal a round. It answers complaint 2 a little too: a flopped player still watches a race for Gold. In the sim the leader after round 3 loses 25–55% of games (more at more players), so the race stays open.
+
+## Distance from Flip 7 ("distance includes the numbers")
+
+| | Flip 7 | High Board |
+|---|---|---|
+| Numbers | 0–12, N copies of N (79 cards) | **1–12, ceil(N/2) copies (42 cards)** |
+| Modifiers | +2, +4, +6, +8, +10, ×2 | **Style +3 ×2, Style +5 ×2, Twist ×2 ×1** |
+| Actions | Freeze, Flip Three, Second Chance (3 each) | **Whistle, Splash (flip two), Ring (2 each)** |
+| Bonus | 7 different: +15 | **6 different: +12** |
+| Twist | none | **Gold: +8 for the best dive of each round** |
+| Deck | 94 cards | **53 cards** |
+| Target | 200 | **150 (lobby: 100 / 150 / 180)** |
+| Start | one card dealt to everyone | **no deal: climb first** |
+| Theme | abstract numbers | **a lido diving tower** |
+
+## Theme
+
+A summer lido on a hot afternoon: the tower, the ladder, the pool. Climbing is daring, diving is poise, and the belly flop is the slapstick everyone cheers. The mood is sunny, poised and a little cheeky, the opposite of Boom Brew's spooky slapstick in a cauldron. Nothing in it is tied to one country.
+
+## Art direction
+
+**Matisse's late paper cut-outs** (the *papiers découpés*, 1943–54): flat shapes cut from painted paper, laid on a chalk-white ground, no outlines, no shading, edges a little wobbly from the scissors.
+- **Palette:** chalk paper #F6F1E6, ultramarine #2340A8 (the water, the rungs), coral #E5603F (the board, the flop), lemon #F0C23B (Gold, the top board, my turn), sea green #2F8A68 (the Ring), ink #1A2238 for text only.
+- **Rules:** at least half of every frame is empty paper; each shape is one flat colour; no strokes, no gradients, no glow, no gloss; shapes overlap without blending.
+- **Cover:** the diver belly first, a breath above the water, arms out; the coral board and a two-rail ladder at the top left; a band of water with paper-white wave marks; two green fronds bottom right. The only cover on the shelf with a white ground, no outlines and saturated ultramarine.
+- **In play:** the cards are cut tiles with a slight tilt each; the end screen shows a swan (a good dive) for a winner and the flopper otherwise; the big screen's pool runs along the bottom.
+- Everything is hand-made SVG in `games/highboard/art.js`; the cover is rendered by `art/highboard/make_cover.py` from the same shapes.
+
+## Rules as built
+
+- **Players** 2–8. **Goal** 100 / 150 / 180 (default 150). **Turn clock** 10 / 15 / 20 s / off (default 15).
+- **The deck:** 53 cards: rungs 1–12, ceil(N/2) copies each (1×1, 1×2, 2×3, 2×4 … 6×12), and the specials. Cards in play stay out until the deck runs out, then the discard is shuffled back in.
+- **A round:** the dealer moves one seat each round; turns go round from the seat after the dealer. On your turn: **Climb** (flip the top card onto your ladder) or **Dive** (bank your score; you must have climbed at least once). A climb is a short beat (1.3 s) so everyone sees the card.
+- **Belly flop:** a rung you already hold: your round scores 0 and you sit out the rest of it.
+- **Top board:** six different rungs: +12, and the round ends for everyone (climbers bank what they have).
+- **Score:** the rungs summed, doubled by the Twist, plus the Style cards, plus the top-board bonus.
+- **Specials:**
+  - **Ring** (green): saves one flop (the repeat is thrown away). A second Ring must be given to a climber without one (lost if nobody qualifies).
+  - **Whistle:** pick a climber (yourself included): they dive now with what they have.
+  - **Splash:** pick a climber (yourself included): they flip two cards at once. A Whistle or Splash that turns up during a Splash waits and is played after it.
+  - **Style +3 / +5, Twist ×2:** added to the ladder.
+  - With one possible target the pick is automatic.
+- **Gold:** +8 to the best round score (ties share; 0 gets nothing).
+- **The end:** after a round, if someone is at or past the goal and leads alone, they win. A tie at the top plays another round.
+- **Leavers** dive at once and sit out; their total stays but they can't win. Fewer than two left: the game ends.
+
+## Clocks (D12)
+
+| Stage | Clock | At zero | Label |
+|---|---|---|---|
+| My turn, nothing yet | the turn clock | climb | "You climb" (ring on Climb) |
+| My turn, rungs | the turn clock | dive | "You dive" (ring on Dive) |
+| Someone else's turn | the turn clock | their turn passes | "Turn passes" (wait chip) |
+| A pick (Whistle / Splash / Ring) | the turn clock, or 15 s when off | the first climber is picked | "Picked for you" / "Picked at zero" |
+| The round result | 15 s | the next round starts | "Next round starts"; ✓ from everyone starts it sooner |
+| The flip, the whistle | a beat, no clock | — | — |
+
+## Strings (D13)
+
+All player-visible text is in `games/highboard/strings.js` (English). Plurals use `{one, other}`. Log lines are `{k: 'highboard.log.<key>', p}`; the sim checks every key written in 300 games exists.
+
+## Bots
+
+EV-based: a bot climbs while the chance of a flop times what it would lose is less than the expected gain from one more rung, with a per-name nerve (some are bolder), plus a push when its score would not take Gold. It dives at once when banking wins the game, and almost always climbs with a Ring on. Picks: the Whistle freezes the bot's own good row when the odds turn (18+ points, 20%+ to flop), otherwise stops a rival with a small row (leaders first); the Splash goes to the rival with the most to lose; the spare Ring goes to the climber furthest behind.
+
+## Sim results (`node test/highboard-sim.js`, all green)
+
+Rules tests (turns, flops, the Ring, Twist, top board, Gold, Whistle, Splash and its queue, the spare Ring, clocks, the end and ties, leavers, the host, the reshuffle, string keys), then 600 bot games at each size, goal 150. Length model: 4 s a decision, 1.3 s a flip, 8 s a result.
+
+| Players | Rounds | Flop | Top board | Banked avg | Median length (10–90%) | Leader after round 3 lost |
+|---|---|---|---|---|---|---|
+| 2 | 5.1 | 23% | 4.4% | 29.2 | 4.4 min (3.4–5.5) | 29% |
+| 3 | 4.8 | 26% | 5.9% | 30.5 | 6.1 min (4.7–7.8) | 39% |
+| 4 | 4.7 | 28% | 7.0% | 30.8 | 7.9 min (5.3–9.9) | 37% |
+| 5 | 4.6 | 29% | 6.6% | 31.1 | 9.5 min (6.7–12.2) | 43% |
+| 6 | 4.5 | 30% | 7.4% | 31.3 | 10.7 min (7.9–14.3) | 50% |
+| 7 | 4.6 | 29% | 6.7% | 30.4 | 13.2 min (9.4–16.5) | 56% |
+| 8 | 4.6 | 30% | 6.7% | 30.3 | 14.8 min (10.3–18.7) | 52% |
+
+Wins by seat are even (within a few points at every size). Goal 100 gave only ~3 rounds, too short for a comeback; 150 gives 4–5.
+
+## Engine interface
+
+`make(Engine)` returns `{start, again, act, tick, due, needed, botMove, kick, view}` plus the constants, `buildDeck`, `scoreOf`, `oddsOf`, `botClimb`, `botTarget`. Moves: `climb`, `dive`, `target {to}`, `next`, `endgame`. Stages: `turn`, `flip` (a beat), `target`, `result`, `done` (a beat), then the phase `over`. `view()` gives every row in full (everything is public but the deck order), `last` (the newest flip: who, the card, res = add / flop / saved / top / lost / wait / give / pick), `pick`, `splash`, `odds {p, dup}` for the climber, `hist` (per round: scores, gain, gold, flops, totals), `stats` at the end.
+
+## UI as built
+
+- **Phone** (D11): the top strip (round, goal, Rules) · the status line · everyone else as a tower (their rungs stacked bottom up in six slots, the round score on top, avatar, name, total), in turn order from the seat after mine · the middle band (the deck, the newest card flying in with a caption, the flop odds for the climber, or "Ring on") · my ladder (six steps rising left to right, the sixth marked +12; extras; this round; my total of the goal) · buttons: [💬] [Dive] [Climb], the clock on Climb with nothing yet and on Dive after.
+- **The flip:** the newest card is held back from the ladder until it lands (700 ms into the beat), so nothing is spoiled; it pops in once and never replays on a re-render.
+- **Picks:** the climbers pulse; tap one, then the Whistle / Splash / Give button (it wears the clock).
+- **The result:** a panel over the play area (tap to tuck it away): rows by total, the round gain growing on the bar, Gold, Flop, the goal line, ✓ when ready.
+- **The end:** the swan (or the flopper), the winner, every round as a segment of each bar, highlights (highest dive, top boards, most Gold, most flops, the biggest splash, Ring saves, most Whistles).
+- **Big screen:** every tower side by side above the pool; a side column with the deck, the flip, the odds and the standings; the clock plate; the result panel over it.
+- **Sound:** flip, snap, splat + thump + shake on a flop (the big shake only on your own phone), saved, win + confetti on the top board, boing for a Splash, thump for a Whistle, chip + coin for a dive, chipsWin for Gold. With a TV in the room, phones play only their own moments.
+
+## Sources (research)
+
+- [Flip 7 review (What's Eric Playing?)](https://whatsericplaying.com/): the core loop, the luck.
+- [Flip 7 review (Meeple Mountain)](https://www.meeplemountain.com/): table drama, the downtime after a bust.
+- [Flip 7 review (Tabletop Gaming)](https://www.tabletopgaming.co.uk/): the deck composition, the actions as the only interaction.
+- [Flip 7 review (Board Game Review)](https://www.boardgamereview.co.uk/) and [Hexagamers](https://hexagamers.com/): multiplayer solitaire, scoring with pen and paper.
+- [Zatu blog](https://www.board-game.co.uk/): player counts, the 200 target.
+- Bubble Arena (read only): docs/BAYLA.md and its engine, for the round flow and the odds chip.

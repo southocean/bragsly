@@ -34,8 +34,8 @@ window.MORE_SCENES.push(rig => {
   }
   const H5 = { Sofia: [44, 61, 83], Lukas: [12, 70], Erik: [27, 52, 88], Amara: [5, 39], Mateo: [18, 66] };
   function toEnd(o) {
-    o = o || {}; start(o); toLeg(o.leg || 5, Date.now() - 40000); fly(Date.now() - 30000); hands(o.hands || H5); g().lives = 1;
-    g().legHist = [1, 2, 3, 4].slice(0, (o.leg || 5) - 1).map(l => ({ leg: l, cards: 8, landed: 8, squawks: l === 2 ? 1 : 0, perfect: l !== 2, cleared: true }));
+    o = o || {}; if (o.rec != null) S.huRec = { 7: o.rec }; start(o); toLeg(o.leg || 5, Date.now() - 40000); fly(Date.now() - 30000); hands(o.hands || H5); g().lives = 1;
+    g().legHist = [1, 2, 3, 4].slice(0, (o.leg || 5) - 1).map(l => ({ leg: l, cards: 8, landed: 8, squawks: l === 2 ? 1 : 0, perfect: l !== 2, cleared: true, reward: (H().REWARDS[7] || {})[l] || null }));
     layLow(o.k == null ? 4 : o.k, Date.now() - 20000, 2500);
     const G = g(); G.crossed = o.crossed || 1; G.stats[ME] = Object.assign(G.stats[ME] || {}, { longest: 14200, longestC: 61, longestFrom: 39 });
     if (o.won) { while (Object.values(G.hands).some(h => h.length)) layLow(1, Date.now() - 1000, 0); G.stage = 'clear'; G.leg = G.legs; G.deadline = Date.now(); H().tick(S, Date.now()); }
@@ -89,9 +89,9 @@ window.MORE_SCENES.push(rig => {
     hu2long: () => { start({ names: N2, opts: { legs: 11 }, seed: 3 }); toLeg(11, Date.now() - 60000); fly(Date.now() - 20000); layLow(4, Date.now() - 12000, 2500); done(); },
     hu4play: () => { mid({ names: N4, leg: 5, seed: 5, hands: { Sofia: [17, 49, 63], Lukas: [8, 35, 81], Erik: [22, 58], Amara: [29, 70, 86] }, k: 2 }); lift('Lukas'); done(); },
     // the end: we landed at the Windmills on the last feather / we reached the Winter Lake / 8 players
-    huend: () => { toEnd({ seed: 9 }); done(); },
+    huend: () => { toEnd({ seed: 9, rec: 2.5 }); done(); },
     huendwon: () => { toEnd({ seed: 9, won: true, leg: 7, hands: { Sofia: [44, 61], Lukas: [12, 70], Erik: [27, 52, 88], Amara: [5, 39], Mateo: [18, 66] } }); done(); },
-    huend8: () => { toEnd({ names: N8, seed: 3, leg: 4, hands: { Sofia: [44, 61, 83], Lukas: [12, 70], Erik: [27, 52, 88], Amara: [5, 39], Mateo: [18, 66], Chloé: [21, 74], Jonas: [33, 79], Ines: [9, 90] }, k: 3 }); done(); },
+    huend8: () => { toEnd({ names: N8, seed: 3, leg: 4, rec: 5, hands: { Sofia: [44, 61, 83], Lukas: [12, 70], Erik: [27, 52, 88], Amara: [5, 39], Mateo: [18, 66], Chloé: [21, 74], Jonas: [33, 79], Ines: [9, 90] }, k: 3 }); done(); },
     // the recording: Sofia's phone (c0) and four bots; the engine's clock runs here (the bots play at their planned moments)
     hushrec: () => { start({ names: N5, bots: true, seed: 5 }); done();
       setInterval(() => { if (S.gameId === 'hush' && S.phase === 'play' && H().tick(S, Date.now())) F.broadcast(); }, 150); }

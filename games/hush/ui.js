@@ -36,7 +36,9 @@
   const since = v => Date.now() - ((v.receivedAt || Date.now()) - (v.stageAgo || 0));
   const dl = ms => 'animation-delay:' + Math.round(ms) + 'ms';
   const place = k => (k ? t('place.' + k) : '');
+  const placeIn = k => (k ? t('in.' + k) : '');   // inside a sentence: "the Windmills"
   const who = (v, n) => (n === v.me ? t('you') : n);
+  const whoL = (v, n) => (n === v.me ? t('you.l') : n);   // mid-sentence: "while you still held 39"
   const live = v => (v.players || []).filter(p => !p.gone);
   const TOP = () => (HU() && HU().TOP) || 90;
   // the first time a key is seen (an entrance plays once; a re-render continues it, NAM-NGU E3)
@@ -120,10 +122,19 @@
       flock = '<g class="hu-flockmark' + (from ? ' hop' : '') + '" style="--fx:' + (from ? (from[0] - x).toFixed(1) : 0) + 'px;--fy:' + (from ? (from[1] - y).toFixed(1) : 0) + 'px' + (o.hopAt != null ? ';' + dl(o.hopAt) : '') + '">' +
         '<g class="hu-bird" transform="translate(' + (x - 40).toFixed(1) + ' ' + (y - 40).toFixed(1) + ') scale(.6)">' + vee(3).replace(/^<svg[^>]*>|<\/svg>$/g, '') + '</g></g>';
     }
-    const names = o.big && o.names ? '<text class="hu-rname s" x="' + pad + '" y="' + (H - 4) + '">' + esc(place(v.route[0])) + '</text>' +
+    // the end's journey: on each leg flown, a red mark per Squawk or a ✓ for a silent leg, and the reward under its stop
+    let marks = '';
+    if (o.hist) (o.hist || []).forEach(h => {
+      const a = pts[h.leg - 1], b = pts[h.leg]; if (!a || !b) return;
+      const mx = (a[0] + b[0]) / 2, my = Math.min(a[1], b[1]) - 13;
+      if (h.squawks) for (let k = 0; k < Math.min(h.squawks, 4); k++) marks += '<path class="hu-msq" d="M' + (mx - 5 * (Math.min(h.squawks, 4) - 1) / 2 + 5 * k - 2).toFixed(1) + ' ' + (my - 4).toFixed(1) + ' l4 8"/>';
+      else if (h.cleared) marks += '<path class="hu-mok" d="M' + (mx - 4).toFixed(1) + ' ' + my.toFixed(1) + ' l3 3.5 l6 -7"/>';
+      if (h.reward) marks += '<g transform="translate(' + (b[0] - 7).toFixed(1) + ' ' + (b[1] + 6).toFixed(1) + ') scale(.6)">' + (h.reward === 'f' ? FEATHER : WIND).replace(/^<svg[^>]*>|<\/svg>$/g, '') + '</g>';
+    });
+    const names = o.big && o.names ? '<text class="hu-rname s" x="' + pad + '" y="' + (H - 4) + '">' + esc(place('home')) + '</text>' +
       '<text class="hu-rname e" x="' + (W - pad) + '" y="' + (H - 4) + '" text-anchor="end">' + esc(place(v.route[n - 1])) + '</text>' : '';
     return '<svg class="hu-route' + (o.big ? ' big' : '') + '" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid meet" aria-hidden="true">' +
-      '<path class="hu-rline" d="' + d + '" filter="url(#hu-ink)"/>' + dots + flock + names + '</svg>';
+      '<path class="hu-rline" d="' + d + '" filter="url(#hu-ink)"/>' + dots + marks + flock + names + '</svg>';
   }
 
   /* ---------- status: what happens now, the route ribbon, the counters ---------- */
@@ -138,13 +149,13 @@
     }
     if (st === 'break') return t('st.squawk');
     if (st === 'wind') return t('st.wind');
-    if (st === 'clear') return r.perfect ? t('st.perfect', { place: place(v.place) }) : t('st.clear', { place: place(v.place) });
+    if (st === 'clear') return r.perfect ? t('st.perfect', { place: placeIn(v.place) }) : t('st.clear', { place: placeIn(v.place) });
     return t('st.over');
   }
   function status(v) {
     const txt = statusText(v, false), len = txt.length;
     const next = v.stage === 'clear' ? -1 : v.leg;
-    return '<div class="hu-status"><div class="hu-srow"><b class="hu-stxt' + (len > 30 ? ' l' : '') + (v.stage === 'break' ? ' bad' : '') + '" data-fit>' + esc(txt) + '</b>' +
+    return '<div class="hu-status"><div class="hu-srow"><b class="hu-stxt' + (len > 34 ? ' xl' : len > 26 ? ' l' : '') + (v.stage === 'break' ? ' bad' : '') + '" data-fit>' + esc(txt) + '</b>' +
       '<button class="pk-guide-btn hu-rules-btn" data-act="hu-guide">' + t('rules.btn') + '</button></div>' +
       '<div class="hu-srow r2" aria-label="' + esc(t('ct.route', { leg: v.leg, legs: v.legs })) + '">' + route(v, { at: v.stage === 'clear' ? v.leg : v.leg - 1, next }) + counters(v) + '</div></div>';
   }
@@ -252,8 +263,8 @@
       const dc = driftClock(v, ctx), h = myHand(v);
       if (!h.length) return row(wait(t(dc ? 'clock.drift' : 'wait.done'), dc));
       const on = !!v.my.raise, none = !(v.winds > 0);
-      const wind = '<button class="btn hu-wind' + (on ? ' on' : '') + '" data-act="hu-wind"' + (none ? ' disabled' : '') + ' aria-pressed="' + on + '">' + WIND +
-        '<span class="hu-bl" data-fit>' + t(on ? 'btn.windOn' : 'btn.wind') + '</span><i class="hu-n" aria-label="' + esc(t('ct.winds', { n: v.winds || 0 })) + '">' + (v.winds || 0) + '</i></button>';
+      const wind = '<button class="btn hu-wind' + (on ? ' on' : '') + '" data-act="hu-wind"' + (none ? ' disabled' : '') + ' aria-pressed="' + on + '" aria-label="' + esc(t(on ? 'btn.windOn' : 'btn.wind') + ' · ' + t('ct.winds', { n: v.winds || 0 })) + '">' + (t(on ? 'btn.windOn' : 'btn.wind').length > 10 ? '' : WIND) +
+        '<span class="hu-bl" data-fit>' + t(on ? 'btn.windOn' : 'btn.wind') + '</span></button>';
       return row(wind + wait(t(dc ? 'clock.drift' : 'wait.play'), dc), 2);
     }
     if (st === 'break' || st === 'wind') return row(wait(t('wait.beat')));
@@ -273,33 +284,39 @@
       '<div class="pk-act">' + actions(v, ctx) + '</div></section>';
   }
 
-  /* ---------- the end: how far we got, the room record, who was still holding, the highlights ---------- */
+  /* ---------- the end: we. How far, the journey leg by leg, the whole flock, what decided it, who still held, highlights ---------- */
   function endHTML(v, tv) {
     const el = since(v), legs = v.legs || 7, prog = Math.max(0, Math.min(legs, v.progress || 0)), pct = Math.round(100 * prog / legs);
-    const leg = v.won ? legs : Math.min(legs, Math.floor(prog) + 1);
-    const title = v.won ? t('end.won') : t(v.why === 'host' ? 'end.host' : v.why === 'empty' ? 'end.empty' : 'end.lost', { place: place(v.route[Math.max(0, leg - 1)]) });
+    const leg = v.won ? legs : Math.min(legs, Math.floor(prog) + 1), dest = v.route[Math.max(0, leg - 1)];
+    // the title names where we were flying to, never a stop we didn't reach
+    const title = v.won ? t('end.won') : t(v.why === 'host' ? 'end.host' : v.why === 'empty' ? 'end.empty' : 'end.lost', { place: placeIn(dest) });
     const far = t('end.far', { leg, legs, pct });
-    const rec = v.record || {}, recH = rec.beat && prog > 0 ? '<b class="hu-stamp" style="' + dl(1500 - el) + '">' + t('end.record') + '</b>'
-      : '<span class="hu-best">' + t('end.best', { pct: Math.round(100 * (rec.best || 0) / legs) }) + '</span>';
-    const held = (v.players || []).filter(p => p.held && p.held.length);
+    // the room record: a stamp only when an earlier record was beaten; the first flight of a room just sets it
+    const rec = v.record || {}, recH = rec.beat ? '<b class="hu-stamp" style="' + dl(1500 - el) + '">' + t('end.record') + '</b>'
+      : !rec.first && rec.best ? '<span class="hu-best">' + t('end.best', { pct: Math.round(100 * rec.best / legs) }) + '</span>' : '';
+    const L = !v.won && v.why === 'lives' ? v.lastSquawk : null;
+    const moment = L ? t('end.last', { name: who(v, L.by), c: L.c, who: whoL(v, L.who), low: L.low }) : '';
+    const fl = (v.players || []).map(p => '<span class="hu-ef' + (p.gone ? ' gone' : '') + '"><span class="hu-efb">' + bird(v.won ? 'lift' : '') + '</span><b>' + esc(who(v, p.name)) + '</b></span>').join('');
+    const map = '<div class="hu-ebox hu-emap"><h4>' + t('end.track') + recH + '</h4>' + route(v, { big: true, at: prog, names: true, hist: v.legHist, W: tv ? 1100 : 400 }) +
+      '<div class="hu-eflock n' + (v.players || []).length + '">' + fl + '</div>' + (moment ? '<p class="hu-emom">' + esc(moment) + '</p>' : '') + '</div>';
+    const held = (v.players || []).filter(p => p.held && p.held.length), cut = tv ? 12 : 6;
     const H = held.length ? '<div class="hu-ebox hu-eheld' + (held.length > 3 ? ' two' : '') + '"><h4>' + t('end.held') + '</h4><ul>' + held.map((p, i) =>
-      '<li style="' + dl(900 + i * 160 - el) + '"><b>' + esc(who(v, p.name)) + '</b><span class="hu-hs">' + p.held.slice(0, tv ? 12 : 6).map(c => slip(c, 'xs')).join('') + (p.held.length > (tv ? 12 : 6) ? '<em>+' + (p.held.length - (tv ? 12 : 6)) + '</em>' : '') + '</span></li>').join('') + '</ul></div>'
+      '<li style="' + dl(900 + i * 160 - el) + '"><b>' + esc(who(v, p.name)) + '</b><span class="hu-hs">' + p.held.slice(0, cut).map(c => slip(c, 'xs')).join('') + (p.held.length > cut ? '<em>+' + (p.held.length - cut) + '</em>' : '') + '</span></li>').join('') + '</ul></div>'
       : '<div class="hu-ebox hu-eheld none"><h4>' + t('end.held') + '</h4><p>' + t('end.none') + '</p></div>';
     // highlights: the closest call, the loudest squawk, the coolest nerve, crossed wings, silent legs
     const hl = [], cl = (v.closest || [])[0], big = v.biggest, st = v.stats || {};
-    if (cl) hl.push(t('hl.close', { name: who(v, cl.by), c: cl.c, next: cl.next }));
-    if (big) hl.push(t('hl.big', { name: who(v, big.by), c: big.c, low: big.low }));
+    if (cl) hl.push(t('hl.close', { name: who(v, cl.by), c: cl.c, who: whoL(v, cl.who), next: cl.next }));
+    if (big && !(L && L.c === big.c)) hl.push(t('hl.big', { name: who(v, big.by), c: big.c, who: whoL(v, big.who), low: big.low }));
     let nerve = null; Object.keys(st).forEach(n => { const x = st[n]; if (x.longest && x.longest >= 6000 && (!nerve || x.longest > nerve.ms)) nerve = { n, ms: x.longest, c: x.longestC }; });
     if (nerve) hl.push(t('hl.wait', { name: who(v, nerve.n), s: Math.round(nerve.ms / 1000), c: nerve.c }));
     if (v.crossed) hl.push(t('hl.crossed', { n: v.crossed }));
     const quiet = (v.legHist || []).filter(x => x.perfect).length; if (quiet) hl.push(t('hl.perfect', { n: quiet }));
-    const cap = tv ? 5 : held.length > 4 ? 2 : 3;
+    const cap = tv ? 5 : held.length > 3 ? 2 : held.length ? 3 : 4;
     const hls = hl.length ? '<div class="hu-ebox hu-ehl" style="' + dl(1300 - el) + '"><h4>' + t('hl.title') + '</h4><ul>' + hl.slice(0, cap).map(x => '<li>' + esc(x) + '</li>').join('') + '</ul></div>' : '';
     const k = 'huend' + v.game + (tv ? 't' : '');
     return '<div class="hu-end' + (tv ? ' tv' : '') + (v.won ? ' won' : '') + '" data-key="' + k + '">' +
-      '<div class="hu-ehead"><span class="hu-ecr">' + vee(5, v.won ? 'won' : '') + '</span><div><h2 data-fit>' + esc(title) + '</h2><p>' + esc(far) + '</p></div></div>' +
-      '<div class="hu-ebox hu-emap"><h4>' + t('end.track') + recH + '</h4>' + route(v, { big: true, at: prog, names: true, W: tv ? 1100 : 400 }) + '</div>' +
-      '<div class="hu-ecols">' + H + hls + '</div></div>';
+      '<div class="hu-ehead"><span class="hu-ecr">' + vee(5, v.won ? 'won' : '') + '</span><div><h2>' + esc(title) + '</h2><p>' + esc(far) + '</p></div></div>' +
+      map + '<div class="hu-ecols">' + H + hls + '</div></div>';
   }
 
   /* ---------- rules and the lobby ---------- */

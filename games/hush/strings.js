@@ -8,7 +8,11 @@ I18N.add('hush', {
   // the route south over Europe: one place a leg (short for the 40% growth rule; the last is always the Winter Lake)
   'place.birch': 'Birch Lake', 'place.reeds': 'Reed Beds', 'place.heath': 'Heather Moor', 'place.ferry': 'Old Ferry',
   'place.mill': 'Windmills', 'place.salt': 'Salt Marsh', 'place.bridge': 'Stone Bridge', 'place.gorge': 'Misty Gorge',
-  'place.vines': 'Vineyards', 'place.delta': 'The Delta', 'place.lake': 'Winter Lake',
+  'place.vines': 'Vineyards', 'place.delta': 'The Delta', 'place.lake': 'Winter Lake', 'place.home': 'The north',
+  // the same places inside a sentence ("we landed short of the Windmills"): the article where English needs one
+  'in.birch': 'Birch Lake', 'in.reeds': 'the Reed Beds', 'in.heath': 'Heather Moor', 'in.ferry': 'the Old Ferry',
+  'in.mill': 'the Windmills', 'in.salt': 'the Salt Marsh', 'in.bridge': 'the Stone Bridge', 'in.gorge': 'the Misty Gorge',
+  'in.vines': 'the Vineyards', 'in.delta': 'the Delta', 'in.lake': 'the Winter Lake',
 
   // lobby options
   'opt.legs': 'Journey',
@@ -24,8 +28,8 @@ I18N.add('hush', {
   'st.play': { one: 'Leg {leg} · 1 card in the air', other: 'Leg {leg} · {n} cards in the air' },
   'st.squawk': 'Squawk!',
   'st.wind': 'Tailwind!',
-  'st.clear': '{place} reached',
-  'st.perfect': '{place} reached, not a sound',
+  'st.clear': 'Reached {place}',
+  'st.perfect': 'Reached {place}, not a sound',
   'st.over': 'The flight is over',
 
   // the counters (status and TV)
@@ -81,18 +85,20 @@ I18N.add('hush', {
 
   // the end
   'end.won': 'We reached the Winter Lake',
-  'end.lost': 'We landed at {place}',
-  'end.host': 'The flight was called off at {place}',
-  'end.empty': 'Too few of us left to fly on from {place}',
+  'end.lost': 'We landed short of {place}',
+  'end.host': 'The flight was called off on the way to {place}',
+  'end.empty': 'Too few of us left to fly on to {place}',
   'end.far': 'Leg {leg} of {legs}, {pct}% of the way',
   'end.record': 'New room record',
   'end.best': 'Room record: {pct}%',
   'end.held': 'Still holding',
   'end.none': 'Every card flew',
   'end.track': 'The journey',
+  'end.last': 'The last feather: {name} laid {c} while {who} still held {low}',
+  'you.l': 'you',
   'hl.title': 'Highlights',
-  'hl.close': 'Closest call: {name} laid {c} with {next} still out',
-  'hl.big': 'Loudest squawk: {name} laid {c} over {low}',
+  'hl.close': 'Closest call: {name} laid {c} while {who} held {next}',
+  'hl.big': 'Loudest squawk: {name} laid {c} while {who} held {low}',
   'hl.wait': 'Coolest nerve: {name} waited {s} s, then laid {c}',
   'hl.crossed': { one: 'Crossed wings: 1 time', other: 'Crossed wings: {n} times' },
   'hl.perfect': { one: '1 silent leg', other: '{n} silent legs' },

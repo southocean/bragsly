@@ -203,7 +203,8 @@ crane over misty mountains), so the bird became the goose, the mountains a flat 
    behind it stepping back); during a beat a plate names the fallen or blown cards.
 5. **My zone:** **my lowest card** big (the only playable card), the rest small in order, my goose, and the hint ("Hold to
    lift, swipe up to lay" / "Wings up · swipe up to lay").
-6. **Button row:** [💬 reactions, first] [**Tailwind** toggle with the count badge; "Raised" when on] [wait slot: "No
+6. **Button row:** [💬 reactions, first] [**Tailwind** toggle, "Raised" when on; no count badge (the status row shows
+   the tailwinds), and a fixed 64 px height so a long language shrinks the label, never the row] [wait slot: "No
    words. Feel the moment."; after 30 s of silence it carries the drift chip and says "Lowest card drifts in"].
 
 **Phone, ready:** my hand face up, "Leg 3 of 7 · Old Ferry", the sky says how many cards fly; [💬][**Ready** with the
@@ -213,11 +214,21 @@ holds until the leg flies). **Squawk beat:** the culprit's card stays on top, cr
 of wind sweep the sky and the "Blew away" plate names everyone's lowest. **Clear:** the route map fills the sky, the flock
 hops to the next stop, "Next: …".
 
-**Phone, end (the game's own co-op end body, no ranking):** the goose and "We reached the Winter Lake" / "We landed at
-Windmills", "Leg 4 of 7, 46% of the way"; **The journey** map with the flock where it stopped and the room record stamp
-("New room record" or "Room record: 92%"); **Still holding** (everyone's leftover cards, two columns past three players);
-**Highlights** (closest call, loudest squawk, coolest nerve, crossed wings, silent legs). Then the shell's end row (Back
-to room with its clock, Play again).
+**Phone, end (the game's own co-op end body, no ranking; reworked after Nam Int pass 1):**
+- the skein in a V and the title, which names where we were flying to, never a stop we didn't reach: "We landed short
+  of the Misty Gorge" / "We reached the Winter Lake"; under it "Leg 5 of 7, 63% of the way";
+- **The journey**, sized to its content: the route from "The north" to the Winter Lake with the V where we stopped, and on
+  each leg flown a red mark per Squawk or a ✓ for a silent leg, the feather or tailwind won under its stop; under the line
+  **the whole flock** (every player's goose and name); then the decisive moment ("The last feather: Lukas laid 70 while
+  Amara still held 39"). The room record: a "New room record" stamp only when an earlier record was beaten; the first
+  flight of a room shows nothing, a flight below the record shows "Room record: 71%";
+- **Still holding** (two columns past three players; three columns on the TV);
+- **Highlights** take the rest of the space: closest call ("Mateo laid 66 while Lukas held 70"), loudest squawk, coolest
+  nerve, crossed wings, silent legs.
+Then the shell's end row (Back to room with its clock, Play again).
+
+Places carry their article inside sentences (`in.<key>`: "the Windmills", "the Old Ferry") and stay bare as labels
+(`place.<key>`).
 
 **TV:** a paper sheet on the dark table: the flock along the top (lifting live), the status, the sky huge, the route along
 the bottom; a side panel with the counters, the leg and place, and the play-by-play. The clock plate (D12) only for the

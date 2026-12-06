@@ -7,8 +7,19 @@
   // tb(): Boom Brew's strings, with every card name ({bomb}, {defuse}, …) on hand as a placeholder
   const t = I18N.t, tbs = I18N.scope('brew'), tb = (k, v) => tbs(k, v ? Object.assign({}, L, v) : L);
   const BRAND = window.BRAND || 'Bragsly'; // the site's name, in one place (editions.js sets window.BRAND)
-  const PALETTE = ['#ef476f', '#118ab2', '#06d6a0', '#ffd166', '#9b5de5', '#f77f00', '#2a9d8f', '#f15bb5', '#00bbf9', '#e76f51'];
-  const colorOf = n => (n ? PALETTE[Array.from(String(n)).reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % PALETTE.length] : '#888');
+  /* Avatar colours: 12 mid-tone hues, distinct from each other, dark letters readable, visible on dark and light (paper) games.
+     In a room each name takes the next colour in claim order, so no colour repeats until all 12 are used; every device sees
+     the same claims, so a player has the same colour on every phone and the TV. With no room known, the name's hash picks one. */
+  const PALETTE = ['#f03e3e', '#339af0', '#fab005', '#40c057', '#9775fa', '#fd7e14', '#15aabf', '#e64980', '#82c91e', '#c08552', '#868e96', '#12b886'];
+  let seatIx = null; // name → colour index in the current room
+  function noteSeats(v) {
+    if (!v || !v.claims) return;
+    const o = Object.create(null); let i = 0; const add = n => { if (n && !(n in o)) o[n] = i++; };
+    v.claims.forEach(add); (v.seats || []).forEach(add); (v.players || []).forEach(p => add(p && typeof p === 'object' ? p.name : p)); // then anyone who left mid-game
+    seatIx = o;
+  }
+  const colorOf = n => (!n ? '#888' : seatIx && n in seatIx ? PALETTE[seatIx[n] % PALETTE.length]
+    : PALETTE[Array.from(String(n)).reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % PALETTE.length]);
   const $app = document.getElementById('app'), $modal = document.getElementById('modal'),
     $toasts = document.getElementById('toasts'), $fx = document.getElementById('fx');
   const params = new URLSearchParams(location.search);
@@ -799,7 +810,7 @@
       if (m.type === 'hold') { tbl.holds = { name: m.name, idx: m.idx || [] }; rerender(); return; }
       if (m.type !== 'state') return;
       const prevV = lastV;
-      lastV = m.view; lastV.receivedAt = now();
+      lastV = m.view; lastV.receivedAt = now(); noteSeats(lastV);
       notifyJoins(prevV, lastV, code);
       waveJoins(prevV, lastV);
       if (lastV.phase === 'play' && lastV.gameId && (!prevV || prevV.phase !== 'play' || prevV.gameId !== lastV.gameId)) markPlayed(lastV.gameId);
@@ -1213,7 +1224,7 @@
       }
       if (m.type !== 'state') return;
       const prev = view;
-      view = m.view; receivedAt = Date.now(); view.receivedAt = receivedAt;
+      view = m.view; receivedAt = Date.now(); view.receivedAt = receivedAt; noteSeats(view);
       notifyJoins(prev, view, code);
       waveJoins(prev, view);
       if (view.phase === 'play' && view.gameId && (!prev || prev.phase !== 'play' || prev.gameId !== view.gameId)) markPlayed(view.gameId);

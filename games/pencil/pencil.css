@@ -438,3 +438,7 @@ button.pn-cp { cursor: pointer; }
 @keyframes pnScrib { 0%, 100% { transform: translate(0, 0) rotate(-8deg); } 25% { transform: translate(-.8vh, .5vh) rotate(4deg); } 50% { transform: translate(-.3vh, 1vh) rotate(-4deg); } 75% { transform: translate(-1vh, .2vh) rotate(6deg); } }
 .pn-tbook.pn-done .pn-tick { animation: pnPop .35s cubic-bezier(.2, 1.6, .5, 1) both; }
 @media (prefers-reduced-motion: reduce) { .pn-tpen { animation: none; } }
+.pn-end.pn-big .pn-hlart { aspect-ratio: 1; width: auto; }
+.pn-end.pn-big .pn-endr:has(.pn-abook:nth-child(9)) .pn-album { --pn-acols: 5; }
+.pn-end.pn-big .pn-endr:has(.pn-abook:nth-child(9)) .pn-hlart { height: 15vh; max-height: 15vh; }
+.pn-end.pn-big .pn-endr:has(.pn-abook:nth-child(9)) .pn-abook small { font-size: 1.9vh; }

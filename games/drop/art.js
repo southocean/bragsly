@@ -34,14 +34,14 @@
     return out.join('');
   }
   // the round stamp: a heavy outer ring, a thin inner ring, the head; struck a hair off-register (a ghost of the ring)
-  function stampBody(team, seed) {
+  function stampBody(team, seed, upright) {
     const id = 'dd-wear-' + team + '-' + seed;
     return '<defs><mask id="' + id + '"><rect width="100" height="100" fill="#fff"/><g fill="#000">' + specks(seed, 60, 1.1, 50, 50, 48) + '</g></mask></defs>' +
       '<g mask="url(#' + id + ')"><circle cx="50" cy="50" r="45" fill="none" stroke="currentColor" stroke-width="5.5"/>' +
       '<circle cx="50" cy="50" r="37.5" fill="none" stroke="currentColor" stroke-width="1.6"/>' +
       '<circle cx="51.2" cy="49.2" r="45" fill="none" stroke="currentColor" stroke-width="1" opacity=".35"/></g>' +
       // the head stays clean: wear specks inside it read as extra eyes
-      '<g transform="translate(50 52) scale(.68) translate(-50 -50)">' + head(team, id + 'h') + '</g>';
+      '<g transform="translate(50 52)' + (upright ? ' rotate(' + upright + ')' : '') + ' scale(.68) translate(-50 -50)">' + head(team, id + 'h') + '</g>';
   }
   // the burn: a scorched hole, ragged, with a brown scorch round it (no glow: flat rings of colour)
   function burnBody(seed) {
@@ -105,9 +105,9 @@
     const front = 'M62 34 V80 Q62 88 54 88 Q46 88 46 80 V30';
     s += clipAt + '<g transform="translate(1.5 2)" opacity=".2">' + wire(front).replace('#7C7A73', INK) + '</g>' + wire(front) + '</g>';
     // a smaller teal owl stamp, struck half off the card's lower left edge (the other ring)
-    s += '<g transform="translate(600 690) rotate(-11)" color="' + OWL + '" opacity=".92"><svg x="-95" y="-95" width="190" height="190" viewBox="0 0 100 100">' + stampBody('owl', 9) + '</svg></g>';
+    s += '<g transform="translate(600 690) rotate(-11)" color="' + OWL + '" opacity=".92"><svg x="-95" y="-95" width="190" height="190" viewBox="0 0 100 100">' + stampBody('owl', 9, 11) + '</svg></g>';
     // the fox stamp, struck hard across the lower right corner of the card, amber
-    s += '<g transform="translate(1046 452) rotate(14)" color="' + FOX + '"><svg x="-170" y="-170" width="340" height="340" viewBox="0 0 100 100">' + stampBody('fox', 7) + '</svg></g>';
+    s += '<g transform="translate(1046 452) rotate(14)" color="' + FOX + '"><svg x="-170" y="-170" width="340" height="340" viewBox="0 0 100 100">' + stampBody('fox', 7, -14) + '</svg></g>';
     return s + '</svg>';
   }
 

@@ -257,7 +257,7 @@
   function rules() {
     sprite();
     const ex = (w, cls, over) => '<span class="dd-rx"><span class="dd-card ' + cls + '"><span class="dd-w">' + w + '</span>' + over + '</span><small>' + t('kind.' + cls.slice(2)) + '</small></span>';
-    const cv = (window.GAMES_META && window.GAMES_META.drop && window.GAMES_META.drop.cover) || 2;
+    const cv = (window.GAME_META && window.GAME_META.drop && window.GAME_META.drop.cover) || 3;
     return '<div class="pk-rules dd-rules"><img class="rules-cover" src="art/drop/cover.webp?v=' + cv + '" alt="" onerror="this.remove()">' +
       '<p>' + t('rules.1') + '</p>' +
       '<div class="dd-rex">' + ex('ANCHOR', 'o-fox', '<span class="dd-stamp fox landed">' + icon('fox') + '</span>') + ex('PIANO', 'o-owl', '<span class="dd-stamp owl landed">' + icon('owl') + '</span>') +

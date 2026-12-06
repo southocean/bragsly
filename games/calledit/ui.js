@@ -89,12 +89,19 @@
       return '<span class="ci-pill ' + (p.called || v.beat ? 'ok' : 'wait') + '">' + (p.called || v.beat ? '✓' : '?') + '</span>';
     }
     if (!shown) return '<span class="ci-pill off">·</span>';
-    const st = p.won > p.bid ? 'over' : p.won === p.bid ? 'hit' : '', k = 'rv' + v.game + '-' + v.round + '-' + p.name + (tv ? 't' : ''), ago = born(k);
-    return '<span class="ci-pill num ' + st + (runs(ago, 500, 0) ? ' flip' : '') + '" style="' + dl(-ago) + '"><b>' + p.won + '</b><small>/' + p.bid + '</small></span>';
+    const k = 'rv' + v.game + '-' + v.round + '-' + p.name + (tv ? 't' : ''), ago = born(k);
+    return callPill(p.bid, p.won, runs(ago, 500, 0) ? 'flip' : '', dl(-ago));
+  }
+  // the call, readable: the number called, then one dot per trick called that fills as tricks come in; an extra trick past
+  // the call is a red dot (NAM-NGU §3: the call is the news at the reveal, so it is the big part)
+  function callPill(bid, won, cls, style) {
+    const st = won > bid ? 'over' : won === bid ? 'hit' : '', n = Math.max(bid, won);
+    const dots = n ? '<span class="ci-dots">' + Array.from({ length: n }, (_, i) => '<i class="' + (i < Math.min(won, bid) ? 'f' : i < bid ? 'h' : 'x') + '"></i>').join('') + '</span>' : '';
+    return '<span class="ci-pill num ' + st + (cls ? ' ' + cls : '') + '"' + (style ? ' style="' + style + '"' : '') + '><b>' + bid + '</b>' + dots + '</span>';
   }
   function seatHTML(v, p, xy, tv) {
-    const cls = (v.turn === p.name ? ' turn' : '') + (p.name === v.me && !tv ? ' me' : '') + (p.gone || !p.dealt ? ' gone' : '');
-    return '<div class="ci-seat' + cls + '" data-seat="' + esc(p.name) + '" style="--x:' + xy[0].toFixed(3) + ';--y:' + xy[1].toFixed(3) + '">' +
+    const cls = (v.turn === p.name ? ' turn' : '') + (p.name === v.me && !tv ? ' me' : '') + (p.gone || !p.dealt ? ' gone' : '') + (xy ? '' : ' mybar');
+    return '<div class="ci-seat' + cls + '" data-seat="' + esc(p.name) + '"' + (xy ? ' style="--x:' + xy[0].toFixed(3) + ';--y:' + xy[1].toFixed(3) + '"' : '') + '>' +
       '<span class="ci-sav">' + K().av(p.name, tv ? 'lg' : 'md') + '</span>' +
       '<b class="ci-sn">' + (p.name === v.me && !tv ? t('you') : esc(p.name)) + '</b>' +
       '<span class="ci-srow">' + pill(v, p, tv) + stars(p.streak) + '</span>' +
@@ -110,9 +117,9 @@
     return list.map((x, i) => {
       const s = pos[x.who] || [0.5, 0.5];
       const k = 'tc' + v.game + '-' + v.round + '-' + x.c.id + (tv ? 't' : ''), ago = born(k), rot = ((x.c.id * 37) % 15) - 7;
-      const fly = runs(ago, 520, 0) ? ' fly' : '';
+      const fly = runs(ago, 520, 0) ? ' fly' : '', z = 20 + Math.round(((s[0] - 0.5) * 1.3 + (s[1] - 0.5)) * 10);
       return '<div class="ci-tc' + fly + (x.who === win ? ' win' : '') + '" data-key="' + k + '" style="--sx:' + s[0].toFixed(3) + ';--sy:' + s[1].toFixed(3) +
-        ';--wx:' + wxy[0].toFixed(3) + ';--wy:' + wxy[1].toFixed(3) + ';--rot:' + rot + 'deg;z-index:' + (i + 2) + ';' + dl(-ago) + '">' +
+        ';--wx:' + wxy[0].toFixed(3) + ';--wy:' + wxy[1].toFixed(3) + ';--rot:' + rot + 'deg;z-index:' + z + ';' + dl(-ago) + '">' +
         '<div class="ci-tci' + (sweeping ? ' sweep' : '') + '" style="' + (sweeping ? dl(950 - bel) : '') + '">' + card(x.c) + '</div></div>';
     }).join('');
   }
@@ -133,7 +140,7 @@
   function tableHTML(v, tv) {
     const pos = layout(v, tv);
     return '<div class="ci-table n' + v.players.length + (tv ? ' tv' : '') + '"><i class="ci-felt">' + star('ci-fstar') + '</i>' +
-      v.players.map(p => seatHTML(v, p, pos[p.name], tv)).join('') + trickHTML(v, pos, tv) + midHTML(v, tv) + '</div>';
+      v.players.filter(p => tv || p.name !== v.me).map(p => seatHTML(v, p, pos[p.name], tv)).join('') + trickHTML(v, pos, tv) + midHTML(v, tv) + '</div>';
   }
 
   /* ---------- my zone ---------- */
@@ -152,8 +159,13 @@
       return locked ? '<span class="ci-num' + (on ? ' on' : '') + '">' + i + '</span>' : '<button class="ci-num' + (on ? ' on' : '') + '" data-act="ci-lean" data-n="' + i + '">' + i + '</button>';
     }).join('') + '</div>' + (me && !me.dealt ? '' : '');
   }
+  // my row: the call picker while calling; otherwise my own seat plate (my call and tricks) beside the follow-suit help
   function helpHTML(v) {
-    if (v.stage === 'call' && meOf(v) && meOf(v).dealt) return pickerHTML(v);
+    const me = meOf(v);
+    if (v.stage === 'call' && me && me.dealt) return pickerHTML(v);
+    return '<div class="ci-bar">' + (me ? seatHTML(v, me, null, false) : '') + helpLine(v) + '</div>';
+  }
+  function helpLine(v) {
     if (v.stage === 'play' && v.myTurn && v.help) {
       const h = v.help, tr = v.trump;
       const txt = h.k === 'lead' ? t('help.lead') : h.k === 'follow' ? t('help.follow', { suit: suitTag(h.suit) }) :
@@ -303,11 +315,12 @@
   }
   function rules() {
     const ex = [{ id: 21, s: 1, r: 9 }, { id: 24, s: 1, r: 12 }, { id: 40, s: 3, r: 2 }, { id: 12, s: 0, r: 13 }];
-    return '<div class="pk-rules ci-rules"><p>' + t('r.intro') + '</p><p>' + t('r.deck') + '</p>' +
+    return '<div class="pk-rules ci-rules"><p>' + t('r.intro') + '</p><p>' + t('r.trick') + '</p><p>' + t('r.call') + '</p>' +
+      '<p>' + t('r.score') + '</p><p>' + t('r.streak') + '</p><p>' + t('r.deck') + '</p>' +
       '<div class="ci-rdeck">' + SUITS.map((s, i) => card({ id: i * 13 + 12, s: i, r: 13 })).join('') + '</div>' +
-      '<p>' + t('r.round') + '</p><p>' + t('r.call') + '</p><p>' + t('r.play') + '</p>' +
+      '<p>' + t('r.round') + '</p><p>' + t('r.play') + '</p>' +
       '<div class="ci-rex">' + ex.map((c, i) => card(c, { cls: i === 2 ? 'win' : '' })).join('') + '</div><p class="ci-rcap">' + t('r.example') + '</p>' +
-      '<p>' + t('r.score') + '</p><p>' + t('r.streak') + '</p></div>';
+      '<p>' + t('r.seat') + '</p><div class="ci-rpills">' + callPill(2, 1) + callPill(2, 2) + callPill(1, 2) + '</div><p>' + t('r.meter') + '</p></div>';
   }
   function optsRow(attr, key, label, list, o) {
     return '<div class="pk-opt"><span>' + label + '</span>' + list.map(x => '<button class="btn sm' + (String(o[key]) === String(x[0]) ? '' : ' ghost') + '" ' + attr + '="gopts" data-arg="' + key + '|' + x[0] + '">' + x[1] + '</button>').join('') + '</div>';

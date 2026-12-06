@@ -33,10 +33,10 @@ I18N.add('calledit', {
   'help.freeTrump': 'No {=suit}: play any card. A {=trump} wins it',
 
   // the tension meter (view.meter)
-  'meter.even': '{sum} called · {n} to win',
+  'meter.even': '{sum} called · {n} tricks',
   'meter.over': { one: '1 trick too many called: someone misses', other: '{n} tricks too many called: someone misses' },
   'meter.under': { one: '1 trick nobody wants', other: '{n} tricks nobody wants' },
-  'meter.live': '{want} wanted · {left} left',
+  'meter.live': '{want} needed · {left} left',
 
   // the round result and the twist
   hit: 'Called it!',
@@ -117,13 +117,16 @@ I18N.add('calledit', {
   'opt.callSec': 'Call time', 'opt.playSec': 'Turn time', 'opt.off': 'Off', 'opt.sec': '{n}s',
 
   // the rules sheet
-  'r.intro': '<b>Called It!</b> 3 to 7 players. Say how many tricks you will take, then take exactly that many.',
+  'r.intro': '3 to 7 players. Say how many tricks you will take, then take exactly that many.',
+  'r.trick': '<b>A trick:</b> everyone plays one card; the best card takes them all.',
   'r.deck': '<b>The deck:</b> four suits, each numbered from 1 (low) to 13 (high).',
-  'r.round': '<b>Each round</b> everyone gets a few cards (1, then 2, up to 5, and back down). The next card is turned: its suit is <b>trumps</b> for the round.',
+  'r.round': '<b>Each round</b> everyone gets a few cards (1 card, then more each round, then back down). The next card is turned: its suit is <b>trumps</b> for the round.',
   'r.call': '<b>Call:</b> everyone secretly picks how many tricks they will take. The calls flip together.',
   'r.play': '<b>Play:</b> the leader plays any card; everyone else <b>follows suit</b> if they can (your phone only lets you play what is allowed). The highest trump wins the trick, otherwise the highest card of the suit that was led. The winner leads next.',
-  'r.score': '<b>Called it:</b> take exactly your call and score <b>10 + your call</b>. One trick more or less scores 0.',
+  'r.score': '<b>Called it:</b> take exactly your call and score <b>10 + your call</b>. Anything else scores 0.',
   'r.streak': '<b>Hot streak:</b> hit your call round after round and each hit is worth <b>+5 more</b> (up to +15). A miss snaps the streak.',
+  'r.seat': '<b>On each seat:</b> the call, with a dot for every trick taken. Gold: on target. Red: over.',
+  'r.meter': '<b>The meter</b> at the top: tricks still needed against tricks left. More needed than left: someone will miss.',
   'r.example': 'Moons led, Leaves are trumps: the Leaf 2 wins the trick.',
 
   // errors (engine ERR)

@@ -63,8 +63,8 @@ A summer lido on a hot afternoon: the tower, the ladder, the pool. Climbing is d
 **Matisse's late paper cut-outs** (the *papiers découpés*, 1943–54): flat shapes cut from painted paper, laid on a chalk-white ground, no outlines, no shading, edges a little wobbly from the scissors.
 - **Palette:** chalk paper #F6F1E6, ultramarine #2340A8 (the water, the rungs), coral #E5603F (the board, the flop), lemon #F0C23B (Gold, the top board, my turn), sea green #2F8A68 (the Ring), ink #1A2238 for text only.
 - **Rules:** at least half of every frame is empty paper; each shape is one flat colour; no strokes, no gradients, no glow, no gloss; shapes overlap without blending.
-- **Cover:** the diver belly first, a breath above the water, arms out; the coral board and a two-rail ladder at the top left; a band of water with paper-white wave marks; two green fronds bottom right. The only cover on the shelf with a white ground, no outlines and saturated ultramarine.
-- **In play:** the cards are cut tiles with a slight tilt each; the end screen shows a swan (a good dive) for a winner and the flopper otherwise; the big screen's pool runs along the bottom.
+- **Cover:** the diver belly first, halfway down from the board, arms flung wide; the coral board and a two-rail ladder (six rungs) at the top left; a lemon sun top right; a band of water with paper-white wave marks. The only cover on the shelf with a white ground, no outlines and saturated ultramarine.
+- **In play:** the cards are cut tiles with a slight tilt each; the end screen shows a clean head-first entry for the winner (and on the TV) and the coral flopper on every other phone; the big screen's pool runs along the bottom.
 - Everything is hand-made SVG in `games/highboard/art.js`; the cover is rendered by `art/highboard/make_cover.py` from the same shapes.
 
 ## Rules as built
@@ -133,6 +133,35 @@ Wins by seat are even (within a few points at every size). Goal 100 gave only ~3
 - **The end:** the swan (or the flopper), the winner, every round as a segment of each bar, highlights (highest dive, top boards, most Gold, most flops, the biggest splash, Ring saves, most Whistles).
 - **Big screen:** every tower side by side above the pool; a side column with the deck, the flip, the odds and the standings; the clock plate; the result panel over it.
 - **Sound:** flip, snap, splat + thump + shake on a flop (the big shake only on your own phone), saved, win + confetti on the top board, boing for a Splash, thump for a Whistle, chip + coin for a dive, chipsWin for Gold. With a TV in the room, phones play only their own moments.
+
+## Pass 1 fixes (Nam Int, 6 Dec 2026)
+
+Verdict: culture, distance and English clean; 24 tickets. All fixed except where noted.
+1. **The top board showed 0 during its own beat:** `view()` sent a stale `r.score`; it now always sends `scoreOf(r)` (and `flip()` sets it). A sim check covers it.
+2. The TV end's gain column cut "Flop": the end has no gain column now (the bars carry every round).
+3. **Gold was invisible during a round:** the best banked dive so far wears the Gold medal on its tower (phone and TV), and my ladder says "Gold: beat N", "Gold if you dive" or "Gold so far".
+4. The pick button keeps its card name (Whistle / Splash / Give), dimmed until a climber is tapped; the status line asks.
+5. During a pick the special card stays in the middle band with one line of help, and every phone and the TV outline who can be picked.
+6. The round result: bigger rows, and the round's story under them (top board, Gold with the best dive, belly flops).
+7. The phone end: bigger rows and art, highlights at 15 px; the space is used.
+8. Towers grow: larger cards at 2–3 others and at 6–8 on tall phones.
+9. Said once: no "Belly flop!" status on top of the caption; "Banked. Watch the climb" instead of repeating the score; "No choice: both cards land" when splashed.
+10. One name: Gold (rules, result, highlights).
+11. During my own flip the status says "Here comes your card…"; after a Whistle, "Sofia blew the Whistle".
+12. The end art is per seat: the winner's phone and the TV show the diver's clean entry (redrawn: arms past the head, hands together), every other phone the coral flopper.
+13. The cover: the diver is now halfway down from the board (height and the coming flop read at 300 px), the pool's fronds are gone for a lemon sun.
+14. Icons: Climb is a coral ladder, Dive a light-blue drop that shows on the navy button, the odds chip is text only.
+15. The Goal chip has no icon (the medal is Gold's alone).
+16. The rules modal sets the `--guide-*` colours (ink title on chalk).
+17. Long-locale captions wrap to two lines.
+18. The flopped repeat now lands on top of its tower in the stack (no overlap with "Flop" or "+12"); my ladder is hidden under the result panel (no coral sliver).
+19. Rules line 4: "When someone reaches 150, the top total wins (a tie climbs again)."
+20. A tucked result comes back from a "Scores" chip on the status line.
+21. TV result: the side column hides, the status names the round once.
+22. The end rows have no last-round gain (it read as the whole game).
+23. The TV says who splashed whom ("Mateo splashes Sofia: two cards").
+24. Tower totals 13 px ink.
+New scenes: a spare Ring to give, being whistled, two players.
 
 ## Sources (research)
 

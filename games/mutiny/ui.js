@@ -340,7 +340,7 @@
   /* ---------- rules and lobby ---------- */
   function rules() {
     sprite();
-    return '<div class="pk-rules mu-rules"><img class="rules-cover" src="art/mutiny/cover.webp?v=2" alt="" onerror="this.remove()">' +
+    return '<div class="pk-rules mu-rules"><img class="rules-cover" src="art/mutiny/cover.webp?v=3" alt="" onerror="this.remove()">' +
       '<p>' + t('rules.1') + '</p><p>' + t('rules.2') + '</p>' +
       '<div class="mu-rex"><span class="mu-rcard hold">' + icon('hold') + '<b>' + t('card.hold') + '</b></span><span class="mu-rcard cut">' + icon('cut') + '<b>' + t('card.cut') + '</b></span></div>' +
       '<p>' + t('rules.3') + '</p><p class="mu-rwh">' + icon('lantern') + t('rules.4') + '</p></div>';

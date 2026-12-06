@@ -259,16 +259,20 @@ ok('every log key (' + logKeys.size + ' seen) is in strings.js (' + Object.keys(
 
 // fairness: the win rate of each side by table size (bots on both sides, whispers on); must sit in a sensible band
 {
-  const NG = 2000, lines = [], band = [0.40, 0.62];
+  const NG = 2000, NO = 1000, lines = [], band = [0.40, 0.62];
+  // seeded (mulberry32) so the rates are the same on every run: a band check on unseeded games fails now and then by chance
+  const R0 = Math.random; let sd = 0x5eed;
+  Math.random = () => { sd = (sd + 0x6d2b79f5) | 0; let x = Math.imul(sd ^ (sd >>> 15), 1 | sd); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
   for (let n = 5; n <= 10; n++) {
     let crew = 0, crewOff = 0;
     for (let g = 0; g < NG; g++) { const s = botGame(n, { talkSec: 90 }, g * 7 + 1); if (s.mu.side === 'crew') crew++; }
-    for (let g = 0; g < NG / 4; g++) { const s = botGame(n, { talkSec: 90, whispers: false }, g * 7 + 1); if (s.mu.side === 'crew') crewOff++; }
-    const r = crew / NG; lines.push('   ' + n + ' players: crew ' + Math.round(100 * r) + '% · mutineers ' + Math.round(100 * (1 - r)) + '%   (whispers off: crew ' + Math.round(100 * crewOff / (NG / 4)) + '%)');
+    for (let g = 0; g < NO; g++) { const s = botGame(n, { talkSec: 90, whispers: false }, g * 7 + 1); if (s.mu.side === 'crew') crewOff++; }
+    const r = crew / NG; lines.push('   ' + n + ' players: crew ' + Math.round(100 * r) + '% · mutineers ' + Math.round(100 * (1 - r)) + '%   (whispers off: crew ' + Math.round(100 * crewOff / NO) + '%)');
     assert(r >= band[0] && r <= band[1], n + ' players: crew win ' + r);
-    assert(crewOff / (NG / 4) >= band[0] && crewOff / (NG / 4) <= band[1], n + ' players, whispers off: crew win ' + crewOff / (NG / 4));
+    assert(crewOff / NO >= band[0] && crewOff / NO <= band[1], n + ' players, whispers off: crew win ' + crewOff / NO);
   }
-  ok('fairness (' + NG + ' bot games per table size, ' + NG / 4 + ' with whispers off; crew win rate within ' + band.map(x => Math.round(100 * x) + '%').join('–') + ')');
+  Math.random = R0;
+  ok('fairness (' + NG + ' seeded bot games per table size, ' + NO + ' with whispers off; crew win rate within ' + band.map(x => Math.round(100 * x) + '%').join('–') + ')');
   lines.forEach(l => console.log(l));
 }
 // game length: a 7-player game where every choice takes its full clock would be the slowest; a quick table

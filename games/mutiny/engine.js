@@ -26,8 +26,9 @@
     const MUT = { 5: 2, 6: 2, 7: 3, 8: 2, 9: 3, 10: 3 };
     const WHISPERS = { 5: 3, 6: 1, 7: 4, 8: 1, 9: 4, 10: 1 };   // how many crew hear a whisper (public; tuned by the sim)
     const SIZES = { 5: [2, 3, 3, 2, 3], 6: [2, 3, 4, 4, 4], 7: [2, 2, 3, 3, 4], 8: [4, 4, 5, 6, 6], 9: [3, 4, 4, 4, 5], 10: [3, 4, 5, 5, 5] };
-    // with the whispers off, 5 players need a crew-friendlier crossing (2 3 3 2 3 left the crew on 37%): 3 2 3 2 3 is about even
-    const SIZES_OFF = { 5: [3, 2, 3, 2, 3] };
+    // with the whispers off, 5, 7 and 9 players need a crew-friendlier crossing (5: 2 3 3 2 3 left the crew on 37%, 3 2 3 2 3 is about even;
+    // 7: 2 2 3 3 4 left it on 44%, 2 2 2 4 4 is about even; 9: 3 4 4 4 5 sat on 41-45%, 3 3 4 5 5 is about even)
+    const SIZES_OFF = { 5: [3, 2, 3, 2, 3], 7: [2, 2, 2, 4, 4], 9: [3, 3, 4, 5, 5] };
     const needOf = (n, leg) => (leg === 4 && n >= 7 ? 2 : 1);    // cuts that lose the leg
     const DEAL_SEC = 25, VOTE_SEC = 20, SAIL_SEC = 15;           // only when the table plays with a clock
     const DONE_MS = 900;             // the last ✓ shows before the next show (NAM-NGU §5b)

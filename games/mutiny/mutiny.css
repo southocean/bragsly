@@ -365,3 +365,21 @@ body.pk-on .pk-ph.mu .pk-act > * { max-width: 536px; margin: 0 auto; }
 .mu-cay { padding: 2px 3px 2px 0; }
 .mu-none { font-size: 10.5px; opacity: .55; white-space: nowrap; }
 .mu-end.tv .mu-none { font-size: 1.9vh; }
+/* pass 3, Q10: the TV flip keeps inside the oval, clear of the seats; Q2: whispers wrap to a second line rather than lose a name */
+.mu-table.tv .mu-plate.st-flip { width: 56%; max-height: 58%; }
+.mu-table.tv .st-flip .mu-stamp { font-size: 4.4vh; margin-top: -2.5vh; }
+.mu-rn small { white-space: normal; align-items: flex-start; }
+.mu-rn small > span { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; line-height: 1.15; }
+.mu-rn small > svg, .mu-rn small > i { flex: none; }
+.mu-table.tv .st-flip .mu-stamp { font-size: 4vh; margin-top: -9vh; position: relative; z-index: 2; }
+.mu-roles { grid-auto-rows: minmax(30px, auto); }
+.mu-roles.two { grid-template-rows: repeat(var(--rows), minmax(30px, auto)); }
+.mu-table.tv .mu-plate.st-flip { width: 48%; max-height: 46%; }
+.mu-table.tv .st-flip .mu-stamp { margin-top: .6vh; }
+.mu-table.tv .mu-fc { width: 16vh; height: 23vh; }
+.mu-table.tv .mu-fc .f .mu-i { width: 12vh; height: 12vh; }
+.mu-table.tv .mu-flips.n4 .mu-fc, .mu-table.tv .mu-flips.n5 .mu-fc { width: 13vh; height: 19vh; }
+.mu-table.tv .st-flip .mu-stamp { margin-top: 0; }
+.mu-table.tv .mu-plate.st-flip { margin-top: -3vh; }
+.mu-table.tv .mu-plate.st-flip { margin-top: 0; }
+.mu-table.tv .st-flip .mu-stamp { font-size: 3.4vh; margin-top: -1vh; }

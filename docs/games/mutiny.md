@@ -121,7 +121,7 @@ The sea and a ship are understood everywhere, a mutiny needs no explaining, and 
 - **10:** three mutineers, not four (four was 28% crew even with every crew member whispered), and the long run of five-seat watches starts at leg 3 (51%).
 - **6, 7:** smaller watches than the published ones (6: leg 4 is 4; 7: legs 2 and 4 are 2 and 3\*), as in phase 1.
 
-- **5 with the whispers off:** the watches become 3 2 3 2 3 (2 3 3 2 3 left the crew on 37–38% without whispers; 3 2 3 2 3 is about even). The sim asserts the 40–62% band for both settings at every size.
+- **Whispers off at 5, 7 and 9:** without whispers the crew is blinder, so these sizes get their own watches: 5 sails 3 2 3 2 3 (2 3 3 2 3 left the crew on 37–38%), 7 sails 2 2 2 4 4 (2 2 3 3 4 left it on 44%), 9 sails 3 3 4 5 5 (3 4 4 4 5 sat on 41–45%). The sim asserts the 40–62% band for both settings at every size, on seeded games.
 
 These are numbers in a table, so they cost nothing to explain; the lobby shows only the count of mutineers and whispers.
 
@@ -156,16 +156,16 @@ With the talk clock off, nothing is timed except the shows (votes reveal, flip);
 - Every phase: deal (one ✓ each, the beat, the clock), pick (captain only, exact size, marks public, the hat moving one seat each proposal), vote (final, tie turned down, reveal, history), the third call, sail (members only, crew can only hold, hidden cards), flip (cuts last, the occasional hold after a cut, leg 4 needing two at 7+), all three endings.
 - Timeouts (marks kept and filled, Aye, Hold), no-clock games, leavers (hat skips, bots act, leavers never win, one left ends it), host end, reserved message types.
 - **1200 mixed bot games** (5–10 players, every clock option, a leaver in one game of seven, lazy players timing out): all end. Per game: 4.0 legs, 6.9 proposals, 2.9 turned down, 0.7 third calls.
-- **Fairness (2000 bot games per table size with whispers on, 500 with them off; the test asserts 40–62% for both):**
+- **Fairness (2000 seeded bot games per table size with whispers on, 1000 with them off, so every run gives the same numbers; the test asserts 40–62% for both):**
 
-| Players | Crew | Mutineers | Crew, whispers off (500 games) |
+| Players | Crew | Mutineers | Crew, whispers off |
 |---|---|---|---|
-| 5 | 50% | 50% | 53% (watches 3 2 3 2 3) |
-| 6 | 54% | 46% | 48% |
-| 7 | 52% | 48% | 44% |
-| 8 | 55% | 45% | 44% |
-| 9 | 48% | 52% | 46% |
-| 10 | 50% | 50% | 49% |
+| 5 | 53% | 47% | 54% (watches 3 2 3 2 3) |
+| 6 | 53% | 47% | 50% |
+| 7 | 51% | 49% | 50% (watches 2 2 2 4 4) |
+| 8 | 52% | 48% | 48% |
+| 9 | 47% | 53% | 53% (watches 3 3 4 5 5) |
+| 10 | 50% | 50% | 48% |
 
 - **Length** (the sim now takes the median of 40 games; the old "about 13 minutes" was one random game, not a typical one): a 7-player game where each captain talks 45 s runs **9 minutes** at the median (4–12); if every captain uses the whole 90 s default, about **16 minutes** (6–25). Real tables fall between, so the pitch's 10–15 minutes holds.
 - Caveat: bots don't talk, so they can't share or fake whispers. Human tables will use whispers more (shared claims help the crew; fake claims help the mutineers). Watch the first real games: if the crew wins too easily, drop a whisper at that size.
@@ -220,10 +220,19 @@ Each one is a flag in `MutinyUI.CHOICE` or one small block in `ui.js`, so any ca
 
 ## Pass 2 fixes (Nam Int, 6 Dec 2026)
 - **N1:** Nay faces cap at 5 (4 + "+n"); sailed rows carry no mark, so a row can't outgrow its width.
-- **N2:** the phone log's height is reserved for five rows from the deal; at four or five rows they go dense (18 px, 17 px on a short phone). Scene `muleg5` (10 players, legs 1–4 sailed, leg 5's first watch turned down) proves five rows fit at 650 and 760 (mu29, TV mu59). The TV log shows the 9 newest calls (what fits).
+- **N2:** the phone log's height is reserved for five rows from the deal; at four or five rows they go dense (18 px, 17 px on a short phone). Scene `muleg5` (10 players, legs 1–4 sailed, leg 5's first watch turned down) proves five rows fit at 650 and 760 (mu29, TV mu59). The TV log shows the 8 newest calls (what fits; 9 was a row too many, pass 3).
 - **N3:** the crossing shows the smaller side of each vote (Nays when fewer, labelled), faces barely overlapping; the label never truncates.
 - **N4–N12:** no ✓ on sailed log rows; the TV log at 5 vh faces in a 38 vw column; the TV votes stamp on one line; a readable disabled Send the watch; the end title no longer rotates into "You won"; end rows give the name priority over the stamp and ellipsise whispers; marked rings clear of names at 8–10 seats; whispers off at 5 tuned (above); "Yusuf and Chloé", "heard you or Erik".
 - **N13:** the cover redrawn as white-line engraving: a black block cut with bone lines (sky tint, the night sea) breaking into the paper at its edges; the rope in white line, parting under a sheath knife that saws across it, the last strand stretched thin; the cut strands solid oxblood with frayed tips.
+
+## Pass 3 fixes (Nam Int SHIP, 6 Dec 2026)
+- **Q1:** the disabled Send the watch reads as dim bone on the dark fill (the shell's `.btn.timed:disabled` mixes the gold button's dark ink).
+- **Q2:** end-row whispers wrap to a second line instead of losing the second name.
+- **Q3:** a unanimous leg says "All Aye" in quiet text, not a black "Nay 0" chip. **Q4:** crossing rings no longer clipped. **Q6:** highlights join with "and". **Q8:** the TV log keeps the 8 newest calls.
+- **Q7 cover:** the cut strands are bundles of oxblood fibres splaying from the cut (frayed rope, not tubes); the black block is laid in horizontal strokes, crisp on the top and right and breaking up into the paper on the left and bottom.
+- **Q9:** the sim's fairness games are seeded (same numbers every run); whispers off gets its own watches at 7 (2 2 2 4 4) and 9 (3 3 4 5 5) as well as 5.
+- **Q10:** the TV flip's cards and stamp sit inside the oval, clear of the seats.
+- Open: Q5 (top seats close to the status line at 8–10), Q11 (the third call looks like any pick for its captain).
 
 ## Sources (research)
 - [The Resistance (Wikipedia)](https://en.wikipedia.org/wiki/The_Resistance_(game)): rules, team sizes, the five-reject rule.

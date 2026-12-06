@@ -397,7 +397,7 @@ button.dd-card:active { transform: translateY(1px); }
 /* the brief: panels as tall as their lists, centred */
 .dd-brief { grid-template-rows: auto auto; align-content: center; }
 /* a short phone: the opened story takes the key's place (Fewer clues brings it back) */
-@media (max-height: 700px) { .pk-ph.dd .dd-end:has(.dd-story.open) .dd-keybox { display: none; } .pk-ph.dd .dd-storybox:has(.dd-story.open) { max-height: none; flex: 1 1 auto; } }
+@media (max-height: 700px) { .pk-ph.dd .dd-end:has(.dd-story.open) .dd-keybox { display: none; } .pk-ph.dd .dd-storybox:has(.dd-story.open) .dd-hl { display: flex; } .pk-ph.dd .dd-storybox:has(.dd-story.open) { max-height: none; flex: 1 1 auto; } }
 /* the TV end of a short game: bigger story rows and highlights */
 .dd-story.tv.few li { height: 5.4vh; font-size: 3vh; }
 .dd-story.tv.few .dd-ss { width: 4.8vh; height: 4.8vh; }
@@ -406,7 +406,7 @@ button.dd-card:active { transform: translateY(1px); }
 .dd-story.tv.few .dd-lk em { font-size: 2.3vh; }
 .dd-end.tv .dd-storybox:has(.dd-story.few) .dd-hl { font-size: 3vh; }
 /* the opened story keeps the room: the highlights step aside */
-.pk-ph.dd .dd-storybox:has(.dd-story.open) .dd-hl { display: none; }
+@media (min-height: 701px) { .pk-ph.dd .dd-storybox:has(.dd-story.open) .dd-hl { display: none; } }
 .dd-story li.best b { text-decoration: underline 2px; text-underline-offset: 3px; }
 /* the brief: bigger rows, less empty paper */
 .pk-ph.dd .dd-ring { padding: 10px 8px; gap: 10px; }

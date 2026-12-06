@@ -42,8 +42,8 @@
     const live = s => s.players.filter(p => !p.gone);
     function log(s, k, p) { s.log.push({ k: 'spin.log.' + k, p: p || {} }); if (s.log.length > 60) s.log.shift(); }
     function ev(s, e) { e.seq = ++s.seq; s.events.push(e); if (s.events.length > 40) s.events.shift(); }
-    const CAP7 = 2;               // 7–8 players play at most 2 hands: every lobby promise stays under 15 minutes
-    const opts = s => { const o = Object.assign({}, DEFAULTS, s.scOpts || {}); if ((s.players || []).length >= 7 && o.hands > CAP7) o.hands = CAP7; return o; };
+    const CAP7 = 2;               // 6–8 players play at most 2 hands (6 at 3 hands would promise 16 minutes): every lobby promise stays under 15 minutes
+    const opts = s => { const o = Object.assign({}, DEFAULTS, s.scOpts || {}); if ((s.players || []).length >= 6 && o.hands > CAP7) o.hands = CAP7; return o; };
     const hostOf = s => (s.host && s.claims && s.claims[s.host] ? s.host : (E.seatOrder(s)[0] || null));
     const stat = (s, n, k, v) => { const st = s.sc.stats[n] || (s.sc.stats[n] = {}); st[k] = (st[k] || 0) + (v == null ? 1 : v); };
     const statMax = (s, n, k, v) => { const st = s.sc.stats[n] || (s.sc.stats[n] = {}); if (!(st[k] >= v)) st[k] = v; };

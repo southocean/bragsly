@@ -90,7 +90,7 @@ and it can break someone's perfect basket. The clock (15 s) passes your least us
 ## Lite version (about 15 minutes at most)
 
 The default (2 hands, 20 s turns, Pile on) runs about 4–9 minutes from 2 to 8 players at the sim's bot pace, and
-about 6–12 at a real table; 7–8 players are capped at 2 hands, so the longest table (6 players, 3 hands) is about 14 minutes. The hands option was 1/3/5 in the
+about 6–12 at a real table; 6–8 players are capped at 2 hands, so the longest promise is 5 players at 3 hands, about 15 minutes. The hands option was 1/3/5 in the
 first build; the shots showed the lobby promising 31 minutes for 8 players at 5 hands, so it became 1/2/3 with 2 as the
 default. Cut from the full game: the call at one card, face-value
 scoring, draw-until-you-can, playing a drawn card that doesn't fit, challenge on the +4, jump-ins, seven-swap / zero-rotate.
@@ -221,6 +221,6 @@ Verdict: no P0. There were 25 tickets: 12 P1 and 13 P2. Distance and English wer
 Not done:
 
 - **#19, the board ranking animation:** a hand is winner-takes-all, so the only move is the winner's total.
-- **#25, the length cap (decided after pass 1):** 7–8 players play at most 2 hands (engine `CAP7`; the lobby's minutes follow), so every lobby promise stays under 15 minutes. **#19:** skipped by decision.
+- **#25, the length cap (decided after pass 1):** 6–8 players (6 at 3 hands would promise 16 minutes) play at most 2 hands (engine `CAP7`; the lobby's minutes follow), so every lobby promise stays under 15 minutes. **#19:** skipped by decision.
 - **The faded TV board avatars (P2):** not found quickly; still open.
 - **Motion and sound:** still unchecked from stills; they need the recording (spinrec).

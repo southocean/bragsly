@@ -51,7 +51,7 @@ Id `thumbs` (state `s.td`, options `s.tdOpts`, prefix `td`, engine `window.Thumb
 | Slow start | One deal card (role + hero), one Got it, and the Emperor is already playing. |
 
 ## The twist: the crowd's thumbs
-**When a fighter hits 0 life with no Bread, they fall, and everyone else votes at once, thumbs up or down (8–10 s). More ups than downs: spared, back on 1 life. A tie, or more downs: out, and the role turns over.** Each fighter can be spared once a game (the Darling twice).
+**When a fighter hits 0 life with no Bread, they fall, and everyone else votes at once, thumbs up or down (10 s). At least as many ups as downs: spared, back on 1 life. More downs: out, and the role turns over.** Each fighter can be spared once a game (the Darling twice, back on 2).
 - **It keeps the knocked-out playing.** Out players vote from the stands for the rest of the game, so being out early still matters.
 - **Every thumb is a tell.** The thumbs turn over on every face. Who voted to keep the Emperor? Who wanted the Guard gone? The vote is the genre's best moment (the hidden side shows a little) made into a ritual everyone takes part in.
 - **It's a bluff.** A Rebel can thumbs-up the Emperor to look loyal, and pay for it if the vote goes up.
@@ -75,9 +75,9 @@ Why this world: Rome is understood everywhere, the arena gives the twist (the cr
    | Guards | 1 | 1 | 1 | 2 | 2 |
    | Rebels | 2 | 2 | 3 | 3 | 4 |
    | Usurper | 0 | 1 | 1 | 1 | 1 |
-   | Emperor's life | 5 | 4 | 7 | 5 | 8 |
+   | Emperor's life | 5 | 3 | 7 | 4 | 8 |
 
-2. **Heroes.** Everyone gets a random hero (all different, all public). Life is 3 (the Brute 4); the Emperor adds the bonus above (2 / 1 / 4 / 2 / 5). Nobody else's life depends on their role, so life never gives a role away.
+2. **Heroes.** Everyone gets a random hero (all different, all public). Life is 3 (the Brute 4); the Emperor adds the bonus above (2 / 0 / 4 / 1 / 5). Nobody else's life depends on their role, so life never gives a role away.
 3. **The deal.** Three cards each; everyone looks at their role and hero (Got it, or the 20 s clock). The Emperor goes first; turns go round the seats.
 4. **A turn.** Draw 2 (the Veteran 3); the hand keeps its 5 newest. Then play any cards, **one Sword a turn** (Twin Blades two), and End turn (or the clock, 30 s by default, ends it).
    - **Sword:** someone within reach loses 1 life, unless they hold a Shield, which blocks it by itself (the Trident's Sword takes two).
@@ -98,12 +98,12 @@ Why this world: Rome is understood everywhere, the arena gives the twist (the cr
 | Brute | One more life. |
 | Trident | Your Sword takes two Shields to block. |
 | Medic | Your Bread heals 2. |
-| Darling | The crowd can spare you twice, and a tie spares you. |
+| Darling | The crowd can spare you twice, back on 2 life. |
 | Veteran | Draw 3 a turn. |
 | Charioteer | You count as one seat further away. |
 | Lion Tamer | Lions never hurt you. |
-| Pickpocket | Your Sword that lands takes a card from them. |
-| Hothead | Lose a life, draw a card. |
+| Pickpocket | When your Sword hits, steal a card. |
+| Hothead | When you lose a life, draw a card. |
 
 ### The deck (41)
 Sword 20 · Shield 11 · Bread 7 · Lions 3. The discard is reshuffled when the deck runs out.
@@ -116,7 +116,7 @@ The shape of each rule is the genre's (an open leader, hidden sides, a lone rene
 | Deck | 80 cards: Bang! 25, Missed! 12, Beer 6, Gatling 1, Indians 2, plus 34 equipment and specials | **41: Sword 20, Shield 11, Bread 7, Lions 3**, no equipment |
 | Roles at 4 | Sheriff, Renegade, 2 Outlaws | **Emperor, Guard, 2 Rebels** (no Usurper) |
 | Roles at 8 | Sheriff, 2 Deputies, 3 Outlaws, **2 Renegades** | Emperor, 2 Guards, **4 Rebels, 1 Usurper** |
-| Life | 3–4 by character, Sheriff +1 | **3** (Brute 4), Emperor **+2 / +1 / +4 / +2 / +5** by table size |
+| Life | 3–4 by character, Sheriff +1 | **3** (Brute 4), Emperor **+2 / +0 / +4 / +1 / +5** by table size |
 | Start hand | equal to life | **3** |
 | Hand limit | discard down to life at the end of the turn | **keep 5 newest at the draw**, no discard step |
 | Range | 1, raised by weapons (up to 5) and horses | **2 for everyone**, Archer 4, Charioteer +1 distance |
@@ -167,18 +167,19 @@ Bots know their own role, the Emperor and the roles of the fallen, and read the 
 - Seats 4–8 (3 and 9 refused); the deal at every size (roles, a different hero each, life, 3 cards, the Emperor first).
 - **Privacy:** at every stage, for every player, swapping two hidden roles among the others (or another player's cards) leaves the view byte-identical; nobody sees another hand or an unrevealed role; thumbs are secret until the verdict; spectators see nothing private; roles turn over on a fall and at the end.
 - Reach (short way round, Archer, Charioteer, the fallen closing the gap); every card; every hero skill; the hand keeping 5; the reshuffle; Bread at 0; the thumbs (secret, the fallen can't vote, the stands can, missing = down, tie = down, once a game, the Darling twice and on a tie, off in the lobby); two falls in a row; the showdown; all three wins (Rebels win dead or alive); clocks and timeouts; leavers; the host; reserved message types.
-- **1000 mixed bot games** (4–8 players, every clock, the crowd on and off, leavers, lazy players): all end, every card conserved; about 28 turns, 3.4 falls and 0.14 spares a game.
+- **1000 mixed bot games** (4–8 players, every clock, the crowd on and off, leavers, lazy players): all end, every card conserved; about 29 turns, 3.8 falls and 0.5 spares a game.
 - **Fairness and length** (1500 seeded bot games per size; the test asserts Emperor's side and Rebels 38–58%, Usurper 2–20%, median length ≤ 16 minutes at 20 s a turn):
 
 | Players | Emperor's side | Rebels | Usurper | Median turns | Median minutes (90% under) |
 |---|---|---|---|---|---|
 | 4 | 54% | 46% | none | 16 | 6 (9) |
-| 5 | 51% | 40% | 9% | 23 | 9 (13) |
-| 6 | 41% | 48% | 11% | 28 | 11 (17) |
-| 7 | 50% | 45% | 5% | 27 | 11 (17) |
-| 8 | 49% | 44% | 6% | 33 | 13 (21) |
+| 5 | 46% | 39% | 15% | 25 | 10 (15) |
+| 6 | 42% | 47% | 11% | 29 | 11 (17) |
+| 7 | 48% | 45% | 6% | 30 | 12 (19) |
+| 8 | 50% | 44% | 6% | 33 | 14 (21) |
 
-- Heroes win 36–56% (the Lion Tamer highest, the Archer and Darling lowest); the test asserts 30–60%.
+- **The crowd (pass 1):** with "more ups than downs" the bots spared about 1 fall in 22 (a tie and a missing thumb both went down), so the ritual nearly always ended Out. A tie now spares: about 1 fall in 7 overall (a quarter to a third of falls at 5 and 7 players, where the voters are even; rarer at 4, 6 and 8). That shifted the odd tables towards the Emperor's side, so his bonus there dropped (5 players +1 → +0, 7 players +2 → +1). Humans who vote with their hearts will spare more often; watch it in real games.
+- Heroes win 34–54% (the Lion Tamer highest, the Archer and Darling lowest); the test asserts 30–60%.
 - **Caveats:** bots don't talk, bluff thumbs or read faces. The Usurper is the genre's hardest role and our bots play it plainly (5–11%); human Usurpers do better. If the Emperor's side runs away with real games, lower its bonus at that size first. A "Usurper bonus life" was tried and dropped: life is public, so it would name the Usurper.
 
 ## Engine interface
@@ -198,6 +199,17 @@ Bots know their own role, the Emperor and the roles of the fallen, and read the 
 - **Big screen:** the same table larger, the public counts with totals, the status, the play-by-play log in a side column ("The arena") and the clock plate ("Lukas · turn ends at zero", "Thumbs lock · 4/6 in").
 - **Juice ladder:** a block (blocked) < a hit (attack, shake 1) < a hit on me (shake 2, buzz) < a fall (explode and gong, shake 2–3) < out (thump, the stamp slams) < the end (win, confetti for the winners). With a big screen in the room, phones only sound for their own moments.
 - **Harness:** test/scenes/thumbs.js (fixed roles and heroes: at 7, Lukas the Emperor, Sofia and Amara Guards, Erik, Chloé and Noah Rebels, Mateo the Usurper; `thumbsrec` is the recording) and test/rows/thumbs.mjs (phone, 4 and 8 players, the ends, the TV, the long language).
+
+## Nam Int pass 1 (7 Dec 2026): what changed
+No P0. Fixed from the backlog (admin/qa/thumbs-pass1.md):
+1. **The verdict no longer gives itself away:** until the stamp lands, the fallen seat keeps its old look (not out, no role, the old counts), the status says "Amara falls", and the TV log holds the line back.
+2. **Spares happen:** a tie spares (above), the Darling comes back on 2 life; the Emperor's bonus re-tuned at 5 and 7.
+3. **The end tells the crowd's part:** every verdict is a row with its tally (spares too), and two new highlights: "Lukas gave the Usurper a thumbs up" and "The crowd saved Amara, the Rebel". The engine keeps every verdict (`verdicts`, public once the thumbs have turned).
+4. **The TV stages the vote:** the fallen face, the fists, the tally and the stamp big in the middle; the plate names the fallen (the clock plate has the count).
+5. **Seats keep off the stone ring** (a narrower oval at 4 and 8 players and on the TV); the −1 pops sit on the face, never over the status line or the counts.
+6. **The end fills the screen** (bigger rows and type on the 760 phone and the TV).
+7. **Art:** the cover's fist has knuckles, a thumb that stands apart with a nail, and a lighter hand with a contour row; the Lions have a round shaggy mane; the Brute's club has knobs.
+8. **Copy and polish:** the Emperor named on the deal plate; hero names under the TV seats; the wait slot says who's next ("Then Mateo"), and "Back to the fight" after the stamp; "Hold to peek"; Hothead and Pickpocket skills reworded; "released the Lions twice"; "Spare Amara, or thumbs down?"; one gold play button whatever the card; the Reach pill hides for the Archer (the skill says it); out players see "Out · Guard" instead of a card to hold.
 
 ## Sources (research)
 - [Bang! (Wikipedia)](https://en.wikipedia.com/wiki/Bang!_(card_game)): roles, the Renegade, the deck.

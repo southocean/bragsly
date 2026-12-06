@@ -345,3 +345,64 @@ body.pk-on .pk-ph.td .pk-act > * { max-width: 536px; margin: 0 auto; }
 .td-table.tv .td-life.out i.td-rtag { border-radius: .5vh; }
 .td-nm { background: var(--td-lime); padding: 0 4px; border-radius: 5px; }
 .td-life:not(.out) { background: var(--td-lime); padding: 1px 3px; border-radius: 4px; }
+
+/* pass 1 */
+/* B5: seats keep off the stone ring (4 and 8 players sit on the sides) */
+.td-ring { left: 15%; right: 15%; top: 15%; bottom: 15%; }
+.pk-ph.td .td-table.n4 .td-ring, .pk-ph.td .td-table.n8 .td-ring { left: 21%; right: 21%; }
+.pk-ph.td .td-table.n8 .td-ring { top: 19%; bottom: 19%; }
+.td-table.tv .td-ring { left: 14%; right: 14%; top: 19%; bottom: 19%; }
+/* B6: a seat's pop sits on the face, never over the status line or the counts */
+.td-fx { top: 50%; }
+/* A4: the crowd on the big screen is the show */
+.td-table.tv .td-plate.st-thumbs, .td-table.tv .td-plate.st-verdict { width: 52%; max-height: 62%; gap: 1.6vh; z-index: 3; }
+.td-table.tv .td-fallen .av { width: 16vh; height: 16vh; font-size: 7vh; }
+.td-table.tv .td-crowd { font-size: 3.6vh; gap: 2.4vh; }
+.td-table.tv .td-crowd .td-i { width: 10vh; height: 10vh; }
+.td-table.tv .td-tally { gap: 5vh; }
+.td-table.tv .td-tally b { font-size: 7vh; }
+.td-table.tv .td-tally .td-i { width: 9vh; height: 9vh; }
+.td-table.tv .td-stamp { font-size: 6vh; border-width: .8vh; padding: .4vh 3vh; }
+/* D11, D12: the Emperor named on the deal plate; hero names under the TV seats */
+.td-empname { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 900; color: var(--td-purp); margin-bottom: 4px; }
+.td-empname .td-i { width: 24px; height: 24px; }
+.td-table.tv .td-empname { font-size: 3.2vh; gap: 1vh; }
+.td-table.tv .td-empname .td-i { width: 5vh; height: 5vh; }
+.td-hn { font-size: 1.8vh; font-weight: 700; opacity: .7; white-space: nowrap; max-width: 16vh; overflow: hidden; text-overflow: ellipsis; line-height: 1.1; }
+/* D15: out, my role is public: a plain tag, nothing to hold */
+.td-mine.out { cursor: default; background: var(--td-lime2); color: var(--td-ink); box-shadow: inset 0 0 0 2px var(--td-ink); }
+.td-mine.out .td-back { width: 26px; height: 26px; margin-left: 6px; }
+/* A3, B7: the end tells the crowd's part and fills the screen */
+.td-falls li { padding-right: 2px; }
+.td-falls li.spared { color: var(--td-verd); }
+.td-ftally { margin-left: auto; flex: none; display: inline-flex; gap: 6px; font-weight: 800; }
+.td-ftally i { font-style: normal; display: inline-flex; align-items: center; gap: 1px; }
+.td-ftally .td-i { width: 16px; height: 16px; }
+.td-ftally .up { color: var(--td-verd); }
+.td-ftally .down { color: var(--td-red); }
+@media (min-height: 701px) {
+  .pk-ph.td .td-roles { grid-auto-rows: 46px; gap: 5px 6px; }
+  .pk-ph.td .td-roles.two { grid-template-rows: repeat(var(--rows), 46px); }
+  .pk-ph.td .td-rn b { font-size: 14px; }
+  .pk-ph.td .td-rn small { font-size: 11px; }
+  .pk-ph.td .td-falls { gap: 5px; }
+  .pk-ph.td .td-falls li { font-size: 14px; }
+  .pk-ph.td .td-falls .av { width: 24px; height: 24px; font-size: 11px; }
+  .pk-ph.td .td-hl, .pk-ph.td .td-standing { font-size: 14px; }
+  .pk-ph.td .td-endt { font-size: 23px; }
+  .pk-ph.td .td-end { gap: 8px; }
+}
+.td-end.tv .td-endt { font-size: 7vh; }
+.td-end.tv .td-roles { grid-auto-rows: 9vh; gap: 1.4vh 1.4vw; }
+.td-end.tv .td-roles.two { grid-template-rows: repeat(var(--rows), 9vh); }
+.td-end.tv .td-roles .av { width: 6vh; height: 6vh; font-size: 2.8vh; }
+.td-end.tv .td-rn b { font-size: 3vh; }
+.td-end.tv .td-rn small { font-size: 2.2vh; }
+.td-end.tv .td-rstamp { font-size: 2.4vh; }
+.td-end.tv .td-falls { gap: 1.6vh; }
+.td-end.tv .td-falls li { font-size: 3vh; }
+.td-end.tv .td-falls .av { width: 5vh; height: 5vh; }
+.td-end.tv .td-ftally { gap: 1.4vw; }
+.td-end.tv .td-ftally .td-i { width: 3.6vh; height: 3.6vh; }
+.td-end.tv .td-standing { font-size: 3vh; }
+.td-end.tv .td-hl { font-size: 2.8vh; gap: 1.4vh; }

@@ -28,7 +28,7 @@
       8: ['emp', 'guard', 'guard', 'rebel', 'rebel', 'rebel', 'rebel', 'usurper']
     };
     const LIFE = 3;                                          // every fighter (the Brute 4)
-    const EMP_BONUS = { 4: 2, 5: 1, 6: 4, 7: 2, 8: 5 };     // the Emperor's extra life by table size (public, like his role)
+    const EMP_BONUS = { 4: 2, 5: 0, 6: 4, 7: 1, 8: 5 };     // the Emperor's extra life by table size (public, like his role)
     const DECK = { s: 20, h: 11, b: 7, l: 3 };               // Sword, Shield, Bread, Lions: 41 cards
     const HEROES = ['twin', 'archer', 'brute', 'trident', 'medic', 'fav', 'veteran', 'chariot', 'tamer', 'thief', 'hothead'];
     const DEAL_SEC = 20, VOTE_SEC = 10;
@@ -226,10 +226,12 @@
     function toVerdict(s, now, voted) {
       const g = G(s), who = g.fallen, f = F(s, who);
       const ups = voted ? Object.keys(g.votes).filter(x => g.votes[x] === true) : [], downs = voted ? Object.keys(g.votes).filter(x => g.votes[x] === false) : [];
-      const spared = voted && (ups.length > downs.length || (f.hero === 'fav' && ups.length === downs.length && ups.length > 0));
-      g.verdict = { who, ups, downs, spared, voted: !!voted, votes: Object.assign({}, voted ? g.votes : {}), role: spared ? null : g.roles[who], fav: spared && f.hero === 'fav' && ups.length === downs.length };
+      // a tie spares (the crowd likes a fighter who got up); missing thumbs were counted down at zero
+      const spared = voted && ups.length > 0 && ups.length >= downs.length;
+      g.verdict = { who, ups, downs, spared, voted: !!voted, votes: Object.assign({}, voted ? g.votes : {}), role: spared ? null : g.roles[who], fav: spared && f.hero === 'fav' };
       g.falls.shift();
-      if (spared) { f.life = 1; f.spared = (f.spared || 0) + 1; stat(s, who, 'spared'); log(s, 'spared', { name: who, up: ups.length, down: downs.length }); }
+      g.verdicts = g.verdicts || []; g.verdicts.push({ who, ups: ups.slice(), downs: downs.slice(), spared, voted: !!voted, turn: g.turns });
+      if (spared) { f.life = Math.min(f.max, f.hero === 'fav' ? 2 : 1); f.spared = (f.spared || 0) + 1; stat(s, who, 'spared'); log(s, 'spared', { name: who, up: ups.length, down: downs.length }); }
       else {
         f.out = true; f.outAt = g.turns; f.life = 0; g.order.push(who);
         g.discard.push(...f.hand); f.hand = [];
@@ -463,6 +465,7 @@
         side: g.side || null, winners: g.winners || [], why: g.why || null,
         roles: over ? Object.assign({}, g.roles) : null, order: (g.order || []).slice(), kills: over ? JSON.parse(JSON.stringify(g.kills)) : [],
         stats: over ? JSON.parse(JSON.stringify(g.stats)) : {}, turns: g.turns || 0,
+        verdicts: (g.verdicts || []).filter(x => st !== 'verdict' || x !== (g.verdicts || [])[g.verdicts.length - 1] || over).map(x => JSON.parse(JSON.stringify(x))),
         inGame: !!me, canEnd: !!(me && (me.name === hostOf(s) || !s.players.some(q => q.name === hostOf(s)))),
         log: s.log.slice(-30), events: s.events.slice(), winner: s.winner, awards: s.awards || null, notices: []
       };

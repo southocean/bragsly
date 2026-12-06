@@ -37,9 +37,10 @@
       '<path d="M31 30h38M31 70h38" stroke="' + SAND + '" stroke-width="4"/><circle cx="50" cy="50" r="10" fill="' + SAND + '" ' + S + '/>',
     bread: '<ellipse cx="50" cy="56" rx="38" ry="27" fill="' + SAND + '" ' + S + '/><path d="M30 50q6-10 14-12M45 46q6-10 14-12M60 50q6-9 12-10" fill="none" stroke="' + INK + '" stroke-width="4" stroke-linecap="round"/>' +
       '<path d="M18 64q32 14 64 0" fill="none" stroke="' + SAND2 + '" stroke-width="5"/>',
-    lions: (() => { let p = ''; for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2, r = i % 2 ? 34 : 46; p += (i ? 'L' : 'M') + f1(50 + Math.cos(a) * r) + ' ' + f1(52 + Math.sin(a) * r); }
-      return '<path d="' + p + 'Z" fill="' + SAND2 + '" ' + S + '/><circle cx="50" cy="54" r="24" fill="' + SAND + '" ' + S + '/>' +
-        '<circle cx="41" cy="48" r="3.6" fill="' + INK + '"/><circle cx="59" cy="48" r="3.6" fill="' + INK + '"/><path d="M45 58h10l-5 6z" fill="' + INK + '"/><path d="M50 64v5M42 70q8 5 16 0" fill="none" stroke="' + INK + '" stroke-width="3.5" stroke-linecap="round"/>'; })(),
+    lions: (() => { let p = ''; for (let i = 0; i < 13; i++) { const a = i / 13 * Math.PI * 2; p += '<circle cx="' + f1(50 + Math.cos(a) * 33) + '" cy="' + f1(52 + Math.sin(a) * 33) + '" r="14" fill="' + SAND2 + '" ' + S + '/>'; }
+      return p + '<circle cx="50" cy="52" r="33" fill="' + SAND2 + '"/><circle cx="50" cy="54" r="24" fill="' + SAND + '" ' + S + '/>' +
+        '<circle cx="33" cy="34" r="6" fill="' + SAND + '" ' + S + ' stroke-width="3.5"/><circle cx="67" cy="34" r="6" fill="' + SAND + '" ' + S + ' stroke-width="3.5"/>' +
+        '<circle cx="41" cy="50" r="3.6" fill="' + INK + '"/><circle cx="59" cy="50" r="3.6" fill="' + INK + '"/><path d="M44 58h12l-6 7z" fill="' + INK + '"/><path d="M50 65v4M41 70q9 6 18 0" fill="none" stroke="' + INK + '" stroke-width="3.5" stroke-linecap="round"/>'; })(),
     // the thumbs
     down: FIST,
     up: '<g transform="rotate(180 50 50)">' + FIST + '</g>',
@@ -55,7 +56,8 @@
     twin: '<g transform="translate(-6 0) scale(.9)"><use href="#td-sword"/></g><g transform="translate(96 0) scale(-.9 .9)"><use href="#td-sword"/></g>',
     archer: '<path d="M30 10q46 40 0 80" fill="none" stroke="' + SAND2 + '" stroke-width="8" stroke-linecap="round"/><path d="M30 10q46 40 0 80" fill="none" ' + S + ' stroke-width="2.5"/><path d="M30 10v80" stroke="' + INK + '" stroke-width="2.5"/>' +
       '<path d="M18 50h66" ' + S + '/><path d="M84 50l-12-7v14z" fill="' + RED + '" ' + S + '/><path d="M18 50l-6-6M18 50l-6 6" ' + S + '/>',
-    brute: '<path d="M28 88 40 74 64 18q12-10 18 2L56 80z" fill="' + SAND2 + '" ' + S + '/><circle cx="66" cy="34" r="4" fill="' + INK + '"/><circle cx="58" cy="52" r="3.5" fill="' + INK + '"/><path d="M24 92l12-14" stroke="' + INK + '" stroke-width="10" stroke-linecap="round"/>',
+    brute: '<path d="M26 90 22 86 46 58q6-30 22-42 14-8 20 4 4 14-14 32L32 92z" fill="' + SAND2 + '" ' + S + '/>' +
+      '<path d="M64 22l-6-8M80 30l8-6M74 46l8 6M58 40l-8-2" stroke="' + INK + '" stroke-width="5" stroke-linecap="round"/><path d="M26 90l14-16" stroke="' + INK + '" stroke-width="9" stroke-linecap="round"/>',
     trident: '<path d="M50 92V30" stroke="' + INK + '" stroke-width="7" stroke-linecap="round"/><path d="M30 10v18q0 10 20 10t20-10V10M50 8v30" fill="none" stroke="' + INK + '" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>' +
       '<path d="M26 14l4-8 4 8M46 12l4-8 4 8M66 14l4-8 4 8" fill="' + LIME + '" ' + S + ' stroke-width="3"/><rect x="45" y="60" width="10" height="16" fill="' + SAND + '" ' + S + ' stroke-width="3"/>',
     medic: '<path d="M50 94V24" stroke="' + INK + '" stroke-width="5" stroke-linecap="round"/>' +
@@ -94,15 +96,25 @@
     o = o || {}; const W = 1536, H = 864, T = o.tile || 15, R = rng(o.seed || 17);
     // the subject, off-centre right: the arm from the top, the fist, the thumb down towards the sand
     const sleeve = (x, y) => rr(x, y, 905, -60, 1115, 190, 18);
-    const fist = (x, y) => rr(x, y, 835, 170, 1175, 470, 78);
-    const thumb = (x, y) => rr(x, y, 852, 380, 972, 735, 60);
-    const groove = (x, y) => (x > 955 && x < 1150 && [258, 330, 402].some(g => Math.abs(y - g) < T * 0.55) && fist(x, y) < -T * 1.2);
+    const palm = (x, y) => rr(x, y, 835, 170, 1120, 470, 70);
+    const K = [[1118, 222], [1132, 294], [1132, 366], [1112, 436]];   // the four curled fingers: knuckle bumps on the right
+    const knuck = (x, y) => Math.min.apply(null, K.map(([kx, ky]) => Math.hypot(x - kx, y - ky) - 46));
+    const fist = (x, y) => Math.min(palm(x, y), knuck(x, y));
+    const thumb = (x, y) => rr(x, y, 856, 392, 968, 742, 56);
+    const groove = (x, y) => (x > 1030 && x < 1185 && [258, 330, 402].some(g => Math.abs(y - g) < T * 0.55) && fist(x, y) < -T * 0.9);
+    const nail = (x, y) => rr(x, y, 884, 640, 940, 718, 24) < 0;
     const cuff = (x, y) => Math.abs(y - 165) < T * 0.9 && sleeve(x, y) < 0;
-    const sandTop = H - 118;
+    const sandTop = H - 118, HAND = '#E3A964', HAND2 = '#C98A4B';
     const pick = (x, y) => {
       const sk = Math.min(fist(x, y), thumb(x, y)), sl = sleeve(x, y);
-      if (sk < 0 && sk > -T * 1.05) return INK;                         // one row of black stones round the hand
-      if (sk < 0) { if (groove(x, y)) return INK; if (thumb(x, y) < 0 && Math.abs(y - 690) < T * 0.5 && x > 880 && x < 945) return SKIN2; return (x + y) % 7 < 3 && R() < 0.5 ? SKIN2 : SKIN; }
+      if (sk < 0 && sk > -T * 1.15) return INK;                          // one row of black stones round the hand
+      if (thumb(x, y) < 0 && y > 455 && Math.abs(palm(x, y)) < T * 0.6) return INK;   // the thumb stands apart from the fist
+      if (sk < 0) {
+        if (groove(x, y)) return INK;
+        if (nail(x, y)) return LIME2;
+        if (sk > -T * 2.2) return HAND2;                                 // a contour row, laid along the outline
+        return R() < 0.25 ? HAND2 : HAND;
+      }
       if (sl < 0 && sl > -T * 1.05) return INK;
       if (sl < 0) return cuff(x, y) ? SAND : R() < 0.2 ? LIME2 : LIME;
       if (Math.abs(y - sandTop) < T * 0.6) return INK;                   // the arena's edge

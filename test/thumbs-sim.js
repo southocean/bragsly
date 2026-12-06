@@ -136,10 +136,10 @@ ok('reach: seats round the living table, the short way; everyone 2, the Archer 4
   F(s, 'B').life = 1; F(s, 'B').hand = ['b9']; act(s, 'B', { type: 'play', card: 'b9' }); assert.strictEqual(F(s, 'B').life, 3);
 }
 { // the hand keeps 5: the oldest cards go at the draw
-  const s = room(4); allSeen(s); const n = s.td.turn; act(s, n, { type: 'end' }); const x = s.td.turn; F(s, x).hand = ['h1', 'h2', 'h3', 'h4', 'h5'];
+  const s = room(4); allSeen(s); const n = s.td.turn; act(s, n, { type: 'end' }); const x = s.td.turn; F(s, x).hand = ['h91', 'h92', 'h93', 'h94', 'h95'];
   act(s, x, { type: 'end' }); const y = s.td.turn; act(s, y, { type: 'end' }); const z = s.td.turn; act(s, z, { type: 'end' });
   while (s.td.turn !== x) act(s, s.td.turn, { type: 'end' });
-  assert.strictEqual(F(s, x).hand.length, G.HAND_MAX); assert(F(s, x).hand.indexOf('h1') < 0 && F(s, x).hand.indexOf('h2') < 0 && F(s, x).hand.indexOf('h5') >= 0);
+  assert.strictEqual(F(s, x).hand.length, G.HAND_MAX); assert(F(s, x).hand.indexOf('h91') < 0 && F(s, x).hand.indexOf('h92') < 0 && F(s, x).hand.indexOf('h95') >= 0);
 }
 { // the deck reshuffles the discard when it runs out; every card is somewhere
   const s = room(6); allSeen(s); s.td.discard = s.td.discard.concat(s.td.deck.splice(0, s.td.deck.length - 1));
@@ -190,7 +190,7 @@ ok('heroes: Twin Blades two Swords, Trident needs two Shields, Lion Tamer, Medic
   // the fallen don't play: B's turn is skipped
   act(s, 'C', { type: 'end' }); assert.strictEqual(s.td.turn, 'D'); act(s, 'D', { type: 'end' }); act(s, 'F', { type: 'end' }); assert.strictEqual(s.td.turn, 'A'); act(s, 'A', { type: 'end' }); assert.strictEqual(s.td.turn, 'C');
 }
-{ // a tie is down; the Darling: a tie spares, and twice; missing thumbs at zero count down; the stands vote too
+{ // a tie spares; the Darling: twice, back on 2; missing thumbs at zero count down; the stands vote too
   const s = room(5); allSeen(s); rig(s, ['emp', 'guard', 'rebel', 'rebel', 'usurper'], ['brute', 'fav', 'twin', 'archer', 'veteran'], [['s1', 's2', 's3'], [], [], [], ['s9']]);
   turnTo(s, 'A'); F(s, 'B').life = 1;
   F(s, 'A').hero = 'twin';
@@ -200,8 +200,8 @@ ok('heroes: Twin Blades two Swords, Trident needs two Shields, Lion Tamer, Medic
   const s2 = room(5); allSeen(s2); rig(s2, ['emp', 'guard', 'rebel', 'rebel', 'usurper'], ['twin', 'fav', 'brute', 'archer', 'veteran'], [['s1', 's2'], [], [], [], []]);
   turnTo(s2, 'A'); F(s2, 'B').life = 1; act(s2, 'A', { type: 'play', card: 's1', target: 'B' });
   ['A', 'C'].forEach(x => act(s2, x, { type: 'thumb', up: true })); ['D', 'F'].forEach(x => act(s2, x, { type: 'thumb', up: false })); run(s2);
-  assert(s2.td.verdict.spared && s2.td.verdict.fav, 'darling: a tie spares'); run(s2);
-  act(s2, 'A', { type: 'play', card: 's2', target: 'B' }); assert.strictEqual(s2.td.stage, 'thumbs', 'darling: a second vote');
+  assert(s2.td.verdict.spared && s2.td.verdict.fav, 'a tie spares'); assert.strictEqual(F(s2, 'B').life, 2, 'darling: back on 2'); run(s2);
+  F(s2, 'B').life = 1; act(s2, 'A', { type: 'play', card: 's2', target: 'B' }); assert.strictEqual(s2.td.stage, 'thumbs', 'darling: a second vote');
   ['A', 'C', 'D'].forEach(x => act(s2, x, { type: 'thumb', up: false })); act(s2, 'F', { type: 'thumb', up: true }); run(s2); assert(F(s2, 'B').out);
   run(s2);
   // the stands vote: B (out) is a voter on the next fall
@@ -217,7 +217,7 @@ ok('heroes: Twin Blades two Swords, Trident needs two Shields, Lion Tamer, Medic
   run(s); run(s); assert.strictEqual(s.td.fallen, 'F'); assert.strictEqual(s.td.stage, 'thumbs'); run(s); run(s); assert.strictEqual(s.td.stage, 'turn'); assert.strictEqual(s.td.turn, 'C');
   assert(s.td.deadline - Date.now() >= 4000);
 }
-ok('the fall: Bread saves by itself; the thumbs (secret, the fallen can’t vote, the stands can, missing = down, a tie = down), spared on 1 once, the Darling twice and on a tie; out turns the role over; two falls go one at a time; the crowd vote can be turned off');
+ok('the fall: Bread saves by itself; the thumbs (secret, the fallen can’t vote, the stands can, missing = down, a tie spares), spared on 1 once, the Darling twice and on 2; out turns the role over; two falls go one at a time; the crowd vote can be turned off');
 
 // the showdown and the three ways to win
 { const s = room(5); allSeen(s); rig(s, ['emp', 'guard', 'rebel', 'rebel', 'usurper'], ['brute', 'medic', 'twin', 'archer', 'veteran'], [['s1'], [], [], [], ['h1', 'h2']]);

@@ -34,6 +34,18 @@
   const VERD = { flip: 120, step: 90, tally: 1150, stamp: 1650 };   // the verdict's beat (§5b): thumbs turn, the tally, the stamp
   const verdictDone = v => v.stage === 'verdict' && since(v, v.stageAgo) >= VERD.stamp;
 
+  // until the stamp lands, the fallen look as they did when they fell: not out, no role, the old counts, no log line
+  // (§5c: nothing spoils the verdict before the thumbs have turned)
+  function shownView(v) {
+    if (v.phase !== 'play' || v.stage !== 'verdict' || !v.verdict || verdictDone(v)) return v;
+    const vd = v.verdict, w = Object.assign({}, v);
+    w.players = v.players.map(p => (p.name === vd.who ? Object.assign({}, p, { out: false, alive: true, life: 0, role: p.name === v.emp ? p.role : null }) : p));
+    if (!vd.spared && vd.role && vd.role !== 'emp' && v.counts) w.counts = { all: v.counts.all, left: Object.assign({}, v.counts.left, { [vd.role]: v.counts.left[vd.role] + 1 }) };
+    const L = (v.log || []).slice(); while (L.length && /log\.(out|outNoVote|spared)$/.test(String(L[L.length - 1].k || ''))) L.pop(); w.log = L;
+    return w;
+  }
+  const nextOf = v => { const n = v.players.length, i = v.players.findIndex(p => p.name === v.turn); for (let k = 1; k < n; k++) { const p = v.players[(i + k) % n]; if (!p.out) return p.name; } return null; };
+
   /* ---------- my selection while it is my turn: a card, and for a Sword a target ---------- */
   function selOf(v) {
     const key = v.game + ':' + v.turnNo;
@@ -66,7 +78,7 @@
     if (st === 'thumbs') return me && v.fallen === v.me ? { a: t('st.thumbsMe'), cls: 'fall' } : { a: t('st.thumbs', { name: v.fallen }), cls: 'vote' };
     if (st === 'verdict' && v.verdict) {
       const vd = v.verdict, mine = me && vd.who === v.me;
-      if (!verdictDone(v)) return { a: vd.voted ? t('wait.verdict') : t('pl.fell', { name: vd.who }) };
+      if (!verdictDone(v)) return { a: t('pl.fell', { name: vd.who }) };
       if (vd.spared) return { a: mine ? t('st.spareMe') : t('st.spared', { name: vd.who }), cls: 'ok' };
       return { a: mine ? t('st.outMe') : t('st.out', { name: vd.who }), cls: 'lost' };
     }
@@ -118,7 +130,7 @@
       (p.hero ? '<i class="td-hb" title="' + esc(t('hero.' + p.hero)) + '">' + icon(p.hero) + '</i>' : '') +
       (!p.out && v.stage !== 'deal' ? '<i class="td-cnt">' + p.count + '</i>' : '') +
       (done ? '<i class="td-ok">✓</i>' : '') + tok + fxFor(v, p.name) + '</span>' +
-      '<b class="td-nm">' + (p.gone ? '<s>' + who(v, p.name, o.tv) + '</s>' : who(v, p.name, o.tv)) + '</b>' + lifeHTML(p) + '</div>';
+      '<b class="td-nm">' + (p.gone ? '<s>' + who(v, p.name, o.tv) + '</s>' : who(v, p.name, o.tv)) + '</b>' + (o.tv && p.hero ? '<small class="td-hn">' + t('hero.' + p.hero) + '</small>' : '') + lifeHTML(p) + '</div>';
   }
   // the Sword flies from the striker toward the target and stays beside them a moment (§4d)
   function flyHTML(v, pos, tv) {
@@ -155,14 +167,14 @@
     let h = '';
     if (st === 'deal') {
       const c = v.counts ? v.counts.all : {};
-      h = '<ul class="td-split">' + ['guard', 'rebel', 'usurper'].filter(r => c[r]).map(r => '<li class="r-' + r + '">' + icon(r) + '<span>' + t('left.' + r, { n: c[r] }) + '</span></li>').join('') + '</ul>';
+      h = '<b class="td-empname">' + icon('emp') + '<span>' + t('pl.emp', { name: v.emp }) + '</span></b><ul class="td-split">' + ['guard', 'rebel', 'usurper'].filter(r => c[r]).map(r => '<li class="r-' + r + '">' + icon(r) + '<span>' + t('left.' + r, { n: c[r] }) + '</span></li>').join('') + '</ul>';
     } else if (st === 'turn') {
       const L = v.last, lions = L && L.k === 'l' ? '<span class="td-roar" data-key="roar' + L.at + '" style="' + dl(-since(v, v.lastAgo)) + '">' + icon('lions') + '</span>' : '';
       h = '<div class="td-pile"><span class="td-deck">' + icon('back') + '<b>' + v.deck + '</b></span>' + (v.discardTop ? cardMini(v.discardTop, 'disc') : '<span class="td-mini empty"></span>') + lions + '</div>' +
         (showdown(v) ? '<small class="td-sd">' + t('st.showdown') + '</small>' : !tv && v.myTurn ? '<small class="td-hint">' + hintOf(v, sel) + '</small>' : '');
     } else if (st === 'thumbs') {
       h = '<span class="td-fallen">' + av(v.fallen, tv ? 'xl' : 'lg') + '</span>' +
-        '<span class="td-crowd">' + icon('up', 'td-cu') + '<b>' + (v.beat ? t('wait.all') : t('pl.votes', { n: v.votesIn })) + '</b>' + icon('down', 'td-cd') + '</span>';
+        '<span class="td-crowd">' + icon('up', 'td-cu') + '<b>' + (v.beat ? t('wait.all') : tv ? t('pl.fell', { name: v.fallen }) : t('pl.votes', { n: v.votesIn })) + '</b>' + icon('down', 'td-cd') + '</span>';
     } else if (st === 'verdict' && v.verdict) {
       const vd = v.verdict;
       h = '<span class="td-fallen' + (verdictDone(v) && !vd.spared ? ' gone' : '') + '">' + av(vd.who, tv ? 'xl' : 'lg') + '</span>' +
@@ -182,9 +194,11 @@
   function mineHTML(v) {
     const me = meOf(v); if (!me || !v.role) return '';
     const big = v.stage === 'deal' && !v.seen;
+    if (me.out) return '<div class="td-bar"><div class="td-mine out r-' + v.role + '">' + icon(v.role, 'td-back') + '<b data-fit>' + t('my.out', { role: t('role.' + v.role) }) + '</b></div>' +
+      (v.hero ? '<div class="td-me-h">' + icon(v.hero) + '<span><b>' + t('hero.' + v.hero) + '</b><small>' + t('skill.' + v.hero) + '</small></span></div>' : '') + '</div>';
     return '<div class="td-bar"><div class="td-mine' + (big ? ' call' : '') + (td.peek ? ' open' : '') + '" data-act="td-peek">' + icon('back', 'td-back') + '<b data-fit>' + (td.peek ? t('my.close') : big ? t('my.peekBig') : t('my.peek')) + '</b></div>' +
       (v.hero ? '<div class="td-me-h">' + icon(v.hero) + '<span><b>' + t('hero.' + v.hero) + '</b><small>' + t('skill.' + v.hero) + '</small></span></div>' : '') +
-      (me.out ? '' : '<span class="td-reach">' + t('my.reach', { n: v.reach }) + '</span>') + '</div>';
+      (v.hero === 'archer' ? '' : '<span class="td-reach">' + t('my.reach', { n: v.reach }) + '</span>') + '</div>';
   }
   const openCard = v => (td.peek && v.role ? '<div class="td-open" data-act="td-peek">' + cardFace(v) + '</div>' : '');
 
@@ -217,12 +231,12 @@
       return wait(left.length <= 2 ? t('wait.names', { who: left.join(', ') }) : t('wait.seen', { n: left.length }), t('clock.deal'));
     }
     if (st === 'turn') {
-      if (!v.myTurn) return wait(t('wait.turn', { name: v.turn }), t('clock.turn'));
+      if (!v.myTurn) { const nx = nextOf(v); return wait(nx === v.me ? t('st.thenMe') : t('st.then', { name: nx || '' }), t('clock.turn')); }
       const sel = selOf(v), mine = me;
       let lab = t('btn.play'), ok = false, cls = '';
-      if (sel.kind === 's') { lab = t('btn.strike'); ok = v.swordsLeft > 0 && !!sel.target; cls = ' td-strike'; }
-      else if (sel.kind === 'b') { lab = t('btn.eat'); ok = mine.life < mine.max; cls = ' td-eat'; }
-      else if (sel.kind === 'l') { lab = t('btn.release'); ok = true; cls = ' td-strike'; }
+      if (sel.kind === 's') { lab = t('btn.strike'); ok = v.swordsLeft > 0 && !!sel.target; cls = ''; }
+      else if (sel.kind === 'b') { lab = t('btn.eat'); ok = mine.life < mine.max; }
+      else if (sel.kind === 'l') { lab = t('btn.release'); ok = true; }
       const icn = sel.kind && sel.kind !== 'h' ? icon({ s: 'sword', b: 'bread', l: 'lions' }[sel.kind], 'td-bi') : '';
       return two('<button class="btn timed ghost td-endt" data-act="td-end"><span data-fit>' + t('btn.end') + '</span></button>',
         '<button class="btn td-playb' + cls + '" data-act="td-play"' + (ok ? '' : ' disabled') + '>' + icn + '<span data-fit>' + lab + '</span></button>', t('clock.turn'));
@@ -233,13 +247,13 @@
         '<button class="btn td-up" data-act="td-thumb" data-up="1">' + icon('up', 'td-bi') + '<span data-fit>' + t('btn.up') + '</span></button>', t('clock.thumbs'));
       return wait(t('wait.voted', { v: t(v.myThumb ? 'btn.up' : 'btn.down') }), t('clock.thumbs'));
     }
-    if (st === 'verdict') return wait(t('wait.verdict'));
+    if (st === 'verdict') return wait(verdictDone(v) ? t('wait.resume') : t('wait.verdict'));
     return '';
   }
 
   /* ---------- phone ---------- */
   function phone(v, ctx) {
-    sprite(); td.ctx = ctx; td.v = v;
+    sprite(); td.ctx = ctx; td.v = v; v = shownView(v);
     const key = v.phase + ':' + v.stage + ':' + v.turnNo;
     if (td.peekKey !== key) { td.peekKey = key; if (!holding) td.peek = false; }
     if (v.phase === 'over') { td.peek = false; return '<section class="pk-ph td over">' + endHTML(v, false) + '<div class="pk-act"><div class="pk-turn td-endbar">' + K().backBtn(v, v.receivedAt || Date.now(), true) + '</div></div></section>'; }
@@ -259,19 +273,26 @@
     const nm = l => andList(l.map(n => who(v, n, tv)));
     const a = best('dmg', 2); if (a) out.push(t('hl.hits', { name: nm(a.l), n: a.n }));
     const b = best('blocks', 2); if (b) out.push(t('hl.blocks', { name: nm(b.l), n: b.n }));
-    const sp = names.filter(n => (st[n] || {}).spared); if (sp.length && sp.length <= 2) out.push(t('hl.spared', { name: nm(sp) }));
+    const R = v.roles || {}, side = r => (r === 'emp' || r === 'guard' ? 'e' : r);
+    // the brag: a thumbs up for someone on the other side (the crowd fooled), or a spare that mattered
+    const fooled = (v.verdicts || []).find(x => x.voted && R[x.who] !== 'emp' && x.ups.some(u => side(R[u]) !== side(R[x.who])));
+    if (fooled) { const u = fooled.ups.filter(x => side(R[x]) !== side(R[fooled.who])); if (u.length <= 2) out.push(t('hl.fooled', { name: nm(u), role: t('role.' + R[fooled.who]) })); }
+    const sv = (v.verdicts || []).find(x => x.spared); if (sv) out.push(t('hl.saved', { name: who(v, sv.who, tv), role: t('role.' + R[sv.who]) }));
     const d = best('downs', 2); if (d) out.push(t('hl.thumbs', { name: nm(d.l), n: d.n }));
     const l = best('lions', 2); if (l) out.push(t('hl.lions', { name: nm(l.l), n: l.n }));
     return out.length ? '<ul class="td-hl">' + out.slice(0, tv ? 5 : 3).map(x => '<li>' + x + '</li>').join('') + '</ul>' : '';
   }
-  // the falls, in order: who went out, and whose blow (or whose lions) did it
+  // the falls, in order: who went out (or was spared), whose blow (or whose lions) did it, and how the crowd voted
   function falls(v, tv, el, t0) {
-    const K2 = v.kills || [], O = v.order || [];
-    if (!O.length) return '';
-    return '<ol class="td-falls">' + O.map((n, i) => {
-      const k = K2.filter(x => x.who === n).pop() || {};
-      const by = k.by ? '<b>' + whoLc(v, k.by, tv) + '</b>' : '?';
-      return '<li style="' + dl(t0 + i * 200 - el) + '">' + av(n, 'xs') + '<span>' + t(k.why === 'l' ? 'end.fallLions' : 'end.fall', { n: i + 1, who: '<b>' + who(v, n, tv) + '</b>', by }) + '</span></li>';
+    const K2 = v.kills || [], V = v.verdicts || [], seen = {};
+    if (!V.length) return '';
+    let out = 0;
+    const tally = x => (x.voted ? '<span class="td-ftally"><i class="up">' + icon('up') + x.ups.length + '</i><i class="down">' + icon('down') + x.downs.length + '</i></span>' : '');
+    return '<ol class="td-falls">' + V.map((x, i) => {
+      const j = seen[x.who] = (seen[x.who] || 0) + 1, k = K2.filter(y => y.who === x.who)[j - 1] || {};
+      const by = k.by ? '<b>' + whoLc(v, k.by, tv) + '</b>' : '?', nm = '<b>' + who(v, x.who, tv) + '</b>';
+      const line = x.spared ? t('end.spare', { who: nm }) : t(k.why === 'l' ? 'end.fallLions' : 'end.fall', { n: ++out, who: nm, by });
+      return '<li class="' + (x.spared ? 'spared' : 'out') + '" style="' + dl(t0 + i * 200 - el) + '">' + av(x.who, 'xs') + '<span>' + line + '</span>' + tally(x) + '</li>';
     }).join('') + '</ol>';
   }
   function endHTML(v, tv) {
@@ -329,6 +350,7 @@
   function tvHTML(v) {
     sprite();
     if (v.phase === 'over') return '<main class="td-tv over">' + endHTML(v, true) + '</main>';
+    v = shownView(v);
     const st = v.stage, s = status(v, true), end = (v.receivedAt || Date.now()) + (v.ms || 0);
     let clock = null;
     if (v.ms != null && !v.beat && v.msTotal && st !== 'verdict') {

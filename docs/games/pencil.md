@@ -315,8 +315,9 @@ presses Next (presenters usually go faster).
    would be a small server change worth making.
 2. **Registration** (not done in phase 1, by the brief): `games/registry.js`; `meta.js` (state `pc`, opts `pcOpts`, prefix
    `pc`, players [3, 10], cap 10, scripts `prompts.en.js`, `doodles.js`, `engine.js`, `strings.js`, `ui.js`; **not**
-   `noSeats`, because the seat order is the passing order); and **brew's `claim()` seat-cap table needs `pencil: 10`**
-   (it hard-codes caps; the sim seats as a 10-seat game until then).
+   `noSeats`, because the seat order is the passing order). The lobby's seat cap comes from `meta.cap` (the router hands it
+   to brew's `claim()` through `E.setCaps`, being added on 6 Dec); the sim sets it the same way, and falls back to seating as
+   a 10-seat game on the older brew that hard-coded its caps.
 3. **The album at the end** goes out in every view (worst case ~240 KB, typically 20–60 KB). Fine for now; sending it once
    when the game ends would be lighter.
 4. **Reveal length at 9–10 players** is ~8 min if nobody presses Next. Watch it in Nam Int; shorter text pages, or Short

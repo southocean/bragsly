@@ -7,9 +7,11 @@ const assert = require('assert');
 const ok = m => console.log('OK ' + m);
 const NAMES = ['A', 'B', 'C', 'D', 'F', 'H', 'I', 'J', 'K', 'L', 'M'];
 const I = G.ink;
+if (E.setCaps) E.setCaps(g => (g === 'pencil' ? 10 : 8));   // what the router does with meta.cap: 10
 function room(n, o, bots) {
-  // the lobby's seat cap lives in brew's claim() (8 unless listed); until registration adds pencil: 10 there, seat as a 10-seat game
-  const s = E.newRoom(); s.gameId = 'zingers'; s.pcOpts = Object.assign({}, o || {});
+  // the lobby's seat cap: newer brew takes it from the router (E.setCaps, from meta.cap); older brew hard-codes a table, where
+  // pencil isn't listed yet, so seat as a 10-seat game there
+  const s = E.newRoom(); s.gameId = E.setCaps ? 'pencil' : 'zingers'; s.pcOpts = Object.assign({}, o || {});
   NAMES.slice(0, n).forEach((nm, i) => assert.ifError(E.claim(s, (bots && bots.indexOf(nm) >= 0 ? 'bot:' : 'c') + i, nm)));
   s.gameId = 'pencil';
   assert.ifError(G.start(s));

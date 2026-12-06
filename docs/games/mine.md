@@ -106,7 +106,7 @@ The first 31 are the easy deck. Colour is a second cue only; each is told apart 
 | 8 | dog | vermilion | 27 | trumpet | ultramarine | 46 | cap | vermilion |
 | 9 | hat | ink | 28 | wallet | jade | 47 | dummy | vermilion |
 | 10 | boot | jade | 29 | watch | jade | 48 | ring | ultramarine |
-| 11 | glasses | ink | 30 | lipstick | vermilion | 49 | wig | ink |
+| 11 | glasses | ink | 30 | lipstick | vermilion | 49 | wig (ginger) | vermilion |
 | 12 | teapot | jade | 31 | scarf | ultramarine | 50 | rocket | vermilion |
 | 13 | bicycle | ultramarine | 32 | glove | vermilion | 51 | plane | ink |
 | 14 | guitar | vermilion | 33 | sock | vermilion | 52 | hammer | ink |
@@ -116,7 +116,7 @@ The first 31 are the easy deck. Colour is a second cue only; each is told apart 
 | 18 | teeth | vermilion | 37 | teddy | vermilion | 56 | padlock | ultramarine |
 | 19 | headphones | ink | 38 | kite | jade | 57 | comb | ultramarine |
 
-Inks: vermilion 16, ultramarine 16, ink 15, jade 10.
+Inks: vermilion 17, ultramarine 16, ink 14, jade 10.
 
 **Pass 1 swap (#21, #22):** 17 symbols that nobody hands in at a Lost & Found, or that read as Dobble (anchor, cactus,
 star, heart, moon, sun, tree, house, snail, bulb, candle, ghost, carrot, flower, snowman, bone, frog) went for things
@@ -425,7 +425,7 @@ disc clock is a safety net for a stuck table (sim: a sleepy table of very slow b
 | # | Question | Choice | Where |
 |---|---|---|---|
 | 2 | Button row in the race | Keep the D11/D14 row: [💬][wait slot], clock chip on the slot | `actions()` |
-| 3 | Head start look | Chalk veil over my counter disc for `my.head` ms ("Head start for the others"), and "+0.15s" (two decimals) after the score on every seat that has one | `CHOICE.veil`, `CHOICE.headTag` |
+| 3 | Head start look | Chalk veil over my counter disc for `my.head` ms ("Head start for the others"), and "+0.2s" (one decimal, rounded) after the score on every seat that has one | `CHOICE.veil`, `CHOICE.headTag` |
 | 4 | Head start strength | Kept as tuned (150 ms a point beyond 2, max 0.9 s); the lobby can turn it off | engine `HEAD` |
 | 5 | Tick seats on `got` | Yes: a ✓ on the seat the moment someone taps right, before the settle | `CHOICE.tickGot` |
 | 6 | Photo finish sticker | Under 150 ms | `CHOICE.photoMs` |
@@ -492,6 +492,13 @@ winner faces, two letters where an initial repeats (Mx / Mt), the strip in the s
 the avatars' colours) with ink initials on pale colours and a thin outline on every cell; N4 the claim tag sits inside
 the disc; N5 TV pops settle on the tile's inner side, and the claim tag fades as the disc leaves; N6 and N7 above; N8
 "You took a point off Lukas!".
+
+**Nam Int pass 3 (SHIP, admin/qa/mine-pass3.md):** Q1 the TV photo sticker is at most 24 vw wide, clear of a seat pop
+on either side; Q2 the wig is ginger (vermilion) with a side parting, so it no longer pairs with the headphones; Q3
+centred pops are clamped 8 px inside the panel and the sticker's wrap is balanced; Q4 the steal corner is ink on a chalk
+edge; Q5 tied winners read "You, Lukas & Maximilian" (`end.listSep`, `end.listLast`), the tie title wraps to two lines
+at 19 px instead of shrinking, and two-way ties say "Dead heat at 37"; Q6 one head-tag format, "+0.9s" at 9.5 px
+(rounded to 0.1 s; the 150 ms steps stay distinct); Q7 row notes, and 3- and 4-player race scenes (mn06b, mn06c).
 
 ## Open questions for the UI phase (and Nam)
 1. **Name:** Mine! (recommended), Same Same or Eagle Eye. And the theme (Lost & Found) and the twist (Showdown).

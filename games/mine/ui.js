@@ -85,7 +85,7 @@
     return '<div class="mn-seat' + cls + '" data-seat="' + esc(p.name) + '" data-pname="' + esc(p.name) + '">' +
       '<span class="mn-sav">' + K().av(p.name, o.tv ? 'md' : 'sm') + (p.crown ? crownSVG() : '') + (got ? '<i class="mn-tick">✓</i>' : frz ? '<i class="mn-x">✗</i>' : '') + '</span>' +
       '<b class="mn-sn">' + who(v, p.name, o.tv) + '</b><em class="mn-sc">' + p.score +
-      (head ? '<small class="mn-head' + (p.score >= 10 ? ' tight' : '') + '">' + t(p.score >= 10 ? 'seat.headShort' : 'seat.head', { s: (p.head / 1000).toFixed(2) }) + '</small>' : '') + '</em></div>';
+      (head ? '<small class="mn-head">' + t('seat.head', { s: (Math.round(p.head / 100) / 10).toFixed(1) }) + '</small>' : '') + '</em></div>';
   }
 
   /* ---------- the phone table ---------- */
@@ -186,6 +186,8 @@
   const SEATC = ['#E0442A', '#1F8A65', '#2A4BA0', '#1A1A1A', '#8E5BB5', '#4FA3C7', '#B23A6B', '#7A8B2E', '#8A5A2E', '#9AA0A6'];
   // a pale seat colour (the shell's yellow, sky) takes ink initials instead of chalk
   const light = c => { const m = /^#?([0-9a-f]{6})$/i.exec(String(c || '').trim()); if (!m) return false; const n = parseInt(m[1], 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255; return (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.62; };
+  // "You, Lukas & Maximilian": the separators are strings, so a locale can say "and"
+  const list = a => a.length < 2 ? (a[0] || '') : a.slice(0, -1).join(t('end.listSep')) + t('end.listLast') + a[a.length - 1];
   const seatC = (v, n) => { if (K() && K().colorOf) return K().colorOf(n); const p = v.players.find(q => q.name === n); return SEATC[(p ? p.seat : 0) % SEATC.length]; };
   // every disc in order, a cell each in the claimer's seat colour with their initial; a small crown on Showdown discs, a red
   // corner where a Showdown was a steal; grey for discs nobody found. post() sizes the cells to fill the free space.
@@ -215,7 +217,7 @@
     const H = v.hist || [], W = v.winners || []; if (!H.length || !W.length) return '';
     const sds = H.filter(h => h.show && !h.skip), lastSd = sds[sds.length - 1];
     if (lastSd && W.indexOf(lastSd.who) >= 0 && lastSd.stole) return t('end.story.steal', { by: who(v, lastSd.who, tv), from: whoObj(v, lastSd.stole, tv) });
-    if (W.length > 1) { const top = (v.players.find(p => p.name === W[0]) || {}).score; return t('end.story.tie', { n: W.length, s: top }); }
+    if (W.length > 1) { const top = (v.players.find(p => p.name === W[0]) || {}).score; return t(W.length === 2 ? 'end.story.tie2' : 'end.story.tie', { n: W.length, s: top }); }
     if (lastSd && W.indexOf(lastSd.who) >= 0 && lastSd.who === lastSd.show) return t('end.story.defend', { name: who(v, lastSd.who, tv) });
     let best = null, cur = null, n = 0, r = 0;
     H.forEach(h => { if (h.skip || h.r !== r) { cur = null; n = 0; r = h.r; } if (h.skip) return; if (h.who === cur) n++; else { cur = h.who; n = 1; } if (n >= 4 && (!best || n > best.n)) best = { name: cur, n, r: h.r }; });
@@ -237,7 +239,7 @@
   function endHTML(v, tv) {
     const ranked = v.players.slice().sort((a, b) => (a.place || 99) - (b.place || 99) || b.score - a.score), W = v.winners || [], n = ranked.length;
     const el = since(v, v.stageAgo), k = 'end' + v.game + (tv ? 't' : '');
-    const title = !W.length ? '' : W.length === 1 && W[0] === v.me && !tv ? t('end.winMe') : t('end.win', { n: W.length, names: W.map(x => who(v, x, tv)).join(' & ') });
+    const title = !W.length ? '' : W.length === 1 && W[0] === v.me && !tv ? t('end.winMe') : t('end.win', { n: W.length, names: list(W.map(x => who(v, x, tv))) });
     const sub = v.why === 'host' ? t('end.early') : v.why === 'empty' ? t('end.empty') : '';
     const R0 = 400, RS = 160;
     const rows = '<ol class="mn-rank' + (n > 5 ? ' two' : '') + '" style="--rows:' + (n > 5 ? Math.ceil(n / 2) : n) + '">' + ranked.map((p, i) => '<li class="' + (p.place === 1 ? 'first' : '') + (p.name === v.me && !tv ? ' me' : '') + '" style="' + dl(R0 + (n - 1 - i) * RS - el) + '">' +
@@ -245,7 +247,7 @@
     const after = R0 + n * RS + 200;
     const face = W.length ? '<span class="mn-wface">' + W.slice(0, 3).map(n => K().av(n, 'lg')).join('') + crownSVG('big') + '</span>' : crownSVG('big');
     const line = storyLine(v, tv);
-    const head = '<div class="mn-endhead">' + face + '<div><h2 data-fit>' + title + '</h2>' + (sub ? '<p>' + sub + '</p>' : line ? '<p class="mn-line">' + line + '</p>' : '') + '</div></div>';
+    const head = '<div class="mn-endhead">' + face + '<div><h2' + (W.length > 1 ? ' class="many"' : ' data-fit') + '>' + title + '</h2>' + (sub ? '<p>' + sub + '</p>' : line ? '<p class="mn-line">' + line + '</p>' : '') + '</div></div>';
     const story = '<div class="mn-story" style="' + dl(after - el) + '">' + highlights(v, tv) + strip(v, tv) + '</div>';
     const wrap = '<div class="mn-end' + (tv ? ' tv' : '') + '" data-key="' + k + '" data-keep="' + k + '">';
     if (tv) return wrap + '<div class="mn-endl">' + head + rows + '</div><div class="mn-endr">' + story + '</div></div>';
@@ -434,7 +436,11 @@
     Object.assign(d.style, right ? { left: Math.round(r.right + 8) + 'px', top: Math.round(r.top + r.height / 2) + 'px' } : side ? { left: Math.round(r.left - 6) + 'px', top: Math.round(r.top + r.height / 2) + 'px' } :
       { left: Math.round(Math.max(60, Math.min(innerWidth - 60, r.left + r.width / 2))) + 'px', top: Math.round(above ? Math.max(30, r.top - 4) : Math.max(40, r.top + r.height / 2)) + 'px' });
     if (ms) d.style.animationDuration = ms + 'ms';
-    document.body.appendChild(d); setTimeout(() => d.remove(), (ms || 1400) + 100);
+    document.body.appendChild(d);
+    if (!side && !right) {   // centred pops (the photo sticker, the splashes) stay 8 px inside the panel
+      const box = el.closest && el.closest('.pk-ph, .mn-tv'), w = d.offsetWidth;
+      if (box && w) { const b = box.getBoundingClientRect(), x = parseFloat(d.style.left); d.style.left = Math.round(Math.max(b.left + 8 + w / 2, Math.min(b.right - 8 - w / 2, x))) + 'px'; }
+    } setTimeout(() => d.remove(), (ms || 1400) + 100);
   }
   // the crown slides from its old holder's seat to the new one
   function flyCrown(from, to) {

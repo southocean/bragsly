@@ -45,6 +45,8 @@ window.MORE_SCENES.push(rig => {
     mnintro: () => { start(); hold(2400); g().stageAt = now() - 600; done(); },
     mnrace: () => { midRace(); },
     mnrace2: () => { midRace({ names: N2, at: 5 }); },
+    mnrace3: () => { midRace({ names: N5.slice(0, 3), at: 5 }); },
+    mnrace4: () => { midRace({ names: N5.slice(0, 4), at: 5 }); },
     mnrace10: () => { midRace({ names: N10, at: 8 }); },
     mnwild: () => { start(); play(() => g().round === 3 && g().stage === 'race' && g().idx >= 4, spread(N5)); clockOn(); done(); },
     mneasy: () => { start({ opts: { deck: 6 } }); play(() => g().round === 2 && g().stage === 'race' && g().idx >= 3, spread(N5)); clockOn(); done(); },

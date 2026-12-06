@@ -43,6 +43,7 @@ I18N.add('mutiny', {
   'btn.seen': 'Got it',
   'btn.propose': 'Send the watch',
   'btn.aye': 'Aye',
+  'cross.all': 'All Aye',
   'btn.nay': 'Nay',
   'btn.hold': 'Hold',
   'btn.cut': 'Cut',

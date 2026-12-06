@@ -187,7 +187,7 @@
     const H = histOf(v), cls = 'mu-log' + (tv ? ' tv' : '');
     if (!H.length) return '<ol class="' + cls + ' empty"><li class="none">' + t('tv.logEmpty') + '</li></ol>';
     let rows;
-    if (tv || !CHOICE.logSailed) rows = H.slice().reverse().slice(0, tv ? 9 : 3);
+    if (tv || !CHOICE.logSailed) rows = H.slice().reverse().slice(0, tv ? 8 : 3);
     else {
       // every sailed call (one per leg), and the latest call of the leg in hand if it was turned down
       const sailed = H.filter(h => h.ok), last = H[H.length - 1];
@@ -284,7 +284,7 @@
   function highlights(v, tv) {
     const st = v.stats || {}, names = v.players.map(p => p.name), out = [], R = v.roles || {};
     const best = (key, filter, min) => { let b = null, l = []; names.forEach(n => { if (filter && !filter(n)) return; const x = (st[n] || {})[key] || 0; if (x < (min || 1)) return; if (b == null || x > b) { b = x; l = [n]; } else if (x === b) l.push(n); }); return b != null && l.length <= 2 ? { l, n: b } : null; };
-    const nm = l => l.map(n => who(v, n, tv)).join(', ');
+    const nm = l => andList(l.map(n => who(v, n, tv)));
     const a = best('picked', null, 2); if (a) out.push(t('hl.trusted', { name: nm(a.l), n: a.n }));
     const c = best('cuts', n => R[n] === 'mut', 1); if (c) out.push(t('hl.cuts', { name: nm(c.l), n: c.n }));
     const s = best('sharp', n => R[n] === 'crew', 2); if (s) out.push(t('hl.sharp', { name: nm(s.l), n: s.n }));
@@ -302,7 +302,7 @@
       const h = H.filter(x => x.leg === r.leg && x.ok).pop() || { captain: r.captain, ayes: [], forced: r.forced };
       const nay = (h.nays || []).length < h.ayes.length, side = nay ? h.nays : h.ayes;
       const ayes = h.forced ? '<span class="mu-cay"><em class="third">' + t('hist.noVote') + '</em></span>' :
-        '<span class="mu-cay"><em class="' + (nay ? 'nay' : 'aye') + '">' + t(nay ? 'btn.nay' : 'btn.aye') + '</em>' + (side.length ? '<span class="mu-fs">' + faceRow(side, fc, tv ? 6 : 5) + '</span>' : '<i class="mu-none">0</i>') + '</span>';
+        (side.length ? '<span class="mu-cay"><em class="' + (nay ? 'nay' : 'aye') + '">' + t(nay ? 'btn.nay' : 'btn.aye') + '</em><span class="mu-fs">' + faceRow(side, fc, tv ? 6 : 5) + '</span></span>' : '<span class="mu-cay"><i class="mu-none">' + t('cross.all') + '</i></span>');
       return '<li class="' + (r.ok ? 'made' : 'lost') + '" style="' + dl(t0 + i * 220 - el) + '"><span class="mu-med">' + icon(r.ok ? 'gknot' : 'gcut') + '</span>' +
         '<span class="mu-ccap">' + icon('hat', 'mu-lhat') + fc(h.captain) + '</span><span class="mu-cw mu-fs">' + r.team.map(fc).join('') + '</span>' + ayes + '</li>';
     }).join('') + '</ol>';

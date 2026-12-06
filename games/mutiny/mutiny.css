@@ -359,3 +359,9 @@ body.pk-on .pk-ph.mu .pk-act > * { max-width: 536px; margin: 0 auto; }
 .mu-rn small > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* N11: at 9-10 seats, a marked ring keeps clear of its name */
 .pk-ph.mu .mu-table.n9 .mu-seat.on .mu-nm, .pk-ph.mu .mu-table.n10 .mu-seat.on .mu-nm, .pk-ph.mu .mu-table.n8 .mu-seat.on .mu-nm { margin-top: 8px; }
+
+/* pass 3 */
+.pk-ph.mu .pk-btns .btn.mu-go:disabled { opacity: 1; color: rgba(240, 230, 210, .55); }
+.mu-cay { padding: 2px 3px 2px 0; }
+.mu-none { font-size: 10.5px; opacity: .55; white-space: nowrap; }
+.mu-end.tv .mu-none { font-size: 1.9vh; }

@@ -2,13 +2,18 @@
 
 Replaces the Bubble Arena builder brief, which is in git history before this commit. A new game takes three agents and two scripts. The cost rules (which model, how many passes, how many shots) are in docs/COST.md.
 
-| Step | Who | Model | Ends with |
-|---|---|---|---|
-| A. Design | agent, brief A | Opus | `docs/games/<id>.md` committed |
-| B. Build and fix | agent, brief B | Sonnet | steps 3–6 committed, pass 1 run and its backlog fixed |
-| C. Ship check | Nam Int, brief C | Opus | SHIP, or a short backlog that goes back to B (and then pass 3) |
-| D. Go live | lead: `tools/ship.sh <id>` | | registered, deployed, smoke-tested, pushed |
-| E. Admin | lead: `FFMPEG=… tools/admin-add.sh <id> <pre>`, then publish | | recordings and the tab in the admin artifact |
+| Step | Agent type (fresh each time) | Ends with |
+|---|---|---|
+| A. Design | `bragsly-designer` (Opus), brief A | `docs/games/<id>.md` committed |
+| B1. Engine and sim | `bragsly-builder` (Sonnet), brief B, phase "engine" | engine, strings and a green sim committed |
+| B2. UI, art, scenes | `bragsly-builder`, brief B, phase "ui" | UI, art, cover, scenes, rows, `<id>rec` committed |
+| C1. QA pass 1 | `nam-int` (Sonnet), brief C | admin/qa/<id>-pass1.md |
+| B3. Fix batch | `bragsly-builder`, brief B, phase "fix", with the report as the ticket list; small tickets go to Codex (`tools/codex-job.ps1`) | fixes committed |
+| C2. Ship check | `nam-int` with `model: "opus"`, brief C | SHIP, or P0/P1s for one more B3 and a pass 3 on those tickets only |
+| D. Go live | the lead: `tools/ship.sh <id>` | registered, deployed, smoke-tested, pushed |
+| E. Admin | the lead: `FFMPEG=… tools/admin-add.sh <id> <pre>`, then publish | recordings and the tab in the admin artifact |
+
+Every step is a new agent that hands over through files, never a resumed one (docs/COST.md §2). The agent types carry the house rules (lean reading, contact sheets, commits, memory gate), so the briefs below only say what's specific to the game.
 
 Fill in the `{…}` fields. Keep each brief short: point to the docs, don't paste them.
 
@@ -36,48 +41,29 @@ Commit it by explicit path ("Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.
 Culture: nothing Vietnamese or East-Asian coded. Never give image prompts to anyone. Report in under 300 words: the name, the id, the prefix, the twist.
 ```
 
-## Brief B: build and fix (Sonnet)
+## Brief B: build and fix (`bragsly-builder`, one phase per agent)
+The agent type already carries the hard rules (lean reading, contact sheets, commits, culture, memory gate, never deploy).
+The brief adds only:
 ```
-You are building Bragsly game {name} (`{id}`, prefix `{pre}`), repo C:\projects\work\bragsly (private, main). The design is
-done: docs/games/{id}.md is the spec. Follow it; if something in it doesn't work, change it and say why in the doc.
-
-Read: docs/ROSTER.md (workflow steps 3–7, "Adding a game", the CSS-prefix rule), docs/NAM-NGU.md D10–D14 (skeleton, timer,
-strings, reactions), docs/COST.md, .claude/agents/nam-int.md, and ONE template game: games/{template}/ with its test/*-sim.js,
-test/scenes/*.js and test/rows/*.mjs.
-
-Do steps 3–6:
-- the engine and a green sim with bots (fairness per role/seat at every player count, game length, privacy);
-- the UI on the shared skeleton, mobile first, every string in strings.js;
-- hand-drawn SVG/CSS art and the cover;
-- scenes and rows at 390×760, 390×650, the TV and the long locale, plus a `{id}rec` recording scene (a short whole game, about 5 minutes).
-Then Nam Int pass 1 as a Sonnet sub-agent (model "sonnet") following .claude/agents/nam-int.md, writing admin/qa/{id}-pass1.md.
-Fix its backlog, reshooting only the rows you changed. Stop there: the lead runs the ship check.
-
-Hard rules:
-- Culture: nothing Vietnamese or East-Asian coded.
-- Prefix every CSS class `.{pre}-`.
-- Commit by explicit path only, with "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>". Make safety commits as you go.
-- Never commit games/registry.js or server/src/games.gen.js; a local LIST edit for testing stays uncommitted.
-- Touch only your own game's files: games/{id}/, art/{id}/, test/{id}-sim.js, test/scenes/{id}.js, test/rows/{id}.mjs and docs/games/{id}.md.
-  A shared change (app.js, style.css, server/) goes in your report as a proposal, not a commit.
-- Never run test/record.mjs, deploy, or git push. Never give image prompts.
-- Scratch files go in C:\Users\Nam\AppData\Local\Temp\claude\s\842473122965\scratchpad\{id}_*\.
-- Memory: one shot run at a time. Wait with a Monitor until-loop until no other test/shots.mjs or test/record.mjs is running
-  and FreePhysicalMemory ≥ 1,500,000 KB. Your ports: SHOTS_PORT {95x0–95x9}, serve.py {52xx–52xx+4}.
-  Stop your own servers; never kill others'.
-- If you get stuck on the same problem twice, say so in your report rather than grinding.
-
-Report in under 600 words: the commits, the sim numbers, the pass-1 verdict and what you fixed, and what's left.
+Bragsly game {name} (`{id}`, prefix `{pre}`). Phase: {engine | ui | fix}.
+Spec: docs/games/{id}.md. Kit: docs/kits/{motif}.md (if there is one). Template game: games/{template}/.
+House rules for this phase: {engine: docs/ROSTER.md "Adding a game"; ui: docs/NAM-NGU.md D10–D14}.
+engine: games/{id}/{engine,meta,strings}.js and test/{id}-sim.js: bots, fairness per role/seat at every player count,
+        game length, privacy. Green sim.
+ui:     games/{id}/{ui.js,{id}.css}, art/{id}/ (hand-drawn SVG/CSS, the cover), test/scenes/{id}.js, test/rows/{id}.mjs:
+        390×760, 390×650, the TV, the long locale, and a `{id}rec` recording scene (a short whole game, about 5 minutes).
+fix:    the tickets: admin/qa/{id}-pass{n}.md items {list}. Reshoot only the rows you change.
+Scratch: C:\Users\Nam\AppData\Local\Temp\claude\s\842473122965\scratchpad\{id}_{phase}\. Ports: SHOTS_PORT {…}, serve.py {…}.
 ```
 
-## Brief C: the ship check (Opus, Nam Int)
+## Brief C: QA (`nam-int`; Sonnet for pass 1, `model: "opus"` for the ship check)
 ```
-You are Nam Int: follow .claude/agents/nam-int.md. This is the ship check for {name} (`{id}`, prefix `{pre}`): pass {2|3}.
-Read admin/qa/{id}-pass1.md. Shoot only:
+You are Nam Int: follow .claude/agents/nam-int.md. QA for {name} (`{id}`, prefix `{pre}`), pass {n}.
+Pass 1: everything, once, judged from contact sheets. Ship check (pass 2, 3): read admin/qa/{id}-pass1.md and shoot only:
 - the rows its fixes touched ({ONLY regex});
 - the end screens;
 - the cover beside the other covers.
 Write admin/qa/{id}-pass{n}.md. The verdict is SHIP if there's no P0 and no P1. List the P2s; they don't block.
 Your ports: SHOTS_PORT {…}, serve.py {…}.
 ```
-If the verdict isn't SHIP, the P0s and P1s go back to agent B (SendMessage, so it keeps its context). Then pass 3 checks only those tickets.
+If the verdict isn't SHIP, the P0s and P1s go to a fresh fix agent (B3) or to Codex, never to a resumed old builder (its history would be re-read on every step). Then pass 3 checks only those tickets.

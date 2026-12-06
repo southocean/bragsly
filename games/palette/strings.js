@@ -10,7 +10,7 @@ I18N.add('palette', {
   'card.tip': 'Pick a colour · only you see these', 'card.type': 'Type a one-word hint',
   thinking: '<b>{name}</b> is picking a colour and thinking of a hint…',
   'cue.auto': 'Time ran out: an auto hint', 'cue.youPaint': 'You are the Painter: give a hint',
-  'in.ph1': 'One word, no colour names', 'in.ph2': 'Up to two words', send: 'Send',
+  'in.ph1': 'One word', 'in.ph2': 'Up to two words', send: 'Send',
   // D12: what happens when the clock hits zero
   'zero.hint': 'Auto hint', 'zero.show': 'Pawns show', 'zero.none': 'No pawn this time', 'zero.placed': 'Pawn placed',
   'beat.up': 'Time’s up!', 'beat.in': 'All in!', 'beat.none': 'No pawn this round', 'beat.frame': 'Here comes the frame…', 'beat.show': 'Showing the pawns…',

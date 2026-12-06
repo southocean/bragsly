@@ -435,7 +435,7 @@ Chosen after surveying every timer in both sites (11 different presentations, th
 **The chip:**
 - **Shape:** 28 px tall, straddling the host's top border (so the row never changes height). A draining gold pie, then the seconds in Baloo 2 800 ("26s"), on a dark glass pill with a thin gold border.
 - **The ring:** 4 px. The old corner seconds are gone; the chip replaces them.
-- **Last 5 seconds:**
+- **Last 5 seconds** (the default; a short stage sets its own threshold with `urgentAt`, see API):
   - it turns `--red` with one pop (never a shake);
   - if my action is still pending, it widens once to show what happens at zero ("Votes lock · 4s").
 
@@ -445,12 +445,14 @@ Chosen after surveying every timer in both sites (11 different presentations, th
 - the chip holds "0s" in red; the server moves the game on;
 - a button the clock pressed plays its pressed animation, so players see that the clock did it.
 
-**TV:** one **clock plate** in a reserved slot at the bottom centre, which keeps its space when empty: a dark glass pill about 6vh tall and 40vw wide, holding the label (2.6vh), a gold bar and the seconds (3.6vh), readable from the sofa. By case:
+**TV:** one **clock plate** in a reserved slot at the bottom centre, which keeps its space when empty: a dark glass pill about 6vh tall and at least 40vw wide (it grows with a long label, up to 92vw, then the label shrinks to fit: never cut), holding the label (2.6vh), a gold bar and the seconds (3.6vh), readable from the sofa. By case:
 - **a player's turn:** that player leads the label ("Linh · auto-draw at zero");
 - **everyone acting:** shows progress ("Votes lock · 4/7 in");
 - **between rounds:** "Next round starts".
 
-**API:** `A.clock({ end, total, zero, scope: 'turn' | 'all' | 'round', who, done, of, tv })`. `A.tbar` and `A.ring` are retired.
+**API:** `A.clock({ end, total, zero, scope: 'turn' | 'all' | 'round', who, done, of, tv, urgentAt })`, `A.tvClock({...})` for the TV slot. `A.tbar` and `A.ring` are retired.
+- **`urgentAt`** (ms left, default 5000): when the chip or plate turns red and widens. A stage much shorter than 10 s passes its own, so it isn't red from the first frame: e.g. a 3–6 s read or board beat uses `urgentAt: 1500`. It travels as `data-urgent` on the seconds, so the 250 ms ticker keeps using it.
+- **The TV end screen:** "Back to room" is a button for the host's mouse, with the plate ("Everyone back to the room · 20s") in the slot under it; never a phone chip on the TV.
 
 **Never:**
 - a full-screen countdown overlay (use the wait slot);

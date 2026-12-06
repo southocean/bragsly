@@ -6,7 +6,7 @@
 (function (root) {
   'use strict';
   const LIST = ['brew', 'zingers', 'oddone', 'palette', 'surething', 'picnic', 'calledit'];
-  const V = '202612062300'; // bump when a meta.js changes (each game's own files carry the v in its meta)
+  const V = '202612070100'; // bump when a meta.js changes (each game's own files carry the v in its meta)
   if (typeof module !== 'undefined' && module.exports) { module.exports = LIST; return; }
   root.GAME_LIST = LIST;
   root.GAME_META = root.GAME_META || {};

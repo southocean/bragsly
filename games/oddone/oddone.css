@@ -65,7 +65,7 @@
 .pk-ph.sp .pk-act .btn small { display: block; font-size: .62em; opacity: .8; font-weight: 600; }
 
 /* modals */
-.sp-modal { max-height: 86dvh; display: flex; flex-direction: column; } .sp-mscroll { overflow-y: auto; } .sp-close { margin-top: 10px; }
+.sp-modal { max-height: 86dvh; display: flex; flex-direction: column; --guide-bg: #0e1114; --guide-line: #c9a24a; --guide-ink: #efe6cf; --guide-head: #c9a24a; } /* the rules sheet: near-black, gold hairline */ .sp-mscroll { overflow-y: auto; } .sp-close { margin-top: 10px; }
 .sp-meta { margin: 0 0 8px; color: var(--muted); }
 .sp-list { list-style: none; padding: 0; margin: 0 0 12px; display: flex; flex-direction: column; gap: 6px; }
 .sp-list li { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 12px; background: rgba(255, 255, 255, .05); } .sp-list li.out { opacity: .65; } .sp-list li b { flex: 1; } .sp-list li.me { box-shadow: inset 0 0 0 1.5px var(--gold); }

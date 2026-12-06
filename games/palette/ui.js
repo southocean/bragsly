@@ -235,7 +235,7 @@
     const gk = v.round + ':' + v.stage; if (bm.ghostKey !== gk) { bm.ghostKey = gk; bm.ghost = null; bm.word = ''; }
     lensFor(v); arm(v, ctx.render); autoPlace(v, ctx);
     return '<section class="pk-ph bm st-' + v.stage + '">' +
-      '<div class="bm-top">' + seats(v, false) + '<button class="pk-guide-btn' + (v.players.length >= 8 ? ' bm-qbtn' : '') + '" data-act="bm-guide" aria-label="' + tp('rules') + '">' + (v.players.length >= 8 ? '?' : tp('rules')) + '</button></div>' +
+      '<div class="bm-top">' + seats(v, false) + '<button class="pk-guide-btn' + (v.players.length >= 8 ? ' bm-qbtn' : '') + '" data-act="bm-guide" aria-label="' + tp('rules') + '">' + tp('rules') + '</button></div>' +
       cueLine(v, false) + overview(v) + low(v) + '<div class="pk-act">' + actions(v) + '</div></section>';
   }
   // the end must fit the screen: first drop the mini board, then fold rounds until the list shows whole rows only

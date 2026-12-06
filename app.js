@@ -531,23 +531,25 @@
     return ' data-key="' + k + '" data-keep="' + k + '" style="animation-duration:' + total + 'ms;animation-delay:-' + (total - left) + 'ms"'; };
   function clock(o) {
     if (!o || o.end == null || !o.total) return '';
-    const n = secsOf(o.end), st = n <= 5 ? (n === 0 ? ' urgent zero' : ' urgent') : '', zero = o.zero || '';
+    // o.urgentAt: ms left when the clock turns red and widens (default 5000); a 3 s stage passes 1500 so it isn't red from the start
+    const ua = o.urgentAt != null ? +o.urgentAt : 5000, du = ua !== 5000 ? ' data-urgent="' + ua + '"' : '';
+    const n = secsOf(o.end), st = o.end - Date.now() <= ua ? (n === 0 ? ' urgent zero' : ' urgent') : '', zero = o.zero || '';
     if (o.tv) {
       const lab = o.scope === 'turn' && o.who ? t('clock.turn', { who: o.who, zero }) : o.scope === 'all' && o.of ? t('clock.all', { zero, done: o.done || 0, of: o.of }) : zero;
-      return '<div class="tvc-plate' + st + '" role="timer" data-clock="tv"><span class="tvc-l">' + lab + '</span><span class="tvc-bar"><i' + anim(o.end, o.total) + '></i></span>' +
-        '<b class="tvc-s" data-end="' + o.end + '">' + n + 's</b></div>';
+      return '<div class="tvc-plate' + st + '" role="timer" data-clock="tv"><span class="tvc-l" data-fit>' + lab + '</span><span class="tvc-bar"><i' + anim(o.end, o.total) + '></i></span>' +
+        '<b class="tvc-s" data-end="' + o.end + '"' + du + '>' + n + 's</b></div>';
     }
     return (o.ring ? '<i class="tring" aria-hidden="true"' + anim(o.end, o.total) + '></i>' : '') +
       '<span class="cchip' + (o.pending ? ' pend' : '') + (o.wait ? ' wait' : '') + st + '" role="timer" aria-label="' + esc(zero) + '" data-clock="phone">' +
       '<i class="cc-pie" aria-hidden="true"' + anim(o.end, o.total) + '></i>' + (zero && o.pending ? '<span class="cc-z">' + zero + ' ·</span>' : '') +
-      '<b class="cc-s" data-end="' + o.end + '">' + n + 's</b></span>';
+      '<b class="cc-s" data-end="' + o.end + '"' + du + '>' + n + 's</b></span>';
   }
   // the TV's reserved clock slot (bottom centre): it keeps its place when there is no clock
   const tvClock = o => '<div class="tv-clock">' + (o ? clock(Object.assign({ tv: true }, o)) : '') + '</div>';
   let clockWarned = false;
   setInterval(() => {
     document.querySelectorAll('[data-end]').forEach(el => {
-      const n = secsOf(+el.dataset.end), urgent = n <= 5, zero = n === 0;
+      const n = secsOf(+el.dataset.end), urgent = +el.dataset.end - Date.now() <= (el.dataset.urgent ? +el.dataset.urgent : 5000), zero = n === 0;
       if (el.textContent !== n + 's') el.textContent = n + 's';
       const box = el.closest('.cchip, .tvc-plate') || el;
       box.classList.toggle('urgent', urgent); box.classList.toggle('zero', zero);
@@ -860,7 +862,8 @@
       if (v.phase === 'lobby') h += tvLobby(v, joinUrl);
       else h += mod ? mod.tvHTML(v) : tvGame(v);
 
-      if (v.phase === 'over' && v.startIn == null) h += '<div class="tv-end-bar"><button class="btn' + (v.lobbyIn != null ? ' timed' : '') + '" data-admin="again">' + (v.lobbyIn != null ? clock({ end: v.receivedAt + v.lobbyIn, total: 30000, zero: t('clock.toRoom') }) : '') + icon('again') + ' ' + t('end.back') + '</button></div>';
+      if (v.phase === 'over' && v.startIn == null) h += '<div class="tv-end-bar"><button class="btn" data-admin="again">' + icon('again') + ' ' + t('end.back') + '</button>' +
+        (v.lobbyIn != null ? tvClock({ end: v.receivedAt + v.lobbyIn, total: 30000, zero: t('clock.toRoom'), scope: 'round' }) : '') + '</div>';
       h += '<div class="tv-controls">' +
         (v.phase === 'lobby' ? '<button class="btn" data-admin="start"' + (v.claims.length < 2 ? ' disabled' : '') + '>' + icon('play') + ' ' + t('lobby.start') + '</button>' : '') +
         (v.phase === 'play' ? '<button class="btn ghost" data-admin="abort">' + t('tv.endGame') + '</button>' : '') +
@@ -2082,7 +2085,7 @@
           .filter(o => o[0] === '-1' || o[0] === 'random' || +o[0] <= n);
         return wrapModal('🍾 ' + tb('modal.corked'), C.card('defuse', { cls: 'modal-card', noDesc: true }) +
           '<p>' + tb('modal.hide', { n }) + '</p><div class="opt-list">' +
-          opts.map(o => '<button class="btn" data-act="defuse" data-pos="' + o[0] + '">' + o[1] + '</button>').join('') + '</div>', false, tm);
+          opts.map(o => '<button class="btn" data-act="defuse" data-pos="' + o[0] + '"' + (o[0] === 'random' ? ' data-zero' : '') + '>' + o[1] + '</button>').join('') + '</div>', false, tm);
       }
       if (v.phase === 'play' && pr && pr.kind === 'mega' && pr.player === me) {
         const n = v.deckCount;
@@ -2090,7 +2093,7 @@
           .filter(o => o[0] === '-1' || o[0] === 'random' || +o[0] <= n);
         return wrapModal('🌋 ' + tb('modal.drewMega'), C.card('mega', { cls: 'modal-card' }) +
           '<p>' + tb('modal.megaBack') + '</p><div class="opt-list">' +
-          opts.map(o => '<button class="btn" data-act="defuse" data-pos="' + o[0] + '">' + o[1] + '</button>').join('') + '</div>', false, tm);
+          opts.map(o => '<button class="btn" data-act="defuse" data-pos="' + o[0] + '"' + (o[0] === 'random' ? ' data-zero' : '') + '>' + o[1] + '</button>').join('') + '</div>', false, tm);
       }
       if (v.phase === 'play' && pr && pr.kind === 'alter' && pr.player === me && v.alterCards) {
         const byId = {}; v.alterCards.forEach(c => { byId[c.id] = c; });
@@ -2151,8 +2154,11 @@
     }
     function wrapModal(title, body, closable, timer, closeLabel) {
       const o = timer && { end: timer.end, total: timer.total, zero: timer.zero || tb('clock.pick'), pending: true };
-      const confirm = o && /data-act="(arr-done|adone)"/.test(body);
-      if (confirm) body = body.replace(/<button class="btn( big)?" data-act="(arr-done|adone)">/, (m0, big, act) => '<button class="btn' + (big || '') + ' timed" data-act="' + act + '">' + clock(Object.assign({ ring: true }, o)));
+      // the ring + chip go on the button zero presses (D12): one marked data-zero (Random: the timeout's own choice), else Done
+      const ZB = /<button class="btn([^"]*)"([^>]*\sdata-zero\b[^>]*)>/, DB = /<button class="btn( big)?" data-act="(arr-done|adone)">/;
+      const confirm = o && (ZB.test(body) || DB.test(body));
+      if (confirm) body = ZB.test(body) ? body.replace(ZB, (m0, cls, rest) => '<button class="btn' + cls + ' timed"' + rest + '>' + clock(Object.assign({ ring: true }, o)))
+        : body.replace(DB, (m0, big, act) => '<button class="btn' + (big || '') + ' timed" data-act="' + act + '">' + clock(Object.assign({ ring: true }, o)));
       // no confirm button to ring: the chip sits in the title row, beside what you are asked to do (D12)
       return '<div class="modal-bg"><div class="modal">' + (o && !confirm ? '<div class="modal-head"><h3>' + title + '</h3>' + clock(o) + '</div>' : '<h3>' + title + '</h3>') + body +
         (closable ? '<button class="btn ghost" data-act="close">' + (closeLabel || t('cancel')) + '</button>' : '') + '</div></div>';

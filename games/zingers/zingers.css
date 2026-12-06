@@ -191,7 +191,7 @@ body.cg-typing .cg-wfaces { display: none; }
 .cg-intro p { margin: 0; max-width: 320px; font-size: 18px; font-weight: 700; line-height: 1.35; animation: cgIn .5s .7s both; }
 
 /* ---------- rules and options ---------- */
-.cg-modal { max-height: 86dvh; display: flex; flex-direction: column; }
+.cg-modal { max-height: 86dvh; display: flex; flex-direction: column; --guide-bg: var(--cg-black); --guide-line: var(--cg-mustard); --guide-ink: var(--cg-cream); --guide-head: var(--cg-mustard); } /* the rules sheet: the stage's black, mustard line */
 .cg-mscroll { overflow-y: auto; min-height: 0; }
 .cg-mscroll h3 { margin: 0 0 8px; }
 .cg-rules p { font-size: 15px; line-height: 1.45; }

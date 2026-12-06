@@ -149,7 +149,7 @@ body.pk-on .pk-ph.bm:not(.over) { height: calc(100dvh - 62px - var(--pk-act-h, 8
 @keyframes bmFloat { 0% { transform: translate(-50%, -40%) scale(.3); opacity: 0; } 18% { transform: translate(-50%, -110%) scale(1.15); opacity: 1; } 80% { opacity: 1; } 100% { transform: translate(-50%, -170%) scale(1); opacity: 0; } }
 
 /* rules */
-.bm-modal { max-height: 86dvh; display: flex; flex-direction: column; }
+.bm-modal { max-height: 86dvh; display: flex; flex-direction: column; --guide-bg: #f3efe6; --guide-line: #1d1d1b; --guide-ink: #1d1d1b; --guide-head: #1d1d1b; --ink: #1d1d1b; --muted: #5b5750; } /* the rules sheet: paper, ink border */
 .bm-mscroll { overflow-y: auto; min-height: 0; }
 .bm-close { margin-top: 10px; }
 .bm-rex { display: flex; justify-content: center; gap: 14px; margin: 8px 0; }
@@ -406,7 +406,7 @@ svg.bm-pimg { overflow: visible; }
 .bm-gain { left: -8px; translate: 0 0; top: -7px; }
 .bm-seats.tv .bm-gain { left: -1vh; font-size: 2.6vh; top: -1.2vh; padding: .15vh .8vh; }
 .bm-seats:is(.n8, .n9, .n10):not(.tv) small { font-size: 9px; letter-spacing: -.03em; }
-.bm-top .pk-guide-btn.bm-qbtn { width: 32px; height: 32px; padding: 0; border-radius: 50%; font-size: 16px; display: grid; place-items: center; }
+.bm-top .pk-guide-btn.bm-qbtn { padding-left: 10px; padding-right: 10px; font-size: 14px; flex: none; } /* 8+ players: the pill stays "Rules" (D8), a little tighter; the pawn strip gives way */
 /* end: unfolded rounds take the room of the art and the ranking ("Show less" brings them back) */
 .bm-end.open:not(.tv) .bm-rank > li:nth-child(n+4) { display: none; }
 .bm-end.open.tight:not(.tv) .bm-eart, .bm-end.open.tight:not(.tv) .bm-rank { display: none; }

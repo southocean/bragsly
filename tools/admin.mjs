@@ -1,4 +1,4 @@
-// Builds the admin page: one tab per game, just its videos and screenshots; tap a shot to enlarge it.
+// Builds the admin page (admin.html at the repo root, and admin/index.html): one tab per game, just its videos and screenshots; tap a shot to enlarge it.
 // Inputs:
 //   admin/shots/all/index.json + *.png   written by: node test/shots.mjs admin/shots/all <base>
 //   admin/video/<id>-tv.mp4, <id>-phone.mp4   written by test/record.mjs (optional)
@@ -49,8 +49,8 @@ function motifs() {
   return out.join('\n');
 }
 
-function page(pub) {
-  const img = s => pub ? 'shots/' + fileOf(s).replace(/\.png$/, '.jpg') : 'shots/all/' + fileOf(s);
+function page(pub, pre = '') {
+  const img = s => pub ? 'shots/' + fileOf(s).replace(/\.png$/, '.jpg') : pre + 'shots/all/' + fileOf(s);
   const vids = id => ['tv', 'phone'].map(k => ({ k, f: `${id}-${k}.mp4` })).filter(v => existsSync(join(VIDEO, v.f)));
   const tabs = TABS.map((t, i) => {
     const n = idx.filter(s => tabOf(s) === t.id).length;
@@ -62,7 +62,7 @@ function page(pub) {
     const groups = [...new Set(shots.map(s => s.group))];
     const v = vids(t.id);
     return `<div class="pane" id="p-${t.id}"${i ? ' hidden' : ''}>
-${v.length ? `<section><h2>Videos</h2><div class="vids">${v.map(x => `<figure class="vid ${x.k}"><video controls preload="metadata" playsinline src="video/${x.f}"></video><figcaption><b>${CAP[`${t.id}-${x.k}`] || (x.k === 'tv' ? 'Big screen' : 'Phone') + ': a whole game, bots playing'}</b></figcaption></figure>`).join('')}</div></section>` : ''}
+${v.length ? `<section><h2>Videos</h2><div class="vids">${v.map(x => `<figure class="vid ${x.k}"><video controls preload="metadata" playsinline src="${pre}video/${x.f}"></video><figcaption><b>${CAP[`${t.id}-${x.k}`] || (x.k === 'tv' ? 'Big screen' : 'Phone') + ': a whole game, bots playing'}</b></figcaption></figure>`).join('')}</div></section>` : ''}
 ${groups.map(g => `<section><h2>${esc(head(g))}</h2><div class="grid">${shots.filter(s => s.group === g).map(s => `<figure class="shot ${s.device === 'tv' ? 'tv' : ''}"><button class="frame" aria-label="Enlarge ${esc(s.title)}"><img loading="lazy" src="${img(s)}" alt="${esc(s.title)}"></button><figcaption><span class="num">${esc(fileOf(s).replace('.png', ''))}</span><b>${esc(s.title)}</b></figcaption></figure>`).join('')}</div></section>`).join('\n')}
 </div>`;
   }).join('\n') + `<div class="pane" id="p-motifs" hidden><section>${motifs()}</section></div>`;
@@ -119,6 +119,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape')lb.onclick();});
 }
 
 writeFileSync(join(ADMIN, 'index.html'), page(false));
+writeFileSync(join(ROOT, 'admin.html'), page(false, 'admin/')); // localhost:<port>/admin.html, like Bubble Arena (git-ignored, never built)
 console.log('admin/index.html written:', idx.length, 'shots');
 
 // the publishable copy: small JPEGs (full detail is kept at 1600 px wide for TV, 780 px for phone) and the videos

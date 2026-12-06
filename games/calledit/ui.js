@@ -87,6 +87,11 @@
     const n = v.players.length, mi = v.players.findIndex(p => p.name === v.me), base = !tv && mi >= 0 ? mi : 0;
     const pos = {};
     v.players.forEach((p, i) => { pos[p.name] = seatXY((i - base + n) % n, n, tv ? 0.5 : 0); });
+    // the phone: my seat is in my zone, so the others stretch up to the top edge of the oval (the bottom keeps my card)
+    if (!tv && mi >= 0) {
+      const ys = v.players.filter(p => p.name !== v.me).map(p => pos[p.name][1]), y0 = Math.min.apply(null, ys);
+      if (y0 > 0 && y0 < 1) Object.keys(pos).forEach(k => { if (k !== v.me) pos[k] = [pos[k][0], (pos[k][1] - y0) / (1 - y0)]; });
+    }
     return pos;
   }
   function pill(v, p, tv) {
@@ -97,14 +102,15 @@
     }
     if (!shown) return '<span class="ci-pill off">·</span>';
     const k = 'rv' + v.game + '-' + v.round + '-' + p.name + (tv ? 't' : ''), ago = born(k);
-    return callPill(p.bid, p.won, runs(ago, 500, 0) ? 'flip' : '', dl(-ago));
+    const fl = runs(ago, 500, 0);
+    return callPill(p.bid, p.won, fl ? 'flip' : '', fl ? dl(-ago) : '', k + p.bid + '-' + p.won + (fl ? 'f' : ''));
   }
   // the call, readable: the number called, then one dot per trick called that fills as tricks come in; an extra trick past
   // the call is a red dot (NAM-NGU §3: the call is the news at the reveal, so it is the big part)
-  function callPill(bid, won, cls, style) {
+  function callPill(bid, won, cls, style, keep) {
     const st = won > bid ? 'over' : won === bid ? 'hit' : '', n = Math.max(bid, won);
     const dots = n ? '<span class="ci-dots">' + Array.from({ length: n }, (_, i) => '<i class="' + (i < Math.min(won, bid) ? 'f' : i < bid ? 'h' : 'x') + '"></i>').join('') + '</span>' : '';
-    return '<span class="ci-pill num ' + st + (cls ? ' ' + cls : '') + '"' + (style ? ' style="' + style + '"' : '') + '><b>' + bid + '</b>' + dots + '</span>';
+    return '<span class="ci-pill num ' + st + (cls ? ' ' + cls : '') + '"' + (keep ? ' data-keep="' + esc(keep) + '"' : '') + (style ? ' style="' + style + '"' : '') + '><b>' + bid + '</b>' + dots + '</span>';
   }
   function seatHTML(v, p, xy, tv) {
     const cls = (v.turn === p.name ? ' turn' : '') + (p.name === v.me && !tv ? ' me' : '') + (p.gone || !p.dealt ? ' gone' : '') + (xy ? '' : ' mybar');
@@ -124,7 +130,9 @@
       const s = pos[x.who] || [0.5, 0.5];
       const k = 'tc' + v.game + '-' + v.round + '-' + x.c.id + (tv ? 't' : ''), ago = born(k), rot = ((x.c.id * 37) % 15) - 7;
       const fly = runs(ago, 520, 0) ? ' fly' : '', z = 20 + Math.round(((s[0] - 0.5) * 1.3 + (s[1] - 0.5)) * 10);
-      return '<div class="ci-tc' + fly + (x.who === win ? ' win' : '') + '" data-key="' + k + '" style="--sx:' + s[0].toFixed(3) + ';--sy:' + s[1].toFixed(3) +
+      // data-keep: a running animation's delay must not be rewritten by a later render (it would shift the timeline and
+      // start the sweep early), so the element is left alone until its state (fly, sweep, winner) changes
+      return '<div class="ci-tc' + fly + (x.who === win ? ' win' : '') + '" data-key="' + k + '" data-keep="' + k + fly + (sweeping ? 's' : '') + (x.who === win ? 'w' : '') + '" style="--sx:' + s[0].toFixed(3) + ';--sy:' + s[1].toFixed(3) +
         ';--wx:' + wxy[0].toFixed(3) + ';--wy:' + wxy[1].toFixed(3) + ';--rot:' + rot + 'deg;z-index:' + z + ';' + dl(-ago) + '">' +
         '<div class="ci-tci' + (sweeping ? ' sweep' : '') + '" style="' + (sweeping ? dl(950 - bel) : '') + '">' + card(x.c) + '</div></div>';
     }).join('');
@@ -132,9 +140,8 @@
   function midHTML(v, tv) {
     if (v.stage === 'reveal' && v.meter) {
       const r = revealLines(v.meter);
-      return '<div class="ci-reveal ' + r.st + '" data-key="rvp' + v.game + '-' + v.round + (tv ? 't' : '') + '"><b>' + r.a + '</b>' + (r.b ? '<small>' + r.b + '</small>' : '') + (tv ? gauge(v) : '') + '</div>';
+      return '<div class="ci-reveal ' + r.st + '" data-key="rvp' + v.game + '-' + v.round + (tv ? 't' : '') + '"><b' + (tv ? '' : ' data-fit') + '>' + r.a + '</b>' + (r.b ? '<small>' + r.b + '</small>' : '') + (tv ? gauge(v) : '') + '</div>';
     }
-    if (tv && v.meter && v.stage === 'play') return '<div class="ci-tvmeter ' + meterState(v.meter) + '"><b>' + t('meter.live', { want: v.meter.want, left: v.meter.left }) + '</b>' + gauge(v) + '</div>';
     return '';
   }
   // the TV's gauge: one cell per trick: wanted and still possible (gold), wanted but impossible (red: someone misses),
@@ -188,7 +195,7 @@
       const ok = my && v.can.indexOf(c.id) >= 0, up = my && ci.lift === c.id, tr = sKey(c) === v.trump;
       const gap = tr && !prevTrump && i > 0; prevTrump = tr;
       const cls = (ok ? 'ok' : my ? 'no' : '') + (up ? ' up' : '') + (tr ? ' trump' : '') + (gap ? ' gap' : '') + (runs(ago, 400, i * 70) ? ' deal' : '');
-      return card(c, { tag: ok ? 'button' : 'div', cls, trump: tr, attrs: ' data-k="h' + c.id + '" style="--i:' + i + ';' + dl(i * 70 - ago) + '"' + (ok ? ' data-act="ci-card" data-id="' + c.id + '"' : '') });
+      return card(c, { tag: ok ? 'button' : 'div', cls, trump: tr, attrs: ' data-k="h' + c.id + '"' + (/deal/.test(cls) ? ' data-keep="h' + c.id + cls + '"' : '') + ' style="--i:' + i + ';' + dl(i * 70 - ago) + '"' + (ok ? ' data-act="ci-card" data-id="' + c.id + '"' : '') });
     }).join('') + '</div>';
   }
 
@@ -361,7 +368,9 @@
     else if (st === 'score') clock = clk(v, t('clock.next'), { scope: 'round' });
     const head = '<div class="ci-thead">' + arc(v, true) + '<b>' + t('round.chip', { r: v.round, of: v.rounds }) + '</b><span>' + (st === 'call' ? t('st.call', { n: v.n }) : t('round.cards', { n: v.n })) + '</span></div>';
     // the turned trump card large beside the table, the rule under it (the one rule the room keeps asking about)
-    const side = '<aside class="ci-tvtrump">' + (v.trumpCard ? card(v.trumpCard, { trump: true }) + '<p>' + t('trumps', { suit: suitTag(v.trump, 2) }) + '</p>' : '<p>' + t('noTrumps') + '</p>') + '</aside>';
+    const side = '<aside class="ci-tvtrump">' + (v.trumpCard ? card(v.trumpCard, { trump: true }) + '<p>' + t('trumps', { suit: suitTag(v.trump, 2) }) + '</p>' : '<p>' + t('noTrumps') + '</p>') +
+      // the meter's fixed home on the TV: under the trump rule, never between seats
+      (v.meter && st === 'play' ? '<div class="ci-tvmeter ' + meterState(v.meter) + '"><b>' + t('meter.live', { want: v.meter.want, left: v.meter.left }) + '</b>' + gauge(v) + '</div>' : '') + '</aside>';
     const body = st === 'score' ? '<div class="ci-tvboard">' + boardHTML(v, true) + '</div>' : '<div class="ci-tvplay">' + (st === 'deal' && !v.trumpCard ? '' : side) + tableHTML(v, true) + '</div>';
     return '<main class="ci-tv st-' + st + '">' + head + body + A.tvClock(clock) + '</main>';
   }

@@ -34,7 +34,7 @@ I18N.add('calledit', {
 
   // the tension meter (view.meter)
   'meter.even': '{sum} called · {n} tricks',
-  'meter.over': { one: '1 trick too many called: someone misses', other: '{n} tricks too many called: someone misses' },
+  'meter.over': { one: '1 too many: someone misses', other: '{n} too many: someone misses' },
   'meter.under': { one: '1 trick nobody wants', other: '{n} tricks nobody wants' },
   'meter.live': '{want} needed · {left} left',
 

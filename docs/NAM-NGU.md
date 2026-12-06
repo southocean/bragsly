@@ -452,7 +452,7 @@ Chosen after surveying every timer in both sites (11 different presentations, th
 
 **API:** `A.clock({ end, total, zero, scope: 'turn' | 'all' | 'round', who, done, of, tv, urgentAt })`, `A.tvClock({...})` for the TV slot. `A.tbar` and `A.ring` are retired.
 - **`urgentAt`** (ms left, default 5000): when the chip or plate turns red and widens. A stage much shorter than 10 s passes its own, so it isn't red from the first frame: e.g. a 3–6 s read or board beat uses `urgentAt: 1500`. It travels as `data-urgent` on the seconds, so the 250 ms ticker keeps using it.
-- **The TV end screen:** "Back to room" is a button for the host's mouse, with the plate ("Everyone back to the room · 20s") in the slot under it; never a phone chip on the TV.
+- **The TV end screen:** "Back to room" is a button for the host's mouse, with the plate ("Everyone back to the room · 20s") beside it: one row in the shell's `.tv-end-bar`, the plate bottom centre and the button just to its left (b89d875); never a phone chip on the TV.
 
 **Never:**
 - a full-screen countdown overlay (use the wait slot);

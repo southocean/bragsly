@@ -4,7 +4,7 @@ Game #18 on the roster (docs/ROSTER.md): **explore, then a traitor**, lite. 3–
 
 **Pitch:** a creaky old house, one candle each, and a grandfather clock in the Hall. Everyone explores at once, one room a round: dark rooms light up and hand over keys, salt, a camera, or one of four cursed objects. Every cursed object moves the clock an hour. **At midnight one of you is secretly possessed.** Nobody knows who, so you go on exploring together, until somebody shouts **BOO!**
 
-**Brag hook:** "I carried the Music Box all night, walked them up to the Attic, sat down in their circle, and said BOO."
+**Brag hook:** "I carried the Lullaby Box all night, walked them up to the Attic, sat down in their circle, and said BOO."
 
 ## Name
 
@@ -75,7 +75,7 @@ At midnight the house picks someone, **in secret**. One ticket each, plus one ti
 
 ## Theme
 
-A tall, crooked old house on a windy night: four floors in a doll's-house cut-away, the Attic and the Turret on top, the Wine Cellar and the Boiler Room at the bottom, and a grandfather clock in the Hall. You're a group of friends spending the night for a dare. The cursed objects are funny before they're scary: **the Portrait** (its eyes follow you, so does its frown), **the Music Box** (plays by itself, badly), **the Dummy** (a ventriloquist's dummy whose lips moved) and **the Teeth** (false teeth chattering in a glass). Events are slapstick: **Bats!** (run screaming to the Hall), **the Dumbwaiter** (it carries you off), **the lights flicker** (the clock jumps), **Sleepwalking** (you wake up where somebody else was), **Biscuits** (nothing happens; lovely). The ghost is a bedsheet with eye holes and a pair of very ordinary shoes underneath. Nothing in it belongs to one country.
+A tall, crooked old house on a windy night: four floors in a doll's-house cut-away, the Attic and the Turret on top, the Wine Cellar and the Boiler Room at the bottom, and a grandfather clock in the Hall. You're a group of friends spending the night for a dare. The cursed objects are funny before they're scary: **the Portrait** (its eyes follow you, so does its frown), **the Lullaby Box** (plays by itself, badly), **the Dummy** (a ventriloquist's dummy whose lips moved) and **the Teeth** (false teeth chattering in a glass). Events are slapstick: **Bats!** (run screaming to the Hall), **the Dumbwaiter** (it carries you off), **the lights flicker** (the clock jumps), **Sleepwalking** (you wake up where somebody else was), **Biscuits** (nothing happens; lovely). The ghost is a bedsheet with eye holes and a pair of very ordinary shoes underneath. Nothing in it belongs to one country.
 
 **Our vocabulary on screen:** **hero**, **the ghost**, **possessed**, **BOO!**, **scared**, **shoo**, **cursed objects** (the omens), **the circle** (the séance), **dawn**, **cleared**; the haunts **the Séance** and **the Long Night**.
 
@@ -101,9 +101,9 @@ A tall, crooked old house on a windy night: four floors in a doll's-house cut-aw
 2. **The house:** 12 rooms on four floors (Attic, Box Room, Turret / Nursery, Landing, Bathroom / Library, **Hall**, Kitchen / Wine Cellar, Boiler Room, Laundry). Everyone starts in the Hall, the only lit room. The other eleven hide 4 omens, 4 items and 3 of the 5 events, shuffled.
 3. **A round:** everyone picks a room next door (or their own: stay) and taps **Go**; picks are hidden and final. Two steps with the Skeleton Key, but never through a dark room. When all are in (or at zero: stay put), the round plays out on every screen.
 4. **Finds:** a dark room you walk into lights up; the first one in (by tap order) gets what's inside. Items and omens go into your pocket (public). Events happen at once.
-5. **The clock:** starts at 8. Each omen found before midnight moves it an hour; so does the flicker; so do two quiet rounds (nothing opened). **Midnight (12)** ends the round: the possession (one ticket each plus one per omen held), and the midnight omen picks the haunt: the Portrait and the Music Box wake **the Séance**, the Dummy and the Teeth **the Long Night**. Everyone reads their card (Got it, or 25 s).
+5. **The clock:** starts at 8. Each omen found before midnight moves it an hour; so does the flicker; so do two quiet rounds (nothing opened). **Midnight (12)** ends the round: the possession (one ticket each plus one per omen held), and the midnight omen picks the haunt: the Portrait and the Lullaby Box wake **the Séance**, the Dummy and the Teeth **the Long Night**. Everyone reads their card (Got it, or 25 s).
 6. **The haunt:** rounds go on the same way. Unopened rooms can still be opened.
-   - **The Séance.** Heroes: put {need} cursed objects in the Attic before dawn. Objects go down at the end of a round when at least two heroes sat in the Attic the whole round (were there when it began and still are); every cursed object carried by anyone sitting there goes into the circle, a hidden ghost's too. A hidden ghost in the Attic doesn't count towards the two (the candles sputter). Ghost: keep it from happening until dawn.
+   - **The Séance.** Heroes: put {need} cursed objects in the Attic before dawn. Objects go down at the end of a round when at least two heroes sat in the Attic the whole round (were there when it began and still are); every cursed object carried by anyone sitting there goes into the circle, a hidden ghost's too. A hidden ghost in the Attic doesn't count towards the two (the candles sputter). **If nobody in the circle carried a cursed object in, the circle calls one** from the pocket nearest the Attic (seat order breaks ties), so a hidden ghost can't win by sitting on an object far away. Ghost: keep it from happening until dawn.
    - **The Long Night.** Heroes: last until dawn. Ghost: scare {n} heroes first (each scare counts, the same hero twice too).
 7. **BOO** (the possessed, instead of moving, once): every hero in its room is scared before anyone moves (runs to the Hall, keeping their things; Salt saves one). The ghost drops what it carried and is out.
 8. **The ghost, out:** flies up to two rooms through anything (it opens nothing, carries nothing). At the end of a round, in a room with exactly one hero: that hero is scared (Salt instead shoos the ghost to the Boiler Room and is used up). With two or more heroes: it's shooed to the Boiler Room. Not in the round it came out.
@@ -112,8 +112,8 @@ A tall, crooked old house on a windy night: four floors in a doll's-house cut-aw
 
 | Players | 3 | 4 | 5 | 6 | 7 | 8 |
 |---|---|---|---|---|---|---|
-| The Séance: objects needed | 2 | 4 | 4 | 4 | 4 | 4 |
-| The Séance: rounds to dawn | 6 | 7 | 7 | 7 | 7 | 8 |
+| The Séance: objects needed | 3 | 4 | 4 | 4 | 4 | 4 |
+| The Séance: rounds to dawn | 5 | 5 | 5 | 5 | 5 | 5 |
 | The Long Night: scares | 2 | 2 | 2 | 2 | 3 | 3 |
 | The Long Night: rounds to dawn | 8 | 8 | 6 | 6 | 9 | 9 |
 
@@ -129,19 +129,19 @@ A tall, crooked old house on a windy night: four floors in a doll's-house cut-aw
 - Seats 3–8 (2 and 9 refused); the house (12 rooms, 4 + 4 + 3 hidden, dark rooms show nothing); reach (one step, the Key's two through lit rooms only, the ghost's two through anything); the round (hidden final picks, the beat, first-in gets the find, the show's beats each carry a snapshot); every event; midnight (four hours by omens, the flicker or quiet rounds; the weighted possession, measured; the haunt card).
 - **Privacy:** before the ghost is out, for every hero, moving the possession to each other player leaves that hero's view byte-identical (at the haunt card and during a round, including the ghost's hidden BOO pick); no hero view contains the ghost's goal, its scare target or its name; spectators see nothing. After the BOO the ghost and its goal are public.
 - BOO (scares before moving, Salt, the drop), the ghost out (scare, shoo, Salt, no second BOO, nothing in the reveal round), the Camera (expose, clear, the rules), the séance (sitting a round, the hidden ghost not counting, everything in the circle goes down, the win), both dawns, the scares win, the winning moment before the end, clocks and no-clock, leavers, the host, strings.
-- **1200 mixed bot games** (3–8 players, every clock, a leaver in one game of seven, lazy players timing out): all end; 9.3 rounds a night (3.9 before midnight); the ghost comes out in about 77% of nights.
+- **1200 mixed bot games** (3–8 players, every clock, a leaver in one game of seven, lazy players timing out): all end; 8.6 rounds a night (3.9 before midnight); the ghost comes out in about 67% of nights.
 - **Fairness** (2000 seeded bot games per table size; the test asserts heroes 40–62% overall and each haunt 33–67%):
 
 | Players | Heroes | Ghost | The Séance: heroes | The Long Night: heroes |
 |---|---|---|---|---|
-| 3 | 56% | 44% | 55% | 56% |
-| 4 | 55% | 45% | 52% | 58% |
-| 5 | 51% | 49% | 54% | 48% |
-| 6 | 46% | 54% | 48% | 43% |
-| 7 | 52% | 48% | 43% | 61% |
-| 8 | 55% | 45% | 54% | 56% |
+| 3 | 55% | 45% | 50% | 61% |
+| 4 | 54% | 46% | 54% | 55% |
+| 5 | 52% | 48% | 54% | 50% |
+| 6 | 47% | 53% | 52% | 42% |
+| 7 | 58% | 42% | 55% | 62% |
+| 8 | 56% | 44% | 56% | 56% |
 
-- **Length:** a 6-player night where everyone takes 15 s a round runs 3.3 minutes at the median (2–5); a table that talks for the whole 30 s clock after midnight runs 5–8. That is shorter than the roster's "about 15": a night is one short story, and the end screen's Play again makes it two or three. **Tonight's tally** carries across Play again (the ghost's win scores 2, each winning hero 1), so a table has a reason to play the next night. Watch the first real tables; if nights feel too short, raise the dawn rounds (the sim keeps the balance).
+- **Length:** a 6-player night where everyone takes 15 s a round runs about 3 minutes at the median (1.5–4); a table that talks for the whole 30 s clock after midnight runs 5–8. That is shorter than the roster's "about 15": a night is one short story, and the end screen's Play again makes it two or three. **Tonight's tally** carries across Play again (the ghost's win scores 2, each winning hero 1), so a table has a reason to play the next night. Watch the first real tables; if nights feel too short, raise the dawn rounds (the sim keeps the balance).
 - Caveat: bots don't talk, so they can't accuse, bluff or share a photo. The hero bots don't even suspect anyone. Human heroes will read the tells (the sputtering circle, the hoarder), and a human ghost will bluff better. Watch the first tables and move a dawn number if one side runs away.
 
 ## Engine interface
@@ -152,3 +152,4 @@ A tall, crooked old house on a windy night: four floors in a doll's-house cut-aw
 
 ## Nam Int notes
 - **Pass 1** (admin/qa/whoboo-pass1.md): the held card now looks the same for both sides (the same clock picture, the same height, a line each); BOO names who was scared and bursts on the ghost's room; the end screen is a timeline of the night (R-tags, staggered) plus tonight's tally; avatars get two letters when initials collide; a midnight stamp and jolt; a clock hand; the player-facing words are "cursed object" and "the house wakes" (no omen/haunt vocabulary from Betrayal on screen); the cover's night is plum and the ghost wears striped socks. The Séance needs 4 objects at 4+ players with a later dawn, so nights run longer. Left: the engine's English start errors (the lobby gates counts, as in Mutiny) and the shell lobby's seating line (shell code).
+- **Pass 2** (admin/qa/whoboo-pass2.md): the rules hole (a hidden ghost hoarding one of the four objects blocked the Séance) is closed by the circle's call, with the dawn retuned (fairness above); the end screen fits one phone screen (who was who carries tonight's points on the same chip, the last five moments, two highlights; at 650 smaller head and one highlight), and on the TV who-was-who, the points and highlights share the left column; the ghost-win picture has its waving ghost back (the wave was fighting the group's transform); the TV caption sits in the side column and the phone's "Everyone moves" goes in the status line, so no caption covers the house's bottom row; the lock-in ring shows again; the BOO burst sits higher in the room; tokens spread wider in rooms of two or three and the ghost's sheet is bigger; cleared is a mint badge and the photo pick a red ring; story lines say "found the Teeth" and end in a whole sentence; "Nosiest guest" and "the Lullaby Box" replace two Betrayal echoes; the haunt plate hides the room labels it would slice; scene shots stretch the beat they show, so they land on it.

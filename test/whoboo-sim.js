@@ -165,7 +165,12 @@ ok('the Camera: once, after midnight, someone in your room; it exposes the ghost
 { const s = room(4); haunt(s, 'D', 'seance'); place(s, { A: 'attic', B: 'attic', C: 'hall', D: 'kitchen' }); s.wb.hold.A = ['portrait', 'teeth']; s.wb.hold.B = ['dummy', 'musicbox'];
   stay(s, 'A'); stay(s, 'B'); stay(s, 'C'); stay(s, 'D'); run(s); assert.strictEqual(s.wb.placed.length, 4); run(s); assert.strictEqual(s.phase, 'over'); assert.strictEqual(s.wb.side, 'heroes'); assert.strictEqual(s.wb.why, 'seance');
   assert.deepStrictEqual(s.wb.winners.sort(), ['A', 'B', 'C']); }
-ok('the seance: cursed objects go down when two heroes sat a round in the Attic; a hidden ghost doesn\'t count (sputter); the need wins it');
+// a hoarding ghost: the circle sits with nothing carried in, so it calls the nearest cursed object, wherever it is
+{ const s = room(4); haunt(s, 'D', 'seance'); place(s, { A: 'attic', B: 'attic', C: 'hall', D: 'laundry' }); s.wb.hold.D = ['teeth']; s.wb.hold.C = ['dummy']; s.wb.placed = ['portrait'];
+  stay(s, 'A'); stay(s, 'B'); stay(s, 'C'); stay(s, 'D'); run(s); assert.deepStrictEqual(s.wb.placed.slice().sort(), ['dummy', 'portrait'], 'the nearest carrier first (C in the Hall)');
+  assert(s.wb.show.beats.some(b => b.k === 'place' && b.p.called)); run(s);
+  stay(s, 'A'); stay(s, 'B'); stay(s, 'C'); stay(s, 'D'); run(s); assert.deepStrictEqual(s.wb.hold.D, [], 'the hidden ghost can\'t sit on one all night'); assert.strictEqual(s.wb.placed.length, 3); }
+ok('the seance: cursed objects go down when two heroes sat a round in the Attic; a hidden ghost doesn\'t count (sputter); the need wins it; with nothing carried in, it calls one');
 
 // the ends: seance dawn (ghost), hunt dawn (heroes), hunt scares (ghost); the winning moment plays before the end
 { const s = room(4); haunt(s, 'D', 'seance'); for (let i = 0; i < G.DAWN.seance[4]; i++) { assert.strictEqual(s.phase, 'play'); settle(s); } assert.strictEqual(s.wb.side, 'ghost'); assert.strictEqual(s.wb.why, 'dawn'); assert.deepStrictEqual(s.wb.winners, ['D']); }

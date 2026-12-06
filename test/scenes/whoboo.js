@@ -50,7 +50,14 @@ window.MORE_SCENES.push(rig => {
   const LEAD = 1950;
   function at(k, n, into) {
     const B = g().show.beats; let acc = 0, seen = 0;
-    for (const b of B) { if (b.k === k && seen++ === (n || 0)) { g().stageAt = now() - acc - (into != null ? into : Math.min(500, b.ms / 2)) + LEAD; hold(); done(); return; } acc += b.ms; }
+    for (const b of B) {
+      if (b.k === k && seen++ === (n || 0)) {
+        // stretch the beat so the shot lands inside it whatever the page's load time
+        const extra = Math.max(0, 8000 - b.ms); b.ms += extra; g().show.end += extra;
+        g().stageAt = now() - acc - (into != null ? into : 400) + LEAD; hold(); done(); return;
+      }
+      acc += b.ms;
+    }
     console.warn('wb scene: no beat', k);
   }
   // midnight: Sofia walks into the Wine Cellar with the hour at 11 (o.thing: what is down there), the ghost set by hand
@@ -70,7 +77,7 @@ window.MORE_SCENES.push(rig => {
     if (o && o.placed) g().placed = o.placed.slice();
     hold(); done();
   }
-  // the Séance: two of the six already sat in the Attic with an object down (the Music Box woke the house)
+  // the Séance: two of the six already sat in the Attic with an object down (the Lullaby Box woke the house)
   const SEANCE = { thing: 'musicbox', pos: { Lukas: 0, Mateo: 1, Chloé: 4 }, placed: ['portrait'] };
   return {
     wblobby: () => { S.gameId = 'whoboo'; claimAll(N6); done(); },
@@ -102,6 +109,8 @@ window.MORE_SCENES.push(rig => {
     // the candles sputter: Erik (the hidden ghost) and Lukas sat in the Attic with an object
     wbfizzle: () => { night(N6, { thing: 'musicbox', pos: { Lukas: 0, Erik: 0 }, hold: { Lukas: ['dummy'] }, placed: ['portrait'] }); round({}); at('fizzle', 0); },
     // the objects go down: Lukas and Mateo sat a round (Sofia walks in: hers waits a round)
+    // the circle sits with nothing carried in: it calls the Teeth out of Sofia's pocket
+    wbcall: () => { night(N6, { thing: 'musicbox', pos: { Lukas: 0, Mateo: 0, Sofia: 4 }, hold: { Sofia: ['teeth'], Lukas: [], Mateo: [] }, placed: ['portrait'] }); round({}); at('place', 0); },
     wbplace: () => { night(N6, { thing: 'musicbox', pos: { Lukas: 0, Mateo: 0, Sofia: 1 }, hold: { Lukas: ['dummy'] }, placed: [] }); round({ Sofia: 0 }); at('place', 0); },
     // BOO: Erik shouts it in the Kitchen, with Sofia there
     wbboo: () => { night(N6, { pos: { Erik: 8, Sofia: 8, Mateo: 7 } }); round({ Erik: 'boo', Mateo: 4 }); at('boo', 0, 700); },

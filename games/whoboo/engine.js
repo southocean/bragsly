@@ -35,9 +35,9 @@
     const START_HOUR = 8, MIDNIGHT = 12;
     // tuned with test/whoboo-sim.js (bot games) to keep each side near half: rounds from midnight to dawn, cursed objects the
     // seance needs, scares the hunting ghost needs
-    const DAWN = { seance: { 3: 6, 4: 7, 5: 7, 6: 7, 7: 7, 8: 8 }, hunt: { 3: 8, 4: 8, 5: 6, 6: 6, 7: 9, 8: 9 } };
+    const DAWN = { seance: { 3: 5, 4: 5, 5: 5, 6: 5, 7: 5, 8: 5 }, hunt: { 3: 8, 4: 8, 5: 6, 6: 6, 7: 9, 8: 9 } };
     const dawnOf = (sc, n) => (DAWN[sc || 'seance'] || DAWN.seance)[n] || 6;
-    const NEED = { 3: 2, 4: 4, 5: 4, 6: 4, 7: 4, 8: 4 };
+    const NEED = { 3: 3, 4: 4, 5: 4, 6: 4, 7: 4, 8: 4 };
     const SCARES = { 3: 2, 4: 2, 5: 2, 6: 2, 7: 3, 8: 3 };
     const HAUNT_SEC = 25;           // reading the haunt card (only with a clock)
     const DONE_MS = 900;            // the last ✓ shows before the round plays out (NAM-NGU §5b)
@@ -196,6 +196,7 @@
       // and it sits for a round: only those who were already in the Attic when the round began (a BOO can still break it up)
       const inAttic = at(s, ATTIC).filter(x => !(out(s) && isGhost(s, x)) && start0[x] === ATTIC), circle = inAttic.filter(x => !isGhost(s, x));
       if (g.scenario === 'seance' && circle.length < CIRCLE && inAttic.length >= CIRCLE && inAttic.some(x => g.hold[x].some(isOmen))) { B('fizzle', { names: inAttic }); ev(s, { type: 'fizzle' }); tell(s, { k: 'fizzle', names: inAttic.slice() }); }
+      const stat0 = {}; inAttic.forEach(x => { stat0[x] = g.hold[x].filter(isOmen).length; });
       if (g.scenario === 'seance' && circle.length >= CIRCLE) inAttic.forEach(x => {
         const om = g.hold[x].filter(isOmen); if (!om.length) return;
         g.hold[x] = g.hold[x].filter(t => !isOmen(t)); g.placed.push(...om); stat(s, x, 'placed', om.length);
@@ -203,6 +204,16 @@
         B('place', { name: x, things: om, total: g.placed.length, need: NEED[n] }); tell(s, { k: 'place', name: x, things: om.slice(), total: g.placed.length, need: NEED[n] });
         ev(s, { type: 'placed', name: x, n: om.length });
       });
+      // nothing carried in: the circle calls one cursed object from whoever is nearest the Attic (so nobody can sit on one all night)
+      if (g.scenario === 'seance' && circle.length >= CIRCLE && !inAttic.some(x => (stat0[x] || 0) > 0) && g.placed.length < NEED[n]) {
+        const far = names(s).filter(x => g.hold[x].some(isOmen)).sort((a, b) => dist(g.pos[a], ATTIC) - dist(g.pos[b], ATTIC))[0];   // a stable sort: seat order breaks ties
+        if (far) {
+          const k = g.hold[far].find(isOmen); g.hold[far].splice(g.hold[far].indexOf(k), 1); g.placed.push(k);
+          log(s, 'placed', { name: far, n: 1, total: g.placed.length });
+          B('place', { name: far, things: [k], total: g.placed.length, need: NEED[n], called: true }); tell(s, { k: 'place', name: far, things: [k], total: g.placed.length, need: NEED[n], called: true });
+          ev(s, { type: 'placed', name: far, n: 1 });
+        }
+      }
       // 7. the ghost, once out: two or more heroes in its room shoo it to the Boiler Room; one alone is scared (unless Salt)
       let won = null;
       if (out(s) && voided !== gh) {   // not in the round it came out (BOO or the photo is its moment)

@@ -181,7 +181,7 @@
       '<path d="M24 92 V 56 L 52 34 L 80 56 V 92 Z" fill="' + WASH + '" stroke="' + INK + '" stroke-width="4" stroke-linejoin="round"/>' +
       '<path d="M80 92 V 40 H 104 V 92 Z M76 42 L 92 22 L 108 42 Z" fill="' + WASH + '" stroke="' + INK + '" stroke-width="4" stroke-linejoin="round"/>' +
       '<rect x="44" y="62" width="16" height="18" fill="' + CANDLE + '" stroke="' + INK + '" stroke-width="3"/><rect x="84" y="46" width="16" height="22" fill="' + CANDLE + '" stroke="' + INK + '" stroke-width="3"/>' +
-      '<g class="wb-wave" transform="translate(83 44) scale(.18)">' + ghost({ up: true, fill: MINT, shoes: false, seed: 5 }) + '</g><path d="M10 92 h100" stroke="' + INK + '" stroke-width="4" stroke-linecap="round"/></svg>';
+      '<g transform="translate(83 44) scale(.18)"><g class="wb-wave">' + ghost({ up: true, fill: MINT, shoes: false, seed: 5 }) + '</g></g><path d="M10 92 h100" stroke="' + INK + '" stroke-width="4" stroke-linecap="round"/></svg>';
   }
 
   const api = { INK, NIGHT, WASH, CREAM, CANDLE, MINT, SHEET, sprite, icon, cover, endArt, SYM, wob };

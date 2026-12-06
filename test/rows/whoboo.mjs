@@ -30,6 +30,7 @@ export default [
   ['wb27-night-8', GN, 'The Séance: 8 players', '', 'wbnight8', P, ME, []],
   ['wb28-fizzle', GN, 'The candles sputter', 'A hidden ghost sat in the circle: the clue.', 'wbfizzle', P, ME, []],
   ['wb29-place', GN, 'An object goes into the circle', '', 'wbplace', P, ME, []],
+  ['wb38-call', GN, 'The circle calls an object', 'Nothing was carried in: the nearest cursed object flies out of a pocket.', 'wbcall', P, ME, []],
   ['wb30-boo', GN, 'BOO!', 'Erik was the ghost: the splash, the scared run to the Hall.', 'wbboo', P, ME, []],
   ['wb31-out', GN, 'The ghost is out', 'Erik’s token is a mint sheet; the status line names him.', 'wbout', P, ME, []],
   ['wb32-out-me', GN, 'I am out: go scare someone', 'Two rooms through walls: more rooms ringed.', 'wboutme', P, ME, []],

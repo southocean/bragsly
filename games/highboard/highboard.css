@@ -336,7 +336,7 @@ body.pk-on .pk-ph.hb .pk-act > * { max-width: 536px; margin: 0 auto; }
 .hb-tot { font-size: 13px; color: var(--hb-ink); }
 .hb-towers.hb-tvm .hb-tot { font-size: 2.6vh; }
 .pk-ph.hb .hb-tw .hb-c.dup, .hb-towers .hb-tw .hb-c.dup { position: relative; top: auto; right: auto; bottom: auto; z-index: 2; }
-.hb-end .hb-rows li { grid-template-columns: 20px 32px minmax(0, 1fr) 22px 0 96px 40px; }
+.hb-end .hb-rows li { grid-template-columns: 20px 32px minmax(0, 1fr) 22px 0 128px 40px; }
 .hb-tv .hb-end .hb-rows li { grid-template-columns: 3vh 6vh minmax(0, 1fr) 4vh 0 1.4fr 7vh; }
 .hb-towers.n1 .hb-tw .hb-c, .hb-towers.n2 .hb-tw .hb-c { --w: 50px; --h: 32px; font-size: 19px; }
 .hb-towers.n1 .hb-slot, .hb-towers.n2 .hb-slot { width: 46px; height: 30px; }

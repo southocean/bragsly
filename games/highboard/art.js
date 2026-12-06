@@ -127,7 +127,7 @@
   }
 
   /* ---------- the cover ---------- */
-  // one subject: the diver, belly first, a breath above the water; the board and its ladder top left; two fronds; most of it paper
+  // one subject: the diver, belly first, halfway down from the board; the board and its ladder top left; the sun; most of it paper
   function cover() {
     const W = 1536, H = 864, p = ['<rect width="' + W + '" height="' + H + '" fill="' + PAPER + '"/>'];
     // the high board: a coral plank coming in from the left edge, its post down to the frame
@@ -137,10 +137,10 @@
     for (let i = 0; i < 6; i++) { const y = 290 + i * 74; p.push('<path d="' + closed([[60, y], [156, y - 3], [158, y + 14], [60, y + 16]], 0.2) + '" fill="' + CORAL + '"/>'); }
     // the water, low: a cut band with a scissor-wave top, paper wave cut-outs
     p.push('<g transform="translate(0 690)">' + wave(W, 200, { seed: 9 }) + '</g>');
-    // sea-green fronds rising out of the water, bottom right
-    [frond(1330, 760, 300, 0.25, 7), frond(1416, 770, 210, 0.45, 8)].forEach(d => p.push('<path d="' + d + '" fill="' + GREEN + '"/>'));
-    // the diver: off-centre, tilted a little, belly a breath above the water
-    p.push('<g transform="translate(560 410) rotate(-7) scale(1.18)">' + flopper(BLUE) + '</g>');
+    // the summer sun, top right (lemon, cut a little uneven)
+    p.push('<path d="' + blobE(1316, 190, 96, 92, 0, 7, 0.05) + '" fill="' + LEMON + '"/>');
+    // the diver: halfway down, belly first, arms flung wide: the flop is coming
+    p.push('<g transform="translate(520 250) rotate(-12) scale(1.18)">' + flopper(BLUE) + '</g>');
     return '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '">' + p.join('') + '</svg>';
   }
 

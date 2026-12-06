@@ -309,7 +309,7 @@
     const E = T() || { TOP_BONUS: 12, GOLD: 8 }, o = (hb.ctx && hb.ctx.view && hb.ctx.view.opts) || {};
     const ex = [3, 7, 11].map((n, i) => card({ k: 'n', v: n }, { i })).join('') + '<span class="hb-rarrow">→</span>' + card({ k: 'n', v: 7 }, { i: 4, cls: 'dup' });
     const sp = ['ring', 'whistle', 'splash', 'dbl'].map(k => '<span class="hb-rsp">' + card({ k }) + '<b>' + t('card.name.' + k) + '</b></span>').join('');
-    return '<div class="pk-rules hb-rules"><img class="rules-cover" src="art/highboard/cover.webp?v=1" alt="" onerror="this.remove()">' +
+    return '<div class="pk-rules hb-rules"><img class="rules-cover" src="art/highboard/cover.webp?v=2" alt="" onerror="this.remove()">' +
       '<p>' + t('rules.1') + '</p><p>' + t('rules.2') + '</p><div class="hb-rex">' + ex + '</div>' +
       '<p>' + t('rules.3', { top: E.TOP_BONUS }) + '</p><p>' + t('rules.4', { gold: E.GOLD, goal: o.goal || (E.DEFAULTS ? E.DEFAULTS.goal : 150) }) + '</p>' +
       '<div class="hb-rex sp">' + sp + '</div><p>' + t('rules.cards') + '</p><p class="hb-rdeck">' + t('rules.deck') + '</p></div>';

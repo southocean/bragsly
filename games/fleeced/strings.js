@@ -17,7 +17,7 @@ I18N.add('fleeced', {
   'goal.black': 'The odd one out. Get the flock to vote you off and you win, whoever wins the meadow.',
   'night.wolf': 'At night: your choice is who the pack takes.',
   'night.dog': 'At night: your choice gets sniffed.',
-  'night.sheep': 'At night: you stand beside your choice. Two beside them keep them safe.',
+  'night.sheep': { one: 'At night: you stand beside your choice. If the wolves come for them, one sheep beside them keeps them safe.', other: 'At night: you stand beside your choice. If the wolves come for them, {n} sheep beside them keep them safe.' },
   'night.black': 'At night: you stand beside your choice, like any sheep.',
   'night.cloud': 'At night: your shadow falls on your choice. One extra vote against them tomorrow.',
   'card.pack': { one: 'Your packmate: {=faces}', other: 'Your pack: {=faces}' },
@@ -166,7 +166,7 @@ I18N.add('fleeced', {
 
   // rules sheet
   'rules.1': 'A few of you are wolves in sheep’s clothing, and they know each other. One sheep is the Sheepdog. Everyone else is a sheep.',
-  'rules.2': 'Night: everyone chooses a face on their phone, and every phone looks the same. The wolves take their choice. The Sheepdog sniffs theirs. Sheep stand beside theirs: two or more beside the wolves’ choice save them, but never the same sheep two nights running.',
+  'rules.2': 'Night: everyone chooses a face on their phone, and every phone looks the same. The wolves take their choice. The Sheepdog sniffs theirs. Sheep stand beside theirs: enough of them beside the wolves’ choice (one or two, your card says) save them, but never the same face two nights running.',
   'rules.3': 'Day: talk, then vote. The face with the most votes (at least 2) leaves the meadow and shows their card. A tie sends nobody.',
   'rules.4': 'The taken become clouds. They keep talking, and each night their shadow puts one extra vote on a face.',
   'rules.5': 'The flock wins when every wolf is gone. The wolves win when they are as many as the rest. From 7 players there may be a Black Sheep, who wins (as well as whoever wins later) if the flock votes them off.'

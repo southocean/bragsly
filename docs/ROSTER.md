@@ -25,6 +25,19 @@
 
 Restyling an existing game: steps 2 (art direction), 5, 6, then at least one Nam Int pass with its backlog fixed, then step 9.
 
+## Adding a game (step 8, "Register")
+Games register themselves; nothing shared is edited except one line. A new game touches only `games/<id>/`, `art/<id>/`, `test/<id>-sim.js`, `test/scenes/<id>.js`, `test/rows/<id>.mjs` and `docs/games/<id>.md`, plus:
+1. **`games/<id>/meta.js`**: what the platform needs to know. Copy a registered game's (Zingers is the plainest):
+   - `id`; `global` and `ui` (the window names of the engine and the screens); `prefix` (its `data-act="<prefix>-…"`); `state` and `opts` (where it keeps its state and lobby settings on the room);
+   - `icon`, `players: [min, max]`, `cap` (seats; the lobby's claim check and the router both read it), `noSeats: true` if turn order ignores the seats;
+   - `scripts` (in load order, `strings.js` before `ui.js`) and `css`, with `v` (bump it to bust caches); `art` (its art folders, copied by the build) and `cover` (the cover's version);
+   - `scenes: true` if `test/scenes/<id>.js` exists; `rec` only if its recording scene is not called `<id>rec`.
+2. **`games/<id>/strings.js`**: `I18N.add('<id>', { name, desc, … })`. Every player-visible string, drawn with the game's scoped `t()`. Log entries may be `{ k: '<id>.log.…', p }`: the shell's log runs them through `t()`.
+3. **One line**: the id in `LIST` in `games/registry.js`.
+4. **`node tools/build.mjs`** (or `--gen` for just the server list): writes `server/src/games.gen.js`, which the room server bundles. Commit it.
+
+That is all: the landing, the game picker, the router, the server, the shot rows (`test/rows/<id>.mjs` is picked up when it exists), the recordings (`REC=<id>tv` / `REC=<id>phone` play scene `<id>rec`) and the admin tab (named from `<id>.name`; shot groups start with "<Game name> — ") all read the list.
+
 ## The 20
 
 | # | Motif (docs/GAME-MOTIFS.md) | Built from (mechanics only) | Source | Art direction (to refine in its doc) |

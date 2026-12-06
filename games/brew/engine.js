@@ -77,10 +77,12 @@
   }
 
   /* ---------- lobby ---------- */
+  let capOf = g => (!g || g === 'brew' ? 8 : 12); // standalone (Node sims): roomy; the router hands in the real caps
+  const setCaps = fn => { capOf = fn; };
   function claim(s, clientId, name, force) {
     name = findName(s, name) || (s.phase === 'play' && s.players.find(p => p.name.toLowerCase() === cleanName(name).toLowerCase()) || {}).name || cleanName(name);
     if (!name) return 'Type a name';
-    const cap = { zingers: 10, oddone: 12, palette: 10 }[s.gameId] || 8; // seats per game (same table as Games.CAP)
+    const cap = capOf(s.gameId); // seats per game: each game's meta.cap, handed in by the router (games/index.js)
     if (s.phase === 'lobby' && !s.claims[name] && Object.keys(s.claims).length >= cap) return 'The table is full (' + cap + ' players)';
     const owner = s.claims[name];
     if (owner && owner !== clientId && !force) return name + ' is already taken';
@@ -1034,6 +1036,6 @@
     };
   }
 
-  const api = { plural, needed, botMove, dig, ARRANGE_MS, PICK_MS, PROMPT_MS, nopeBlocked, comboType, NAMES, CATS, WILD, EXP, CHARMS, PACKS, TARGETED, GHOST_POWERS, ACTIONS, ALL, LABEL, NOPE_MS, newRoom, nameOf, claim, release, setExpansion, setPack, cleanName, seatOrder, seat, shuffleSeats, start, again, act, tick, kick, view };
+  const api = { setCaps, plural, needed, botMove, dig, ARRANGE_MS, PICK_MS, PROMPT_MS, nopeBlocked, comboType, NAMES, CATS, WILD, EXP, CHARMS, PACKS, TARGETED, GHOST_POWERS, ACTIONS, ALL, LABEL, NOPE_MS, newRoom, nameOf, claim, release, setExpansion, setPack, cleanName, seatOrder, seat, shuffleSeats, start, again, act, tick, kick, view };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Engine = api;
 })(this);

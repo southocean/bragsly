@@ -2,7 +2,10 @@
    plus Boom Brew's own screens (the other games bring their UI in games/<id>/ui.js). */
 (function () {
   'use strict';
-  const E = window.Engine, C = window.Cards, L = E.LABEL;
+  const E = window.Engine, C = window.Cards, L = C.L; // L: Boom Brew's card names, from its string table (games/brew/strings.js)
+  // every player-visible string comes from a table (NAM-NGU D13): t() the shell's (strings.js), tb() Boom Brew's
+  // tb(): Boom Brew's strings, with every card name ({bomb}, {defuse}, …) on hand as a placeholder
+  const t = I18N.t, tbs = I18N.scope('brew'), tb = (k, v) => tbs(k, v ? Object.assign({}, L, v) : L);
   const BRAND = window.BRAND || 'Bragsly'; // the site's name, in one place (editions.js sets window.BRAND)
   const PALETTE = ['#ef476f', '#118ab2', '#06d6a0', '#ffd166', '#9b5de5', '#f77f00', '#2a9d8f', '#f15bb5', '#00bbf9', '#e76f51'];
   const colorOf = n => (n ? PALETTE[Array.from(String(n)).reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % PALETTE.length] : '#888');
@@ -43,13 +46,13 @@
     function open() {
       if (closed) return;
       try { ws && ws.close(); } catch (e) { /* ignore */ }
-      onStatus(tries ? 'Reconnecting…' : 'Connecting…');
+      onStatus(I18N.t(tries ? 'net.reconnecting' : 'net.connecting'));
       const w = new WebSocket(SERVER + '/room/' + code + '?role=' + role + '&cid=' + encodeURIComponent(cid || ''));
       ws = w;
       w.onopen = () => { if (w !== ws) return; tries = 0; lastMsg = Date.now(); onStatus('online'); };
       w.onmessage = e => { if (w !== ws) return; lastMsg = Date.now(); let m; try { m = JSON.parse(e.data); } catch (x) { return; }
         if (m.type !== 'pong') onMsg(m); };
-      w.onclose = () => { if (w !== ws || closed) return; tries++; onStatus('Lost connection. Reconnecting…'); setTimeout(open, Math.min(8000, 600 * tries)); };
+      w.onclose = () => { if (w !== ws || closed) return; tries++; onStatus(I18N.t('net.lost')); setTimeout(open, Math.min(8000, 600 * tries)); };
       w.onerror = () => { /* onclose follows */ };
     }
     setInterval(() => {
@@ -108,30 +111,42 @@
   }
   const paint = html => html.split(/(<[^>]*>)/).map(part => part.charAt(0) === '<' ? part : part.replace(EMO_RE, m => sym(EMO[m]))).join('');
 
-  /* Emoji reactions: tap the button (bottom right) and the face floats up on every screen. Sent as keys, drawn from art/emoji. */
-  // Reactions travel as keys (the server checks them); each shows as a plain system emoji.
-  const REACT = { laugh: '😂', shock: '😱', sweat: '😅', rage: '😡', pray: '🙏', clap: '👏', fire: '🔥', skull: '💀', cry: '😭', love: '😍', cool: '😎', ghost: '🐸' };
+  /* Reactions (NAM-NGU D14): the 💬 button is the first slot of the button row on every phone screen; the tray opens above
+     the row. Keys travel (reactions.js; the server checks them): standard emoji, or a gamer phrase drawn from the string
+     table as a text chip. Everyone's reaction floats up on every screen; a 👋 floats by itself when someone joins. */
+  const RX = window.Reactions;
+  // a log entry is either a ready string (Boom Brew's engine, English) or { k, p }: a string-table key and its values (newer engines)
+  const logLine = l => !l ? '' : typeof l === 'string' ? esc(l) : t(l.k, l.p);
+  const rxFace = k => RX.EMOJI[k] || RX.LOCAL[k] || '';
   function flyReact(m, big) {
-    if (!REACT[m.e]) return;
+    const phrase = RX.PHRASES.indexOf(m.e) >= 0, face = rxFace(m.e);
+    if (!phrase && !face) return;
     // Smooth, organic path: the rise eases out, a slow sine sway (its own layer) rocks it side to side, and the whole
     // thing drifts a little one way. Each one gets its own sway size, speed, phase and drift.
     const el = document.createElement('div'), r = (a, b) => a + Math.random() * (b - a), sign = Math.random() < 0.5 ? -1 : 1, amp = sign * r(8, 16);
-    el.className = 'react-fly' + (big ? ' big' : '');
+    el.className = 'react-fly' + (big ? ' big' : '') + (phrase ? ' phrase' : '');
     el.style.setProperty('--amp', amp.toFixed(1) + 'px');
     el.style.setProperty('--rot', (amp * 0.5).toFixed(1) + 'deg');
     el.style.setProperty('--drift', (-sign * r(4, 22)).toFixed(1) + 'px');
     el.style.setProperty('--sway', r(0.9, 1.3).toFixed(2) + 's');
     el.style.setProperty('--ph', (-r(0, 0.3)).toFixed(2) + 's');
-    if (big) el.style.setProperty('--x', (86 + Math.random() * 7).toFixed(1) + '%');
-    else { // the emoji tray is open: start above it, so the faces are not hidden behind it
-      const tray = document.querySelector('.react-tray');
-      const tt = tray && tray.getBoundingClientRect().top;
-      if (tray && tt > innerHeight * 0.35) el.style.bottom = Math.round(innerHeight - tt + 4) + 'px';
-    }
-    el.innerHTML = '<span class="rf-sway"><span class="rf-e">' + REACT[m.e] + '</span>' + (big ? '<span class="rf-n">' + esc(m.name) + '</span>' : '') + '</span>';
+    // from the player when they are on screen (a seat, a name tile, a chip), else from the side (TV) or above the row (phone)
+    const from = m.name && document.querySelector('[data-pname="' + CSS.escape(m.name) + '"]'), fr = from && from.getBoundingClientRect();
+    if (fr && fr.width && fr.bottom > 0 && fr.top < innerHeight) { el.style.left = Math.round(fr.left + fr.width / 2) + 'px'; el.style.right = 'auto'; el.style.bottom = Math.round(innerHeight - fr.top - fr.height / 2) + 'px'; el.classList.add('at'); }
+    else if (big) el.style.setProperty('--x', (86 + Math.random() * 7).toFixed(1) + '%');
+    else { const row = document.querySelector('.rx-btn'), rt = row && row.getBoundingClientRect().top, tray = document.querySelector('.react-tray'), tt = tray && tray.getBoundingClientRect().top;
+      const top = tt || rt; if (top && top > innerHeight * 0.35) el.style.bottom = Math.round(innerHeight - top + 4) + 'px'; }
+    el.innerHTML = '<span class="rf-sway">' + (phrase ? '<span class="rf-p">' + t('rx.' + m.e) + '</span>' : '<span class="rf-e">' + face + '</span>') + (big || m.e === 'wave' ? '<span class="rf-n">' + esc(m.name) + '</span>' : '') + '</span>';
     document.body.appendChild(el);
     setTimeout(() => el.remove(), big ? 3000 : 2200);
   }
+  // the 👋: a name that was not in the room before floats one up, on every screen (never on the first update: that is us arriving)
+  function waveJoins(prev, v) {
+    if (!prev || !v || prev.room !== v.room) return;
+    const was = (prev.claims || []).map(n => n.toLowerCase());
+    (v.claims || []).filter(n => was.indexOf(n.toLowerCase()) < 0).forEach((n, i) => setTimeout(() => flyReact({ name: n, e: 'wave' }, !isPhoneView()), 250 + i * 300));
+  }
+  const isPhoneView = () => document.body.classList.contains('phone-body');
 
   /* Boom: a burst hits the player's avatar and it turns into a frog. Big (full screen) on the TV and on the phone of
      whoever blew up; small (a card under the header) on everyone else's phone — enough to see who is out. */
@@ -144,8 +159,8 @@
     const el = document.createElement('div');
     el.className = 'boomfx ' + (opts.big ? 'big' : 'small');
     el.innerHTML = boomStage(name, opts.mega) + '<div class="bf-cap">' + (opts.big
-      ? '<b>' + (opts.mega ? 'BIG BOOM!' : 'BOOM!') + '</b><span>' + (opts.me ? 'Ribbit! You’re a frog now' : esc(name) + ' is a frog now!') + '</span>'
-      : '<b>' + esc(name) + '</b> turned into a frog 🐸') + '</div>';
+      ? '<b>' + tb(opts.mega ? 'boom.bigBoom' : 'boom.boom') + '</b><span>' + (opts.me ? tb('boom.youFrog') : tb('boom.isFrog', { name })) + '</span>'
+      : tb('boom.turnedFrog', { name })) + '</div>';
     document.body.appendChild(el);
     if (opts.big) { document.body.classList.add('quake'); setTimeout(() => document.body.classList.remove('quake'), 900); }
     setTimeout(() => el.remove(), opts.big ? 3200 : 2600);
@@ -159,13 +174,12 @@
   function storyHTML(v, me) {
     const out = v.players.filter(p => !p.alive).sort((a, b) => (b.place || 0) - (a.place || 0)), win = v.players.find(p => p.alive) || { name: v.winner };
     const cork = () => ''; // the row's words say the Corks (no second count)
-    const corks = n => n + ' ' + (n === 1 ? L.defuse : L.defuse + 's');
     const row = (p, i) => '<li class="' + (p.name === me ? 'me' : '') + '"><span class="ov-n">' + (p.place || out.length - i + 1) + '</span>' + av(p.name, 'sm') +
-      '<span class="ov-t"><b>' + esc(p.name) + '</b><small>' + (p.outTurn ? 'Blew up on turn ' + p.outTurn : 'Blew up') + (i === 0 ? ' · first frog' : '') + '<span class="ov-l2">' +
-      (p.corks ? 'after ' + corks(p.corks) + ' saved them' : 'no ' + L.defuse + ' left') + '</span></small></span>' + cork(p.corks) + '</li>';
+      '<span class="ov-t"><b>' + esc(p.name) + '</b><small>' + (p.outTurn ? tb('story.blewOn', { n: p.outTurn }) : tb('story.blew')) + (i === 0 ? tb('story.firstFrog') : '') + '<span class="ov-l2">' +
+      (p.corks ? tb('story.savedBy', { n: p.corks }) : tb('story.noCork')) + '</span></small></span>' + cork(p.corks) + '</li>';
     return '<ol class="ov-story">' + out.map(row).join('') +
-      '<li class="win' + (win.name === me ? ' me' : '') + '"><span class="ov-n">1</span>' + av(win.name, 'sm') + '<span class="ov-t"><b>' + esc(win.name) + '</b><small>Still brewing<span class="ov-l2">' +
-      (win.corks ? corks(win.corks) + ' used' : 'never needed a ' + L.defuse) + '</span></small></span>' + cork(win.corks) + '</li></ol>';
+      '<li class="win' + (win.name === me ? ' me' : '') + '"><span class="ov-n">1</span>' + av(win.name, 'sm') + '<span class="ov-t"><b>' + esc(win.name) + '</b><small>' + tb('story.still') + '<span class="ov-l2">' +
+      (win.corks ? tb('story.corksUsed', { n: win.corks }) : tb('story.neverCork')) + '</span></small></span>' + cork(win.corks) + '</li></ol>';
   }
   /* The highlight is a screenshot of the phone that tells the moment best: small, tap to see it big.
      It is drawn as that player's actual screen (their seat strip, the deck, their hand with the card that matters lifted). */
@@ -180,8 +194,8 @@
     return '<div class="hp"><div class="hp-head"><span class="brand">🧪 ' + L.game + '</span><span class="hp-me">' + av(sh.pov, 'sm') + esc(sh.pov) + '</span></div>' +
       '<div class="hp-chips">' + chips + '</div>' +
       (sh.banner ? '<div class="hp-banner">👉 ' + esc(sh.banner) + '</div>' : '') +
-      '<div class="hp-deck">' + C.back('hp-back') + '<b>' + h.deck + '</b> in deck</div>' +
-      '<div class="hp-fan">' + (n ? fan : '<p class="hint center">No cards</p>') + '</div></div>';
+      '<div class="hp-deck">' + C.back('hp-back') + tb('hl.inDeck', { n: h.deck }) + '</div>' +
+      '<div class="hp-fan">' + (n ? fan : '<p class="hint center">' + tb('hl.noCards') + '</p>') + '</div></div>';
   }
   // The highlight slaps down once: later re-renders pick the animation up where it is, and leave it still once it has landed.
   const hlShown = {};
@@ -192,10 +206,10 @@
   function highlightHTML(h) {
     if (!h) return '';
     const st = hlStyle(h);
-    if (!h.shot) return '<figure class="hl2"' + st + '><div class="hl-tape">Highlight of the game</div><figcaption>' + esc(h.text || '') + '</figcaption></figure>';
-    return '<figure class="hl2"' + st + '><div class="hl-tape">Highlight of the game</div><div class="hl2-row">' +
-      '<button class="hl-thumb" data-hl-zoom title="See it big" aria-label="See the highlight big">' + hlPhoneHTML(h) + '<i class="hl-zoom-ico" aria-hidden="true">⤢</i></button>' +
-      '<figcaption><b>' + esc(h.text || '') + '</b><small>' + esc(h.shot.pov) + '’s phone · ' + h.deck + ' card' + (h.deck === 1 ? '' : 's') + ' left</small></figcaption></div></figure>';
+    if (!h.shot) return '<figure class="hl2"' + st + '><div class="hl-tape">' + t('hl.tape') + '</div><figcaption>' + esc(h.text || '') + '</figcaption></figure>';
+    return '<figure class="hl2"' + st + '><div class="hl-tape">' + t('hl.tape') + '</div><div class="hl2-row">' +
+      '<button class="hl-thumb" data-hl-zoom title="' + t('hl.seeBig') + '" aria-label="' + t('hl.seeBig') + '">' + hlPhoneHTML(h) + '<i class="hl-zoom-ico" aria-hidden="true">⤢</i></button>' +
+      '<figcaption><b>' + esc(h.text || '') + '</b><small>' + tb('hl.phoneLeft', { name: h.shot.pov, n: h.deck }) + '</small></figcaption></div></figure>';
   }
   // Tap the highlight screenshot (phone or TV) to see it full size; tap again to close.
   document.addEventListener('click', e => {
@@ -208,7 +222,7 @@
     document.body.appendChild(box);
   });
   // A small pile of card backs: how many cards someone holds, at a glance.
-  const miniStack = n => '<i class="mini-stack" style="--n:' + Math.min(n, 12) + '" title="' + n + ' cards">' + Array.from({ length: Math.min(n, 12) }, () => '<i></i>').join('') + '</i>';
+  const miniStack = n => '<i class="mini-stack" style="--n:' + Math.min(n, 12) + '" title="' + tb('cards', { n }) + '">' + Array.from({ length: Math.min(n, 12) }, () => '<i></i>').join('') + '</i>';
 
   function toast(html, ms) {
     const el = document.createElement('div');
@@ -372,64 +386,53 @@
 
   /* ---------------- shared bits ---------------- */
   function rulesHTML() {
-    return '<ol class="rules">' +
-      '<li>On your turn, play as many cards as you like, or none.</li>' +
-      '<li>End your turn by <b>drawing</b> a card from the deck.</li>' +
-      '<li>Draw a <b>' + L.bomb + '</b> 🧪 without a <b>' + L.defuse + '</b> → your cauldron blows and you turn into a frog 🐸.</li>' +
-      '<li>Anyone can slam <b>' + L.nope + '</b> to block a card within a few seconds.</li>' +
-      '<li>Ingredients: a <b>pair</b> steals a card, <b>three</b> names one, <b>5 different</b> take one from the discard pile.</li>' +
-      '<li>Frogs keep meddling with one-time frog powers. The last alchemist standing wins! ' + icon('trophy') + '</li></ol>';
+    return '<ol class="rules">' + ['r1', 'r2', 'r3', 'r4', 'r5'].map(k => '<li>' + tb('rules.' + k) + '</li>').join('') + '<li>' + tb('rules.r6') + ' ' + icon('trophy') + '</li></ol>';
   }
   // The rules in six tiles: a picture and a few words each (landing page and phone lobby).
   function rulesTilesHTML() {
-    const t = (img, txt) => '<li>' + img + '<span>' + txt + '</span></li>';
-    return '<ol class="rule-tiles">' +
-      t(sym('snatch'), 'Play cards, then <b>draw</b> to end your turn') +
-      t(C.art('bomb'), 'Draw a <b>' + L.bomb + '</b> and you’re a frog') +
-      t(C.art('defuse'), 'A <b>' + L.defuse + '</b> saves you') +
-      t(sym('stop'), '<b>' + L.nope + '</b> blocks anything') +
-      t(sym('handshake'), '<b>Pairs</b> of ingredients steal a card') +
-      t(icon('trophy'), 'Last one standing <b>wins</b>') + '</ol>';
+    const tile = (img, k) => '<li>' + img + '<span>' + tb('tiles.' + k) + '</span></li>';
+    return '<ol class="rule-tiles">' + tile(sym('snatch'), 't1') + tile(C.art('bomb'), 't2') + tile(C.art('defuse'), 't3') +
+      tile(sym('stop'), 't4') + tile(sym('handshake'), 't5') + tile(icon('trophy'), 't6') + '</ol>';
   }
   function guideHTML(list) {
     return '<div class="guide">' + (list || C.ORDER).map(t => C.card(t)).join('') + '</div>';
   }
-  const NO_SEATS = { zingers: 1 }; // games where turn order does not follow the seats (Odd One Out and Palette go round the table)
+
   // Seating order: turns go round the table in this order (top → bottom → back to top).
   function seatsHTML(v, act) {
-    if (NO_SEATS[gameOf(v)]) return ''; // seat order does nothing here (Zingers shuffles its pairs)
+    if (GAMES[gameOf(v)].noSeats) return ''; // seat order does nothing in this game (meta.noSeats)
     const seats = v.seats || [];
     if (seats.length < 2) return '';
-    return '<div class="seats-box"><h3>🪑 Seating order</h3><p class="hint">Match how you sit. Who starts is random.</p>' +
+    return '<div class="seats-box"><h3>🪑 ' + t('seats.title') + '</h3><p class="hint">' + t('seats.hint') + '</p>' +
       '<ol class="seat-list">' + seats.map((n, i) =>
         '<li>' + av(n, 'sm') + '<b>' + esc(n) + '</b>' +
-        '<button class="mini-btn" ' + act + '="seat" data-arg="' + n + '|-1"' + (i ? '' : ' disabled') + ' title="Move up">▲</button>' +
-        '<button class="mini-btn" ' + act + '="seat" data-arg="' + n + '|1"' + (i < seats.length - 1 ? '' : ' disabled') + ' title="Move down">▼</button></li>').join('') +
-      '</ol><button class="btn ghost sm" ' + act + '="seats-shuffle">🔀 Random seats</button></div>';
+        '<button class="mini-btn" ' + act + '="seat" data-arg="' + n + '|-1"' + (i ? '' : ' disabled') + ' title="' + t('seats.up') + '">▲</button>' +
+        '<button class="mini-btn" ' + act + '="seat" data-arg="' + n + '|1"' + (i < seats.length - 1 ? '' : ' disabled') + ' title="' + t('seats.down') + '">▼</button></li>').join('') +
+      '</ol><button class="btn ghost sm" ' + act + '="seats-shuffle">🔀 ' + t('seats.random') + '</button></div>';
   }
   // Classic is always in; each pack is an opt-in extra.
   function packsHTML(v, act) {
     const p = v.packs || { mega: v.expansion };
     const b = (k, label) => '<button class="seg' + (p[k] ? ' on' : '') + '" ' + act + '="pack" data-arg="' + k + '|' + (p[k] ? 0 : 1) + '">' + (p[k] ? '✓ ' : '+ ') + label + '</button>';
-    return '<div class="exp-pick"><span>Cards: <b>Classic</b></span>' + b('mega', L.packMega + ' 🌋') + b('charms', L.packCharms + ' 🍀') + '</div>';
+    return '<div class="exp-pick"><span>' + tb('packs.cards') + '</span>' + b('mega', L.packMega + ' 🌋') + b('charms', L.packCharms + ' 🍀') + '</div>';
   }
   function ghostRulesHTML() {
     const gr = (k, name, line) => '<li><span class="gr-i">' + C.power(k) + '</span> <span class="gr-t"><b>' + name + '</b><span class="gr-d">' + line + '</span></span></li>';
-    return '<div class="ghost-rules"><h4>🐸 Out? You turn into a frog</h4><p>Frog powers, <b>once each</b>. Use them wisely:</p><ul>' +
-      gr('peek', 'Peek', 'see the top card (only you)') + gr('bomb', L.ghostBomb, 'move a ' + L.bomb + ' to the top of the deck (first frog only)') +
-      gr('shuffle', 'Stir', 'shuffle the deck') + gr('gift', L.ghostGift, 'give a living player an ingredient from the discard pile') + '</ul>' +
-      '<p class="hint">The first three are secret. The gift is public.</p></div>';
+    return '<div class="ghost-rules"><h4>🐸 ' + tb('frogRules.title') + '</h4><p>' + tb('frogRules.intro') + '</p><ul>' +
+      gr('peek', tb('power.peek'), tb('frogRules.peek')) + gr('bomb', L.ghostBomb, tb('frogRules.bomb')) +
+      gr('shuffle', tb('power.stir'), tb('frogRules.stir')) + gr('gift', L.ghostGift, tb('frogRules.gift')) + '</ul>' +
+      '<p class="hint">' + tb('frogRules.hint') + '</p></div>';
   }
   // Every card, grouped by pack, so newcomers can learn while they wait.
   function libraryHTML(packs, open) {
     packs = packs || {};
     const sec = (title, sub, list, on) => '<details class="lib-sec' + (on ? ' on' : '') + '"' + (open && on ? ' open' : '') + '><summary><b>' + title + '</b>' +
-      '<span class="lib-tag">' + (on ? '✅ in this game' : 'not in this game') + '</span><small>' + sub + '</small></summary>' + guideHTML(list) + '</details>';
-    return '<div class="library"><h3>📚 Learn the cards</h3>' +
-      sec('Classic', 'The base game, always in', C.BASE_ORDER, true) +
-      sec(L.packMega + ' 🌋', 'The face-up boom of all booms, backwards spells and a wild Dragon Pepper', C.EXP_ORDER, !!packs.mega) +
-      sec(L.packCharms + ' 🍀', 'Lucky charms, blindfolds, snitches, and an extra ' + L.bomb, C.CHARMS_ORDER, !!packs.charms) +
-      '<details class="lib-sec on"><summary><b>🐸 Frog powers</b><span class="lib-tag">✅ always</span><small>What you can do once you’re out</small></summary>' + ghostRulesHTML() + '</details></div>';
+      '<span class="lib-tag">' + (on ? '✅ ' + tb('lib.in') : tb('lib.out')) + '</span><small>' + sub + '</small></summary>' + guideHTML(list) + '</details>';
+    return '<div class="library"><h3>📚 ' + tb('lib.title') + '</h3>' +
+      sec(tb('lib.classic'), tb('lib.classicSub'), C.BASE_ORDER, true) +
+      sec(L.packMega + ' 🌋', tb('lib.megaSub'), C.EXP_ORDER, !!packs.mega) +
+      sec(L.packCharms + ' 🍀', tb('lib.charmsSub'), C.CHARMS_ORDER, !!packs.charms) +
+      '<details class="lib-sec on"><summary><b>🐸 ' + tb('lib.frogs') + '</b><span class="lib-tag">✅ ' + tb('lib.always') + '</span><small>' + tb('lib.frogsSub') + '</small></summary>' + ghostRulesHTML() + '</details></div>';
   }
 
   function danger(v) {
@@ -457,7 +460,9 @@
         (lvl ? '<img class="cd-brew" src="art/brew/cauldron-brew-' + lvl + '.webp?v=2" alt="" draggable="false" onerror="this.remove()">' : '') +
         (lvl >= 3 ? '<img class="cd-over" src="art/brew/cauldron-over-' + lvl + '.webp?v=2" alt="" draggable="false" onerror="this.remove()">' : '') + '</div></div>';
   }
-  const ordinal = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th');
+  // ordinals come from the table: 'ord' with CLDR ordinal forms (en: one 1st, two 2nd, few 3rd, other 4th)
+  let ordRules = null;
+  const ordinal = n => { let f = 'other'; try { ordRules = ordRules || new Intl.PluralRules(I18N.lang, { type: 'ordinal' }); f = ordRules.select(n); } catch (e) { /* old browser */ } return t('ord.' + f, { n }); };
   // The deck as a stack (top card last). A face-up Big Cauldron shows at its real place, sticking out so everyone sees it;
   // one deeper than the drawn cards sits at the bottom of the stack.
   function deckCards(v) {
@@ -466,27 +471,22 @@
   }
   function megaWhere(v) {
     if (v.megaPos == null || v.megaPos < 0) return '';
-    if (v.megaPos === 0) return 'ON TOP: the next draw!';
-    if (v.megaPos === v.deckCount - 1) return 'at the bottom';
-    return ordinal(v.megaPos + 1) + ' from the top';
+    if (v.megaPos === 0) return tb('mega.onTop');
+    if (v.megaPos === v.deckCount - 1) return tb('mega.atBottom');
+    return tb('mega.fromTop', { nth: ordinal(v.megaPos + 1) });
   }
   function deckLine(v) {
-    return '🂠 <b>' + v.deckCount + '</b> in deck · <span title="' + L.bombs + '">🧪 <b>' + v.bombs + '</b>' + (v.megaIn ? ' + 🌋' : '') + '</span> · <b>' + danger(v) + '%</b> boom';
+    return tb('deck.line', { n: v.deckCount, title: L.bombs, bombs: v.bombs, mega: v.megaIn ? ' + 🌋' : '', pct: danger(v) });
   }
   function describePending(pd) {
-    if (pd.kind === 'five') return '<b>' + esc(pd.by) + '</b> plays 5 different cards → takes one from the discard pile';
-    if (pd.kind === 'pair') return '<b>' + esc(pd.by) + '</b> plays a pair of ' + E.plural(pd.card) + ' → picks a card <b>face-down</b> from <b>' + esc(pd.target) + '</b>';
-    if (pd.kind === 'triple') return '<b>' + esc(pd.by) + '</b> plays 3 ' + E.plural(pd.card) + ' → asks <b>' + esc(pd.target) + '</b> for ' + (pd.named ? L[pd.named] : 'a secret card 🤐');
-    if (pd.kind === 'favor') return '<b>' + esc(pd.by) + '</b> plays ' + L.favor + ' → <b>' + esc(pd.target) + '</b> <b>chooses</b> a card to give';
-    if (pd.kind === 'targeted') return '<b>' + esc(pd.by) + '</b> plays ' + L.targeted + ' → <b>' + esc(pd.target) + '</b> takes 2 turns';
-    if (pd.kind === 'mark') return '<b>' + esc(pd.by) + '</b> plays ' + L.mark + ' → one of <b>' + esc(pd.target) + '</b>’s cards gets shown to everyone';
-    if (pd.kind === 'blind') return '<b>' + esc(pd.by) + '</b> plays ' + L.blind + ' → <b>' + esc(pd.target) + '</b> plays blindfolded next turn 🙈';
-    return '<b>' + esc(pd.by) + '</b> plays ' + L[pd.card];
+    const o = { by: pd.by, target: pd.target, cards: pd.card && (pd.kind === 'pair' || pd.kind === 'triple') ? tb('plural.' + pd.card) : '', card: pd.card ? L[pd.card] : '' };
+    if (pd.kind === 'triple') o.what = pd.named ? L[pd.named] : tb('pend.secret');
+    return tb({ five: 'pend.five', pair: 'pend.pair', triple: 'pend.triple', favor: 'pend.favor', targeted: 'pend.targeted', mark: 'pend.mark', blind: 'pend.blind' }[pd.kind] || 'pend.plays', o);
   }
   // Instant cards are already working; Not Today undoes them.
   function instantLine(pd) {
     if (!pd.instant) return '';
-    return pd.nopes % 2 ? '<div class="instant undone">' + L.nope + ' to bring it back</div>' : '<div class="instant">' + L.nope + ' to undo</div>';
+    return pd.nopes % 2 ? '<div class="instant undone">' + tb('instant.back') + '</div>' : '<div class="instant">' + tb('instant.undo') + '</div>';
   }
   // A row of face-down cards (or the owner's own faces), with the one being reached for pulled up.
   function pickFan(n, lifted, opts) {
@@ -499,14 +499,8 @@
     return h + '</div>';
   }
   function describePrompt(pr) {
-    if (pr.kind === 'favor') return '🤏 <b>' + esc(pr.from) + '</b> is <b>choosing</b> a card to give <b>' + esc(pr.to) + '</b>…';
-    if (pr.kind === 'arrange') return '🫳 <b>' + esc(pr.from) + '</b> is arranging their hand face-down… then <b>' + esc(pr.to) + '</b> picks one';
-    if (pr.kind === 'pick') return '🫳 <b>' + esc(pr.to) + '</b> is picking a card from <b>' + esc(pr.from) + '</b>’s hand';
-    if (pr.kind === 'mega') return '🌋 <b>' + esc(pr.player) + '</b> is putting the ' + L.mega + ' back FACE-UP…';
-    if (pr.kind === 'alter') return '🔮 <b>' + esc(pr.player) + '</b> is rewriting the brew' + (pr.n > 3 ? ' (top ' + pr.n + ')' : '') + '…';
-    if (pr.kind === 'dig') return '♻️ <b>' + esc(pr.player) + '</b> is taking a card from the discard pile…';
-    if (pr.kind === 'garbage') return '🗑️ ' + L.garbage + '! Everyone throws a card into the deck… waiting for <b>' + (pr.waiting || []).map(esc).join(', ') + '</b>';
-    return '🤫 <b>' + esc(pr.player) + '</b> is hiding the ' + L.bomb + ' back in the deck…';
+    const k = { favor: 'prompt.favor', arrange: 'prompt.arrange', pick: 'prompt.pick', mega: 'prompt.mega', alter: pr.n > 3 ? 'prompt.alterN' : 'prompt.alter', dig: 'prompt.dig', garbage: 'prompt.garbage' }[pr.kind] || 'prompt.hide';
+    return tb(k, { from: pr.from, to: pr.to, player: pr.player, n: pr.n, waiting: (pr.waiting || []).join(', ') });
   }
   /* Timers: a draining bar with a seconds count, or a draining outline around a button. One ticker keeps the numbers fresh. */
   const secs = end => '<b class="secs" data-end="' + end + '">' + Math.max(0, Math.ceil((end - Date.now()) / 1000)) + 's</b>';
@@ -529,47 +523,42 @@
     const t = el.closest('.timed'); if (t) t.classList.toggle('urgent', n <= 5);
   }), 250);
 
-  /* The games of Bragsly. Each room runs one; the lobby can switch. Names are working titles (docs/games/OPENING-FOUR.md). */
-  const GAMES = {
-    brew: { name: 'Boom Brew', icon: '🧪', players: '2–8', desc: 'Apprentice alchemists brew from one deck. Draw a Boom Potion without a Cork and you turn into a frog. Block, steal, dodge, and keep meddling as a frog.', modes: 'phones · or big screen + phones' },
-    zingers: { name: 'Zingers', icon: '🎤', players: '3–10', desc: 'Everyone answers silly prompts on their phone. Answers go head to head on stage; the room throws roses at the one it loves. Most roses wins.', modes: 'phones · or big screen + phones' },
-    oddone: { name: 'Odd One Out', icon: '🎭', players: '4–12', desc: 'Everyone gets the same secret word, except the odd one out. Describe yours, then vote out the guest behind the wrong mask.', modes: 'phones · or big screen + phones' },
-    palette: { name: 'Palette', icon: '🎨', players: '3–10', desc: 'One player, the Painter, sees a secret colour and gives a one-word hint. Everyone places a pawn on the colour board; the closest guesses score.', modes: 'phones · or big screen + phones' }
-  };
-  const ORDER = ['brew', 'zingers', 'oddone', 'palette']; // the order they are shown in
+  /* The games of Bragsly, from games/registry.js (each games/<id>/meta.js; name and blurb from its string table). Each room
+     runs one; the lobby can switch. */
+  const GAMES = {};
+  window.GAME_LIST.forEach(k => { const m = window.GAME_META[k]; GAMES[k] = Object.assign({}, m, { name: t(k + '.name'), desc: t(k + '.desc'), players: m.players[0] + '–' + m.players[1] }); });
+  const ORDER = window.GAME_LIST.slice(); // the order they are shown in
   const gameOf = v => (v && GAMES[v.gameId] ? v.gameId : 'brew');
-  /* Game modules with their own UI (Boom Brew's lives in this file). Each registers itself on window; data-act="<prefix>-…"
-     clicks are routed to it. A module may name its own prefix (ui.prefix); the older global names still work. */
-  const UI_NAMES = { zingers: ['ZingersUI'], oddone: ['OddOneUI'], palette: ['PaletteUI'] };
-  const MODS = () => { const o = {}; Object.keys(UI_NAMES).forEach(k => { o[k] = UI_NAMES[k].map(n => window[n]).find(Boolean) || null; }); return o; };
+  /* Game modules with their own UI (Boom Brew's lives in this file). Each registers itself on window (meta.ui); data-act="<prefix>-…"
+     clicks are routed to it (meta.prefix). */
+  const MODS = () => { const o = {}; ORDER.forEach(k => { o[k] = GAMES[k].ui ? window[GAMES[k].ui] || null : null; }); return o; };
   const modOf = v => MODS()[gameOf(v)] || null;
-  const PREFIX_BASE = { cg: 'zingers', sp: 'oddone', bm: 'palette' };
-  const prefixOf = p => { const m = MODS(); const k = Object.keys(m).find(g => m[g] && m[g].prefix === p); return k || PREFIX_BASE[p] || null; };
+  const prefixOf = p => { const m = MODS(); const k = Object.keys(m).find(g => m[g] && m[g].prefix === p); return k || ORDER.find(g => GAMES[g].prefix === p) || null; };
   /* Top left of every room screen: the Bragsly mark, a link back to the landing. In the waiting room it says the brand;
      during a game, the game's name. Mid-game the first tap only warns, the second leaves (a stray tap never drops you out). */
   const BUBS = '<span class="ar-bubs mini" aria-hidden="true"><b>★</b></span>';
   const brandHTML = (v, tv) => {
     const inGame = v && v.phase !== 'lobby' && v.gameId && GAMES[v.gameId], g = inGame ? GAMES[v.gameId] : null;
-    return '<a class="brand-link" href="' + baseUrl() + '" data-home' + (v && v.phase === 'play' ? ' data-guard="1"' : '') + ' title="' + BRAND + ': all games">' + BUBS +
+    return '<a class="brand-link" href="' + baseUrl() + '" data-home' + (v && v.phase === 'play' ? ' data-guard="1"' : '') + ' title="' + t('brand.home', { brand: BRAND }) + '">' + BUBS +
       '<span class="brand-txt">' + (g ? (!tv && g.short || g.name) : BRAND) + '</span></a>';
   };
   let homeArmed = 0;
   document.addEventListener('click', e => {
     const h = e.target.closest && e.target.closest('[data-home]'); if (!h) return;
-    if (h.dataset.guard && Date.now() - homeArmed > 3000) { e.preventDefault(); homeArmed = Date.now(); toast('Tap the logo again to leave the game'); }
+    if (h.dataset.guard && Date.now() - homeArmed > 3000) { e.preventDefault(); homeArmed = Date.now(); toast(t('brand.again')); }
   }, true);
   const recentGames = () => (Array.isArray(load('bragsly-recent')) ? load('bragsly-recent') : []).filter(k => GAMES[k]);
   function markPlayed(k) { if (!GAMES[k]) return; store('bragsly-recent', [k].concat(recentGames().filter(x => x !== k)).slice(0, 6)); }
   // the room this device was last in, with its game: the landing offers it back ("Continue") for a few hours
   let lastNote = 0;
   function noteRoom(code, game, tv) { const o = load('bragsly-last') || {}; if (o.code === code && o.game === game && Date.now() - lastNote < 60000) return; lastNote = Date.now(); store('bragsly-last', { code, game: GAMES[game] ? game : (o.code === code ? o.game : null), tv: !!tv, t: Date.now() }); }
-  const gRange = k => { const m = String(GAMES[k].players).match(/(\d+)\D+(\d+)/); return m ? [+m[1], +m[2]] : [1, 99]; };
-  const fitOf = (k, n) => { if (!n) return ''; const r = gRange(k); return n < r[0] ? 'needs ' + r[0] + '+' : n > r[1] ? 'max ' + r[1] : ''; };
+  const gRange = k => GAMES[k].players ? window.GAME_META[k].players : [1, 99];
+  const fitOf = (k, n) => { if (!n) return ''; const r = gRange(k); return n < r[0] ? t('fit.needs', { n: r[0] }) : n > r[1] ? t('fit.max', { n: r[1] }) : ''; };
   // the game switcher in the lobby (any phone in the room, or the TV): every game, each saying whether it fits the people seated
   function gamePickHTML(v, attr) {
     const cur = gameOf(v), n = (v.claims || []).length;
     const tile = k => { const fit = fitOf(k, n); return '<button class="gp-tile' + (k === cur ? ' on' : '') + (fit ? ' unfit' : '') + '" ' + attr + '="game" data-arg="' + k + '"' + (k === cur ? ' aria-pressed="true"' : '') + '>' +
-      '<span class="gp-ico">' + GAMES[k].icon + '</span><b>' + GAMES[k].name + '</b><small>' + (fit ? '<em>' + fit + '</em>' : GAMES[k].players + ' players') + '</small></button>'; };
+      '<span class="gp-ico">' + GAMES[k].icon + '</span><b>' + GAMES[k].name + '</b><small>' + (fit ? '<em>' + fit + '</em>' : t('players', { range: GAMES[k].players })) + '</small></button>'; };
     return '<div class="gp-wrap"><div class="game-pick">' + ORDER.map(tile).join('') + '</div></div>';
   }
   /* Desktop notifications: waiting in a room with the tab in the background, you hear about it when someone joins.
@@ -579,58 +568,38 @@
   function notifyBtn(attr) {
     if (!canNotify() || Notification.permission === 'denied') return '';
     const on = notifyOn();
-    return '<button class="btn sm ' + (on ? '' : 'ghost') + ' notify-btn" ' + attr + '="notify">' + (on ? '🔔 Joins: on' : '🔕 Notify me when someone joins') + '</button>';
+    return '<button class="btn sm ' + (on ? '' : 'ghost') + ' notify-btn" ' + attr + '="notify">' + (on ? '🔔 ' + t('notify.on') : '🔕 ' + t('notify.ask')) + '</button>';
   }
   function toggleNotify(then) {
     if (!canNotify()) return;
     if (Notification.permission === 'granted') { store('bragsly-notify', !notifyOn()); then(); return; }
-    Notification.requestPermission().then(p => { if (p === 'granted') { store('bragsly-notify', true); try { new Notification(BRAND, { body: 'You will hear when someone joins your room.', tag: 'ba-join' }); } catch (e) { /* ignore */ } } then(); });
+    Notification.requestPermission().then(p => { if (p === 'granted') { store('bragsly-notify', true); try { new Notification(BRAND, { body: t('notify.ok'), tag: 'ba-join' }); } catch (e) { /* ignore */ } } then(); });
   }
   function notifyJoins(prev, v, room) {
     if (!prev || !v || v.phase !== 'lobby' || prev.room !== v.room || !notifyOn() || !document.hidden) return;
     const was = (prev.claims || []).map(n => n.toLowerCase()), fresh = (v.claims || []).filter(n => was.indexOf(n.toLowerCase()) < 0 && n !== v.me);
     if (!fresh.length) return;
     try {
-      const nt = new Notification(fresh.join(', ') + ' joined room ' + room, { body: (v.claims || []).length + ' in the room now', tag: 'ba-join-' + room });
+      const nt = new Notification(t('notify.joined', { names: fresh.join(', '), room }), { body: t('notify.count', { n: (v.claims || []).length }), tag: 'ba-join-' + room });
       nt.onclick = () => { window.focus(); nt.close(); };
     } catch (e) { /* some browsers only allow notifications from a service worker */ }
   }
+  // The 💬 reactions button: the first slot of every phone button row (NAM-NGU D14), the same size everywhere
+  const rxBtn = () => '<button class="rx-btn" data-act="react-open" title="' + t('rx.title') + '" aria-label="' + t('rx.title') + '"><span aria-hidden="true">💬</span></button>';
   // After a game: tapping takes this phone back to the waiting room; everyone else follows when the clock runs out.
-  // The react button floats in a corner; on a result screen it must never sit on Back to room / Play again: if it would, it rises above them.
-  function placeFab() {
-    const f = document.querySelector('.react-fab'), r = document.querySelector('.again-row'); if (!f || f.classList.contains('hd')) return; // .hd: it lives in the header
-    // a game can offer an empty spot for the button (a free corner of its own layout), out of the button row
-    const spot = (!r && document.querySelector('.pk-on .fab-spot')) || document.querySelector('.pk-on .fab-spot.end-ok'), sb = spot && spot.getBoundingClientRect(); // .end-ok: an end screen's free corner, used even beside Back to room / Play again
-    if (sb && sb.width) {
-      const fw = f.offsetWidth || 56, fh = f.offsetHeight || 56;
-      f.style.left = Math.round(sb.left + sb.width / 2 - fw / 2) + 'px'; f.style.top = Math.round(sb.top + sb.height / 2 - fh / 2) + 'px';
-      f.style.right = 'auto'; f.style.bottom = 'auto'; f.classList.add('spotted'); return;
-    }
-    if (f.classList.contains('spotted')) { f.classList.remove('spotted'); f.style.left = f.style.top = f.style.right = ''; }
-    // measure the default spot with any bottom transition off (a game stylesheet may slide it), then write only a changed value: no mid-slide jitter
-    const was = f.style.bottom; f.style.transition = 'none'; f.style.bottom = '';
-    let want = '';
-    if (r) { const a = f.getBoundingClientRect(), b = r.getBoundingClientRect();
-      if (a.right > b.left && a.left < b.right && a.bottom > b.top - 10 && a.top < b.bottom + 10) want = Math.round(innerHeight - b.top + 12) + 'px'; }
-    f.style.bottom = was; void f.offsetWidth; f.style.transition = '';
-    if (want !== was) f.style.bottom = want;
-  }
-  let fabRaf = 0; addEventListener('scroll', () => { if (!fabRaf) fabRaf = requestAnimationFrame(() => { fabRaf = 0; placeFab(); }); }, true);
-  addEventListener('resize', () => placeFab());
-  new MutationObserver(() => { if (!fabRaf) fabRaf = requestAnimationFrame(() => { fabRaf = 0; placeFab(); }); }).observe(document.documentElement, { childList: true, subtree: true }); // games that redraw themselves
   // …or taps Play again: the avatars of everyone who wants one more pile up on it; when all do, the next game starts by itself.
   function backBtn(v, rcv, big) {
     // status, not a control: the wait slot with its seconds badge
-    if (v.startIn != null) return '<div class="pk-wait-row starting"><span>' + icon('play') + ' New game starting</span><span class="aw-clock">' + icon('timer') + ' ' + secs(rcv + v.startIn) + '</span></div>';
+    if (v.startIn != null) return '<div class="again-row rxr">' + (v.me ? rxBtn() : '') + '<div class="pk-wait-row starting"><span>' + icon('play') + ' ' + t('end.starting') + '</span><span class="aw-clock">' + icon('timer') + ' ' + secs(rcv + v.startIn) + '</span></div></div>';
     const more = v.more || [], mine = more.indexOf(v.me) >= 0;
     const pile = more.length ? '<span class="more-pile">' + more.slice(0, 6).map(p => av(p, 'sm')).join('') + (more.length > 6 ? '<em>+' + (more.length - 6) + '</em>' : '') + '</span>' : '';
-    return '<div class="again-row">' +
-      '<button class="btn ' + (big ? 'big ' : '') + 'ghost' + (v.lobbyIn != null ? ' timed' : '') + '" data-act="again"><span class="more-l">' + icon('again') + ' Back to room</span>' + (v.lobbyIn != null ? ring(rcv + v.lobbyIn, 30000) : '') + '</button>' +
-      '<button class="btn ' + (big ? 'big ' : '') + 'more-btn' + (mine ? ' on' : '') + '" data-act="more">' + pile + '<span class="more-l">' + (mine ? '✓ ' : icon('play') + ' ') + 'Play again</span></button></div>';
+    return '<div class="again-row rxr">' + (v.me ? rxBtn() : '') +
+      '<button class="btn ' + (big ? 'big ' : '') + 'ghost' + (v.lobbyIn != null ? ' timed' : '') + '" data-act="again"><span class="more-l">' + icon('again') + ' ' + t('end.back') + '</span>' + (v.lobbyIn != null ? ring(rcv + v.lobbyIn, 30000) : '') + '</button>' +
+      '<button class="btn ' + (big ? 'big ' : '') + 'more-btn' + (mine ? ' on' : '') + '" data-act="more">' + pile + '<span class="more-l">' + (mine ? '✓ ' : icon('play') + ' ') + t('end.again') + '</span></button></div>';
   }
   // the 3 s countdown to a new game, over whatever screen this device shows
-  const startCountdown = (v, rcv) => v && v.startIn != null ? '<div class="start-cd"><span>New game</span><b class="secs" data-end="' + (rcv + v.startIn) + '">' + Math.max(1, Math.ceil(v.startIn / 1000)) + 's</b></div>' : '';
-  window.Arena = { BRAND, profile, backBtn, icon, av, esc, sfx, score, clip, preloadClip, toast, tbar, ring, paint, colorOf, XSVG };
+  const startCountdown = (v, rcv) => v && v.startIn != null ? '<div class="start-cd"><span>' + t('end.newGame') + '</span><b class="secs" data-end="' + (rcv + v.startIn) + '">' + Math.max(1, Math.ceil(v.startIn / 1000)) + 's</b></div>' : '';
+  window.Arena = { BRAND, profile, backBtn, rxBtn, icon, av, esc, sfx, score, clip, preloadClip, toast, tbar, ring, paint, colorOf, XSVG, t };
   /* Table effects the game modules call through window.CardTable (each guards for it): confetti, a card slam, a shake. */
   const calmMotion = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   function fxShake(level, onMe) {
@@ -683,49 +652,48 @@
     const lastRoom = load('bragsly-room');
     const last = lastRoom && typeof lastRoom === 'object' && Date.now() - lastRoom.t < 3 * 3600 * 1000 ? lastRoom.code : '';
     // Covers: each game's art/<id>/cover.webp (16:9); a missing one falls back to the game's emoji.
-    const COVER_V = { brew: 6, zingers: 8, oddone: 6, palette: 5 }; // bump with a new cover
-    const cover = k =>
-      '<div class="gc-art cover-' + k + '"><img src="art/' + k + '/cover.webp?v=' + (COVER_V[k] || 1) + '" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'gc-emoji\',textContent:\'' + GAMES[k].icon + '\'}))"></div>';
+    const cover = k => // meta.cover: bump with a new cover
+      '<div class="gc-art cover-' + k + '"><img src="art/' + k + '/cover.webp?v=' + (GAMES[k].cover || 1) + '" alt="""" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'gc-emoji\',textContent:\'' + GAMES[k].icon + '\'}))"></div>';
     const gameCard = k => { const g = GAMES[k]; return '<article class="gcard">' + cover(k) + '<div class="gc-body"><h3>' + g.icon + ' ' + g.name + '</h3>' +
-      '<p class="gc-meta">' + g.players + ' players · ' + esc(g.modes).replace(/ · (or big screen \+ phones)/, '&nbsp;· <span class="nw">$1</span>') + '</p><p>' + g.desc + '</p>' +
-      '<div class="gc-btns"><button class="btn" data-land="create" data-game="' + k + '">' + icon('play') + ' Play</button>' +
-      '<button class="btn ghost" data-land="rules" data-game="' + k + '">Rules</button></div></div></article>'; };
+      '<p class="gc-meta">' + t('players', { range: g.players }) + ' · ' + t('land.modes') + '&nbsp;· <span class="nw">' + t('land.modesTv') + '</span></p><p>' + g.desc + '</p>' +
+      '<div class="gc-btns"><button class="btn" data-land="create" data-game="' + k + '">' + icon('play') + ' ' + t('land.play') + '</button>' +
+      '<button class="btn ghost" data-land="rules" data-game="' + k + '">' + t('land.rules') + '</button></div></div></article>'; };
     // Continue: the room you were in (a few hours)
     const contHTML = () => {
       const lr = load('bragsly-last'), fresh = lr && lr.code && Date.now() - lr.t < 3 * 3600 * 1000;
       if (!fresh) return '';
-      const ago = t => { const m = Math.round((Date.now() - t) / 60000); return m < 2 ? 'just now' : m < 60 ? m + ' min ago' : Math.round(m / 60) + ' h ago'; };
+      const ago = at => { const m = Math.round((Date.now() - at) / 60000); return m < 2 ? t('ago.now') : m < 60 ? t('ago.min', { n: m }) : t('ago.h', { n: Math.round(m / 60) }); };
       const g = lr.game && GAMES[lr.game];
-      return '<section class="cont"><div class="cont-row"><a class="cont-card room" href="' + (lr.tv ? '?host&code=' : '?room=') + lr.code + '"><span class="cont-ico">' + (g ? g.icon : '🎲') + '</span><span class="cont-txt"><b>Back to room ' + lr.code + '</b><small>' +
-        (g ? esc(g.name) + ' · ' : '') + (lr.tv ? 'big screen · ' : '') + ago(lr.t) + '</small></span><span class="cont-go">' + icon('join') + '</span></a></div></section>';
+      return '<section class="cont"><div class="cont-row"><a class="cont-card room" href="' + (lr.tv ? '?host&code=' : '?room=') + lr.code + '"><span class="cont-ico">' + (g ? g.icon : '🎲') + '</span><span class="cont-txt"><b>' + t('land.backTo', { code: lr.code }) + '</b><small>' +
+        (g ? esc(g.name) + ' · ' : '') + (lr.tv ? t('land.bigScreen') + ' · ' : '') + ago(lr.t) + '</small></span><span class="cont-go">' + icon('join') + '</span></a></div></section>';
     };
     $app.innerHTML = paint(
       '<div class="arena">' +
       '<header class="ar-top"><div class="ar-logo"><span class="ar-bubs" aria-hidden="true"><b>★</b></span><span><b>' + BRAND + '</b></span></div>' +
-      '<nav><button class="btn sm" data-land="create">' + icon('play') + ' Create room</button></nav></header>' +
-      '<section class="ar-hero"><h1>Game night, <span>one link.</span></h1><p>Pick a game, make a room, everyone joins with their phone. Got a TV or laptop? Make it the big screen.</p>' +
-      '<form id="joinf" class="entry-join ar-join"><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="CODE" aria-label="Room code" value="' + esc(last || '') + '"><button class="btn">' + icon('join') + ' Join room</button></form></section>' +
+      '<nav><button class="btn sm" data-land="create">' + icon('play') + ' ' + t('land.create') + '</button></nav></header>' +
+      '<section class="ar-hero"><h1>' + t('land.h1') + '</h1><p>' + t('land.lead') + '</p>' +
+      '<form id="joinf" class="entry-join ar-join"><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="' + t('land.codePh') + '" aria-label="' + t('land.codeLabel') + '" value="' + esc(last || '') + '"><button class="btn">' + icon('join') + ' ' + t('land.join') + '</button></form></section>' +
       contHTML() +
-      '<section class="lib" id="ar-lib"><div class="lib-head"><div class="lib-ttl"><h2 class="sec ar-sec">The games</h2></div></div>' +
+      '<section class="lib" id="ar-lib"><div class="lib-head"><div class="lib-ttl"><h2 class="sec ar-sec">' + t('land.games') + '</h2></div></div>' +
       '<div class="lib-list lay-big">' + ORDER.map(gameCard).join('') + '</div></section>' +
-      '<footer class="ar-foot">' + BRAND + ' · party games for phones and a big screen</footer></div>' +
+      '<footer class="ar-foot">' + t('land.foot', { brand: BRAND }) + '</footer></div>' +
       '<div id="ar-dlg"></div>');
     const dlg = document.getElementById('ar-dlg');
     const pick = { game: null, dev: isPhone ? 'player' : 'screen' };
     const opt = k => '<button class="ar-opt' + (pick.game === k ? ' on' : '') + '" data-land="g" data-game="' + k + '"><span>' + GAMES[k].icon + '</span><b>' + GAMES[k].name + '</b><small>' + GAMES[k].players + '</small></button>';
     function drawDlg() {
-      dlg.innerHTML = paint('<div class="modal-bg" data-land="bg"><div class="modal ar-create" role="dialog" aria-label="Create a room"><button class="icon-btn ar-x" data-land="close" aria-label="Close">' + icon('close') + '</button>' +
-        '<h3>Create a room</h3><p class="ar-q">Which game?</p><div class="ar-choose g">' + ORDER.map(opt).join('') +
-        '<button class="ar-opt' + (!pick.game ? ' on' : '') + '" data-land="g" data-game=""><span>🎲</span><b>Decide in the room</b></button></div>' +
-        '<p class="ar-q">What is this device?</p><div class="ar-choose d">' +
-        '<button class="ar-opt dev' + (pick.dev === 'player' ? ' on' : '') + '" data-land="d" data-dev="player"><span>📱</span><b>I’m a player</b><small>This phone plays. Others join with the code.</small></button>' +
-        '<button class="ar-opt dev' + (pick.dev === 'screen' ? ' on' : '') + '" data-land="d" data-dev="screen"><span>📺</span><b>I’m the big screen</b><small>This TV or laptop shows the table; everyone plays on their phone.</small></button></div>' +
-        '<button class="btn big" data-land="go">' + icon('play') + ' Create room</button></div></div>');
+      dlg.innerHTML = paint('<div class="modal-bg" data-land="bg"><div class="modal ar-create" role="dialog" aria-label="' + t('create.title') + '"><button class="icon-btn ar-x" data-land="close" aria-label="' + t('close') + '">' + icon('close') + '</button>' +
+        '<h3>' + t('create.title') + '</h3><p class="ar-q">' + t('create.which') + '</p><div class="ar-choose g">' + ORDER.map(opt).join('') +
+        '<button class="ar-opt' + (!pick.game ? ' on' : '') + '" data-land="g" data-game=""><span>🎲</span><b>' + t('create.decide') + '</b></button></div>' +
+        '<p class="ar-q">' + t('create.device') + '</p><div class="ar-choose d">' +
+        '<button class="ar-opt dev' + (pick.dev === 'player' ? ' on' : '') + '" data-land="d" data-dev="player"><span>📱</span><b>' + t('create.player') + '</b><small>' + t('create.playerSub') + '</small></button>' +
+        '<button class="ar-opt dev' + (pick.dev === 'screen' ? ' on' : '') + '" data-land="d" data-dev="screen"><span>📺</span><b>' + t('create.screen') + '</b><small>' + t('create.screenSub') + '</small></button></div>' +
+        '<button class="btn big" data-land="go">' + icon('play') + ' ' + t('land.create') + '</button></div></div>');
     }
     function rules(k) {
-      if (k === 'brew') { Tutorial.open({ mega: true, charms: true }); return; }
+      if (GAMES[k].tutorial) { Tutorial.open({ mega: true, charms: true }); return; }
       const m = MODS()[k];
-      dlg.innerHTML = paint('<div class="modal-bg" data-land="bg"><div class="modal"><button class="icon-btn ar-x" data-land="close" aria-label="Close">' + icon('close') + '</button><h3>' + GAMES[k].icon + ' ' + GAMES[k].name + ': how to play</h3>' + (m ? m.rulesHTML() : '') + '<button class="btn" data-land="create" data-game="' + k + '">' + icon('play') + ' Play ' + GAMES[k].name + '</button></div></div>');
+      dlg.innerHTML = paint('<div class="modal-bg" data-land="bg"><div class="modal"><button class="icon-btn ar-x" data-land="close" aria-label="' + t('close') + '">' + icon('close') + '</button><h3>' + GAMES[k].icon + ' ' + t('land.howTo', { game: GAMES[k].name }) + '</h3>' + (m ? m.rulesHTML() : '') + '<button class="btn" data-land="create" data-game="' + k + '">' + icon('play') + ' ' + t('land.playGame', { game: GAMES[k].name }) + '</button></div></div>');
     }
     document.addEventListener('click', e => {
       const el = e.target.closest('[data-land]'); if (!el) return;
@@ -759,7 +727,7 @@
     const want = String(params.get('code') || '').toUpperCase();
     const code = /^[A-Z]{4}$/.test(want) ? want : (saved && saved.code) || randomCode(); // ?code= watches a room a phone started
     store('bragsly-host', { code });
-    let netStatus = 'Connecting…', lastSeq = null, guideOpen = false, lastV = null, lastTickSec = -1, lastLift = null, lastDir = 1, dirAt = 0;
+    let netStatus = t('net.connecting'), lastSeq = null, guideOpen = false, lastV = null, lastTickSec = -1, lastLift = null, lastDir = 1, dirAt = 0;
     const now = () => Date.now();
     let wantGame = params.get('game');
     const rerender = () => renderTV(lastV || Object.assign(E.view(E.newRoom(), null, now()), { online: [], room: code }));
@@ -773,6 +741,7 @@
       const prevV = lastV;
       lastV = m.view; lastV.receivedAt = now();
       notifyJoins(prevV, lastV, code);
+      waveJoins(prevV, lastV);
       if (lastV.phase === 'play' && lastV.gameId && (!prevV || prevV.phase !== 'play' || prevV.gameId !== lastV.gameId)) markPlayed(lastV.gameId);
       noteRoom(code, lastV.gameId, true);
       renderTV(lastV);
@@ -789,19 +758,19 @@
 
     // ---- admin controls on the TV ----
     function admin(kind, arg) {
-      if (kind === 'kick' && !confirm('Remove ' + arg + ' from this game?')) return;
-      if (kind === 'abort' && !confirm('End this game and go back to the room?')) return;
+      if (kind === 'kick' && !confirm(t('confirm.kick', { name: arg }))) return;
+      if (kind === 'abort' && !confirm(t('confirm.abortTv'))) return;
       if (kind === 'seat') { const p = String(arg).split('|'); link.send({ type: 'admin', kind: 'seat', arg: { name: p[0], d: +p[1] } }); return; }
       if (kind === 'pack') { const p = String(arg).split('|'); link.send({ type: 'admin', kind: 'pack', arg: { pack: p[0], on: p[1] === '1' } }); return; }
       if (kind === 'tutorial') { Tutorial.open(lastV && lastV.packs); return; }
       if (kind === 'gopts') { const o = {}; String(arg).split(';').forEach(kv => { const p = kv.split('|'); o[p[0]] = p[1]; }); link.send({ type: 'admin', kind: 'gopts', arg: o }); return; } // 'k|v' or 'k|v;k2|v2'
       if (kind === 'pkopts') { const p = String(arg).split('|'); link.send({ type: 'admin', kind: 'pkopts', arg: { [p[0]]: p[1] } }); return; }
       if (['start', 'again', 'free', 'kick', 'abort', 'exp', 'seats-shuffle', 'game'].indexOf(kind) >= 0) {
-        if (!link.send({ type: 'admin', kind, arg })) toast('Not connected. Reconnecting…');
+        if (!link.send({ type: 'admin', kind, arg })) toast(t('net.notConnected'));
         return;
       }
       if (kind === 'newroom') {
-        if (!confirm('Make a brand new room code? Everyone will need to re-join.')) return;
+        if (!confirm(t('confirm.newCode'))) return;
         store('bragsly-host', { code: randomCode() });
         link.close();
         location.href = baseUrl() + '?host';
@@ -810,8 +779,8 @@
       if (kind === 'leave') { store('bragsly-host', null); link.close(); location.href = baseUrl(); return; }
       if (kind === 'guide') guideOpen = !guideOpen;
       else if (kind === 'sound') {
-        if (arg === 'unlock') { Sound.unlock(); toast('🔊 Sound enabled'); }
-        else toast(Sound.toggle() ? '🔊 Sound on' : '🔇 Sound off');
+        if (arg === 'unlock') { Sound.unlock(); toast('🔊 ' + t('sound.enabled')); }
+        else toast(Sound.toggle() ? '🔊 ' + t('sound.on') : '🔇 ' + t('sound.off'));
       }
       else if (kind === 'notify') { toggleNotify(rerender); return; }
       else if (kind === 'fs') { if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {}); else document.exitFullscreen(); return; }
@@ -826,34 +795,33 @@
     let qrDone = '';
     function renderStatus() {
       const el = document.getElementById('net');
-      if (el) { el.textContent = netStatus === 'online' ? '● live' : netStatus; el.className = 'net ' + (netStatus === 'online' ? 'ok' : 'bad'); }
+      if (el) { el.textContent = netStatus === 'online' ? '● ' + t('net.live') : netStatus; el.className = 'net ' + (netStatus === 'online' ? 'ok' : 'bad'); }
     }
 
     function renderTV(v) {
       const joinUrl = baseUrl() + '?room=' + code;
       let h = '<div class="tv-wrap phase-' + v.phase + (modOf(v) ? ' mod-game' : '') + '">' +
         '<header class="tv-head"><div class="logo">' + brandHTML(v, true) + '</div>' +
-        (v.phase === 'lobby' ? '<div class="room"></div>' : '<div class="room">Join: <b>' + esc(baseUrl().replace(/^https?:\/\//, '')) + '</b> · code <b class="code">' + code + '</b></div>') + // the waiting room's QR box already says it
-        (Sound.isOn() && !Sound.unlocked() ? '<button class="btn sound-btn" data-admin="sound" data-arg="unlock">' + icon('soundOn') + ' Click to enable sound</button>' : '<button class="icon-btn" data-admin="sound" title="Sound on/off">' + icon(Sound.isOn() ? 'soundOn' : 'soundOff') + '</button>') +
-        '<button class="icon-btn" data-admin="fs" title="Fullscreen">' + icon('fullscreen') + '</button>' +
+        (v.phase === 'lobby' ? '<div class="room"></div>' : '<div class="room">' + t('tv.joinAt', { url: baseUrl().replace(/^https?:\/\//, ''), code }) + '</div>') + // the waiting room's QR box already says it
+        (Sound.isOn() && !Sound.unlocked() ? '<button class="btn sound-btn" data-admin="sound" data-arg="unlock">' + icon('soundOn') + ' ' + t('tv.clickSound') + '</button>' : '<button class="icon-btn" data-admin="sound" title="' + t('tv.soundTitle') + '">' + icon(Sound.isOn() ? 'soundOn' : 'soundOff') + '</button>') +
+        '<button class="icon-btn" data-admin="fs" title="' + t('tv.fullscreen') + '">' + icon('fullscreen') + '</button>' +
         '<div id="net" class="net"></div></header>';
 
       const mod = modOf(v), own = !!mod;
       if (v.phase === 'lobby') h += tvLobby(v, joinUrl);
       else h += mod ? mod.tvHTML(v) : tvGame(v);
 
-      if (v.phase === 'over' && v.startIn == null) h += '<div class="tv-end-bar"><button class="btn timed" data-admin="again">' + icon('again') + ' Back to room' + (v.lobbyIn != null ? ring(v.receivedAt + v.lobbyIn, 30000) : '') + '</button></div>';
+      if (v.phase === 'over' && v.startIn == null) h += '<div class="tv-end-bar"><button class="btn timed" data-admin="again">' + icon('again') + ' ' + t('end.back') + (v.lobbyIn != null ? ring(v.receivedAt + v.lobbyIn, 30000) : '') + '</button></div>';
       h += '<div class="tv-controls">' +
-        (v.phase === 'lobby' ? '<button class="btn" data-admin="start"' + (v.claims.length < 2 ? ' disabled' : '') + '>' + icon('play') + ' Start game</button>' +
-          '' : '') +
-        (v.phase === 'play' ? '<button class="btn ghost" data-admin="abort">End game</button>' : '') +
-        (own ? '' : '<button class="btn ghost" data-admin="tutorial">' + icon('tutorial') + ' Tutorial</button>' +
-        '<button class="btn ghost" data-admin="guide">' + icon('guide') + ' ' + (guideOpen ? 'Hide cards' : 'Card guide') + '</button>') +
-        '<button class="btn ghost" data-admin="fs">' + icon('fullscreen') + ' Fullscreen</button>' +
-        '<button class="btn ghost" data-admin="newroom">New code</button>' +
-        (!(v.online || []).length ? '<button class="btn" data-admin="leave">' + icon('leave') + ' Leave room</button>' : '') + '</div></div>';
+        (v.phase === 'lobby' ? '<button class="btn" data-admin="start"' + (v.claims.length < 2 ? ' disabled' : '') + '>' + icon('play') + ' ' + t('lobby.start') + '</button>' : '') +
+        (v.phase === 'play' ? '<button class="btn ghost" data-admin="abort">' + t('tv.endGame') + '</button>' : '') +
+        (own ? '' : '<button class="btn ghost" data-admin="tutorial">' + icon('tutorial') + ' ' + t('tutorial') + '</button>' +
+        '<button class="btn ghost" data-admin="guide">' + icon('guide') + ' ' + tb(guideOpen ? 'guide.hide' : 'guide.show') + '</button>') +
+        '<button class="btn ghost" data-admin="fs">' + icon('fullscreen') + ' ' + t('tv.fullscreen') + '</button>' +
+        '<button class="btn ghost" data-admin="newroom">' + t('tv.newCode') + '</button>' +
+        (!(v.online || []).length ? '<button class="btn" data-admin="leave">' + icon('leave') + ' ' + t('menu.leave') + '</button>' : '') + '</div></div>';
       // the card guide fits one screen (nobody scrolls a TV): 7 columns, the card size from the number of rows
-      if (guideOpen) { const gl = C.inGame(v.packs); h += '<div class="tv-guide" data-admin="guide"><div class="tv-guide-in" style="--rows:' + Math.ceil(gl.length / 7) + '"><h2>Card guide</h2>' + guideHTML(gl) + ghostRulesHTML() + '<p class="hint">Click anywhere to close</p></div></div>'; }
+      if (guideOpen) { const gl = C.inGame(v.packs); h += '<div class="tv-guide" data-admin="guide"><div class="tv-guide-in" style="--rows:' + Math.ceil(gl.length / 7) + '"><h2>' + tb('guide.show') + '</h2>' + guideHTML(gl) + ghostRulesHTML() + '<p class="hint">' + t('tv.clickClose') + '</p></div></div>'; }
       morph($app, paint(h + startCountdown(v, v.receivedAt))); // only what changed is touched: running animations run on (elements marked data-keep are left alone)
       renderStatus();
 
@@ -880,21 +848,21 @@
     function tvLobby(v, joinUrl) {
       const on = v.online || [];
       return '<main class="tv-lobby"><div class="tvl-left">' +
-        '<div class="join"><div id="qr" class="qr"></div><div class="join-txt"><h2>Scan to join</h2>' +
+        '<div class="join"><div id="qr" class="qr"></div><div class="join-txt"><h2>' + t('tv.scan') + '</h2>' +
         '<p class="join-url"><b>' + esc(joinUrl.replace(/^https?:\/\//, '')).replace('?', '<wbr>?') + '</b></p>' +
-        '<p class="hint">' + (GAMES[gameOf(v)] ? GAMES[gameOf(v)].players : '2–8') + ' players</p><div class="join-btns">' + notifyBtn('data-admin') + '</div></div></div>' +
+        '<p class="hint">' + t('players', { range: GAMES[gameOf(v)].players }) + '</p><div class="join-btns">' + notifyBtn('data-admin') + '</div></div></div>' +
         '<div class="names">' + v.claims.map(n => {
           const live = on.indexOf(n) >= 0;
-          return '<div class="name-tile taken">' + av(n, 'xl') + '<b>' + esc(n) + '</b><span>' + (n === v.host ? '' + icon('crown') + ' host · ' : '') + (live ? '✅ here' : '📵 offline') + '</span>' +
-            '<button class="mini" data-admin="free" data-arg="' + esc(n) + '" title="Free this seat" aria-label="Free this seat">' + XSVG + '</button></div>';
-        }).join('') + (v.claims.length < (v.seatCap || 8) ? '<div class="name-tile"><span class="av xl join-ico">' + icon('join') + '</span><b>Join</b><span>on your phone</span></div>' : '') + '</div></div>' +
-        '<div class="tvl-right"><h2>Game</h2>' + gamePickHTML(v, 'data-admin') + '<div class="lobby-info">' + (modOf(v) ? '<h2>Table settings</h2>' + modOf(v).lobbyOptsHTML(v, 'data-admin') + seatsHTML(v, 'data-admin') + '<h2>How to play</h2>' + modOf(v).rulesHTML() + '</div></div></main>' :
-        packsHTML(v, 'data-admin') + '<div class="li-cols">' + seatsHTML(v, 'data-admin') + '<div><h2>How to play</h2>' + rulesHTML() + '</div></div></div></div></main>'); // the pack cards are in the Card guide
+          return '<div class="name-tile taken" data-pname="' + esc(n) + '">' + av(n, 'xl') + '<b>' + esc(n) + '</b><span>' + (n === v.host ? '' + icon('crown') + ' ' + t('lobby.host') + ' · ' : '') + (live ? '✅ ' + t('lobby.here') : '📵 ' + t('lobby.offline')) + '</span>' +
+            '<button class="mini" data-admin="free" data-arg="' + esc(n) + '" title="' + t('tv.free') + '" aria-label="' + t('tv.free') + '">' + XSVG + '</button></div>';
+        }).join('') + (v.claims.length < (v.seatCap || 8) ? '<div class="name-tile"><span class="av xl join-ico">' + icon('join') + '</span><b>' + t('lobby.join') + '</b><span>' + t('tv.onPhone') + '</span></div>' : '') + '</div></div>' +
+        '<div class="tvl-right"><h2>' + t('lobby.game') + '</h2>' + gamePickHTML(v, 'data-admin') + '<div class="lobby-info">' + (modOf(v) ? '<h2>' + t('lobby.settings') + '</h2>' + modOf(v).lobbyOptsHTML(v, 'data-admin') + seatsHTML(v, 'data-admin') + '<h2>' + t('lobby.howTo') + '</h2>' + modOf(v).rulesHTML() + '</div></div></main>' :
+        packsHTML(v, 'data-admin') + '<div class="li-cols">' + seatsHTML(v, 'data-admin') + '<div><h2>' + t('lobby.howTo') + '</h2>' + rulesHTML() + '</div></div></div></div></main>'); // the pack cards are in the Card guide
     }
 
     function tvOverHTML(v) {
-      return endConfetti(70, 'tv') + '<section class="tv-end"><div class="te-left"><div class="ov-win"><div class="te-rays" aria-hidden="true"></div>' + av(v.winner, 'xl') + '<h2>' + icon('trophy') + ' ' + esc(v.winner) + ' wins!</h2><p>Last alchemist standing</p></div>' +
-        '<h3>How it went</h3>' + storyHTML(v) + '</div><div class="te-right win-box over2">' + highlightHTML(v.highlight) + '</div></section>';
+      return endConfetti(70, 'tv') + '<section class="tv-end"><div class="te-left"><div class="ov-win"><div class="te-rays" aria-hidden="true"></div>' + av(v.winner, 'xl') + '<h2>' + icon('trophy') + ' ' + t('end.wins', { name: v.winner }) + '</h2><p>' + tb('end.last') + '</p></div>' +
+        '<h3>' + tb('end.how') + '</h3>' + storyHTML(v) + '</div><div class="te-right win-box over2">' + highlightHTML(v.highlight) + '</div></section>';
     }
     function tvGame(v) {
       const on = v.online || [];
@@ -904,15 +872,15 @@
       const seats = '<section class="seats' + rev + '">' + v.players.map(p => {
         const isTurn = v.turn === p.name && v.phase === 'play';
         const backs = Array.from({ length: Math.min(p.count, 12) }, (_, i) => '<i style="--i:' + i + '"></i>').join('');
-        return '<div data-seat="' + esc(p.name) + '" class="seat ' + (isTurn ? 'turn ' : '') + (v.phase === 'play' && !isTurn && v.next === p.name ? 'next ' : '') + (p.alive ? '' : 'dead ') + (on.indexOf(p.name) >= 0 ? '' : 'off ') + (v.winner === p.name ? 'winner' : '') + '">' +
-          av(p.name, 'lg') + '<div class="seat-name">' + esc(p.name) + (on.indexOf(p.name) >= 0 ? '' : ' <small title="offline">📵</small>') + '</div>' +
-          (p.alive ? '<div class="fan">' + backs + '</div><div class="cnt">' + p.count + ' card' + (p.count === 1 ? '' : 's') + (p.blind ? ' · 🙈' : '') + '</div>' +
-            (p.marked && p.marked.length ? '<div class="marked" title="Shown by ' + L.mark + '">👁️ ' + p.marked.map(t => C.card(t, { cls: 'mini-card', noDesc: true })).join('') + '</div>' : '')
-            : '<div class="boom-badge">🐸 FROG</div>') +
-          ((v.away || []).indexOf(p.name) >= 0 && p.alive ? '<div class="bot-badge">' + icon('bot') + ' bot is playing</div>' : '') +
-          (isTurn && v.turnsLeft > 1 ? '<div class="turn-badge">×' + v.turnsLeft + ' turns</div>' : '') +
-          (v.phase === 'play' && !isTurn && v.next === p.name ? '<div class="next-badge">next</div>' : '') +
-          (v.phase === 'play' && p.alive ? '<button class="mini kick" data-admin="kick" data-arg="' + p.name + '" title="Remove player" aria-label="Remove player">' + XSVG + '</button>' : '') +
+        return '<div data-seat="' + esc(p.name) + '" data-pname="' + esc(p.name) + '" class="seat ' + (isTurn ? 'turn ' : '') + (v.phase === 'play' && !isTurn && v.next === p.name ? 'next ' : '') + (p.alive ? '' : 'dead ') + (on.indexOf(p.name) >= 0 ? '' : 'off ') + (v.winner === p.name ? 'winner' : '') + '">' +
+          av(p.name, 'lg') + '<div class="seat-name">' + esc(p.name) + (on.indexOf(p.name) >= 0 ? '' : ' <small title="' + t('lobby.offline') + '">📵</small>') + '</div>' +
+          (p.alive ? '<div class="fan">' + backs + '</div><div class="cnt">' + tb('cards', { n: p.count }) + (p.blind ? ' · 🙈' : '') + '</div>' +
+            (p.marked && p.marked.length ? '<div class="marked" title="' + tb('seat.shownBy') + '">👁️ ' + p.marked.map(t => C.card(t, { cls: 'mini-card', noDesc: true })).join('') + '</div>' : '')
+            : '<div class="boom-badge">🐸 ' + tb('seat.frog') + '</div>') +
+          ((v.away || []).indexOf(p.name) >= 0 && p.alive ? '<div class="bot-badge">' + icon('bot') + ' ' + t('seat.bot') + '</div>' : '') +
+          (isTurn && v.turnsLeft > 1 ? '<div class="turn-badge">' + tb('turnsX', { n: v.turnsLeft }) + '</div>' : '') +
+          (v.phase === 'play' && !isTurn && v.next === p.name ? '<div class="next-badge">' + t('seat.next') + '</div>' : '') +
+          (v.phase === 'play' && p.alive ? '<button class="mini kick" data-admin="kick" data-arg="' + p.name + '" title="' + t('seat.remove') + '" aria-label="' + t('seat.remove') + '">' + XSVG + '</button>' : '') +
           '</div>';
       }).join(arrowH) + '</section>' + (v.phase === 'play' ? '<div class="seat-loop' + rev + flip + '" style="--n:' + v.players.length + '"></div>' : '');
 
@@ -931,29 +899,29 @@
       let center = '';
       {
         let status = '' +
-          (v.megaPos >= 0 ? '<div class="mega-warn' + (v.megaPos === 0 ? ' top' : '') + '">🌋 ' + (v.megaPos === 0 ? '<b>ON TOP: next draw!</b>' : L.mega + ' face-up: <b>' + (v.megaPos === v.deckCount - 1 ? 'bottom' : ordinal(v.megaPos + 1)) + '</b>') + '</div>' : '');
+          (v.megaPos >= 0 ? '<div class="mega-warn' + (v.megaPos === 0 ? ' top' : '') + '">🌋 ' + (v.megaPos === 0 ? '<b>' + tb('mega.onTopShort') + '</b>' : tb('mega.faceUp', { where: v.megaPos === v.deckCount - 1 ? tb('mega.bottom') : ordinal(v.megaPos + 1) })) + '</div>' : '');
         if (v.pending) {
           status += '<div class="pending"><div>' + describePending(v.pending) + '</div>' +
             (v.pending.nopes ? '<div class="nopes">' + v.pending.nopers.map(n => '<span class="stamp">✋ ' + esc(n) + '</span>').join('') +
-              '<em>' + (v.pending.nopes % 2 ? 'Blocked' : 'Block was blocked: going through') + '</em></div>' : '') +
+              '<em>' + tb(v.pending.nopes % 2 ? 'nope.blocked' : 'nope.through') + '</em></div>' : '') +
             tbar(v.receivedAt + v.pending.ms, E.NOPE_MS) + '</div>';
         } else if (v.prompt) status += '<div class="pending">' + describePrompt(v.prompt) +
           (v.prompt.kind === 'pick' ? pickFan(v.prompt.n, v.prompt.lifted, { big: true }) : v.prompt.kind === 'arrange' ? '<div class="arranging">' + pickFan(v.prompt.n, null) + '</div>' : '') +
           tbar(v.receivedAt + v.prompt.ms, v.prompt.total || 30000) + '</div>';
-        else status += (v.turnIdle && v.turnIdle.ms < 20000 ? tbar(v.receivedAt + v.turnIdle.ms, 20000, '' + icon('bot') + ' a bot takes over in') : '');
+        else status += (v.turnIdle && v.turnIdle.ms < 20000 ? tbar(v.receivedAt + v.turnIdle.ms, 20000, icon('bot') + ' ' + t('bot.takesOver')) : '');
         const picking = v.prompt && (v.prompt.kind === 'pick' || v.prompt.kind === 'arrange');
         center = (v.phase === 'play' && !picking ? turnHandHTML(v) : '') + playedHTML() + status;
       }
       if (v.phase === 'over') return '<main class="tv-main tv-over">' + tvOverHTML(v) + '</main>'; // the end screen hides the table
-      const stage = ['Calm', 'Simmering', 'Bubbling', 'Boiling over', 'About to blow!'][cauldronLvl(d, v.megaPos === 0)];
+      const stage = tb('heat.' + cauldronLvl(d, v.megaPos === 0));
       const table = '<section class="table">' +
         '<div class="danger brew-hero">' + cauldronHTML(d, v.megaPos === 0) + '<div class="danger-txt"><b class="dh-pct">' + d + '%</b><span class="dh-stage">' + stage + '</span>' +
-          '<small>🧪 ' + v.bombs + ' ' + (v.bombs === 1 ? L.bomb : L.bombs) + (v.megaIn ? ' and the ' + L.mega : ' in the deck') + '</small></div></div>' +
+          '<small>🧪 ' + tb(v.megaIn ? 'heat.bombsMega' : 'heat.bombs', { n: v.bombs }) + '</small></div></div>' +
         '<div class="center' + (v.prompt && (v.prompt.kind === 'pick' || v.prompt.kind === 'arrange') ? ' compact' : '') + (v.pending || v.prompt ? ' busy' : '') + '">' + center + '</div>' +
-        '<div class="piles"><div class="pile deck-pile"><div class="stack few' + (v.megaPos >= 0 ? ' has-mega' : '') + '" style="--n:' + Math.min(v.deckCount, 10) + '">' + (v.deckCount ? deckCards(v) : '<div class="empty-pile">Empty</div>') + '</div>' + '<div class="pile-lbl"><b>' + v.deckCount + '</b> card' + (v.deckCount === 1 ? '' : 's') + ' left' + (v.deckCount && v.lethal >= v.deckCount ? '<br><b class="all-boom">' + (v.deckCount === 1 ? 'and it’s a ' + L.bomb + '!' : 'all ' + L.bombs + '!') + '</b>' : '') + '</div></div>' +
-        '<div class="pile discard-pile">' + (top ? C.card(top, { cls: 'tv-top' }) : '<div class="empty-pile">Empty</div>') + '<div class="pile-lbl">Discard pile</div></div></div>' +
+        '<div class="piles"><div class="pile deck-pile"><div class="stack few' + (v.megaPos >= 0 ? ' has-mega' : '') + '" style="--n:' + Math.min(v.deckCount, 10) + '">' + (v.deckCount ? deckCards(v) : '<div class="empty-pile">' + tb('pile.empty') + '</div>') + '</div>' + '<div class="pile-lbl">' + tb('pile.left', { n: v.deckCount }) + (v.deckCount && v.lethal >= v.deckCount ? '<br><b class="all-boom">' + tb('pile.allBoom', { n: v.deckCount }) + '</b>' : '') + '</div></div>' +
+        '<div class="pile discard-pile">' + (top ? C.card(top, { cls: 'tv-top' }) : '<div class="empty-pile">' + tb('pile.empty') + '</div>') + '<div class="pile-lbl">' + tb('pile.discard') + '</div></div></div>' +
         '</section>';
-      const logH = '<aside class="tv-log"><h3>Play-by-play</h3>' + v.log.slice(-14).reverse().map((l, i) => '<div class="ll' + (i === 0 ? ' new' : '') + '">' + esc(l) + '</div>').join('') + '</aside>';
+      const logH = '<aside class="tv-log"><h3>' + tb('log.title') + '</h3>' + v.log.slice(-14).reverse().map((l, i) => '<div class="ll' + (i === 0 ? ' new' : '') + '">' + logLine(l) + '</div>').join('') + '</aside>';
       return '<main class="tv-main">' + seats + '<div class="tv-mid">' + table + logH + '</div></main>';
     }
 
@@ -1044,7 +1012,7 @@
       const p = v.players.find(x => x.name === v.turn);
       if (!p || !p.alive) return '';
       const held = tbl.holds && tbl.holds.name === p.name ? tbl.holds.idx : [], n = Math.min(p.count, 16);
-      return '<div class="tz"><div class="tz-who">' + av(p.name, 'sm') + '<b>' + esc(p.name) + '</b>' + (v.turnsLeft > 1 ? ' <i class="tz-x">×' + v.turnsLeft + ' turns</i>' : '') + '</div>' +
+      return '<div class="tz"><div class="tz-who">' + av(p.name, 'sm') + '<b>' + esc(p.name) + '</b>' + (v.turnsLeft > 1 ? ' <i class="tz-x">' + tb('turnsX', { n: v.turnsLeft }) + '</i>' : '') + '</div>' +
         '<div class="tz-hand" style="--n:' + n + '">' + Array.from({ length: n }, (_, i) => '<i class="tzc' + (held.indexOf(i) >= 0 ? ' up' : '') + '" style="--i:' + i + '">' + C.back() + '</i>').join('') + '</div></div>';
     }
     function playedHTML() {
@@ -1067,8 +1035,8 @@
           ' style="--imp:' + g.imp + ';--sd:' + (i * 140) + 'ms;--rd:' + (rAge < 2000 ? -rAge : -5000) + 'ms;' + from(g) + '">' +
           '<div class="tpg-cards">' + g.cards.map((c, k) =>
             '<div class="tp' + (live ? ' slap' : '') + '" style="--i:' + k + ';--k:' + g.cards.length + ';--d:' + (k * 90 - age) + 'ms"><div class="tp-in"><div class="tp-f">' + C.card(c, { noDesc: true }) + '</div><div class="tp-b">' + C.back() + '</div></div></div>').join('') +
-          (nopes ? '<div class="tp-nopes' + (cancel ? ' merged' : under ? ' tucked' : '') + '">' + nopes + (under ? '<b class="tp-nres">Cancelled</b>' : '') + '</div>' : '') +
-          (cancel ? '<b class="tp-res">Cancelled</b>' : '') + '</div>' +
+          (nopes ? '<div class="tp-nopes' + (cancel ? ' merged' : under ? ' tucked' : '') + '">' + nopes + (under ? '<b class="tp-nres">' + tb('nope.cancelled') + '</b>' : '') + '</div>' : '') +
+          (cancel ? '<b class="tp-res">' + tb('nope.cancelled') + '</b>' : '') + '</div>' +
           '<div class="tpg-cap">' + av(g.by, 'sm') + esc(g.by) + (g.target ? ' → ' + esc(g.target) : '') +
           (g.nopes.length ? ' <span class="tp-nb">✋' + g.nopes.map(n => esc(n.by)).join(' ✋') + '</span>' : '') + '</div></div>';
       };
@@ -1101,51 +1069,51 @@
       fxBusy = true;
       let html = '', cls = 'fx-' + e.type;
       switch (e.type) {
-        case 'start': html = '<div class="fx-big">🧪 Let’s brew!</div>'; sfx('start'); break;
+        case 'start': html = '<div class="fx-big">🧪 ' + tb('fx.start') + '</div>'; sfx('start'); break;
         case 'play':
           // the cards slap onto the table (tableAdd); effects that follow wait for them to land
           sfx('flick'); if (e.count === 1 && PLAY_SFX[e.card] && PLAY_SFX[e.card] !== 'flick') setTimeout(() => sfx(PLAY_SFX[e.card]), 120);
           setTimeout(() => { fxBusy = false; runFx(); }, 700); return;
         case 'playOld':
           html = '<div class="fx-cards' + (e.count > 3 ? ' many' : '') + '">' + (e.cards || Array.from({ length: e.count }, () => e.card)).map(t => C.card(t, { cls: 'fx-card' })).join('') + '</div>' +
-            '<div class="fx-cap">' + av(e.by, 'md') + ' ' + esc(e.by) + (e.target ? ' → ' + esc(e.target) : '') + (e.kind === 'triple' ? ' (secret card 🤐)' : '') + '</div>';
+            '<div class="fx-cap">' + av(e.by, 'md') + ' ' + esc(e.by) + (e.target ? ' → ' + esc(e.target) : '') + (e.kind === 'triple' ? ' ' + tb('fx.secret') : '') + '</div>';
           sfx('flick'); if (e.count === 1 && PLAY_SFX[e.card] && PLAY_SFX[e.card] !== 'flick') setTimeout(() => sfx(PLAY_SFX[e.card]), 120); break;
         case 'nope': sfx('nope');
           setTimeout(() => { const st = Array.from(document.querySelectorAll('.tpn')).pop(); if (st) fxSlam(st, 2); fxShake(1); }, 140);
           setTimeout(() => { fxBusy = false; runFx(); }, 700); return;
-        case 'nopeOld': html = '<div class="fx-stamp">' + L.nopeStamp + '</div><div class="fx-cap">' + esc(e.by) + (e.nopes > 1 ? ' blocks the block!' : ' blocks it!') + '</div>'; sfx('nope'); break;
+        case 'nopeOld': html = '<div class="fx-stamp">' + L.nopeStamp + '</div><div class="fx-cap">' + tb(e.nopes > 1 ? 'fx.blocksBlock' : 'fx.blocks', { name: e.by }) + '</div>'; sfx('nope'); break;
         case 'blocked': sfx('blocked'); fxBusy = false; runFx(); return; // the pile on the table says CANCELLED
         case 'bomb':
-          if (e.mega) { html = C.card('mega', { cls: 'fx-card shake' }) + '<div class="fx-cap">' + esc(e.by) + ' drew the face-up ' + L.mega.toUpperCase() + '!!</div>'; sfx('erupt'); break; }
-          html = C.card('bomb', { cls: 'fx-card shake' }) + '<div class="fx-cap">' + esc(e.by) + ' drew a ' + L.bomb.toUpperCase() + '!!</div>'; sfx('fizz'); if (e.saved) fxQ.unshift({ type: 'saved', by: e.by }); break;
-        case 'saved': html = C.card('defuse', { cls: 'fx-card' }) + '<div class="fx-cap">🍾 Saved by the ' + L.defuse + '!</div>'; sfx('saved'); break;
+          if (e.mega) { html = C.card('mega', { cls: 'fx-card shake' }) + '<div class="fx-cap">' + tb('fx.drewMegaUp', { name: e.by }) + '</div>'; sfx('erupt'); break; }
+          html = C.card('bomb', { cls: 'fx-card shake' }) + '<div class="fx-cap">' + tb('fx.drewBomb', { name: e.by }) + '</div>'; sfx('fizz'); if (e.saved) fxQ.unshift({ type: 'saved', by: e.by }); break;
+        case 'saved': html = C.card('defuse', { cls: 'fx-card' }) + '<div class="fx-cap">🍾 ' + tb('fx.saved') + '</div>'; sfx('saved'); break;
         case 'explode':
-          html = '<div class="boomfx tvboom">' + boomStage(e.by, e.mega) + '</div><div class="fx-cap huge">' + (e.mega ? 'BIG BOOM! ' : 'BOOM! ') + esc(e.by) + ' is a frog now!</div>';
+          html = '<div class="boomfx tvboom">' + boomStage(e.by, e.mega) + '</div><div class="fx-cap huge">' + tb(e.mega ? 'boom.bigBoom' : 'boom.boom') + ' ' + tb('boom.isFrog', { name: e.by }) + '</div>';
           sfx(e.mega ? 'megaBoom' : 'explode'); setTimeout(() => sfx('croak'), 1300); document.body.classList.add('quake'); setTimeout(() => document.body.classList.remove('quake'), 900); break;
-        case 'mega': cls += ' fx-explode-lite'; html = C.card('mega', { cls: 'fx-card shake' }) + '<div class="fx-cap">🌋 ' + esc(e.by) + ' drew the ' + L.mega + '!</div><div class="fx-cap">No ' + L.defuse + ' can stop it. It goes back FACE-UP</div>'; sfx('erupt'); break;
-        case 'megaPlaced': html = '<div class="fx-big">🌋</div><div class="fx-cap huge">' + L.mega + ' is face-up</div><div class="fx-cap">' + megaWhere(v) + '. Whoever draws it turns into a frog</div>'; sfx('megaPlaced'); break;
-        case 'reverse': html = '<div class="fx-big spin-once">🔄</div><div class="fx-cap huge">' + L.reverse + '!</div><div class="fx-cap">Turn order reversed</div>'; sfx('reverse'); break;
-        case 'altered': html = '<div class="fx-big">🔮</div><div class="fx-cap">' + esc(e.by) + ' rewrote the brew…</div>'; sfx('alter'); break;
-        case 'hide': html = '<div class="fx-big">🤫</div><div class="fx-cap">' + esc(e.by) + ' hid the ' + L.bomb + ' somewhere in the deck…</div>'; sfx('hide'); break;
-        case 'shuffle': html = '<div class="fx-shuffle">' + C.back() + C.back() + C.back() + '</div><div class="fx-cap">Deck shuffled!</div>'; sfx('shuffle'); break;
-        case 'peek': html = '<div class="fx-big">🔮</div><div class="fx-cap">' + esc(e.by) + (e.alter ? ' is rewriting the brew…' : ' gazes into the ' + L.future + '…') + '</div>'; sfx('peek'); break;
-        case 'give': html = '<div class="fx-big">🤏</div><div class="fx-cap">' + esc(e.from) + ' chose a card to give ' + esc(e.to) + '</div>'; sfx('give'); break;
-        case 'arrange': html = '<div class="fx-shuffle">' + C.back() + C.back() + C.back() + '</div><div class="fx-cap">' + esc(e.from) + ' hides their hand… ' + esc(e.to) + ' will pick one!</div>'; sfx('shuffle'); break;
+        case 'mega': cls += ' fx-explode-lite'; html = C.card('mega', { cls: 'fx-card shake' }) + '<div class="fx-cap">🌋 ' + tb('fx.drewMega', { name: e.by }) + '</div><div class="fx-cap">' + tb('fx.megaBack') + '</div>'; sfx('erupt'); break;
+        case 'megaPlaced': html = '<div class="fx-big">🌋</div><div class="fx-cap huge">' + tb('fx.megaUp') + '</div><div class="fx-cap">' + tb('fx.megaWhere', { where: megaWhere(v) }) + '</div>'; sfx('megaPlaced'); break;
+        case 'reverse': html = '<div class="fx-big spin-once">🔄</div><div class="fx-cap huge">' + L.reverse + '!</div><div class="fx-cap">' + tb('fx.reversed') + '</div>'; sfx('reverse'); break;
+        case 'altered': html = '<div class="fx-big">🔮</div><div class="fx-cap">' + tb('fx.rewrote', { name: e.by }) + '</div>'; sfx('alter'); break;
+        case 'hide': html = '<div class="fx-big">🤫</div><div class="fx-cap">' + tb('fx.hid', { name: e.by }) + '</div>'; sfx('hide'); break;
+        case 'shuffle': html = '<div class="fx-shuffle">' + C.back() + C.back() + C.back() + '</div><div class="fx-cap">' + tb('fx.shuffled') + '</div>'; sfx('shuffle'); break;
+        case 'peek': html = '<div class="fx-big">🔮</div><div class="fx-cap">' + tb(e.alter ? 'fx.rewriting' : 'fx.gazes', { name: e.by }) + '</div>'; sfx('peek'); break;
+        case 'give': html = '<div class="fx-big">🤏</div><div class="fx-cap">' + tb('fx.gave', { from: e.from, to: e.to }) + '</div>'; sfx('give'); break;
+        case 'arrange': html = '<div class="fx-shuffle">' + C.back() + C.back() + C.back() + '</div><div class="fx-cap">' + tb('fx.arrange', { from: e.from, to: e.to }) + '</div>'; sfx('shuffle'); break;
         case 'present': fxBusy = false; runFx(); return;
-        case 'steal': html = '<div class="fx-big">' + (e.hit ? '🫳' : '🙅') + '</div><div class="fx-cap">' + esc(e.by) + (e.hit ? ' steals from ' : ' comes up empty from ') + esc(e.from) + '</div>'; sfx(e.hit ? 'steal' : 'miss'); break;
-        case 'dig': html = C.card(e.card, { cls: 'fx-card' }) + '<div class="fx-cap">♻️ ' + esc(e.by) + ' takes a ' + L[e.card] + ' from the discard pile</div>'; sfx('give'); break;
+        case 'steal': html = '<div class="fx-big">' + (e.hit ? '🫳' : '🙅') + '</div><div class="fx-cap">' + tb(e.hit ? 'fx.steals' : 'fx.empty', { name: e.by, from: e.from }) + '</div>'; sfx(e.hit ? 'steal' : 'miss'); break;
+        case 'dig': html = C.card(e.card, { cls: 'fx-card' }) + '<div class="fx-cap">♻️ ' + tb('fx.dig', { name: e.by, card: L[e.card] }) + '</div>'; sfx('give'); break;
         case 'turn': sfx('turn'); fxBusy = false; runFx(); return; // the turn wheel shows it
-        case 'turnOld': cls += ' quick'; html = av(e.who, 'xxl') + '<div class="fx-cap huge">' + esc(e.who) + (e.again ? ' goes again!' : '’s turn') + (e.turns > 1 ? ' ×' + e.turns : '') + '</div>' + (e.again ? '<div class="fx-cap">still owes ' + e.turns + ' more turn' + (e.turns > 1 ? 's' : '') + '</div>' : ''); sfx('turn'); break;
-        case 'kick': html = '<div class="fx-big">🚪</div><div class="fx-cap">' + esc(e.who) + ' left the game</div>'; sfx('kick'); break;
-        case 'ghost': cls += ' fx-ghost'; html = '<div class="fx-big ghost-float">🐸</div><div class="fx-cap huge">Ribbit…</div><div class="fx-cap">A frog used a secret power. Which one? Nobody knows…</div>'; sfx('croak'); break;
-        case 'ghostgift': cls += ' fx-ghost'; html = '<div class="fx-big ghost-float">🐸🎁</div>' + C.card(e.card, { cls: 'fx-card' }) + '<div class="fx-cap">' + L.ghostGift + '! ' + esc(e.by) + ' the frog gives ' + esc(e.to) + ' a ' + L[e.card] + '</div>'; sfx('croak'); setTimeout(() => sfx('give'), 500); break;
-        case 'swap': html = '<div class="fx-big spin-once">🔃</div><div class="fx-cap huge">' + L.swap + '!</div><div class="fx-cap">Top and bottom cards swapped</div>'; sfx('reverse'); break;
-        case 'catomic': html = '<div class="fx-big">♨️🧪</div><div class="fx-cap huge">' + L.catomic + '!</div><div class="fx-cap">All ' + e.n + ' ' + L.bombs + ' bubbled up to the TOP of the deck</div>'; sfx('fizz'); break;
-        case 'mark': html = C.card(e.card, { cls: 'fx-card' }) + '<div class="fx-cap">👁️ ' + L.mark + '! ' + esc(e.target) + ' is holding this. Everyone can see it</div>'; sfx('peek'); break;
-        case 'blind': html = '<div class="fx-big">🙈</div><div class="fx-cap huge">' + L.blind + '!</div><div class="fx-cap">' + esc(e.target) + ' plays the next turn blindfolded</div>'; sfx('miss'); break;
-        case 'garbage': html = '<div class="fx-big">🗑️</div><div class="fx-cap huge">' + L.garbage + '!</div><div class="fx-cap">Everyone throws one card into the deck</div>'; sfx('shuffle'); break;
+        case 'turnOld': cls += ' quick'; html = av(e.who, 'xxl') + '<div class="fx-cap huge">' + tb(e.again ? 'fx.again' : 'fx.turn', { name: e.who }) + (e.turns > 1 ? ' ×' + e.turns : '') + '</div>' + (e.again ? '<div class="fx-cap">' + tb('fx.owes', { n: e.turns }) + '</div>' : ''); sfx('turn'); break;
+        case 'kick': html = '<div class="fx-big">🚪</div><div class="fx-cap">' + t('fx.left', { name: e.who }) + '</div>'; sfx('kick'); break;
+        case 'ghost': cls += ' fx-ghost'; html = '<div class="fx-big ghost-float">🐸</div><div class="fx-cap huge">' + tb('fx.ribbit') + '</div><div class="fx-cap">' + tb('fx.secretPower') + '</div>'; sfx('croak'); break;
+        case 'ghostgift': cls += ' fx-ghost'; html = '<div class="fx-big ghost-float">🐸🎁</div>' + C.card(e.card, { cls: 'fx-card' }) + '<div class="fx-cap">' + tb('fx.gift', { by: e.by, to: e.to, card: L[e.card] }) + '</div>'; sfx('croak'); setTimeout(() => sfx('give'), 500); break;
+        case 'swap': html = '<div class="fx-big spin-once">🔃</div><div class="fx-cap huge">' + L.swap + '!</div><div class="fx-cap">' + tb('fx.swapped') + '</div>'; sfx('reverse'); break;
+        case 'catomic': html = '<div class="fx-big">♨️🧪</div><div class="fx-cap huge">' + L.catomic + '!</div><div class="fx-cap">' + tb('fx.boilOver', { n: e.n }) + '</div>'; sfx('fizz'); break;
+        case 'mark': html = C.card(e.card, { cls: 'fx-card' }) + '<div class="fx-cap">👁️ ' + tb('fx.mark', { name: e.target }) + '</div>'; sfx('peek'); break;
+        case 'blind': html = '<div class="fx-big">🙈</div><div class="fx-cap huge">' + L.blind + '!</div><div class="fx-cap">' + tb('fx.blind', { name: e.target }) + '</div>'; sfx('miss'); break;
+        case 'garbage': html = '<div class="fx-big">🗑️</div><div class="fx-cap huge">' + L.garbage + '!</div><div class="fx-cap">' + tb('fx.garbage') + '</div>'; sfx('shuffle'); break;
         case 'win': html = '<div class="confetti">' + Array.from({ length: 60 }, (_, i) => '<i style="--x:' + Math.random() * 100 + ';--d:' + (Math.random() * 2 + 1.5) + 's;--h:' + Math.floor(Math.random() * 360) + ';--dl:' + Math.random() + 's"></i>').join('') + '</div>' +
-          av(e.who, 'xxl') + '<div class="fx-cap huge">' + icon('trophy') + ' ' + esc(e.who) + ' WINS!</div>'; sfx('win'); break;
+          av(e.who, 'xxl') + '<div class="fx-cap huge">' + icon('trophy') + ' ' + t('fx.wins', { name: e.who }) + '</div>'; sfx('win'); break;
         default: fxBusy = false; runFx(); return;
       }
       $fx.className = 'on ' + cls; lastFxView = v;
@@ -1165,12 +1133,12 @@
     let clientId = params.get('cid') || load('bragsly-cid'); // ?cid= lets one browser test several players
     if (!clientId) { clientId = 'c' + Math.random().toString(36).slice(2, 12); store('bragsly-cid', clientId); }
 
-    let link = null, view = null, status = 'Connecting…', wantGame = params.get('game');
+    let link = null, view = null, status = t('net.connecting'), wantGame = params.get('game');
     let autoClaimed = false;
     let sel = new Set(), ui = null, receivedAt = 0, lastNotice = null, lastEvent = null, lastTurnKey = '', guide = false, lastPromptKey = '', alterOrder = [], arrangeOrder = [], lastLiftSeen = null;
     let reactOpen = false, reactTimer = null, blindMin = null, blindKey = '';
     let lastDir = 1, dirAt = 0, lastHold = '', phHold = null, phSeenPlay = null;
-    function send(m) { if (!link || !link.send(m)) toast('Not connected. Reconnecting…'); }
+    function send(m) { if (!link || !link.send(m)) toast(t('net.notConnected')); }
 
     function onMsg(m) {
       if (m.type === 'react') { flyReact(m, false); if (m.name !== (view && view.me)) buzz(15); return; }
@@ -1184,6 +1152,7 @@
       const prev = view;
       view = m.view; receivedAt = Date.now(); view.receivedAt = receivedAt;
       notifyJoins(prev, view, code);
+      waveJoins(prev, view);
       if (view.phase === 'play' && view.gameId && (!prev || prev.phase !== 'play' || prev.gameId !== view.gameId)) markPlayed(view.gameId);
       noteRoom(code, view.gameId, false);
       const prof = profile();
@@ -1232,13 +1201,13 @@
         else if (e.type === 'nope' && e.by !== view.me) sfx('nope', 0.5);
         else if (e.type === 'play' && e.by !== view.me && view.hand.some(c => c.t === 'nope') && view.inGame) { sfx('blip', 0.8); buzz(60); }
         else if (e.type === 'play' && e.target === view.me) { sfx(e.card === 'targeted' ? 'targeted' : 'favor', 0.6); buzz([80, 60, 80]); }
-        else if (e.type === 'reverse') { toast('🔄 Turn order reversed!'); sfx('reverse', 0.5); }
-        else if (e.type === 'ghost') { toast('🐸 A frog used a secret power…'); sfx('croak', 0.5); }
-        else if (e.type === 'ghostgift') toast('🐸🎁 <b>' + esc(e.by) + '</b> the frog gave <b>' + esc(e.to) + '</b> a ' + L[e.card]);
-        else if (e.type === 'catomic') { toast('♨️ ' + L.catomic + '! All ' + L.bombs + ' are on top!'); sfx('fizz', 0.5); }
-        else if (e.type === 'blind' && e.target === view.me) { toast('🙈 You’re blindfolded for your next turn!'); buzz([200, 100, 200]); }
-        else if (e.type === 'mark') toast('👁️ <b>' + esc(e.target) + '</b> holds a ' + L[e.card]);
-        else if (e.type === 'megaPlaced') { toast('🌋 ' + L.mega + ' is face-up: check the TV'); sfx('megaPlaced', 0.5); }
+        else if (e.type === 'reverse') { toast('🔄 ' + tb('toast.reversed')); sfx('reverse', 0.5); }
+        else if (e.type === 'ghost') { toast('🐸 ' + tb('toast.ghost')); sfx('croak', 0.5); }
+        else if (e.type === 'ghostgift') toast('🐸🎁 ' + tb('toast.gift', { by: e.by, to: e.to, card: L[e.card] }));
+        else if (e.type === 'catomic') { toast('♨️ ' + tb('toast.boilOver')); sfx('fizz', 0.5); }
+        else if (e.type === 'blind' && e.target === view.me) { toast('🙈 ' + tb('toast.blind')); buzz([200, 100, 200]); }
+        else if (e.type === 'mark') toast('👁️ ' + tb('toast.mark', { name: e.target, card: L[e.card] }));
+        else if (e.type === 'megaPlaced') { toast('🌋 ' + tb('toast.megaUp')); sfx('megaPlaced', 0.5); }
         else if (e.type === 'win') { fxConfetti(e.who === view.me ? 140 : 90); sfx('win', e.who === view.me ? 0.8 : 0.4); }
       });
       const tk = view.game + ':' + view.turn + ':' + view.turnsLeft;
@@ -1263,7 +1232,7 @@
       sfx('miss', 0.5); buzz([40, 40, 40]);
       const cards = Array.from(document.querySelectorAll('.in-fan')).filter(e => e.textContent.indexOf(L.nope) >= 0);
       cards.forEach(e => { e.classList.remove('nudge'); void e.offsetWidth; e.classList.add('nudge'); });
-      toast('✋ Too late: your ' + L.nope + ' stays in your hand', 1800);
+      toast('✋ ' + tb('toast.late'), 1800);
     }
     function buzz(p) { try { navigator.vibrate && navigator.vibrate(p); } catch (e) { /* ignore */ } }
 
@@ -1272,24 +1241,24 @@
       const cards = Array.from(sel).map(id => view.hand.find(c => c.id === id)).filter(Boolean);
       if (!cards.length) return null;
       const t = cards[0].t;
-      if (t === 'hidden') return cards.length === 1 ? { ok: true, kind: 'hidden', label: '🙈 Try it blind' } : { ok: false, label: 'Blindfolded: one card at a time' };
+      if (t === 'hidden') return cards.length === 1 ? { ok: true, kind: 'hidden', label: '🙈 ' + tb('sel.blind') } : { ok: false, label: tb('sel.blindOne') };
       if (cards.length === 1) {
-        if (E.ACTIONS.indexOf(t) >= 0) return { ok: true, kind: t, label: 'Play ' + L[t], needTarget: E.TARGETED.indexOf(t) >= 0, anyTarget: t === 'targeted' || t === 'blind' };
-        if (t === 'charm') return { ok: false, label: 'Keep it: it works by itself' };
-        if (t === 'bomb') return { ok: false, label: 'A ' + L.bomb + ' can’t be played' };
-        if (t === 'nope') return { ok: false, label: L.nope + ' is for blocking others' };
-        if (t === 'defuse') return { ok: false, label: L.defuse + ' is used automatically' };
-        if (t === E.WILD) return { ok: false, label: 'Pair ' + L.pepper + ' with an ingredient' };
-        return { ok: false, label: 'Tap a glowing card to pair' };
+        if (E.ACTIONS.indexOf(t) >= 0) return { ok: true, kind: t, label: tb('sel.play', { card: L[t] }), needTarget: E.TARGETED.indexOf(t) >= 0, anyTarget: t === 'targeted' || t === 'blind' };
+        if (t === 'charm') return { ok: false, label: tb('sel.keep') };
+        if (t === 'bomb') return { ok: false, label: tb('sel.bomb') };
+        if (t === 'nope') return { ok: false, label: tb('sel.nope') };
+        if (t === 'defuse') return { ok: false, label: tb('sel.defuse') };
+        if (t === E.WILD) return { ok: false, label: tb('sel.pepper') };
+        return { ok: false, label: tb('sel.tapGlow') };
       }
       const ct = cards.length <= 3 ? E.comboType(cards) : 'x';
       if (typeof ct !== 'string') {
-        if (cards.length === 2) return { ok: true, kind: 'pair', label: 'Play pair → steal', needTarget: true };
-        return { ok: true, kind: 'triple', label: 'Play 3 → ask', needTarget: true, needNamed: true };
+        if (cards.length === 2) return { ok: true, kind: 'pair', label: tb('sel.pair'), needTarget: true };
+        return { ok: true, kind: 'triple', label: tb('sel.three'), needTarget: true, needNamed: true };
       }
       const distinct = new Set(cards.map(c => c.t)).size === cards.length;
-      if (distinct && fiveOK()) return cards.length === 5 ? { ok: true, kind: 'five', label: 'Play 5 → dig' } : { ok: false, label: (5 - cards.length) + ' more different for 5 different' };
-      return { ok: false, label: cards.length <= 3 ? ct : 'Pairs, threes, or 5 different' };
+      if (distinct && fiveOK()) return cards.length === 5 ? { ok: true, kind: 'five', label: tb('sel.five') } : { ok: false, label: tb('sel.more', { n: 5 - cards.length }) };
+      return { ok: false, label: cards.length <= 3 ? ct : tb('sel.combos') }; // ct: the engine's own reason (English, engine-side)
     }
 
     // ---------- combos: once a card is selected, matching cards join with one tap ----------
@@ -1326,7 +1295,7 @@
       if (a === 'pkopts') { const p = el.dataset.arg.split('|'); send({ type: 'admin', kind: 'pkopts', arg: { [p[0]]: p[1] } }); return; }
       if (a === 'claim') {
         const n = el.dataset.name;
-        if (el.dataset.takeover && !confirm(n + ' looks offline. Take over this seat?')) return;
+        if (el.dataset.takeover && !confirm(t('confirm.takeover', { name: n }))) return;
         const prof = profile();
         if (el.dataset.takeover && !el.classList.contains('bubble')) { /* asked above */ }
         send({ type: 'claim', name: n, key: prof.key });
@@ -1337,11 +1306,11 @@
       else if (a === 'ghost') {
         const pw = el.dataset.arg;
         if (pw === 'gift') { ui = { kind: 'ggift' }; render(); return; }
-        const what = { peek: 'peek at the top card', bomb: 'put a ' + L.bomb + ' on top of the deck', shuffle: 'stir (shuffle) the deck' }[pw];
-        if (confirm('Use your one-time frog power: ' + what + '?')) send({ type: 'ghost', power: pw });
+        if (confirm(tb('confirm.power.' + pw))) send({ type: 'ghost', power: pw });
       } else if (a === 'ggift') { send({ type: 'ghost', power: 'gift', target: el.dataset.name }); ui = null; render(); }
       else if (a === 'junk') send({ type: 'junk', id: +el.dataset.id });
-      else if (a === 'react-open') { reactOpen = !reactOpen; render(); }
+      else if (a === 'react-open') { reactOpen = !reactOpen; clearTimeout(reactTimer); render(); }
+      else if (a === 'react-close') { reactOpen = false; render(); }
       else if (a === 'react') {
         send({ type: 'react', e: el.dataset.e }); el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
         clearTimeout(reactTimer); reactTimer = setTimeout(() => { reactOpen = false; render(); }, 5000);
@@ -1349,7 +1318,7 @@
       else if (a === 'dig') send({ type: 'dig', t: el.dataset.t });
       else if (a === 'blind-min') { blindMin = true; render(); }
       else if (a === 'blind-open') { blindMin = false; render(); }
-      else if (a === 'ghost-claimed') toast('🧪 ' + L.ghostBomb + ' was claimed by <b>' + esc(el.dataset.by) + '</b>, the first frog');
+      else if (a === 'ghost-claimed') toast('🧪 ' + tb('toast.claimed', { name: el.dataset.by }));
       else if (a === 'start') send({ type: 'start' });
       else if (a === 'back') send({ type: 'back' });
       else if (a === 'again') { if (view && view.phase === 'over' && view.lobbyView) { leftGame = (view.gameId || '') + view.game; sfx('blip', 0.4); send({ type: 'again' }); render(); } else send({ type: 'again' }); }
@@ -1393,7 +1362,7 @@
       } else if (a === 'named') {
         send({ type: 'play', ids: Array.from(sel), target: ui.target, named: el.dataset.t }); sel.clear(); ui = null; render();
       } else if (a === 'draw') { send({ type: 'draw' }); sel.clear(); }
-      else if (a === 'nope') { el.disabled = true; el.textContent = 'Sending…'; nopeSentAt = Date.now(); send({ type: 'nope' }); }
+      else if (a === 'nope') { el.disabled = true; el.textContent = t('sending'); nopeSentAt = Date.now(); send({ type: 'nope' }); }
       else if (a === 'give') send({ type: 'give', id: +el.dataset.id });
       else if (a === 'defuse') send({ type: 'defuse', pos: el.dataset.pos });
       else if (a === 'close') { if (ui && ui.kind === 'zoom') zoomClose(); else { ui = null; render(); } }
@@ -1402,7 +1371,7 @@
       else if (a === 'cheat') {
         const k = el.dataset.k, arg = el.dataset.arg;
         send({ type: 'cheat', kind: k, arg });
-        if (k === 'give' || k === 'top') toast((k === 'give' ? '🛠 Added ' : '🛠 On top of the deck: ') + '<b>' + C.DEFS[arg].name + '</b>', 1400);
+        if (k === 'give' || k === 'top') toast('🛠 ' + tb(k === 'give' ? 'cheat.added' : 'cheat.onTop', { card: C.DEFS[arg].name }), 1400);
         else if (k !== 'speed' && k !== 'pause' && k !== 'peek' && k !== 'addbot' && k !== 'rmbot') { ui = null; render(); }
       }
       else if (a === 'amove') {
@@ -1426,22 +1395,23 @@
       else if (a === 'pack') { const p = el.dataset.arg.split('|'); send({ type: 'admin', kind: 'pack', arg: { pack: p[0], on: p[1] === '1' } }); }
       else if (a === 'seat') { const p = el.dataset.arg.split('|'); send({ type: 'admin', kind: 'seat', arg: { name: p[0], d: +p[1] } }); }
       else if (a === 'seats-shuffle') send({ type: 'admin', kind: 'seats-shuffle' });
-      else if (a === 'abort') { if (confirm('End this game for everyone and go back to the room?')) { send({ type: 'admin', kind: 'abort' }); ui = null; render(); } }
-      else if (a === 'kick') { if (confirm('Remove ' + el.dataset.name + ' from this game?')) { send({ type: 'admin', kind: 'kick', arg: el.dataset.name }); ui = null; render(); } }
+      else if (a === 'abort') { if (confirm(t('confirm.abort'))) { send({ type: 'admin', kind: 'abort' }); ui = null; render(); } }
+      else if (a === 'kick') { if (confirm(t('confirm.kick', { name: el.dataset.name }))) { send({ type: 'admin', kind: 'kick', arg: el.dataset.name }); ui = null; render(); } }
       else if (a === 'notify') { toggleNotify(render); }
       else if (a === 'copylink') {
         const url = baseUrl() + '?room=' + code;
-        const done = () => { toast('🔗 Link copied: ' + esc(url.replace(/^https?:\/\//, ''))); el.classList.add('copied'); setTimeout(() => el.classList.remove('copied'), 1500); };
+        const done = () => { toast('🔗 ' + t('share.copiedUrl', { url: url.replace(/^https?:\/\//, '') })); el.classList.add('copied'); setTimeout(() => el.classList.remove('copied'), 1500); };
         if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, () => toast(esc(url)));
         else { const ta = document.createElement('textarea'); ta.value = url; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (x) { toast(esc(url)); } ta.remove(); }
       }
       else if (a === 'share') {
         const url = baseUrl() + '?room=' + code;
-        if (navigator.share) navigator.share({ title: BRAND, text: 'Join my ' + BRAND + ' room ' + code, url }).catch(() => {});
-        else if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => toast('🔗 Link copied'), () => toast(esc(url)));
+        if (navigator.share) navigator.share({ title: BRAND, text: t('share.text', { brand: BRAND, code }), url }).catch(() => {});
+        else if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => toast('🔗 ' + t('share.copied')), () => toast(esc(url)));
         else toast(esc(url));
       }
-      else if (a === 'sound') { const on = Sound.toggle(); toast(on ? '🔊 Sound on' : '🔇 Sound off'); render(); }
+      else if (a === 'sound') { const on = Sound.toggle(); toast(on ? '🔊 ' + t('sound.on') : '🔇 ' + t('sound.off')); render(); }
+      else if (a === 'lang') I18N.setLang(el.value || el.dataset.arg);
       else if (a === 'home') { location.href = baseUrl(); }
     });
     document.addEventListener('submit', e => {
@@ -1625,7 +1595,7 @@
       if ((zoomDrag && zoomDrag.axis) || zoomAnim) { if (zoomDrag) zoomDrag.stale = true; return; } // never rebuild the cards under a moving finger
       if (!view) {
         $app.innerHTML = '<div class="phone"><header class="ph-head"><span class="brand">' + BRAND + '</span><span class="pill">' + code + '</span></header>' +
-          '<div class="connecting"><div class="spin">🎲</div><p>' + esc(status) + '</p><button class="btn ghost" data-act="home">Change code</button></div></div>';
+          '<div class="connecting"><div class="spin">🎲</div><p>' + esc(status) + '</p><button class="btn ghost" data-act="home">' + t('net.changeCode') + '</button></div></div>';
         $modal.innerHTML = '';
         return;
       }
@@ -1633,35 +1603,33 @@
       // nobody else here (bots don't count): you can leave in one tap
       const alone = () => { const bots = view.bots || []; return !(view.online || []).some(n => n !== me && bots.indexOf(n) < 0) && !(view.claims || []).some(n => n !== me && bots.indexOf(n) < 0); };
       const pkOn = !!modOf(view) && view.phase !== 'lobby';
-      // the react button never sits on content: in a free spot the game offers (.fab-spot), else in the header
-      const body = view.phase === 'lobby' ? phLobby() : modOf(view) ? modOf(view).phone(view, pkCtx()) : phGame(), floatFab = pkOn && body.indexOf('fab-spot') >= 0;
+      // the 💬 button is the first slot of the button row (D14): the game's own pinned row (.pk-act) gets it from here
+      let body = view.phase === 'lobby' ? phLobby() : modOf(view) ? modOf(view).phone(view, pkCtx()) : phGame();
+      if (me && pkOn) body = rxIntoRow(body);
       let h = '<div class="phone">' +
         '<header class="ph-head"><span class="brand">' + brandHTML(view) + '</span>' +
-        '<span class="ph-right">' + (alone() ? '<button class="icon-btn ph-leave" data-act="home" title="Leave room" aria-label="Leave room">' + icon('leave') + '</button>' : '') +
-        (me && !floatFab ? '<button class="icon-btn react-fab hd' + (reactOpen ? ' on' : '') + '" data-act="react-open" title="React" aria-label="React"><span class="rf-emo" aria-hidden="true">😄</span></button>' : '') +
-        '<button class="icon-btn" data-act="room" title="Room: share code, controls">' + icon('menu') + '</button><button class="icon-btn" data-act="sound" title="Sound">' + icon(Sound.isOn() ? 'soundOn' : 'soundOff') + '</button>' +
-        '<span class="pill ' + (view.stale ? 'bad' : 'ok') + '" title="' + (me ? esc(me) + ' · ' : '') + 'room ' + code + '">' + (me ? av(me, 'sm') : 'Spectator · ') + code + (view.stale ? ' · offline' : '') + '</span></span></header>' +
-        '';
+        '<span class="ph-right">' + (alone() ? '<button class="icon-btn ph-leave" data-act="home" title="' + t('menu.leave') + '" aria-label="' + t('menu.leave') + '">' + icon('leave') + '</button>' : '') +
+        '<button class="icon-btn" data-act="room" title="' + t('head.room') + '">' + icon('menu') + '</button><button class="icon-btn" data-act="sound" title="' + t('head.sound') + '">' + icon(Sound.isOn() ? 'soundOn' : 'soundOff') + '</button>' +
+        '<span class="pill ' + (view.stale ? 'bad' : 'ok') + '" title="' + (me ? esc(me) + ' · ' : '') + t('head.roomCode', { code }) + '">' + (me ? av(me, 'sm') : t('head.spectator') + ' · ') + code + (view.stale ? ' · ' + t('lobby.offline') : '') + '</span></span></header>';
       h += body;
-      if (me) h += (floatFab ? '<button class="react-fab' + (reactOpen ? ' on' : '') + '" data-act="react-open" title="React"><span class="rf-emo" aria-hidden="true">😄</span></button>' : '') +
-        (reactOpen ? '<div class="react-tray">' + Object.keys(REACT).map(k => '<button data-act="react" data-e="' + k + '"><span class="rf-e">' + REACT[k] + '</span></button>').join('') + '</div>' : '');
+      if (me && reactOpen) h += trayHTML();
       h += (view.phase === 'lobby' ? startCountdown(view, receivedAt) : '') + '</div>'; // on the result screen the back button counts down instead
       h = paint(h);
       const inp = document.getElementById('newname'), typed = inp ? inp.value : null, focused = inp && document.activeElement === inp;
-      morph($app, h); placeFab(); remeasureHand(); // only what changed is touched: running animations run on
+      morph($app, h); placeTray(); remeasureHand(); // only what changed is touched: running animations run on
       const inp2 = document.getElementById('newname');
       if (inp2 && typed != null) { inp2.value = typed; if (focused) { inp2.focus(); try { inp2.setSelectionRange(typed.length, typed.length); } catch (e) { /* ignore */ } } }
       if (inp2) { inp2.oninput = () => { const g = document.getElementById('sugg'); if (g) g.innerHTML = suggHTML(inp2.value); }; }
       morph($modal, paint((view.phase === 'play' && me && (view.away || []).indexOf(me) >= 0)
-        ? '<div class="away-ov" data-act="back"><div class="away-in"><div class="away-bot">' + icon('bot') + '</div><h2>You’re away</h2><p>A bot is playing for you.</p><button class="btn big away-back" data-act="back">' + icon('play') + ' I’m back</button></div></div>'
+        ? '<div class="away-ov" data-act="back"><div class="away-in"><div class="away-bot">' + icon('bot') + '</div><h2>' + t('away.title') + '</h2><p>' + t('away.sub') + '</p><button class="btn big away-back" data-act="back">' + icon('play') + ' ' + t('away.back') + '</button></div></div>'
         : (ui && ui.kind === 'room') || !modOf(view) || view.phase === 'lobby' ? modalHTML() : modOf(view).phoneModal(view, pkCtx())));
       // the room QR (lobby and room menu, maybe both at once): drawn once per box; data-own keeps morph() from clearing it
       if (window.QRCode) document.querySelectorAll('#app .pqr, #modal .pqr').forEach(q => { if (q.dataset.done === code) return; q.innerHTML = ''; q.dataset.done = code; new QRCode(q, { text: baseUrl() + '?room=' + code, width: 120, height: 120, colorDark: '#2b0a0f', colorLight: '#fff8e7' }); });
       document.body.classList.toggle('myturn', view.phase === 'play' && view.turn === me && !!me);
       document.body.classList.toggle('pk-on', pkOn);
       document.body.classList.toggle('bp-on', !pkOn && view.phase !== 'lobby'); // Boom Brew in play / over: one screen, height-driven
-      document.body.classList.toggle('modal-open', !!$modal.firstElementChild); // the emoji button never floats over a dialog
-      // games with an action panel (.pk-act): the emoji button floats just above it (thumb reach), and rises with it
+      document.body.classList.toggle('modal-open', !!$modal.firstElementChild); // the reactions tray never sits over a dialog
+      // games with an action panel (.pk-act): the phone's padding follows its height
       const pkAct = document.querySelector('.pk-act');
       if (pkAct) document.body.style.setProperty('--pk-act-h', Math.max(0, Math.round(innerHeight - pkAct.getBoundingClientRect().top - 8)) + 'px');
       const ctHand = document.querySelector('.ct-hand'); document.body.style.setProperty('--hand-h', (ctHand ? ctHand.offsetHeight : 0) + 'px');
@@ -1680,7 +1648,7 @@
       [prof.name].forEach(n => { if (!n) return; const k = n.toLowerCase(); if (seen[k] || (here.indexOf(k) >= 0 && on.indexOf(k) >= 0)) return; seen[k] = 1; list.push(n); });
       const f = fold(q).trim();
       const hits = f ? list.filter(n => fold(n).indexOf(f) === 0).concat(list.filter(n => fold(n).indexOf(f) > 0)) : list;
-      if (!hits.length) return f ? '<p class="hint">New name: tap Join to start a profile.</p>' : '';
+      if (!hits.length) return f ? '<p class="hint">' + t('lobby.newName') + '</p>' : '';
       return hits.slice(0, 12).map(n => '<button class="bubble' + (prof.name && prof.name.toLowerCase() === n.toLowerCase() ? ' mine' : '') + '" data-act="claim" data-name="' + esc(n) + '"' +
         (prof.name && prof.name.toLowerCase() === n.toLowerCase() ? ' data-mine="1"' : '') + (here.indexOf(n.toLowerCase()) >= 0 && bots.indexOf(n.toLowerCase()) < 0 ? ' data-takeover="1"' : '') + '>' + av(n, 'sm') + esc(n) + '</button>').join('');
     }
@@ -1690,34 +1658,34 @@
       const prof = profile();
       let h = '<section class="ph-lobby">';
       if (!me) {
-        h += '<h2>Who are you?</h2><form id="namef" class="namef"><input id="newname" maxlength="14" placeholder="Your name" autocomplete="off" autocapitalize="words"><button class="btn">Join</button></form>' +
+        h += '<h2>' + t('lobby.who') + '</h2><form id="namef" class="namef"><input id="newname" maxlength="14" placeholder="' + t('lobby.namePh') + '" autocomplete="off" autocapitalize="words"><button class="btn">' + t('lobby.join') + '</button></form>' +
           '<div class="sugg" id="sugg">' + suggHTML('') + '</div>';
-      } else h += '<h2>You are <span style="color:' + colorOf(me) + '">' + esc(me) + '</span> 🎉</h2>';
-      h += '<h3 class="sec">Game</h3>' + gamePickHTML(view, 'data-act');
-      h += '<h3 class="sec">In this room <small>' + view.claims.length + ' / ' + (view.seatCap || 8) + '</small></h3>' +
+      } else h += '<h2>' + t('lobby.youAre', { name: '<span style="color:' + colorOf(me) + '">' + esc(me) + '</span>' }) + ' 🎉</h2>';
+      h += '<h3 class="sec">' + t('lobby.game') + '</h3>' + gamePickHTML(view, 'data-act');
+      h += '<h3 class="sec">' + t('lobby.inRoom') + ' <small>' + view.claims.length + ' / ' + (view.seatCap || 8) + '</small></h3>' +
         (view.claims.length ? '<div class="ph-names">' + view.claims.map(n => {
           const mine = n === me, bot = bots.indexOf(n) >= 0, live = !bot && on.indexOf(n) >= 0, takeover = !mine && !live && !bot;
-          return '<button class="ph-name ' + (mine ? 'mine ' : '') + (!mine ? 'taken' : '') + (bot ? ' bot' : '') + '" data-act="claim" data-name="' + esc(n) + '"' + (takeover ? ' data-takeover="1"' : '') + (!mine && live ? ' disabled' : '') + '>' +
-            av(n, 'lg') + '<b>' + esc(n) + '</b><small>' + (n === view.host ? icon('crown') + ' ' : '') + (mine ? 'you' : bot ? '🤖 bot' : live ? 'here' : 'offline · tap to take over') + '</small>' +
-            (bot && canBot ? '<span class="bot-x" data-act="botrm" data-name="' + esc(n) + '" title="Remove">✕</span>' : '') + '</button>';
-        }).join('') + '</div>' : '<p class="hint">Nobody yet. Check the code: <b>' + code + '</b></p>') +
-        (canBot && view.phase !== 'play' && view.claims.length < (view.seatCap || 8) ? '<button class="btn ghost add-bot" data-act="botadd">🤖 Add a bot</button>' : '');
+          return '<button data-pname="' + esc(n) + '" class="ph-name ' + (mine ? 'mine ' : '') + (!mine ? 'taken' : '') + (bot ? ' bot' : '') + '" data-act="claim" data-name="' + esc(n) + '"' + (takeover ? ' data-takeover="1"' : '') + (!mine && live ? ' disabled' : '') + '>' +
+            av(n, 'lg') + '<b>' + esc(n) + '</b><small>' + (n === view.host ? icon('crown') + ' ' : '') + (mine ? t('lobby.you') : bot ? '🤖 ' + t('lobby.bot') : live ? t('lobby.here') : t('lobby.takeover')) + '</small>' +
+            (bot && canBot ? '<span class="bot-x" data-act="botrm" data-name="' + esc(n) + '" title="' + t('menu.remove') + '">✕</span>' : '') + '</button>';
+        }).join('') + '</div>' : '<p class="hint">' + t('lobby.nobody', { code }) + '</p>') +
+        (canBot && view.phase !== 'play' && view.claims.length < (view.seatCap || 8) ? '<button class="btn ghost add-bot" data-act="botadd">🤖 ' + t('lobby.addBot') + '</button>' : '');
       h += shareHTML();
       // Start (or who it is waiting for) is pinned in the bottom row, like the game screens: the host never hunts for it
       if (me) {
-        h += '<button class="btn ghost" data-act="release">Not me · pick again</button>';
-        h += '<div class="lobby-act">' + (view.host === me
-          ? '<button class="btn big" data-act="start"' + (view.claims.length < 2 ? ' disabled' : '') + '>' + icon('play') + ' Start game</button>'
-          : '<div class="pk-wait-row"><span>' + icon('timer') + ' Waiting for ' + icon('crown') + ' <b>' + esc(view.host || '?') + '</b> to start</span></div>') + '</div>';
+        h += '<button class="btn ghost" data-act="release">' + t('lobby.notMe') + '</button>';
+        h += '<div class="lobby-act rxr">' + rxBtn() + (view.host === me
+          ? '<button class="btn big" data-act="start"' + (view.claims.length < 2 ? ' disabled' : '') + '>' + icon('play') + ' ' + t('lobby.start') + '</button>'
+          : '<div class="pk-wait-row"><span>' + icon('timer') + ' ' + t('lobby.waitHost', { crown: icon('crown'), name: view.host || '?' }) + '</span></div>') + '</div>';
       }
       if (modOf(view)) {
-        h += '<h3 class="sec">Table settings</h3>' + modOf(view).lobbyOptsHTML(view, 'data-act') + seatsHTML(view, 'data-act');
-        h += '<h3 class="sec">How to play</h3>' + modOf(view).rulesHTML();
+        h += '<h3 class="sec">' + t('lobby.settings') + '</h3>' + modOf(view).lobbyOptsHTML(view, 'data-act') + seatsHTML(view, 'data-act');
+        h += '<h3 class="sec">' + t('lobby.howTo') + '</h3>' + modOf(view).rulesHTML();
         return h + '</section>';
       }
       h += packsHTML(view, 'data-act') + seatsHTML(view, 'data-act');
-      h += '<div class="learn"><button class="btn" data-act="tutorial">' + icon('tutorial') + ' Tutorial</button></div>';
-      h += '<h3 class="sec">How to play</h3>' + rulesTilesHTML() + libraryHTML(view.packs, true);
+      h += '<div class="learn"><button class="btn" data-act="tutorial">' + icon('tutorial') + ' ' + t('tutorial') + '</button></div>';
+      h += '<h3 class="sec">' + t('lobby.howTo') + '</h3>' + rulesTilesHTML() + libraryHTML(view.packs, true);
       return h + '</section>';
     }
 
@@ -1730,47 +1698,48 @@
       if (v.phase === 'over') return overHTML(v, me); // the end screen is its own page: no turn chips, no deck line
       // the turn order: whose turn (gold), who is next (dashed)
       let h = '<section class="ph-status"><div class="chips order' + (d < 0 ? ' rev' : '') + '">' + v.players.map(p =>
-        '<span class="chip ' + (v.turn === p.name && playing ? 'turn ' : '') + (playing && v.next === p.name && v.turn !== p.name ? 'next ' : '') + (p.alive ? '' : 'dead ') + (p.name === me ? 'me' : '') + '">' +
+        '<span data-pname="' + esc(p.name) + '" class="chip ' + (v.turn === p.name && playing ? 'turn ' : '') + (playing && v.next === p.name && v.turn !== p.name ? 'next ' : '') + (p.alive ? '' : 'dead ') + (p.name === me ? 'me' : '') + '">' +
         av(p.name, 'sm') + esc(p.name) + ' <b>' + (p.alive ? p.count : '🐸') + '</b>' + (p.blind ? ' 🙈' : '') + ((v.away || []).indexOf(p.name) >= 0 && p.alive ? ' ' + icon('bot') + '' : '') +
         (p.marked && p.marked.length ? ' <i class="mk">👁️ ' + p.marked.map(t => L[t]).join(', ') + '</i>' : '') +
         '</span>').join(playing ? '<i class="dir-ar sm' + (d < 0 ? ' rev' : '') + '"></i>' : '') + '</div>';
       const tbox = !myTurn && playing && !v.tvs;
       h += tbox ? tableBoxHTML(v, !!v.prompt || (v.pending && (v.pending.instant || v.pending.by !== v.turn))) // the wait slot or the plate says it: no log echo
         : myTurn
-        ? '<div class="ph-turn mine"><div class="pt-big">👉 ' + (v.again ? 'EXTRA TURN' : 'YOUR TURN') + (v.turnsLeft > 1 ? ' ×' + v.turnsLeft : '') + '</div><div class="pt-sub">' +
-          (v.pending ? 'Wait for the ' + L.nope + ' window' : v.again ? 'You owe ' + v.turnsLeft + ' more turn' + (v.turnsLeft > 1 ? 's' : '') + ': play, then draw' : 'Play cards, then draw to end your turn') + '</div></div>'
+        ? '<div class="ph-turn mine"><div class="pt-big">👉 ' + tb(v.again ? 'turn.extra' : 'turn.yours') + (v.turnsLeft > 1 ? ' ×' + v.turnsLeft : '') + '</div><div class="pt-sub">' +
+          (v.pending ? tb('turn.waitNope') : v.again ? tb('turn.owe', { n: v.turnsLeft }) : tb('turn.sub')) + '</div></div>'
         : '';
-      h += '<div class="ph-deck"><span class="pd-line">' + deckLine(v) + '</span><button class="pk-guide-btn" data-act="rules">Rules</button></div>' +
-        (v.megaPos >= 0 ? '<div class="ph-mega' + (v.megaPos === 0 ? ' top' : '') + '">🌋 ' + L.mega + ' face-up: <b>' + megaWhere(v) + '</b></div>' : '');
+      h += '<div class="ph-deck"><span class="pd-line">' + deckLine(v) + '</span><button class="pk-guide-btn" data-act="rules">' + t('land.rules') + '</button></div>' +
+        (v.megaPos >= 0 ? '<div class="ph-mega' + (v.megaPos === 0 ? ' top' : '') + '">🌋 ' + tb('mega.faceUp', { where: megaWhere(v) }) + '</div>' : '');
       // the Not Today window in one line (the table box already shows it when there is one; on your turn you know what you played)
       // (an instant card has already moved the turn on, so the box shows the next player: then the line shows too)
-      if (v.pending && !myTurn && (!tbox || v.pending.instant || v.pending.by !== v.turn)) h += '<div class="ph-pending">' + describePending(v.pending) + (v.pending.nopes ? ' <i class="pp-stamp' + (v.pending.nopes % 2 ? '' : ' back') + '">✋' + (v.pending.nopes > 1 ? '×' + v.pending.nopes : '') + ' ' + (v.pending.nopes % 2 ? 'Blocked' : 'Back on') + '</i>' : '') + '</div>';
+      if (v.pending && !myTurn && (!tbox || v.pending.instant || v.pending.by !== v.turn)) h += '<div class="ph-pending">' + describePending(v.pending) + (v.pending.nopes ? ' <i class="pp-stamp' + (v.pending.nopes % 2 ? '' : ' back') + '">✋' + (v.pending.nopes > 1 ? '×' + v.pending.nopes : '') + ' ' + tb(v.pending.nopes % 2 ? 'nope.blocked' : 'nope.backOn') + '</i>' : '') + '</div>';
       h += '</section>';
 
-      if (!mine) return h + '<p class="hint center">Watching. You’re in next round.</p>';
+      if (!mine) return h + '<p class="hint center">' + t('watching') + '</p>' + '<div class="actionbar"><div class="ab-row rxr">' + (me ? rxBtn() : '') + '</div></div>';
       if (!mine.alive) {
         const left = v.players.filter(p => p.alive).length, g = v.ghost;
         let gh = '';
         if (g) {
           const calm = !v.pending && !v.prompt;
           const btn = (k, icon, name, sub, secret) => (k === 'bomb' && g.bombBy)
-            ? '<button class="gp claimed" data-act="ghost-claimed" data-by="' + esc(g.bombBy) + '"><span class="gp-i">' + icon + '</span><b>' + name + '</b><small>claimed by ' + esc(g.bombBy) + '</small>' + (secret ? '<i class="secret">secret</i>' : '') + '</button>'
+            ? '<button class="gp claimed" data-act="ghost-claimed" data-by="' + esc(g.bombBy) + '"><span class="gp-i">' + icon + '</span><b>' + name + '</b><small>' + tb('power.claimedBy', { name: g.bombBy }) + '</small>' + (secret ? '<i class="secret">' + tb('power.secret') + '</i>' : '') + '</button>'
             : '<button class="gp" data-act="ghost" data-arg="' + k + '"' + (g[k] && calm && !g.waitTurn && (k !== 'gift' || g.foods) ? '' : ' disabled') + '>' +
-            '<span class="gp-i">' + icon + '</span><b>' + name + '</b><small>' + (g[k] ? sub : 'used') + '</small>' + (secret ? '<i class="secret">secret</i>' : '') + '</button>';
-          const wait = g.waitTurn ? 'Next one next turn' : !calm ? 'Wait for the table' : '';
-          gh = '<div class="ghost-box"><h3>Frog powers <small>once each</small></h3>' +
+            '<span class="gp-i">' + icon + '</span><b>' + name + '</b><small>' + (g[k] ? sub : tb('power.used')) + '</small>' + (secret ? '<i class="secret">' + tb('power.secret') + '</i>' : '') + '</button>';
+          const wait = g.waitTurn ? tb('power.nextTurn') : !calm ? tb('power.waitTable') : '';
+          gh = '<div class="ghost-box"><h3>' + tb('lib.frogs') + ' <small>' + tb('power.once') + '</small></h3>' +
             (wait ? '<p class="hint gp-wait">' + icon('timer') + ' ' + wait + '</p>' : '') +
-            '<div class="gp-grid">' + btn('peek', C.power('peek'), 'Peek', 'see the top card', 1) + btn('bomb', C.power('bomb'), L.ghostBomb, 'a ' + L.bomb + ' to the top', 1) +
-            btn('shuffle', C.power('shuffle'), 'Stir', 'shuffle the deck', 1) + btn('gift', C.power('gift'), L.ghostGift, g.foods ? 'give an ingredient' : 'no ingredients in the discard yet') + '</div></div>';
+            '<div class="gp-grid">' + btn('peek', C.power('peek'), tb('power.peek'), tb('power.peekSub'), 1) + btn('bomb', C.power('bomb'), L.ghostBomb, tb('power.bombSub'), 1) +
+            btn('shuffle', C.power('shuffle'), tb('power.stir'), tb('power.stirSub'), 1) + btn('gift', C.power('gift'), L.ghostGift, tb(g.foods ? 'power.giftSub' : 'power.giftNone')) + '</div></div>';
         }
         // the powers are in view from the first frame; who you are now and where you finished sit in a small header beside the frog
-        return h + '<div class="ph-out compact"><div class="out-row">' + C.frog() + '<div><b>You’re a frog!</b><span>Finished <b>' + ordinal(mine.place || left + 1) + '</b> of ' + v.players.length + '. Croak from the sidelines</span></div></div>' + gh + '</div>';
+        return h + '<div class="ph-out compact"><div class="out-row">' + C.frog() + '<div><b>' + tb('out.title') + '</b><span>' + tb('out.sub', { nth: ordinal(mine.place || left + 1), n: v.players.length }) + '</span></div></div>' + gh + '</div>' +
+          '<div class="actionbar"><div class="ab-row rxr">' + rxBtn() + '</div></div>';
       }
       if (v.blind) {
         const bk = v.game + ':' + (v.turn === me ? 'mine' : 'wait') + ':' + v.players.map(p => p.blind ? 1 : 0).join('');
         if (bk !== blindKey) { blindKey = bk; blindMin = false; const end = Date.now() + 6000; blindMin = { end }; setTimeout(() => { if (blindMin && blindMin.end === end) { blindMin = true; render(); } }, 6000); }
         h = blindMin === true ? h.replace('<span class="pd-line">', '<button class="blind-badge" data-act="blind-open" title="' + L.blind + '">🙈</button><span class="pd-line">')
-          : h + '<div class="blind-bar"><span>🙈 <b>' + L.blind + '!</b> You can’t see your cards. Tap one to try it.</span><button class="btn ghost sm" data-act="blind-min" title="Hide">–</button></div>';
+          : h + '<div class="blind-bar"><span>🙈 ' + tb('blind.bar') + '</span><button class="btn ghost sm" data-act="blind-min" title="' + t('hide') + '">–</button></div>';
       }
 
       const hand = v.hand.slice().sort((a, b) => C.ORDER.indexOf(a.t) - C.ORDER.indexOf(b.t) || a.id - b.id);
@@ -1779,7 +1748,7 @@
       // The selection line floats just above the button row (over the foot of the hand): picking a card never moves the layout.
       const si = selInfo();
       let detail = '';
-      const clr = '<button class="detail-clear" data-act="clear" aria-label="Clear the selection">✕ Clear</button>';
+      const clr = '<button class="detail-clear" data-act="clear" aria-label="' + tb('sel.clearLabel') + '">✕ ' + tb('sel.clear') + '</button>';
       if (sel.size === 1) { const c = v.hand.find(x => sel.has(x.id)); if (c) detail = '<div class="detail">' + clr + '<span><b>' + C.DEFS[c.t].name + '</b>: ' + C.DEFS[c.t].desc + '</span></div>'; }
       else if (sel.size > 1) detail = si && !si.ok ? '<div class="detail">' + clr + '<span>' + esc(si.label) + '</span></div>' : '<div class="detail only-clr">' + clr + '</div>'; // playable: the button names it
       const canAct = myTurn && !v.pending && !v.prompt;
@@ -1790,26 +1759,26 @@
       const waitRow = (txt, end, total, ico) => '<div class="pk-wait-row ab-wait"><span class="aw-t">' + txt + '</span>' + (end ? '<span class="aw-clock">' + (ico || icon('timer')) + ' ' + secs(end) + '</span>' : '') + '</div>';
       let row;
       if (pd && haveNope && !nopeErr) row = '<button class="btn nope-btn timed" data-act="nope">' + ring(receivedAt + pd.ms, E.NOPE_MS) + '✋ ' + L.nopeStamp + '</button>';
-      else if (pd) row = waitRow(nopeErr && pd.nopes ? '✓ ' + esc(nopeErr) : myTurn ? 'Waiting for the ' + L.nope + ' window' : nopeErr ? esc(nopeErr) : 'No ' + L.nope + ' in your hand', receivedAt + pd.ms);
+      else if (pd) row = waitRow(nopeErr && pd.nopes ? '✓ ' + esc(nopeErr) : myTurn ? tb('wait.nopeWindow') : nopeErr ? esc(nopeErr) : tb('wait.noNope'), receivedAt + pd.ms);
       else if (pr && !canAct) row = (pr.kind === 'garbage' ? (pr.waiting || []).indexOf(me) >= 0 : pr.player === me || pr.from === me || (pr.kind === 'pick' && pr.to === me))
         ? '<div class="pk-slot ab-slot solo" aria-hidden="true"></div>' // your own prompt: its modal carries the clock (one clock per screen)
         : waitRow(describePrompt(pr), receivedAt + pr.ms);
       else if (canAct) {
         const idle = v.turnIdle && v.turnIdle.name === me;
         row = (si && si.ok ? '<button class="btn play" data-act="play">' + esc(si.label) + '</button>' : '<div class="pk-slot ab-slot" aria-hidden="true"></div>') +
-          '<button class="btn draw' + (idle ? ' timed' : '') + '" data-act="draw">' + (idle ? ring(receivedAt + v.turnIdle.ms, v.turnIdle.total) : '') + 'DRAW</button>';
+          '<button class="btn draw' + (idle ? ' timed' : '') + '" data-act="draw">' + (idle ? ring(receivedAt + v.turnIdle.ms, v.turnIdle.total) : '') + tb('draw') + '</button>';
       } else if (playing && v.turn) {
         const idle = v.turnIdle && v.turnIdle.name === v.turn && (v.away || []).indexOf(v.turn) < 0;
-        row = waitRow(av(v.turn, 'sm') + '<b>' + esc(v.turn) + '</b> is playing', idle ? receivedAt + v.turnIdle.ms : 0, 0, icon('bot'));
+        row = waitRow(t('wait.playing', { av: av(v.turn, 'sm'), name: v.turn }), idle ? receivedAt + v.turnIdle.ms : 0, 0, icon('bot'));
       } else row = '';
-      h += '<div class="actionbar">' + detail + '<div class="ab-row">' + row + '</div></div>';
+      h += '<div class="actionbar">' + detail + '<div class="ab-row rxr">' + rxBtn() + row + '</div></div>';
       return h;
     }
     /* The end of a game is its own screen: the winner, then the story (who turned into a frog when, who corked how many),
        then the highlight. The buttons sit in the bottom row like every other screen. */
     function overHTML(v, me) {
-      return endConfetti(36, 'ph') + '<section class="ph-over end"><div class="ov-win">' + av(v.winner, 'lg') + '<h2>' + icon('trophy') + ' ' + esc(v.winner) + ' wins!</h2>' +
-        '<p>' + (v.winner === me ? 'Last alchemist standing. Your cauldron held.' : 'Last alchemist standing.') + '</p></div>' +
+      return endConfetti(36, 'ph') + '<section class="ph-over end"><div class="ov-win">' + av(v.winner, 'lg') + '<h2>' + icon('trophy') + ' ' + t('end.wins', { name: v.winner }) + '</h2>' +
+        '<p>' + tb(v.winner === me ? 'end.lastMe' : 'end.lastDot') + '</p></div>' +
         storyHTML(v, me) + highlightHTML(v.highlight) + '</section>' +
         '<div class="actionbar over-bar">' + backBtn(v, receivedAt, true) + '</div>';
     }
@@ -1847,15 +1816,15 @@
         return '<div class="pt-g' + (fresh.indexOf(e.seq) >= 0 ? ' slap' : '') + (cancel ? ' cancel' : '') + (open && pl.nopes.length ? ' aimed' : '') + (under ? ' under' : '') + (effect ? ' effect' : '') + (e.seq === newest ? ' breathe' : '') + '">' +
           '<div class="pt-gc">' + pl.cards.map((t, k) => C.card(t, { noDesc: true, cls: 'pt-card', style: '--i:' + k + ';--k:' + pl.cards.length })).join('') +
           (pl.nopes.length ? '<div class="pt-nopes' + (cancel ? ' merged' : under ? ' tucked' : '') + '">' + pl.nopes.map((n, j) => C.card('nope', { noDesc: true, cls: 'pt-card pt-nope' + (fresh.indexOf(n.seq) >= 0 ? ' slap' : '') + (n.seq === newest ? ' breathe' : ''), style: '--j:' + j })).join('') + '</div>' : '') +
-          (cancel ? '<b class="pt-res">Cancelled</b>' : '') + (under ? '<b class="pt-nres out">Cancelled</b>' : '') + '</div>' +
+          (cancel ? '<b class="pt-res">' + tb('nope.cancelled') + '</b>' : '') + (under ? '<b class="pt-nres out">' + tb('nope.cancelled') + '</b>' : '') + '</div>' +
           '<small>' + (e.by !== p.name ? esc(e.by) + ' ' : '') + (e.target ? '→ ' + esc(e.target) : '') + (pl.nopes.length ? ' ✋' + pl.nopes.map(n => esc(n.by)).join(' ✋') : '') + '</small></div>';
       }).join('');
       const last = (v.log || [])[v.log.length - 1] || '';
-      return '<div class="ph-turn other table-box"><div class="pt-row">' + av(p.name, 'md') + '<span><b>' + esc(p.name) + '</b>’s turn</span>' +
+      return '<div class="ph-turn other table-box"><div class="pt-row">' + av(p.name, 'md') + '<span>' + tb('turn.whose', { name: p.name }) + '</span>' +
         (v.turnsLeft > 1 ? ' <i class="tz-x">×' + v.turnsLeft + '</i>' : '') + (away ? ' <span class="pt-bot">' + icon('bot') + '</span>' : '') + '</div>' +
         '<div class="pt-table"><div class="pt-hand" style="--n:' + n + '">' + Array.from({ length: n }, (_, i) => '<i class="' + (held.indexOf(i) >= 0 ? 'up' : '') + '" style="--i:' + i + '">' + C.back() + '</i>').join('') + '</div>' +
-        '<div class="pt-played">' + (groups || '<span class="pt-none">nothing played yet</span>') + '</div></div>' +
-        (last ? '<div class="pt-log' + (noLog ? ' quiet' : '') + '">' + (noLog ? '&nbsp;' : esc(last)) + '</div>' : '') + '</div>'; // a quiet log keeps its line: the hand never jumps
+        '<div class="pt-played">' + (groups || '<span class="pt-none">' + tb('turn.nothing') + '</span>') + '</div></div>' +
+        (last ? '<div class="pt-log' + (noLog ? ' quiet' : '') + '">' + (noLog ? '&nbsp;' : logLine(last)) + '</div>' : '') + '</div>'; // a quiet log keeps its line: the hand never jumps
     }
 
     /* Cards held like a real hand: overlapping, fanned on an arc. The hand fills the space between the status strip and
@@ -1863,7 +1832,7 @@
        screen never scrolls. Five or more cards go in two rows when two rows still get near full-size cards; over 8 always do. */
     let handH = 0, handRaf = 0;
     function fanHTML(hand) {
-      if (!hand.length) return '<section class="fan-hand empty"><p class="hint center">No cards in hand.</p></section>';
+      if (!hand.length) return '<section class="fan-hand empty"><p class="hint center">' + tb('hand.empty') + '</p></section>';
       const cw = Math.min(document.documentElement.clientWidth || window.innerWidth, 560) - 24;
       const n = hand.length, H = handH || Math.max(180, (window.innerHeight || 760) - 330);
       const capFor = per => Math.min(150, Math.round(cw * (per <= 3 ? 0.4 : per <= 4 ? 0.36 : 0.31)));
@@ -1919,74 +1888,108 @@
       const keepOnly = ['defuse', 'nope', 'charm', 'bomb', 'hidden'].indexOf(c.t) >= 0;
       const ps = keepOnly ? [] : partners(c);
       let tip = '';
-      if (c.t === 'hidden') tip = 'Blindfolded! Play it and see what happens.';
-      else if (c.t === 'charm' || c.t === 'defuse') tip = 'Keep it: it works by itself.';
-      else if (c.t === 'bomb') tip = 'Held safe by your ' + L.charm + '. Don’t lose the charm!';
-      else if (c.t === 'nope') tip = 'A big ' + L.nopeStamp + ' button appears when someone plays a card.';
-      else if (isFood(c.t)) tip = ps.length ? (ps.length === 1 ? 'You have a pair.' : 'You have ' + (ps.length + 1) + ': pair or three.') : fiveOK() ? 'No pair, but it fits in 5 different.' : 'No match in your hand yet.';
-      else if (ps.length) tip = 'You have ' + (ps.length + 1) + ': 2 or 3 also work as a steal combo.';
+      if (c.t === 'hidden') tip = tb('zoom.hidden');
+      else if (c.t === 'charm' || c.t === 'defuse') tip = tb('sel.keep');
+      else if (c.t === 'bomb') tip = tb('zoom.bomb');
+      else if (c.t === 'nope') tip = tb('zoom.nope');
+      else if (isFood(c.t)) tip = ps.length ? tb('zoom.have', { n: ps.length + 1 }) : fiveOK() ? tb('zoom.five') : tb('zoom.noMatch');
+      else if (ps.length) tip = tb('zoom.haveCombo', { n: ps.length + 1 });
       const canSel = !keepOnly && (!isFood(c.t) || ps.length > 0 || picked || fiveOK());
-      const selLabel = picked ? '✓ Selected' : !canSel ? 'Needs a match' : sel.size && !fits(c) ? 'Select instead' : 'Select';
-      const playBtn = solo && myTurn ? '<button class="btn" data-act="playnow" data-id="' + c.id + '">▶ Play now</button>' : '';
+      const selLabel = picked ? '✓ ' + tb('zoom.selected') : !canSel ? tb('zoom.needs') : sel.size && !fits(c) ? tb('zoom.instead') : tb('zoom.select');
+      const playBtn = solo && myTurn ? '<button class="btn" data-act="playnow" data-id="' + c.id + '">▶ ' + tb('zoom.playNow') + '</button>' : '';
       const selBtn = keepOnly || (!canSel && !picked) ? '' : '<button class="btn' + (playBtn ? ' ghost' : '') + '" data-act="pick" data-id="' + c.id + '"' + (canSel ? '' : ' disabled') + '>' + selLabel + '</button>';
       const btns = playBtn ? selBtn + playBtn : selBtn; // the ✕ closes; no second Close button
       const age = ui.at ? Date.now() - ui.at : 1e9, enter = age < 500 ? ' in-up' : '';
       const slots = [-2, -1, 0, 1, 2].filter(k => hand[i + k]).map(k => '<div class="zslot' + (k ? '' : ' zoom-lift') + '" data-k="' + k + '" style="' + zoomPose(k + zoomP) + '">' +
         C.card(hand[i + k].t, { cls: 'zoom-card' + (sel.has(hand[i + k].id) ? ' sel' : '') }) + '</div>').join('');
-      return '<div class="modal-bg zoom-bg"><button class="zoom-corner" data-act="close" aria-label="Close"></button><div class="zoom">' +
+      return '<div class="modal-bg zoom-bg"><button class="zoom-corner" data-act="close" aria-label="' + t('close') + '"></button><div class="zoom">' +
         '<div class="zoom-nav"><button class="btn ghost sm" data-act="znav" data-d="-1"' + (i ? '' : ' disabled') + '>‹</button>' +
         '<span>' + (i + 1) + ' / ' + hand.length + '</span>' +
         '<button class="btn ghost sm" data-act="znav" data-d="1"' + (i < hand.length - 1 ? '' : ' disabled') + '>›</button>' +
-        '<button class="icon-btn zoom-x" data-act="close" title="Close">' + icon('close') + '</button></div>' +
+        '<button class="icon-btn zoom-x" data-act="close" title="' + t('close') + '">' + icon('close') + '</button></div>' +
         '<div class="zoom-stage"><div class="zoom-hand' + enter + '" style="--d:' + (-Math.min(age, 1e4)) + 'ms">' + slots + '</div>' +
-        '<p class="zoom-swipe">swipe ‹ › for the next card · down to put it back</p></div>' +
+        '<p class="zoom-swipe">' + tb('zoom.swipe') + '</p></div>' +
         (tip ? '<p class="zoom-tip">' + tip + '</p>' : '') +
         '<div class="zoom-btns">' + btns + '</div></div></div>';
     }
 
+    // the tray of reactions, opened from the 💬 slot: standard emoji, then the gamer phrases as text chips
+    function trayHTML() {
+      return '<div class="react-tray" role="dialog" aria-label="' + t('rx.title') + '"><div class="rt-emo">' + Object.keys(RX.EMOJI).map(k => '<button data-act="react" data-e="' + k + '"><span class="rf-e">' + RX.EMOJI[k] + '</span></button>').join('') + '</div>' +
+        '<div class="rt-ph">' + RX.PHRASES.map(k => '<button class="rt-chip" data-act="react" data-e="' + k + '">' + t('rx.' + k) + '</button>').join('') + '</div></div>';
+    }
+    // the tray sits just above the 💬 button, its left edge on the button's
+    function placeTray() {
+      const tr = document.querySelector('.react-tray'), b = document.querySelector('.rx-btn');
+      document.querySelectorAll('.rx-btn').forEach(x => x.classList.toggle('on', reactOpen));
+      if (!tr) return;
+      const r = b ? b.getBoundingClientRect() : null;
+      tr.style.bottom = Math.round(r ? innerHeight - r.top + 8 : 120) + 'px';
+      tr.style.left = Math.round(r ? Math.max(8, Math.min(r.left, innerWidth - tr.offsetWidth - 8)) : 8) + 'px';
+    }
+    // a game's pinned button row (.pk-act) gets the 💬 slot first: its own content moves into .rx-main beside it
+    function rxIntoRow(html) {
+      if (html.indexOf('data-act="react-open"') >= 0) return html; // the row already has it (backBtn)
+      const open = '<div class="pk-act">', i = html.indexOf(open);
+      if (i < 0) return html;
+      let depth = 1, j = i + open.length;
+      const re = /<div\b|<\/div>/g; re.lastIndex = j;
+      let m;
+      while ((m = re.exec(html))) { depth += m[0] === '</div>' ? -1 : 1; if (!depth) break; }
+      if (!m) return html;
+      return html.slice(0, i) + '<div class="pk-act rxp"><div class="rx-in">' + rxBtn() + '<div class="rx-main">' + html.slice(j, m.index) + '</div></div></div>' + html.slice(m.index + 6);
+    }
+    // the language setting (D13): English only for now; the long-text pseudo-locale shows while it is on
+    function langHTML() {
+      const L2 = Object.assign({}, I18N.LANGS, I18N.LONG ? { 'xx-long': 'Long text test' } : {});
+      return '<div class="pk-opt lang-row"><span>' + t('menu.lang') + '</span><select data-lang aria-label="' + t('menu.lang') + '">' +
+        Object.keys(L2).map(k => '<option value="' + k + '"' + ((I18N.LONG ? 'xx-long' : I18N.lang) === k ? ' selected' : '') + '>' + esc(L2[k]) + '</option>').join('') + '</select></div>';
+    }
+    document.addEventListener('change', e => { if (e.target.matches && e.target.matches('[data-lang]')) I18N.setLang(e.target.value); });
     function shareHTML() {
       return '<div class="share-box"><div class="pqr" data-own></div><div class="share-txt"><div class="share-code">' + code + '</div>' +
         '<p class="share-url">' + esc((baseUrl() + '?room=' + code).replace(/^https?:\/\//, '')) + '</p>' +
-        '<div class="share-btns"><button class="btn sm" data-act="copylink">' + icon('share') + ' Copy link</button>' +
-        (navigator.share ? '<button class="btn sm ghost" data-act="share">Share…</button>' : '') + '</div>' + notifyBtn('data-act') + '</div></div>';
+        '<div class="share-btns"><button class="btn sm" data-act="copylink">' + icon('share') + ' ' + t('share.copy') + '</button>' +
+        (navigator.share ? '<button class="btn sm ghost" data-act="share">' + t('share.share') + '</button>' : '') + '</div>' + notifyBtn('data-act') + '</div></div>';
     }
     function roomMenuHTML() {
       const v = view, me = v.me, others = v.players.filter(p => p.alive && p.name !== me);
       let b = shareHTML();
       if (v.phase === 'play' && v.host === me) { // the host's tools (the server checks this too); Leave room covers yourself
-        b += '<h4>Host controls</h4>' +
-          (others.length ? '<div class="rm-kick"><span>Remove</span>' + others.map(p => '<button class="chip-btn" data-act="kick" data-name="' + esc(p.name) + '">' + av(p.name, 'sm') + esc(p.name) + '</button>').join('') + '</div>' : '') +
-          '<button class="btn ghost" data-act="abort">⏹ End game for everyone</button>';
+        b += '<h4>' + t('menu.host') + '</h4>' +
+          (others.length ? '<div class="rm-kick"><span>' + t('menu.remove') + '</span>' + others.map(p => '<button class="chip-btn" data-act="kick" data-name="' + esc(p.name) + '">' + av(p.name, 'sm') + esc(p.name) + '</button>').join('') + '</div>' : '') +
+          '<button class="btn ghost" data-act="abort">⏹ ' + t('menu.endAll') + '</button>';
       }
       if (v.demo) b += cheatsHTML();
-      b += '<button class="btn ghost" data-act="home">' + icon('leave') + ' Leave room</button>';
-      return wrapModal('Room', b, true, null, 'Close').replace('<div class="modal-bg">', '<div class="modal-bg" data-act="bgclose">').replace('<div class="modal">', '<div class="modal room-modal">'); // a menu: nothing to cancel; a tap outside closes it
+      b += langHTML();
+      b += '<button class="btn ghost" data-act="home">' + icon('leave') + ' ' + t('menu.leave') + '</button>';
+      return wrapModal(t('menu.title'), b, true, null, t('close')).replace('<div class="modal-bg">', '<div class="modal-bg" data-act="bgclose">').replace('<div class="modal">', '<div class="modal room-modal">'); // a menu: nothing to cancel; a tap outside closes it
     }
     // DEMO room only (demo.js): hand yourself cards, rig the deck, jump the turn, sit in another seat
     function cheatsHTML() {
       const v = view, d = v.demo, play = v.phase === 'play', mode = (ui && ui.cheat) || 'give';
       if (modOf(v)) {
         const seatP = (play ? v.players.map(p => p.name) : v.claims).filter(n => n !== v.me);
-        return '<h4>🛠 Cheats <small>demo room only</small></h4><div class="cheats">' +
-          (play ? '' : '<div class="ch-row"><span>Seats</span><button class="btn sm ghost" data-act="cheat" data-k="addbot"' + (v.claims.length >= (v.seatCap || 8) ? ' disabled' : '') + '>+ bot</button><button class="btn sm ghost" data-act="cheat" data-k="rmbot">− bot</button><small>' + v.claims.length + ' / ' + (v.seatCap || 8) + '</small></div>') +
-          '<div class="ch-row"><span>Bots</span>' + ['fast', 'normal', 'slow'].map(k => '<button class="btn sm' + (d.speed === k ? '' : ' ghost') + '" data-act="cheat" data-k="speed" data-arg="' + k + '">' + k + '</button>').join('') +
-          '<button class="btn sm' + (d.paused ? '' : ' ghost') + '" data-act="cheat" data-k="pause">' + (d.paused ? '▶ resume' : '⏸ pause') + '</button></div>' +
-          (seatP.length ? '<div class="ch-row"><span>Play as</span>' + seatP.map(n => '<button class="btn sm ghost" data-act="cheat" data-k="seat" data-arg="' + esc(n) + '">' + av(n, 'sm') + esc(n) + '</button>').join('') + '</div>' : '') +
-          '<div class="ch-row"><button class="btn sm ghost" data-act="cheat" data-k="reset">↺ Reset the room</button></div></div>';
+        return '<h4>🛠 ' + t('cheat.title') + ' <small>' + t('cheat.demo') + '</small></h4><div class="cheats">' +
+          (play ? '' : '<div class="ch-row"><span>' + t('cheat.seats') + '</span><button class="btn sm ghost" data-act="cheat" data-k="addbot"' + (v.claims.length >= (v.seatCap || 8) ? ' disabled' : '') + '>+ ' + t('lobby.bot') + '</button><button class="btn sm ghost" data-act="cheat" data-k="rmbot">− ' + t('lobby.bot') + '</button><small>' + v.claims.length + ' / ' + (v.seatCap || 8) + '</small></div>') +
+          '<div class="ch-row"><span>' + t('cheat.bots') + '</span>' + ['fast', 'normal', 'slow'].map(k => '<button class="btn sm' + (d.speed === k ? '' : ' ghost') + '" data-act="cheat" data-k="speed" data-arg="' + k + '">' + t('cheat.' + k) + '</button>').join('') +
+          '<button class="btn sm' + (d.paused ? '' : ' ghost') + '" data-act="cheat" data-k="pause">' + (d.paused ? '▶ ' + t('cheat.resume') : '⏸ ' + t('cheat.pause')) + '</button></div>' +
+          (seatP.length ? '<div class="ch-row"><span>' + t('cheat.playAs') + '</span>' + seatP.map(n => '<button class="btn sm ghost" data-act="cheat" data-k="seat" data-arg="' + esc(n) + '">' + av(n, 'sm') + esc(n) + '</button>').join('') + '</div>' : '') +
+          '<div class="ch-row"><button class="btn sm ghost" data-act="cheat" data-k="reset">↺ ' + t('cheat.reset') + '</button></div></div>';
       }
       const types = C.ORDER.concat(['bomb', 'mega']).filter((t, i, a) => a.indexOf(t) === i && C.DEFS[t]);
       const seat = (play ? v.players.map(p => p.name) : v.claims).filter(n => n !== v.me);
-      return '<h4>🛠 Cheats <small>demo room only</small></h4><div class="cheats">' +
-        '<div class="ch-row"><button class="btn sm' + (mode === 'give' ? '' : ' ghost') + '" data-act="cheat-mode" data-arg="give">Give me</button>' +
-        '<button class="btn sm' + (mode === 'top' ? '' : ' ghost') + '" data-act="cheat-mode" data-arg="top"' + (play ? '' : ' disabled') + '>Put on top of deck</button></div>' +
+      return '<h4>🛠 ' + t('cheat.title') + ' <small>' + t('cheat.demo') + '</small></h4><div class="cheats">' +
+        '<div class="ch-row"><button class="btn sm' + (mode === 'give' ? '' : ' ghost') + '" data-act="cheat-mode" data-arg="give">' + tb('cheat.give') + '</button>' +
+        '<button class="btn sm' + (mode === 'top' ? '' : ' ghost') + '" data-act="cheat-mode" data-arg="top"' + (play ? '' : ' disabled') + '>' + tb('cheat.top') + '</button></div>' +
         '<div class="ch-cards">' + types.map(t => '<button data-act="cheat" data-k="' + mode + '" data-arg="' + t + '" title="' + esc(C.DEFS[t].name) + '">' + C.card(t, { cls: 'mini-card', noDesc: true }) + '</button>').join('') + '</div>' +
-        (play ? '<div class="ch-row"><button class="btn sm ghost" data-act="cheat" data-k="myturn">▶ My turn now</button><button class="btn sm ghost" data-act="cheat" data-k="peek">Peek deck</button>' +
-          '<button class="btn sm ghost" data-act="cheat" data-k="shortdeck">Deck → 3</button><button class="btn sm ghost" data-act="cheat" data-k="clearhand">Empty my hand</button></div>' : '') +
-        (play ? '' : '<div class="ch-row"><span>Seats</span><button class="btn sm ghost" data-act="cheat" data-k="addbot"' + (v.claims.length >= (v.seatCap || 8) ? ' disabled' : '') + '>+ bot</button><button class="btn sm ghost" data-act="cheat" data-k="rmbot">− bot</button><small>' + v.claims.length + ' / ' + (v.seatCap || 8) + '</small></div>') +
-          '<div class="ch-row"><span>Bots</span>' + ['fast', 'normal', 'slow'].map(k => '<button class="btn sm' + (d.speed === k ? '' : ' ghost') + '" data-act="cheat" data-k="speed" data-arg="' + k + '">' + k + '</button>').join('') +
-        '<button class="btn sm' + (d.paused ? '' : ' ghost') + '" data-act="cheat" data-k="pause">' + (d.paused ? '▶ resume' : '⏸ pause') + '</button></div>' +
-        (seat.length ? '<div class="ch-row"><span>Play as</span>' + seat.map(n => '<button class="btn sm ghost" data-act="cheat" data-k="seat" data-arg="' + esc(n) + '">' + av(n, 'sm') + esc(n) + '</button>').join('') + '</div>' : '') +
-        '<div class="ch-row"><button class="btn sm ghost" data-act="cheat" data-k="reset">↺ Reset the room</button></div></div>';
+        (play ? '<div class="ch-row"><button class="btn sm ghost" data-act="cheat" data-k="myturn">▶ ' + tb('cheat.myTurn') + '</button><button class="btn sm ghost" data-act="cheat" data-k="peek">' + tb('cheat.peek') + '</button>' +
+          '<button class="btn sm ghost" data-act="cheat" data-k="shortdeck">' + tb('cheat.short') + '</button><button class="btn sm ghost" data-act="cheat" data-k="clearhand">' + tb('cheat.empty') + '</button></div>' : '') +
+        (play ? '' : '<div class="ch-row"><span>' + t('cheat.seats') + '</span><button class="btn sm ghost" data-act="cheat" data-k="addbot"' + (v.claims.length >= (v.seatCap || 8) ? ' disabled' : '') + '>+ ' + t('lobby.bot') + '</button><button class="btn sm ghost" data-act="cheat" data-k="rmbot">− ' + t('lobby.bot') + '</button><small>' + v.claims.length + ' / ' + (v.seatCap || 8) + '</small></div>') +
+          '<div class="ch-row"><span>' + t('cheat.bots') + '</span>' + ['fast', 'normal', 'slow'].map(k => '<button class="btn sm' + (d.speed === k ? '' : ' ghost') + '" data-act="cheat" data-k="speed" data-arg="' + k + '">' + t('cheat.' + k) + '</button>').join('') +
+        '<button class="btn sm' + (d.paused ? '' : ' ghost') + '" data-act="cheat" data-k="pause">' + (d.paused ? '▶ ' + t('cheat.resume') : '⏸ ' + t('cheat.pause')) + '</button></div>' +
+        (seat.length ? '<div class="ch-row"><span>' + t('cheat.playAs') + '</span>' + seat.map(n => '<button class="btn sm ghost" data-act="cheat" data-k="seat" data-arg="' + esc(n) + '">' + av(n, 'sm') + esc(n) + '</button>').join('') + '</div>' : '') +
+        '<div class="ch-row"><button class="btn sm ghost" data-act="cheat" data-k="reset">↺ ' + t('cheat.reset') + '</button></div></div>';
     }
 
     function modalHTML() {
@@ -1999,42 +2002,42 @@
         const byId = {}; v.hand.forEach(c => { byId[c.id] = c; });
         if (arrangeOrder.length !== v.hand.length || arrangeOrder.some(id => !byId[id])) arrangeOrder = v.hand.map(c => c.id);
         const an = arrangeOrder.length, aw = Math.round(Math.min(120, (Math.min(document.documentElement.clientWidth || 390, 520) - 70) / (1 + (an - 1) * 0.55)));
-        return wrapModal('🫳 ' + esc(pr.to) + ' picks one of your cards', '<div class="arr-fan" style="--w:' + aw + 'px">' +
+        return wrapModal('🫳 ' + tb('modal.arrange', { name: pr.to }), '<div class="arr-fan" style="--w:' + aw + 'px">' +
           arrangeOrder.map((id, i) => C.card(byId[id].t, { cls: 'arr-card', noDesc: true, style: '--i:' + i + ';--n:' + an })).join('') + '</div>' +
-          '<div class="ab-row arr-btns"><button class="btn ghost" data-act="arr-shuffle">🔀 Shuffle</button><button class="btn" data-act="arr-done">✋ Hold out</button></div>', false, tm);
+          '<div class="ab-row arr-btns"><button class="btn ghost" data-act="arr-shuffle">🔀 ' + tb('modal.shuffle') + '</button><button class="btn" data-act="arr-done">✋ ' + tb('modal.holdOut') + '</button></div>', false, tm);
       }
       if (v.phase === 'play' && pr && pr.kind === 'pick' && pr.to === me) {
-        return wrapModal('🫳 Pick a card from ' + esc(pr.from), pickFan(pr.n, pr.lifted, { click: true, big: true }), false, tm);
+        return wrapModal('🫳 ' + tb('modal.pickFrom', { name: pr.from }), pickFan(pr.n, pr.lifted, { click: true, big: true }), false, tm);
       }
       if (v.phase === 'play' && pr && pr.kind === 'pick' && pr.from === me) {
-        return wrapModal('😬 ' + esc(pr.to) + ' is picking one of your cards', pickFan(v.hand.length, pr.lifted, { cards: v.hand, big: true }), false, tm);
+        return wrapModal('😬 ' + tb('modal.beingPicked', { name: pr.to }), pickFan(v.hand.length, pr.lifted, { cards: v.hand, big: true }), false, tm);
       }
       if (v.phase === 'play' && pr && pr.kind === 'garbage' && (pr.waiting || []).indexOf(me) >= 0) {
-        return wrapModal('🗑️ ' + L.garbage + '!', '<p>Throw <b>one card</b> into the deck.' + (v.blind ? ' (Blind!)' : '') + '</p>' +
+        return wrapModal('🗑️ ' + L.garbage + '!', '<p>' + tb('modal.throw') + (v.blind ? ' ' + tb('modal.blind') : '') + '</p>' +
           fitGrid(grouped(v.hand, 'junk')), false, tm);
       }
       if (v.phase === 'play' && pr && pr.kind === 'favor' && pr.from === me) {
-        return wrapModal('🤏 ' + esc(pr.to) + ' played ' + L.favor + ' on you', '<p>Choose a card to give.</p>' +
+        return wrapModal('🤏 ' + tb('modal.favor', { name: pr.to }), '<p>' + tb('modal.choose') + '</p>' +
           fitGrid(grouped(v.hand, 'give')), false, tm);
       }
       if (v.phase === 'play' && pr && pr.kind === 'dig' && pr.player === me && v.digCards) {
         const types = C.ORDER.filter(t => v.digCards[t]);
-        return wrapModal('♻️ Take one from the discard pile', fitGrid(types.map(t => [t, ' data-act="dig" data-t="' + t + '"', v.digCards[t] > 1 ? '×' + v.digCards[t] : ''])), false, tm);
+        return wrapModal('♻️ ' + tb('modal.dig'), fitGrid(types.map(t => [t, ' data-act="dig" data-t="' + t + '"', v.digCards[t] > 1 ? '×' + v.digCards[t] : ''])), false, tm);
       }
       if (v.phase === 'play' && pr && pr.kind === 'defuse' && pr.player === me) {
         const n = v.deckCount;
-        const opts = [['0', 'Top: next draw!'], ['1', '2nd from top'], ['2', '3rd from top'], ['-1', 'Bottom'], ['random', '🎲 Random']]
+        const opts = [['0', tb('pos.top')], ['1', tb('pos.nth', { nth: ordinal(2) })], ['2', tb('pos.nth', { nth: ordinal(3) })], ['-1', tb('pos.bottom')], ['random', '🎲 ' + tb('pos.random')]]
           .filter(o => o[0] === '-1' || o[0] === 'random' || +o[0] <= n);
-        return wrapModal('🍾 Phew! You corked the ' + L.bomb, C.card('defuse', { cls: 'modal-card', noDesc: true }) +
-          '<p>Hide it back in the deck (' + n + ' cards).</p><div class="opt-list">' +
+        return wrapModal('🍾 ' + tb('modal.corked'), C.card('defuse', { cls: 'modal-card', noDesc: true }) +
+          '<p>' + tb('modal.hide', { n }) + '</p><div class="opt-list">' +
           opts.map(o => '<button class="btn" data-act="defuse" data-pos="' + o[0] + '">' + o[1] + '</button>').join('') + '</div>', false, tm);
       }
       if (v.phase === 'play' && pr && pr.kind === 'mega' && pr.player === me) {
         const n = v.deckCount;
-        const opts = [['0', 'Top: next player draws it!'], ['1', '2nd from top'], ['2', '3rd from top'], ['3', '4th from top'], ['4', '5th from top'], ['-1', 'Bottom'], ['random', '🎲 Random']]
+        const opts = [['0', tb('pos.topMega')]].concat([1, 2, 3, 4].map(i => [String(i), tb('pos.nth', { nth: ordinal(i + 1) })]), [['-1', tb('pos.bottom')], ['random', '🎲 ' + tb('pos.random')]])
           .filter(o => o[0] === '-1' || o[0] === 'random' || +o[0] <= n);
-        return wrapModal('🌋 You drew the ' + L.mega + '!', C.card('mega', { cls: 'modal-card' }) +
-          '<p>It goes back <b>face-up</b>. Whoever draws it turns into a frog.</p><div class="opt-list">' +
+        return wrapModal('🌋 ' + tb('modal.drewMega'), C.card('mega', { cls: 'modal-card' }) +
+          '<p>' + tb('modal.megaBack') + '</p><div class="opt-list">' +
           opts.map(o => '<button class="btn" data-act="defuse" data-pos="' + o[0] + '">' + o[1] + '</button>').join('') + '</div>', false, tm);
       }
       if (v.phase === 'play' && pr && pr.kind === 'alter' && pr.player === me && v.alterCards) {
@@ -2043,33 +2046,33 @@
         // five cards (Rewrite Fate) go 3 + 2, so each is big enough to read; the numbered slots stay put under the cards
         const n = alterOrder.length, cols = n >= 5 ? 3 : n, W0 = Math.min(document.documentElement.clientWidth || 400, 520) - 64;
         const aw = Math.min(n >= 5 ? 110 : 120, Math.floor((W0 - (cols - 1) * 8) / cols));
-        return wrapModal('🔮 Rewrite the brew', '<p><b>Drag</b> the cards into a new order.</p>' +
-          '<div class="alter-wrap" style="--w:' + aw + 'px;--cols:' + cols + '"><div class="alter-slots">' + alterOrder.map((id, i) => '<b class="as-n">#' + (i + 1) + (i ? '' : ' next') + '</b>').join('') + '</div>' +
+        return wrapModal('🔮 ' + tb('modal.alter'), '<p>' + tb('modal.drag') + '</p>' +
+          '<div class="alter-wrap" style="--w:' + aw + 'px;--cols:' + cols + '"><div class="alter-slots">' + alterOrder.map((id, i) => '<b class="as-n">#' + (i + 1) + (i ? '' : ' ' + tb('modal.next')) + '</b>').join('') + '</div>' +
           '<div class="alter-h drag">' +
           alterOrder.map((id, i) => '<div class="ah" data-ai="' + i + '">' + C.card(byId[id].t, { cls: 'alter-card', noDesc: true }) + '</div>').join('') +
-          '</div></div><button class="btn big" data-act="adone">✓ Done</button>', false, tm);
+          '</div></div><button class="btn big" data-act="adone">✓ ' + t('done') + '</button>', false, tm);
       }
       if (!ui) return '';
       if (ui.kind === 'zoom') return zoomHTML();
       if (ui.kind === 'ggift') {
-        return wrapModal('🎁 ' + L.ghostGift, '<p>Send a random ingredient from the discard pile.</p><div class="opt-list">' +
+        return wrapModal('🎁 ' + L.ghostGift, '<p>' + tb('modal.gift') + '</p><div class="opt-list">' +
           v.players.filter(p => p.alive).map(p => '<button class="btn target" data-act="ggift" data-name="' + esc(p.name) + '">' + av(p.name, 'md') + '<span class="tg-name">' + esc(p.name) + '</span>' + miniStack(p.count) + '</button>').join('') + '</div>', true);
       }
       if (ui.kind === 'room') return roomMenuHTML();
-      if (ui.kind === 'rules') return wrapModal('🧪 How to play', rulesTilesHTML() + libraryHTML(v.packs, false), true, null, 'Close').replace('<div class="modal-bg">', '<div class="modal-bg" data-act="bgclose">').replace('<div class="modal">', '<div class="modal rules-modal">');
+      if (ui.kind === 'rules') return wrapModal('🧪 ' + t('lobby.howTo'), rulesTilesHTML() + libraryHTML(v.packs, false), true, null, t('close')).replace('<div class="modal-bg">', '<div class="modal-bg" data-act="bgclose">').replace('<div class="modal">', '<div class="modal rules-modal">');
       if (ui.kind === 'peek') {
-        return wrapModal('🔮 The future…', '<p><b>#1 is drawn next.</b></p><div class="modal-hand peek">' +
-          (ui.cards.length ? ui.cards.map((t, i) => '<div class="peek-slot"><span>#' + (i + 1) + '</span>' + C.card(t) + '</div>').join('') : '<p>The deck is empty.</p>') +
-          '</div><button class="btn big" data-act="close">Got it</button>', false);
+        return wrapModal('🔮 ' + tb('modal.future'), '<p>' + tb('modal.nextDraw') + '</p><div class="modal-hand peek">' +
+          (ui.cards.length ? ui.cards.map((c, i) => '<div class="peek-slot"><span>#' + (i + 1) + '</span>' + C.card(c) + '</div>').join('') : '<p>' + tb('modal.deckEmpty') + '</p>') +
+          '</div><button class="btn big" data-act="close">' + t('gotIt') + '</button>', false);
       }
       if (ui.kind === 'target') {
         const others = v.players.filter(p => p.alive && p.name !== me);
-        return wrapModal('Who are you targeting?', '<div class="opt-list">' + others.map(p =>
+        return wrapModal(tb('modal.target'), '<div class="opt-list">' + others.map(p =>
           '<button class="btn target" data-act="target" data-name="' + p.name + '"' + (p.count || (ui.si && ui.si.anyTarget) ? '' : ' disabled') + '>' + av(p.name, 'md') + '<span class="tg-name">' + esc(p.name) + '</span>' + miniStack(p.count) + '</button>').join('') + '</div>', true);
       }
       if (ui.kind === 'named') {
-        return wrapModal('Which card do you want from ' + esc(ui.target) + '?', '<div class="named-grid">' +
-          C.ORDER.filter(t => t !== 'bomb' && t !== 'mega' && t !== 'hidden' && C.inGame(v.packs).indexOf(t) >= 0).map(t => '<button class="named" data-act="named" data-t="' + t + '"><span>' + C.art(t) + '</span>' + L[t] + '</button>').join('') + '</div>', true);
+        return wrapModal(tb('modal.named', { name: ui.target }), '<div class="named-grid">' +
+          C.ORDER.filter(k => k !== 'bomb' && k !== 'mega' && k !== 'hidden' && C.inGame(v.packs).indexOf(k) >= 0).map(k => '<button class="named" data-act="named" data-t="' + k + '"><span>' + C.art(k) + '</span>' + L[k] + '</button>').join('') + '</div>', true);
       }
       return '';
     }
@@ -2096,7 +2099,7 @@
     }
     function wrapModal(title, body, closable, timer, closeLabel) {
       return '<div class="modal-bg"><div class="modal"><h3>' + title + '</h3>' + (timer ? tbar(timer.end, timer.total) : '') + body +
-        (closable ? '<button class="btn ghost" data-act="close">' + (closeLabel || 'Cancel') + '</button>' : '') + '</div></div>';
+        (closable ? '<button class="btn ghost" data-act="close">' + (closeLabel || t('cancel')) + '</button>' : '') + '</div></div>';
     }
 
     render();
@@ -2112,11 +2115,11 @@
   // A phone that opens the TV page (e.g. a link copied from the laptop's address bar) would host its own empty room.
   if (params.has('host') && looksLikePhone && !params.has('really')) {
     document.body.className = 'landing';
-    $app.innerHTML = '<div class="land"><h1>📱 This is the TV page</h1>' +
-      '<p>It looks like you’re on a phone. The TV page makes its <b>own new room</b>, which is why it would be empty.</p>' +
-      '<h2>Joining as a player?</h2><p>Type the 4-letter code shown on the TV:</p>' +
-      '<form id="joinf"><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="CODE"> <button class="btn big">Join</button></form>' +
-      '<p class="hint" style="margin-top:2em"><a href="?host&really" style="color:inherit">No, I really want to host on this device</a></p></div>';
+    $app.innerHTML = '<div class="land"><h1>📱 ' + t('tvpage.title') + '</h1>' +
+      '<p>' + t('tvpage.p') + '</p>' +
+      '<h2>' + t('tvpage.join') + '</h2><p>' + t('tvpage.type') + '</p>' +
+      '<form id="joinf"><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="' + t('land.codePh') + '"> <button class="btn big">' + t('lobby.join') + '</button></form>' +
+      '<p class="hint" style="margin-top:2em"><a href="?host&really" style="color:inherit">' + t('tvpage.really') + '</a></p></div>';
     document.getElementById('joinf').onsubmit = e => {
       e.preventDefault();
       const c = document.getElementById('code').value.trim().toUpperCase();

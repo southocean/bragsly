@@ -7,9 +7,6 @@
 <title>Bragsly: UI states (test harness)</title>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="games/oddone/oddone.css">
-<link rel="stylesheet" href="games/zingers/zingers.css">
-<link rel="stylesheet" href="games/palette/palette.css">
 </head>
 <body>
 <div id="app"></div>
@@ -17,16 +14,12 @@
 <div id="toasts"></div>
 <div id="fx"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="games/brew/engine.js"></script>
-<script src="games/oddone/words.js"></script>
-<script src="games/oddone/engine.js"></script>
-<script src="games/zingers/engine.js"></script>
-<script src="games/palette/engine.js"></script>
+<script src="i18n.js"></script>
+<script src="strings.js"></script>
+<script src="reactions.js"></script>
+<script>window.MORE_SCENES = []; window.GAME_TEST = true; // each game's meta.js also loads its test/scenes/<id>.js</script>
+<script src="games/registry.js"></script>
 <script src="games/index.js"></script>
-<script>window.MORE_SCENES = [];</script>
-<script src="test/scenes/zingers.js"></script>
-<script src="test/scenes/palette.js"></script>
-<script src="test/scenes/oddone.js"></script>
 <script>
 /* Dev-only: runs the real engine in the page behind a fake WebSocket, so the UI can be put into any state
    (test/shots.mjs drives it with headless Edge). ?scene=<name>&room=DEMO&cid=c0 (phone) or ?host&code=DEMO&scene=… (TV). */
@@ -166,11 +159,6 @@
   try { localStorage.clear(); localStorage.setItem('bragsly-sound', 'false'); if (q.get('ref') === '1') localStorage.setItem('bragsly-ref', 'true'); if (q.get('recent')) localStorage.setItem('bragsly-recent', JSON.stringify(q.get('recent').split(','))); if (q.get('last')) localStorage.setItem('bragsly-last', JSON.stringify({ code: q.get('last').split(':')[0], game: q.get('last').split(':')[1], tv: false, t: Date.now() - 12 * 60000 })); } catch (e) { /* */ }
 })();
 </script>
-<script src="games/brew/cards.js"></script>
-<script src="games/brew/tutorial.js"></script>
-<script src="games/oddone/ui.js"></script>
-<script src="games/zingers/ui.js"></script>
-<script src="games/palette/ui.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

@@ -3,7 +3,11 @@
    otherwise a clean placeholder (a big emoji in a glass flask, tinted by the card's family). */
 (function () {
   'use strict';
-  const L = window.Engine.LABEL;
+  // the names a player sees come from Boom Brew's string table (label.<id>, games/brew/strings.js); the engine keeps its
+  // own English copy for the log. Card texts take the names as placeholders: {bomb}, {defuse}, …
+  const tbs = I18N.scope('brew'), LABEL = window.Engine.LABEL, L = {};
+  Object.keys(LABEL).concat('hidden').forEach(k => { L[k] = I18N.has('brew.label.' + k) ? tbs('label.' + k) : LABEL[k]; });
+  const tb = (k, v) => tbs(k, v ? Object.assign({}, L, v) : L);
 
   // One colour per family of cards: the title strip, the corner and the placeholder glass.
   const FAM = {
@@ -18,7 +22,6 @@
     hidden: '#555555'
   };
 
-  const COMBO_DESC = 'No power alone. Pair: steal a card. Three: name one. 5 different: take one from the discard pile.';
   const DEFS = {
     bomb:      { emo: '🧪', fam: 'danger', sub: 'Danger!', desc: 'Draw this and your cauldron blows: you turn into a frog! Unless you have a ' + L.defuse + '.' },
     defuse:    { emo: '🍾', fam: 'save', sub: 'Saves you', desc: 'Saves you from a ' + L.bomb + ' you drew. Then secretly hide it back in the deck.' },
@@ -50,11 +53,14 @@
     blind:     { emo: '🙈', fam: 'take', charms: true, sub: 'They play blind', desc: 'Pick a player: on their next turn they can’t see their own cards (shuffled, face-down).' },
     hidden:    { emo: '❓', fam: 'hidden', sub: 'You can’t see it', desc: 'You are blindfolded: tap a card to try playing it.' }
   };
+  // the strip line and the text come from the table too (card.<id>.sub / .desc); the English above is the fallback
   Object.keys(DEFS).forEach(k => {
     const d = DEFS[k];
-    d.name = k === 'hidden' ? 'Hidden' : (L[k] || '???');
+    d.name = L[k] || '???';
     d.color = FAM[d.fam];
-    if (d.combo) d.desc = COMBO_DESC;
+    if (d.combo) { d.sub = tb('card.ingredient'); d.desc = tb('card.combo'); return; }
+    if (I18N.has('brew.card.' + k + '.sub')) d.sub = tb('card.' + k + '.sub');
+    if (I18N.has('brew.card.' + k + '.desc')) d.desc = tb('card.' + k + '.desc');
   });
 
   const ORDER = ['defuse', 'charm', 'nope', 'attack', 'targeted', 'skip', 'superskip', 'reverse', 'bottom', 'catomic', 'favor', 'shuffle', 'swap', 'garbage',
@@ -105,7 +111,7 @@
   // The back: never hints at what the card is.
   function back(cls) {
     return '<div class="card back bb-back ' + (cls || '') + '"><div class="bk">' + (has('back') ? '<img class="bk-img" src="art/brewcards/new/back.webp' + V + '" alt="" draggable="false">'
-      : '<span class="bk-emb" aria-hidden="true"><i>🧪</i></span>') + '<b>BOOM<br>BREW</b></div></div>';
+      : '<span class="bk-emb" aria-hidden="true"><i>🧪</i></span>') + '<b>' + tb('card.back') + '</b></div></div>';
   }
 
   /* Compact always-on reference for the TV (the ingredients grouped into one tile). */
@@ -118,9 +124,9 @@
     }
     const singles = ['bomb', 'defuse', 'nope', 'attack', 'skip', 'favor', 'shuffle', 'future']
       .map(t => tile(art(t), DEFS[t].name, DEFS[t].sub, DEFS[t].desc, DEFS[t].color)).join('');
-    return singles + tile('<div class="ref-combo">' + COMBOS.map(art).join('') + '</div>', 'Ingredients',
-      COMBOS.map(t => DEFS[t].name).join(' · '), 'Pair = steal a card. Three = name the card you want. 5 different = take one from the discard pile.', FAM.ingredient);
+    return singles + tile('<div class="ref-combo">' + COMBOS.map(art).join('') + '</div>', tb('ref.ingredients'),
+      COMBOS.map(t => DEFS[t].name).join(' · '), tb('ref.combo'), FAM.ingredient);
   }
 
-  window.Cards = { DEFS, FAM, ORDER, BASE_ORDER, EXP_ORDER, CHARMS_ORDER, COMBOS, NEW_ART, inGame, art, img, frog, extra, power, card, back, reference };
+  window.Cards = { L, tb, DEFS, FAM, ORDER, BASE_ORDER, EXP_ORDER, CHARMS_ORDER, COMBOS, NEW_ART, inGame, art, img, frog, extra, power, card, back, reference };
 })();

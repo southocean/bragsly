@@ -1,7 +1,8 @@
 // Capture every UI state from test/shots.html with headless Edge over the DevTools protocol.
 // node test/shots.mjs <outDir> [baseUrl]   (needs the static server, e.g. the preview on :5195)
 import { spawn } from 'node:child_process';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync, existsSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { join } from 'node:path';
 
 const OUT = process.argv[2] || 'shots';
@@ -99,8 +100,9 @@ const SHOTS = [
   ['b04-tv-cauldron-hot', 'Boom Brew — big screen', 'Cauldron at high boom odds', 'Few cards left and a Boom Potion among them: the cauldron rattles and boils over.', 'tvhot', T, '&host&code=DEMO', ['WAIT:900']],
 ];
 
-// the newer games keep their rows in test/rows/<game>.mjs (export default [[file, group, title, note, scene, 'phone'|'tv', extra, steps], …])
-for (const g of ['zingers', 'oddone', 'palette']) { try { SHOTS.push(...(await import('./rows/' + g + '.mjs')).default); } catch (e) { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; } }
+// every game in games/registry.js brings its rows in test/rows/<id>.mjs (export default [[file, group, title, note, scene, 'phone'|'tv', extra, steps], …]);
+// the rows above are the shell's and Boom Brew's
+for (const g of createRequire(import.meta.url)('../games/registry.js')) { if (existsSync(new URL('./rows/' + g + '.mjs', import.meta.url))) SHOTS.push(...(await import('./rows/' + g + '.mjs')).default); }
 
 const port = +(process.env.SHOTS_PORT || 9333); // SHOTS_PORT lets several shot runs go at once
 const edge = spawn(EDGE, ['--headless=new', '--remote-debugging-port=' + port, '--disable-gpu', '--no-first-run', '--user-data-dir=' + join(process.env.TEMP || '.', 'bragsly-shots-edge' + (process.env.SHOTS_PORT || '')), 'about:blank'], { stdio: 'ignore' });
@@ -114,7 +116,8 @@ const ws = new WebSocket(wsUrl);
 await new Promise(r => { ws.onopen = r; });
 let id = 0; const pending = new Map();
 let loadErr = 0;
-ws.onmessage = e => { const m = JSON.parse(e.data); if (m.id && pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id); } if (m.method === 'Runtime.exceptionThrown') loadErr++; if (m.method === 'Runtime.exceptionThrown') console.log('PAGE ERROR', (m.params.exceptionDetails.exception || {}).description || m.params.exceptionDetails.text); };
+const missing = new Set(); // i18n warns once per key: report each missing string once
+ws.onmessage = e => { const m = JSON.parse(e.data); if (m.method === 'Runtime.consoleAPICalled') { const a = (m.params.args || []).map(x => x.value).join(' '); if (/^i18n: missing/.test(a) && !missing.has(a)) { missing.add(a); console.log('MISSING ' + a.replace(/^i18n: missing string /, '')); } } if (m.id && pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id); } if (m.method === 'Runtime.exceptionThrown') loadErr++; if (m.method === 'Runtime.exceptionThrown') console.log('PAGE ERROR', (m.params.exceptionDetails.exception || {}).description || m.params.exceptionDetails.text); };
 const cdp = (method, params) => new Promise(r => { const i = ++id; pending.set(i, r); ws.send(JSON.stringify({ id: i, method, params: params || {} })); });
 await cdp('Page.enable'); await cdp('Runtime.enable'); await cdp('Network.enable'); await cdp('Network.setCacheDisabled', { cacheDisabled: true });
 

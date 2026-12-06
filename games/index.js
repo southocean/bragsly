@@ -1,13 +1,19 @@
 /* Bragsly: the game router. One room, one lobby (names, seats, host: games/brew/engine.js keeps those),
-   and whichever game the room is set to runs on top. Works in the browser (window.Games) and on the server. */
+   and whichever game the room is set to runs on top. Works in the browser (window.Games) and on the server.
+   make(E, games): games is [{ meta, engine }] in registry order (games/registry.js; meta = games/<id>/meta.js). */
 (function (root) {
   'use strict';
-  function make(E, Zingers, OddOne, Palette) {
-    const MOD = { brew: E, zingers: Zingers, oddone: OddOne, palette: Palette };
-    const STATE = { zingers: 'cg', oddone: 'sp', palette: 'bm' };          // where each game keeps its state on the room
-    const OPTS = { zingers: 'cgOpts', oddone: 'spOpts', palette: 'bmOpts' };
-    const CAP = { zingers: 10, oddone: 12, palette: 10 };                  // seats per game (Boom Brew: 8)
+  function make(E, games) {
+    const MOD = {}, STATE = {}, OPTS = {}, CAP = {};
+    games.forEach(g => {
+      const m = g.meta;
+      MOD[m.id] = g.engine;
+      if (m.state) STATE[m.id] = m.state;  // where each game keeps its state on the room
+      if (m.opts) OPTS[m.id] = m.opts;     // and its lobby settings
+      CAP[m.id] = m.cap || 8;              // seats per game
+    });
     const cap = g => CAP[g] || 8;
+    if (E && E.setCaps) E.setCaps(cap); // the lobby's claim check reads the same caps
     const LIST = Object.keys(MOD).filter(k => MOD[k]);
     const id = s => (MOD[s.gameId] && s.gameId) || 'brew';
     const G = s => MOD[id(s)];
@@ -58,5 +64,6 @@
       }
     };
   }
-  if (typeof module !== 'undefined' && module.exports) module.exports = make; else root.Games = make(root.Engine, root.Zingers, root.OddOne, root.Palette);
+  if (typeof module !== 'undefined' && module.exports) module.exports = make;
+  else root.Games = make(root.Engine, root.GAME_LIST.map(id => { const m = root.GAME_META[id]; return { meta: m, engine: m.base ? root.Engine : root[m.global] }; }));
 })(this);

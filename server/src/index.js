@@ -5,10 +5,9 @@
 import { DurableObject } from 'cloudflare:workers';
 import E from '../../games/brew/engine.js';
 import makeGames from '../../games/index.js';
-import makeZingers from '../../games/zingers/engine.js';
-import makeOddOne from '../../games/oddone/engine.js';
-import makePalette from '../../games/palette/engine.js';
-const G = makeGames(E, makeZingers(E), makeOddOne(E), makePalette(E)); // the room's current game; the lobby stays E's
+import GAMES from './games.gen.js'; // every game in games/registry.js (written by tools/build.mjs: node tools/build.mjs)
+import Reactions from '../../reactions.js';
+const G = makeGames(E, GAMES.map(g => ({ meta: g.meta, engine: g.meta.base ? E : g.engine(E) }))); // the room's current game; the lobby stays E's
 
 const CODE_RE = /^[A-Z]{4}$/;
 const IDLE_WIPE_MS = 24 * 3600 * 1000; // forget a room a day after the last person leaves
@@ -17,8 +16,7 @@ const IDLE_AWAY_MS = 45000;     // your turn and you haven't touched anything fo
 const BOT_MS = 1500;            // how long the bot "thinks" before each move
 const LOBBY_MS = 30000;         // after a game, back to the waiting room by itself
 const START_MS = 3000;          // a new game started while others are still on the result screen: everyone gets a 3 s countdown
-// Emoji reactions (sent as keys, so the art can be reskinned without touching the server).
-const REACTIONS = ['laugh', 'shock', 'sweat', 'rage', 'pray', 'clap', 'fire', 'skull', 'cry', 'love', 'cool', 'ghost'];
+// Reactions travel as keys (reactions.js); only those pass.
 const REACT_GAP_MS = 700;
 // Bots the host can sit at the table (robot names, so nobody mistakes one for a person)
 const BOT_NAMES = ['Beep', 'Boop', 'Robo', 'Chip', 'Pixel', 'Buzz', 'Sprocket', 'Bolt', 'Gizmo', 'Nugget', 'Bleep', 'Dot'];
@@ -217,7 +215,7 @@ export class Room extends DurableObject {
     if (msg.type === 'react') { // passes straight through to every screen; nothing is stored
       const name = m.role === 'player' && m.cid ? E.nameOf(S, m.cid) : null;
       this.lastReact = this.lastReact || {};
-      if (!name || REACTIONS.indexOf(msg.e) < 0 || now - (this.lastReact[m.cid] || 0) < REACT_GAP_MS) return;
+      if (!name || !Reactions.ok(msg.e) || now - (this.lastReact[m.cid] || 0) < REACT_GAP_MS) return;
       this.lastReact[m.cid] = now;
       const out = JSON.stringify({ type: 'react', name, e: msg.e, id: now + '' + Math.floor(Math.random() * 1000) });
       for (const w of this.sockets()) { try { w.send(out); } catch (e) { /* closed */ } }

@@ -1,0 +1,23 @@
+/* THE list of Bragsly's games, in the order the landing shows them. Everything else discovers the games from here:
+   the page (each game's meta.js loads its own files), the router (games/index.js), the build and the server bundle
+   (tools/build.mjs writes server/src/games.gen.js), the shot rows (test/shots.mjs) and the recordings.
+   Adding a game: its folder games/<id>/ with meta.js (see docs/ROSTER.md, "Adding a game"), then its id here.
+   Brew comes first: it is also the lobby engine the others build on. */
+(function (root) {
+  'use strict';
+  const LIST = ['brew', 'zingers', 'oddone', 'palette'];
+  const V = '202612061400'; // bump when a meta.js changes (each game's own files carry the v in its meta)
+  if (typeof module !== 'undefined' && module.exports) { module.exports = LIST; return; }
+  root.GAME_LIST = LIST;
+  root.GAME_META = root.GAME_META || {};
+  // each meta.js calls this as it loads: its stylesheets and scripts go into the page right after it, in order
+  // (document.write keeps them parser-blocking, so the engines are ready before games/index.js and app.js run)
+  root.GameLoad = function (m) {
+    root.GAME_META[m.id] = m;
+    const dir = 'games/' + m.id + '/', q = '?v=' + m.v;
+    (m.css || []).forEach(f => document.write('<link rel="stylesheet" href="' + dir + f + q + '">'));
+    m.scripts.forEach(f => document.write('<script src="' + dir + f + q + '"><\/script>'));
+    if (root.GAME_TEST && m.scenes) document.write('<script src="test/scenes/' + m.id + '.js' + q + '"><\/script>'); // the shot harness
+  };
+  LIST.forEach(id => document.write('<script src="games/' + id + '/meta.js?v=' + V + '"><\/script>'));
+})(this);

@@ -3,15 +3,16 @@
 import { spawn, spawnSync } from 'node:child_process';
 import { mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
+import { createRequire } from 'node:module';
 
 const OUT = resolve(process.argv[2] || 'tv-demo.mp4');
 // REC picks the recording: brew (default, Boom Brew big screen) · swipe (Boom Brew phone card zoom) ·
-// zingerstv / zingersphone · oddonetv / oddonephone · palettetv / palettephone (bots autoplay a whole game)
+// <id>tv / <id>phone for every other registered game: scene '<id>rec' (or meta.rec) in test/scenes/<id>.js, bots autoplay a whole game
 const REC = process.env.REC || 'brew';
 const PHONE_REC = /swipe|phone/.test(REC);
-const SCENE = { brew: 'tvdemo&host&code=DEMO', swipe: 'zoomfood&room=DEMO&cid=c0',
-  zingerstv: 'cgrec&host&code=DEMO', zingersphone: 'cgrec&room=DEMO&cid=c0', oddonetv: 'sprec&host&code=DEMO', oddonephone: 'sprec&room=DEMO&cid=c0',
-  palettetv: 'palrec&host&code=DEMO', palettephone: 'palrec&room=DEMO&cid=c0' }[REC];
+const req = createRequire(import.meta.url), RECS = {};
+for (const id of req('../games/registry.js')) { const m = req('../games/' + id + '/meta.js'); if (!m.base) { const sc = m.rec || id + 'rec'; RECS[id + 'tv'] = sc + '&host&code=DEMO'; RECS[id + 'phone'] = sc + '&room=DEMO&cid=c0'; } } // scene '<id>rec' unless meta.rec names another
+const SCENE = Object.assign({ brew: 'tvdemo&host&code=DEMO', swipe: 'zoomfood&room=DEMO&cid=c0' }, RECS)[REC];
 const BASE = (process.argv[3] || 'http://localhost:5195') + '/test/shots.html?scene=' + SCENE;
 const EDGE = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
 const FFMPEG = process.env.FFMPEG || 'ffmpeg';
@@ -41,7 +42,7 @@ const SWIPE_STEPS = [
 // The other three games: bots at a human pace; on the phone recordings your own moves go through the game's recTap hook
 // (games/<id>/ui.js) when it has one. "You" are whoever sits in seat c0 of the scene.
 const GEN_AUTO = `(() => { window.__errs = []; window.addEventListener('error', e => window.__errs.push(e.message)); const F = window.__fake, G = window.Games, phone = !!document.querySelector('.pk-ph');
-  const UI = { zingers: window.ZingersUI, oddone: window.OddOneUI, palette: window.PaletteUI }[F.S.gameId] || {};
+  const UI = window[(window.GAME_META[F.S.gameId] || {}).ui] || {};
   const ME = Object.keys(F.S.claims).find(n => F.S.claims[n] === 'c0');
   const GAP = UI.recGap || 1600; let busy = 0;
   setInterval(() => { try { const S = F.S; if (S.phase !== 'play' || Date.now() < busy) return; const need = G.needed(S);
@@ -51,7 +52,7 @@ const GEN_AUTO = `(() => { window.__errs = []; window.addEventListener('error', 
       if (!(UI.recTap && UI.recTap(m, S))) F.act(ME, m); }
   } catch (e) { window.__errs.push(String(e)); } }, 250); return 'ok'; })()`;
 const GEN_REC = [[600, 'autoplay', GEN_AUTO], [600000, 'until', 'window.__fake.S.phase === "over"'], [20000, 'end', '0']];
-const STEPS = { swipe: SWIPE_STEPS, zingerstv: GEN_REC, zingersphone: GEN_REC, oddonetv: GEN_REC, oddonephone: GEN_REC, palettetv: GEN_REC, palettephone: GEN_REC }[REC] || [
+const STEPS = (REC === 'swipe' ? SWIPE_STEPS : RECS[REC] ? GEN_REC : null) || [
   [1500, 'Emma lifts a Bat Wing', `${F}.holdT('Emma', 'batwing', 1)`],
   [800, '…and the second one', `${F}.holdT('Emma', 'batwing', 2)`],
   [1100, 'Emma plays the pair at Lukas (flies from Emma’s seat)', `${F}.act('Emma', { type: 'play', ids: ${F}.ids('Emma', 'batwing', 2), target: 'Lukas' })`],

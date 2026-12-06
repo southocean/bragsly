@@ -10,18 +10,20 @@ import { readFileSync, writeFileSync, existsSync, readdirSync, mkdirSync, copyFi
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
+import { createRequire } from 'node:module';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ADMIN = join(ROOT, 'admin');
 const SHOTS = join(ADMIN, 'shots', 'all');
 const VIDEO = join(ADMIN, 'video');
-const TABS = [
-  { id: 'brew', name: 'Boom Brew', match: /^boom brew/i },
-  { id: 'zingers', name: 'Zingers', match: /^zingers/i },
-  { id: 'oddone', name: 'Odd One Out', match: /^odd one out/i },
-  { id: 'palette', name: 'Palette', match: /^palette/i },
-  { id: 'shared', name: 'Shared screens', match: /./ },
-];
+// one tab per game in games/registry.js (named from its string table), then the shell's screens
+const req = createRequire(import.meta.url);
+globalThis.I18N = req('../i18n.js');
+const GAMES = req('../games/registry.js');
+GAMES.forEach(id => { try { req('../games/' + id + '/strings.js'); } catch { /* no table yet */ } });
+const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const TABS = GAMES.map(id => { const name = I18N.has(id + '.name') ? I18N.t(id + '.name') : id; return { id, name, match: new RegExp('^' + reEsc(name), 'i') }; })
+  .concat([{ id: 'shared', name: 'Shared screens', match: /./ }]);
 const CAP = { 'brew-tv': 'Big screen: a few turns', 'brew-phone': 'Phone: swiping through the hand' };
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -30,7 +32,7 @@ try { idx = JSON.parse(readFileSync(join(SHOTS, 'index.json'), 'utf8')); } catch
 idx = idx.filter(s => existsSync(join(SHOTS, s.file + (s.file.endsWith('.png') ? '' : '.png'))));
 const fileOf = s => s.file.endsWith('.png') ? s.file : s.file + '.png';
 const SHARED = /^(start|picking a game)$/i; // shell rows; every other row inline in test/shots.mjs is Boom Brew's
-const tabOf = s => { const g = s.group || ''; const t = TABS.slice(1, 4).find(t => t.match.test(g)); return t ? t.id : SHARED.test(g) ? 'shared' : 'brew'; };
+const tabOf = s => { const g = s.group || ''; const t = TABS.slice(1, GAMES.length).find(t => t.match.test(g)); return t ? t.id : SHARED.test(g) ? 'shared' : 'brew'; };
 const head = g => { const h = g.replace(/^[^—]*—\s*/, '') || g; return h[0].toUpperCase() + h.slice(1); };
 
 // the Game motifs tab: docs/GAME-MOTIFS.md (paragraphs and one table)

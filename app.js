@@ -616,7 +616,7 @@
   function gameCurHTML(v, open) {
     const k = gameOf(v), n = (v.claims || []).length; if (!GAMES[k]) return gamePickHTML(v, 'data-act');
     const fit = fitOf(k, n);
-    return '<div class="gp-cur' + (open ? ' open' : '') + '">' + gpCover(k) + '<div class="gpc-t"><b>' + GAMES[k].name + '</b><small>' + (fit ? '<em>' + fit + '</em>' : t('players', { range: GAMES[k].players })) + '</small></div>' +
+    return '<div class="gp-cur' + (open ? ' open' : '') + '">' + gpCover(k) + '<div class="gpc-t"><b data-fit>' + GAMES[k].name + '</b><small>' + (fit ? '<em>' + fit + '</em>' : t('players', { range: GAMES[k].players })) + '</small></div>' +
       '<button class="btn sm ghost" data-act="gpopen" aria-expanded="' + !!open + '">' + t(open ? 'lobby.changeDone' : 'lobby.change') + '</button></div>' + (open ? gamePickHTML(v, 'data-act') : '');
   }
   /* Desktop notifications: waiting in a room with the tab in the background, you hear about it when someone joins.
@@ -1740,7 +1740,7 @@
       if (me) {
         h += '<button class="btn ghost" data-act="release">' + t('lobby.notMe') + '</button>';
         h += '<div class="lobby-act rxr">' + rxBtn() + (view.startIn != null ? startSlot(view, receivedAt) : view.host === me
-          ? '<button class="btn big" data-act="start"' + (view.claims.length < 2 ? ' disabled' : '') + '>' + icon('play') + ' ' + t('lobby.start') + '</button>'
+          ? '<button class="btn big" data-act="start"' + (view.claims.length < 2 ? ' disabled' : '') + '>' + icon('play') + ' <span class="la-l" data-fit>' + t('lobby.start') + '</span></button>'
           : '<div class="pk-wait-row"><span>' + icon('timer') + ' ' + t('lobby.waitHost', { crown: icon('crown'), name: view.host || '?' }) + '</span></div>') + '</div>';
       }
       if (modOf(view)) {

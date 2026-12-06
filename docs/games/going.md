@@ -1,0 +1,175 @@
+# Going Gone (`going`)
+
+Game #13 on the roster (docs/ROSTER.md): **bid on hidden value**. 3–7 players, about 10–15 minutes, starts in under a minute. Phase 1 (6 Dec 2026): research, this doc, `games/going/engine.js`, `games/going/strings.js` and `test/going-sim.js` (all green). No UI, meta.js or art yet.
+
+**Pitch:** a grand 1920s auction house is selling off lots nobody wants: a stuffed walrus, a tuba with a dent, a portrait of somebody's aunt. The auctioneer won't take silence for an answer. On your turn, drop a coin on the lot and say **No bid**, or **Take it** with every coin piled on it. Lots in a row (one estate's set) cost only the cheapest. Your purse is private. And once a game you can send a lot to a rival **with your compliments**.
+
+**Brag hook:** "I sent Linh lot 34 with my compliments, and she still had no coins left to pass."
+
+## Name
+
+Easy to say, no consonant clusters, no clash with the other 19.
+
+| Option | For | Against |
+|---|---|---|
+| **Going Gone** (pick) | The auctioneer's call everybody knows; g-o-ing g-o-ne, no clusters; it *is* the game's rhythm: every No bid is "going…", the take is "Gone!" (the moment strings use it) | Says the drama, not the decision |
+| No Bid | Says exactly what you do; two tiny words | Too close in spirit to the original's name; flat as a shout |
+| Gavel | One word, easy anywhere, an iconic object for the cover | Says nothing about declining; sounds like a legal app |
+
+Id `going` (state `s.gg`, options `s.ggOpts`, prefix `gg`, global `GoingGone`) works for any of the three.
+
+## Research notes
+
+**The genre.** "Bid on hidden value" (docs/GAME-MOTIFS.md) runs from Reiner Knizia's Modern Art (1992) through For Sale (1997) to Thorsten Gimmler's No Thanks! (Amigo, 2004, Spiel des Jahres nominee), the one whose mechanics we use: cards 3–35, 9 removed unseen, take the card or pay a chip to pass, runs score only their lowest card, chips are −1, lowest wins. The motif is free; only names, text and art belong to anyone. Bubble Arena already has a Vietnamese take, **Thôi Khỏi** (docs/THOIKHOI.md there): what it learned is below, but ours is new (own theme, private purses, a twist).
+
+**What makes it fun**
+- **One decision, endless squirming.** Take it or pay. No rules to learn, and every pass makes the card a better deal for the next person: who blinks first?
+- **The growing pot is the game.** A 31 is poison with 1 chip on it and a bargain with 12. The pot must be big, central, and every coin must be seen landing.
+- **Runs make one card worth different things to different people.** A 31 is free for whoever holds 30. "Who wants this one?" is the table read.
+- **Broke means forced.** Run out of chips and you must take whatever comes: the sharpest moment, and the reason chips matter beyond −1.
+- **The taker goes again,** so a take is a small swing of tempo, and the game moves fast (10 minutes).
+- **9 unseen cards** stop perfect counting: the 24 you need to finish your run may be in the box.
+
+**What players complain about** (BGG threads, BGA reviews, app reviews)
+- **One-note after a few plays.** Every turn is the same binary choice; experienced players settle into a groove and the game flattens. It's a filler and feels like one.
+- **The run maths is invisible to casual players.** Newcomers don't see that 30 makes 31 free, or that 22 bridging 21 and 23 *saves* 23 points; they pass on gifts and take poison. Veterans see it, so newcomers lose without knowing why.
+- **Scores are a mystery until the end.** Card points minus chips, with runs folded: nobody can tell who is ahead.
+- **Quick players vs slow players.** The decision is tiny, so a slow thinker stalls a table built for snap rhythm; and the taker going again can leave the rest waiting through a chain.
+- **Hidden or open chips?** The box says chips may be hidden; most tables leave them open; BGA tips tell you to track them. Hidden chips make tracking busywork; open chips remove a layer of bluff.
+- **Kingmaking / "nothing I do affects you."** You can't touch another player except by refusing a card they want.
+
+**What Thôi Khỏi learned (Bubble Arena, Nam-QA'd)**
+- The **peek** under the card ("Take: +22", or "−3" in green for a bridge) is the single most helpful thing for a first-time player.
+- A **neighbour ring** on any run the face-up card would extend is the "who wants this" read.
+- Runs drawn as overlapped cards with the scoring card in front; every take shows its score change on the taker.
+- A short engine **beat** after each take so the card visibly flies before the next one turns.
+- A **start-player edge** is real (the opener meets the fattest first pot), so the last place opens the next game.
+- It made chips **open**; we make them **private** (the brief: purses stay on your phone). See "Private purses" below for what that changes.
+
+**Phone UX lessons:** one big lot card centre with its pot; the others' lots in turn order above; my lots and purse below; two big buttons under the thumb. Landscape apps (BGA) stack cleanly into portrait: others on top, the lot in the middle, me at the bottom.
+
+## Rules as built
+1. **The catalogue:** lots 3–35. Before the sale, 9 are **withdrawn unseen** (revealed on the end screen); 24 go under the hammer.
+2. **Purses:** 11 coins each at 3–5 players, 9 at 6, 7 at 7. **Only you see your purse.**
+3. **The opener:** a random seat for a room's first game; afterwards the last place of the previous game (catch-up).
+4. **A turn:** the lot on the block has a pot of coins on it. Either
+   - **No bid:** drop one of your coins on the lot; the next seat decides. (Empty purse: you can't.)
+   - **Take it:** the lot and every coin on it are yours. The next lot comes up and *you* decide again.
+   - **Compliments** (the twist, once a game): send the lot, pot and all, to any other player at the table. The next lot comes up and *they* decide first.
+5. **The end:** when the 24th lot leaves the block. Your **bill** = the lowest lot of each **set** (numbers in a row) + your other lots, minus every coin in your purse. **Lowest bill wins**; a tie goes to more coins; still tied, the win is shared. A player who left can't win.
+
+**Lite touches (the complaints, answered)**
+- **The peek** (lobby option `hints`, on by default): on my phone, what taking the lot does to my bill *right now*, sets and pot included: "Take it: +27", "Take it: free", "Take it: −4" (green). This makes the run maths visible without a word of rules. The view's `cost`.
+- **Who wants it:** every seat carries what the lot on the block would add to *their* lots (`players[].wants`: 0 = it extends their set, negative = it bridges or extends down). The UI rings their matching set. Public: lots are public.
+- **Live public bills:** every seat shows its lot points (`players[].points`), with sets drawn folded. Coins are private, so the public number is the lots alone; my phone also shows my real bill (`myScore`).
+- **The catalogue strip:** the 33 numbers 3–35 in one thin strip, each shown lot marked with its owner's colour, the rest blank ("10 numbers not shown yet": still to come *or* withdrawn, nobody knows which). That is the "can my set still grow?" read a veteran keeps in their head. The view's `seen` / `unseen`.
+- **The turn clock** (D12; lobby 10 / 15 / 25 s / off, default 15): at zero the clock presses **No bid**, or **Take it** when your purse is empty *or* the lot is free for you (its pot covers what it adds). It never sends your compliments. The view's `auto` says which button wears the ring. Snap players keep their rhythm; a slow player costs at most 15 s.
+- **The taker goes again** stays (tempo), but a take is a 1.3 s beat (the lot flies) and the next lot is up at once.
+- **No full maths at the end:** the bill folds on screen set by set, then the coins come off.
+
+## The twist: Compliments
+**Once a game, instead of taking or passing, send the lot (with every coin on it) to any other player at the table, "with compliments". They face the next lot.**
+- **It fixes the one-note complaint.** Every game now has 3–7 big moments where someone *does something to someone*: the room's loudest beat (NAM-NGU §0b: an impactful action gets impactful juice). And it adds a timing decision that lasts the whole game: use it early on a 35, or keep it for the lot that wrecks the leader?
+- **It makes the table's sets matter to you.** A lot that extends Linh's set is a gift *to* her; one that lands in the gap of nobody's set is a bomb. The "who wants it" read the casual player ignored is now how you aim.
+- **It's a lifeline.** An empty purse can still send it, once: the forced take is still the game's sharpest moment, but you get one escape.
+- **It's balanced by its own pot.** The coins travel with the lot, so sending a lot that went twice round the room softens the blow. In the sim a bot that sends compliments wins 32% against three that never do (fair 25%): it matters, it doesn't decide.
+- **The compliments card is public** (`players[].gift`): everybody can see who still holds theirs, which makes the leader nervous. Bots aim it at whoever leads on public lot points, with a lot that hurts them.
+- **Rules cost:** one button that disappears after use, and a seat picker (each seat showing what the lot would add to them).
+
+## Private purses
+The brief: your coins are private on your phone; lots taken are public. What we keep and what we give up compared with Thôi Khỏi's open chips:
+- **Kept:** the forced take. An empty purse still must take, but nobody sees it coming, which turns "she's broke" from a certainty into a read ("she took a 33 with one coin on it… is she out?"). Bluff is back: hoarding is invisible.
+- **Kept:** the end-of-game reveal becomes a show (every purse opens at once; a big hoard can flip the ranking).
+- **Given up:** a public running total. Seats show lot points only; my phone shows my own true bill.
+- **Leak audit (sim-checked):** no view (other phones, TV) carries a coin count or the withdrawn lots before the end; pass events and logs carry the pot, never the purse; the take event has no "forced" flag. The only inference left is behavioural: a player whose clock runs out on a costly lot takes it only if broke (the clock's own rule), which the table could read. Accepted.
+
+## Theme
+A **grand 1920s auction house**: a salon with a stepped plinth, an auctioneer who never smiles, a room of bidders desperately not bidding. The lots are absurd unwanted objects; the number on the card is both its catalogue number and what it costs you. Lots with numbers in a row came from the same estate, so a set is "sold as a set" at the price of its first lot. Universal, dry, a little posh, never mean (the meanness is in the compliments, which is the joke).
+
+Our vocabulary on screen: **lot** (card), **coins** and **purse** (chips), **No bid** (pass), **Take it** (take), **set** (run), **bill** (score; lowest wins), **withdrawn** (the 9 removed), **Compliments** (the twist), and the auctioneer's **"Going… going… Gone!"** for the pot going round and the take.
+
+## Art direction
+- **Mood:** suave, sly, deadpan.
+- **Style reference:** **Art deco marquetry**: the inlaid-veneer furniture and panels of the 1925 Paris Exposition des Arts Décoratifs (Émile-Jacques Ruhlmann's cabinets, Jules Leleu's inlays): flat geometric shapes cut from wood veneers, each piece a flat tone with a faint grain, joined edge to edge with fine ivory stringing lines; stepped plinths, fan and sunburst inlays, chevrons. Graphic, flat, warm, crafted.
+  - **Why marquetry and not a black-and-gold deco poster:** Odd One Out is already black, teal and gold leaf (Venetian masquerade), and a Cassandre-style airbrushed poster would bring gradients and glow (AI tells). Marquetry is the deco that no other game on the front page has: warm wood, not ink on paper; inlay, not print.
+- **Palette** (4 veneers + one stringing line, flat, no gradients):
+  - macassar brown `#4A2E1F` (the ground: the salon wall, the TV field, the phone background);
+  - maple ivory `#EDE3CC` (lot cards, the inlay lines, empty space on the cover);
+  - brass `#B8893A` (coins, the gavel band, the compliments card's edge; never a glow, always a flat inlay);
+  - galuchat sage `#9DAA8C` (shagreen, Ruhlmann's favourite: the plinth top, my zone, the compliments card face);
+  - ebony `#1C1714` (line, numbers on the lots, shadows as flat shapes).
+  - Lot numbers are always ebony on ivory; the peek's cost uses the shell's green and `--red`, never the card. No pinks, purples or reds as a field (magenta keying; and the set already has tomato red in three games). The brown-dominant palette is this game's signature on the front page: every other cover is paper, ink or a bright field.
+- **Light:** none modelled. Each veneer piece is flat; at most a faint, even grain texture inside a shape. Depth only as stepped flat shapes (a plinth in three tones). No glow, gloss, spotlights, rim light or varnish shine.
+- **Empty space:** a lot. The salon wall is one plain macassar field with a single thin ivory stringing line framing it; at least half of the cover and of the TV is plain veneer. On the phone the table is the macassar field with the lot card big in the middle.
+- **Cover subject:** **one absurd lot on a stepped plinth: a taxidermy walrus bust in a bowler hat**, three-quarters view, off-centre to the right and cropped by the frame's edge; a single brass coin lying on the plinth's top step. Behind, one half-sunburst inlay rising from the lower-left corner, in two wood tones. Plain macassar above. No text, no people, no hands, no gavel (the walrus is the gag: grand presentation, terrible object).
+- **Drawn in code (SVG/CSS), not painted:** this is a graphic style (ROSTER step 5). The lot cards (ivory card, ebony number in a deco face, a thin brass stringing frame), coins (a brass disc with a stepped rim), the plinth (three flat steps), the sunburst inlay, the catalogue strip, the compliments card (sage with a brass edge and a simple fan motif), the gavel icon. Optionally, small flat silhouettes of the absurd lots (walrus, tuba, aunt's portrait, urn, moose head, lamp…) as SVG decorations on the card corners, one per number band; never required to read the card.
+- **Painted (ChatGPT, one sheet):** the cover, and a TV salon background if the flat field reads too plain. STYLE block: "Art deco marquetry panel, 1925 Paris: flat geometric shapes cut from wood veneers (macassar brown, maple ivory, sage shagreen, ebony, brass inlay), each shape one flat tone with a faint wood grain, fine ivory stringing lines between pieces, stepped plinth and half-sunburst inlay, crafted and dry. A taxidermy walrus bust in a small bowler hat on a stepped plinth, three-quarters view, off-centre right and cropped by the edge; one brass coin on the top step." + RESTRAINT + WACKY-lite (the walrus's dignified, deadpan expression; no cartoon outlines) + MAGENTA for any piece sheet. No text in images.
+- **AI-tells to watch:** shiny varnish on the "wood" (ask for matte veneer), symmetrical dead-centre sunbursts (crop it to a corner), ornament that means nothing (count the sunburst rays: even, clean), a melted hat brim or tusks (zoom in), gold glow on the brass.
+- **Distance from the set:** Picnic (cream, four inks, sunny poster), Pencil (paper and ballpoint), Sure Thing (teal and tangerine cut paper), Big Fib (riso blue night), Mutiny (bone paper wood engraving), Mine (saffron Isotype), Called It (navy mid-century cards), Odd One Out (black/teal/gold masks). Going Gone is the only warm-wood, inlay-built, brown-field cover. Judge it with the others on the front page.
+
+## Screens (D11 skeleton, for the UI phase)
+
+**Phone, a turn (390 × 650 worst case)**
+1. **Header** (shell).
+2. **Status line:** "Linh to bid" / "Take it, or No bid?" / "Your purse is empty: you must take it"; a thin catalogue strip under it (33 tick marks, shown lots in owner colours).
+3. **The table:** the others in turn order from the player after me (2 a row, like Thôi Khỏi), each with avatar, name, public lot points, their sets drawn folded (scoring lot in front), and a small compliments card if still held. A set the lot would extend wears a sage ring. In the middle, the **lot** big on its plinth with the **pot** of brass coins on it; "12 lots left · 9 withdrawn".
+4. **My zone:** my sets big, my **purse** (a coin stack with the count; "Only you see your coins" on first view), my bill, my compliments card. The **peek** sits on the lot card's bottom edge on my turn: "Take it: +27" / "free" / "−4".
+5. **Button row:** [💬] [**No bid**] [**Take it**] and, while I hold it, a third, smaller-text slot **Compliments** (D11 allows the secondary). The clock ring goes on whatever `auto` says (No bid, or Take it when I'm broke or it's free). Compliments opens an inline seat picker over the table (each seat shows "Adds 31"), with [Keep it] [Send] (§5a two steps: a mis-tap here hurts). Not my turn: [💬] [wait slot: "Linh is thinking"] with the chip.
+
+**Moments:** a No bid drops a coin from the passer's seat onto the lot (small clink; level 0); the pot going round the room shows "Going… going…" once per lap; a take flies the lot and coins to the taker with "Gone!" and the bill change on their seat (green for a fit, red for a big buy); **Compliments** is level-2 juice: the lot slides across the table to the target with a brass ribbon, a thump, a red flash on the victim's phone, "With compliments!" on every screen (GIFT_MS 2 s beat).
+
+**Phone, end:** "The final bill": rows from last place up; each row's lots fold into sets, then the **purse opens** (the first time anyone sees it) and the coins come off; the total pops; the winner's stamp. Then the withdrawn lots, then highlights from `stats` (fattest pot, worst buy, longest set, tightest purse, kindest compliments).
+
+**TV:** the salon: a macassar wall, the plinth centre with the lot and its pot big, seats along the top and bottom in table order with their sets and public lot points and the compliments cards still held, the catalogue strip along the bottom, the clock plate bottom centre ("Linh · No bid at zero"), the play-by-play at the side. **Never a coin count** until the end. Compliments plays as the room's big moment.
+
+**Rules sheet:** the four rule lines (`rules.1`–`rules.4`), with a worked example in real pieces: lots 20 21 22 folded into one set that costs 20, and a lot 21 that would bridge 20 and 22 ("saves 22").
+
+## Clocks (D12)
+| Stage | Engine | Phone chip on | Label at zero | TV plate |
+|---|---|---|---|---|
+| deal | `DEAL_MS` 1.2 s | none (the first lot comes up) | | "Lot 17 is up" |
+| turn | `turnSec` 10 / 15 / 25 / off (lobby; default 15) | the button `auto` names (ring), my turn; the wait slot otherwise | "No bid" / "Takes it" (`clock.pass` / `clock.take`) | "Linh · No bid at zero" |
+| took | `TAKE_MS` 1.3 s after a take; `GIFT_MS` 2 s after compliments | none (a moment to watch) | | |
+| fin | `FIN_MS` 1.8 s after the last lot | none | | |
+
+With the clock off the table waits, except for players who left (the bots play their turns at once).
+
+## Strings (D13)
+- `games/going/strings.js` holds every string so far: name and blurb, the pieces (`lot`, `lot.pot`, `purse`, `left`, `hidden`, `unseen`, `set`, `bill`, `compliments`), the peek, status lines, buttons and clock labels, moments, the end and highlights, the engine's log keys, and the rules sheet.
+- **The engine writes no text.** Log lines are `{ k: 'going.log.take', p: { name, lot, n } }`. Error strings returned by `act` stay English like the other engines (developer-facing).
+- Plurals go through `p.n` (`=0` forms for "takes lot 20" with no coins). Labels are short for the 40% growth rule (No bid, Take it, Compliments is the longest at 11 letters: watch it in German).
+
+## Bots
+- **Public information plus their own purse** (never another purse).
+- **Take** a lot that's free (pot covers what it adds), a fat pot (about a third of the lot's cost), or a lot whose cost minus the pot (coins valued higher as the purse runs low) is within a small margin; broke: take (or send compliments if it's a bad one).
+- **Milk:** a lot that extends only their own set goes round for coins while the pot is small; taken at once if a rival's set wants it too, or if it bridges two sets.
+- **Compliments:** a lot that would cost them 12+, a rival it would hurt as much, late enough in the sale (or short of coins); aimed at whoever leads on public lot points. About 55% of the time when all that holds, always when broke.
+- A player who leaves keeps their seat, lots and coins; the bots play their turns at once and never send their compliments; they can't be sent a lot and can't win.
+- **Sim (1400 bot games + extras, `node test/going-sim.js`):** every game ends with all 24 lots sold, coins and lots conserved at every step; 3.4–3.9 No bids per lot; compliments 4.8 sent a game (almost every player uses theirs), so every game has its big moments; average bill 63 at 3 players down to 39 at 7, best-to-worst spread 44–49; shared wins under 1%. **A bot among three careless players wins 98–99% at 4 players and 81% at 7** (fair 25% / 14%); among three players who play the auto-clock rule, 56–60%. A bot that sends compliments among three that never do wins 32%. Seat wins are fair (3: 30–37%, 4: 22–28%, 5: 19–22%, 6: 14–19%, 7: 12–17%; games with a leaver excluded). By order from the opener the edge is small (the last seat before the opener is a little up at 7). Engine time with quick players (3 s a decision): about 6 minutes at every size, 100–120 decisions; with real thinking and table talk that's the 10–15 minutes we want.
+
+## Distance from No Thanks! (and Thôi Khỏi)
+- Our name, theme (deco auction house, absurd lots, purses, bills), vocabulary, rules text and art.
+- **Compliments** is new: a once-a-game targeted send.
+- **Private purses** (Thôi Khỏi has them open), with the end-screen purse reveal as the show.
+- The peek, who-wants-it rings, the catalogue strip and the auto-clock are digital-first lite touches; the catch-up opener comes from Thôi Khỏi's QA.
+
+## Engine interface (for the UI phase)
+- `require('games/going/engine.js')(E)` / `window.GoingGone = make(window.Engine)`; the standard set: `start, again, act, tick, due, needed, botMove, kick, view`, plus `DEFAULTS`, `OPTS_OK` (`turnSec`, `hints`), the constants (`LOW`, `HIGH`, `OUT`, `SOLD`, `COINS(n)`, timings) and helpers `sets(lots)`, `points(lots)`, `delta(lots, lot)`, `wants(s)`, `autoMove(s, name)`.
+- Moves: `{ type: 'pass' }`, `{ type: 'take' }`, `{ type: 'gift', to }`, `{ type: 'endgame' }` (host).
+- Events: `flip` (`lot`, `who`, `first`), `pass` (`who`, `lot`, `pot`, `auto`, `around`), `take` (`who`, `lot`, `pot`, `delta`, `auto`, `last`), `gift` (`who`, `to`, `lot`, `pot`, `delta`, `last`), `gameover`. No event carries a purse.
+- View: `players[]` (`lots`, `sets`, `points`, `gift`, `wants`, `turn`, `gone`, `place`; `coins` / `chips` / `score` are null until the end), `stage`, `lot`, `pot`, `passRun`, `around`, `left`, `sold`, `toSell`, `hidden`, `seen`, `unseen`, `turn`, `last` (the latest take or gift: `lot`, `pot`, `to`, `by`, `how`, `delta`), mine only: `coins`, `myGift`, `cost` (the peek; null with hints off), `myScore`, `canPass`, `canTake`, `canGift`, `auto` ('pass' | 'take' | null), and at the end `out` (the withdrawn lots), `hist`, `stats`, `winners`, `why`; plus the timing fields every engine has.
+- Ranking: `place` (lowest bill first, then more coins); at the end `score` is the bill (**lower is better**: the shell's end screen must not sort by `score` descending) and `chips` / `coins` the purse.
+
+## Open (for the UI phase and Nam)
+- Nam to pick the name (Going Gone / No Bid / Gavel) and approve the deco auction house, the walrus, and Compliments.
+- **Compliments: once a game (proposed) or once per player per… never?** And should the pot travel with the lot (proposed: it softens the blow and keeps it fair) or stay with the sender?
+- **Who faces the next lot after compliments:** the receiver (proposed, like a taker) or the sender?
+- **The third button:** Compliments as a third slot in the row (proposed while held), or a tap on the lot card that opens the picker? It must fit 390 × 650 with three buttons plus 💬.
+- **Private purses:** confirm. Show a "broke" marker publicly? (Proposed no: the read is the fun.) Show public lot points on seats (proposed yes) knowing they're not the real bill?
+- **The catalogue strip:** worth its line on the phone at 390 × 650, or TV-only?
+- **Unused compliments at the end:** worth nothing (proposed). A −3 bonus for keeping it would add a hold-or-use tension, at a rules cost.
+- **Lot silhouettes:** draw a few absurd lots in SVG for flavour, or keep cards to the number and frame only?
+- The shell's TV log draws `v.log` entries as strings; this engine's are `{ k, p }` keys (same as Big Fib and Picnic). The shell needs to `t()` them before the game is registered.
+- Sounds: a coin clink per No bid, a gavel knock on a take ("Gone!"), a deeper knock and a ribbon swish for compliments, a purse-opening jingle on the end screen.
+- A meta.js for the registry (id `going`, global `GoingGone`, prefix `gg`, state `gg`, opts `ggOpts`, players [3, 7], cap 7) comes with the UI.
+- Harness: `node test/going-sim.js`. Shots and scenes come with the UI (`test/scenes/going.js`, `test/rows/going.mjs`).

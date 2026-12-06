@@ -88,10 +88,14 @@ window.MORE_SCENES.push(rig => {
       Math.random = seeded(5); S.gameId = 'mine';
       claimAll(['Sofia', 'Lukas', 'Amara', 'Erik']);
       ['Lukas', 'Amara', 'Erik'].forEach((n, i) => { S.claims[n] = 'bot:' + (i + 1); });
-      S.phase = 'lobby'; S.mnOpts = { rounds: 3, deck: 8, cardSec: 30, head: 1 }; Gm.start(S);
+      // a short film (~3 min): the quick deck (5 a disc, 20 discs a round), 2 rounds, quick hands all round. The bots' pace is
+      // set here only (the page's copy of BOT and each seat's skill): a real game is untouched.
+      S.phase = 'lobby'; S.mnOpts = { rounds: 2, deck: 5, cardSec: 30, head: 1 }; Gm.start(S);
+      M().BOT.min = 1000;
+      Object.assign(g().skill, { Sofia: 0.94, Lukas: 0.88, Amara: 0.98, Erik: 1.04 });
       // the big screen has no phone of its own: Sofia's seat is played by the engine there, like a bot
       if (new URLSearchParams(location.search).has('host')) S.away = { [ME]: true };
-      setInterval(() => { if (S.phase === 'play' && Gm.tick(S, Date.now())) F.broadcast(); }, 100);
+      // no ticker of its own: record.mjs ticks the engine (200 ms) and GEN_AUTO ticks it between moves
       done();
     }
   };

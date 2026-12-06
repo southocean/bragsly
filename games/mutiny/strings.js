@@ -1,6 +1,7 @@
 /* Mutiny: every player-visible string (NAM-NGU D13), English first. The engine never writes text: its log lines are
    { k: 'mutiny.log.<key>', p: { … } }; roles ('crew', 'mut'), cards ('hold', 'cut') and stages are keys drawn from here.
-   Placeholders: {name} is escaped, {=x} raw (markup the UI built: a face, a row of faces). Plurals use { one, other }. */
+   Shared strings (you, and, my.peek, wait.names, wait.n, wait.voted, wait.all, seat.left, end.won, end.lost) are the kit's: games/kits/hidden/strings.js;
+   define a key here to override it. Placeholders: {name} is escaped, {=x} raw (markup the UI built: a face, a row of faces). Plurals use { one, other }. */
 I18N.add('mutiny', {
   name: 'Mutiny',
   desc: 'A night crossing with a few mutineers aboard. Pick the watch, vote Aye or Nay, and find out who cut the rope.',
@@ -95,16 +96,7 @@ I18N.add('mutiny', {
   'opt.off': 'Off',
 
   // the UI (phase 2)
-  'you': 'You',
-  'you.lc': 'you',
-  'and': '{=a} and {=b}',
-  'my.peek': 'Hold to see your card',
-  'my.peekBig': 'Hold the card to look',
-  'my.close': 'Let go to hide it',
   'wait.talk': 'Talk it over: who goes?',
-  'wait.names': 'Waiting for {who}',
-  'wait.n': { one: 'Waiting for 1 more', other: 'Waiting for {n} more' },
-  'wait.voted': { one: 'You said {v} · 1 to go', other: 'You said {v} · {n} to go' },
   'wait.played': 'Card played',
   'wait.sail': 'The cards go in face down',
   'wait.next': 'Leg {leg} next',
@@ -113,7 +105,6 @@ I18N.add('mutiny', {
   'wait.hat': 'The hat moves to {name}',
   'wait.third': 'Next: the third call sails',
   'wait.need': { one: 'One cut loses the leg', other: 'Two cuts lose the leg' },
-  'wait.all': 'All in',
   'st.flipping': 'Leg {leg}: the cards turn',
   'st.marking': '{name} picks {n} for the watch',
   'plate.third': 'Third call',
@@ -121,14 +112,11 @@ I18N.add('mutiny', {
   'hist.sailed': 'sailed',
   'hist.down': 'turned down',
   'hist.noVote': 'no vote',
-  'seat.left': 'left',
   'tv.log': 'The log',
   'tv.logEmpty': 'No watch called yet',
   'end.roles': 'Who was who',
   'end.crossing': 'The crossing',
   'end.heard': 'heard {a} or {b}',
-  'end.won': 'You won',
-  'end.lost': 'You lost',
   'end.stamp.mut': 'Mutineer',
   'end.dec.mut': { one: 'Decided on leg {leg}: 1 Aye put {=names} on the watch', other: 'Decided on leg {leg}: {n} Ayes put {=names} on the watch' },
   'end.dec.mutThird': 'Decided on leg {leg}: the third call put {=names} on the watch',

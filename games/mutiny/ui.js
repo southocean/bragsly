@@ -14,7 +14,6 @@
   const T = () => window.Mutiny;
   const ART = () => window.MutinyArt;
   const t = I18N.scope('mutiny');
-  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
 
   /* The UI choices for the doc's open questions (docs/games/mutiny.md, "UI choices"), kept here so Nam can flip them. */
   const CHOICE = {
@@ -27,17 +26,12 @@
     showCut: true,       // Q8: crew see a Cut button too (phones look the same from across the table); it shakes, no words
     quietPhones: true    // Q9: with a big screen in the room, phones only sound for your own moves
   };
-  const mu = { peek: false, peekKey: '', peekT: 0, logOpen: false, guide: false, endAsk: 0, seen: 0, ctx: null, v: null, marks: null, markKey: '' };
-  const since = (v, ago) => (ago || 0) + (Date.now() - (v.receivedAt || Date.now()));
-  const dl = ms => 'animation-delay:' + Math.round(ms) + 'ms';
-  const meOf = v => v.players.find(p => p.name === v.me);
-  const who = (v, n, tv) => (n === v.me && !tv ? t('you') : esc(n));
-  const whoLc = (v, n, tv) => (n === v.me && !tv ? t('you.lc') : esc(n));
-  const andList = l => (l.length < 2 ? l.join('') : t('and', { a: l.slice(0, -1).join(', '), b: l[l.length - 1] }));
-  // a row of faces that can't outgrow its slot: past max, the first max-1 and a "+n" chip
-  const faceRow = (list, f, max) => (list.length > max ? list.slice(0, max - 1).map(f).join('') + '<i class="mu-more">+' + (list.length - max + 1) + '</i>' : list.map(f).join(''));
+  const mu = { logOpen: false, guide: false, endAsk: 0, seen: 0, ctx: null, v: null, marks: null, markKey: '' };
   const av = (n, s) => K().av(n, s);
   const icon = (k, cls) => ART().icon(k, cls);
+  // the hidden-roles kit (games/kits/hidden/): the role reveal, the wait/vote/secret action slot, leavers and the end screen
+  const U = HiddenUI.make({ prefix: 'mu', ns: 'mutiny', av, icon, K });
+  const { esc, since, dl, who, whoLc, andList, faceRow, shake } = U, meOf = U.me;
   function sprite() { if (typeof document === 'undefined' || document.getElementById('mu-sprite') || !ART()) return; const d = document.createElement('div'); d.innerHTML = ART().sprite(); document.body.appendChild(d.firstChild); }
   const nextCap = v => { const n = v.players.length, i = v.players.findIndex(p => p.name === v.captain); for (let k = 1; k <= n; k++) { const p = v.players[(i + k) % n]; if (!p.gone) return p.name; } return null; };
   const flipT = () => { const E = T() || {}; return { base: E.FLIP_BASE || 1300, card: E.FLIP_CARD || 1000 }; };
@@ -119,13 +113,12 @@
   function seatHTML(v, p, k, n, o) {
     const q = seatXY(k, n, o.tv), watch = watchOf(v), on = watch.indexOf(p.name) >= 0 && v.stage !== 'flip' && v.stage !== 'deal';
     const markable = o.mark && !p.gone;
-    const done = (v.stage === 'deal' || v.stage === 'vote') && p.done;   // never in the sail: the slow card is the real choice
     const tok = v.stage === 'votes' && p.vote != null ? '<i class="mu-tok ' + (p.vote ? 'aye' : 'nay') + '" style="' + dl(120 + k * 70 - since(v, v.stageAgo)) + '">' + t(p.vote ? 'btn.aye' : 'btn.nay') + '</i>' : '';
     const cls = (p.name === v.me && !o.tv ? ' me' : '') + (p.captain && v.phase === 'play' ? ' cap' : '') + (on ? ' on' : '') + (p.gone ? ' gone' : '') + (markable ? ' markable' : '');
     return '<div class="mu-seat' + cls + '" data-key="s-' + esc(p.name) + '" data-pname="' + esc(p.name) + '" style="left:' + q.x.toFixed(1) + '%;top:' + q.y.toFixed(1) + '%"' +
       (markable ? ' data-act="mu-mark" data-n="' + esc(p.name) + '" role="button"' : '') + '>' +
-      '<span class="mu-av">' + av(p.name, o.tv ? 'lg' : 'md') + (p.captain && v.phase === 'play' ? icon('hat', 'mu-hat') : '') + (done ? '<i class="mu-ok">✓</i>' : '') + tok + '</span>' +
-      '<b class="mu-nm">' + (p.gone ? '<s>' + who(v, p.name, o.tv) + '</s>' : who(v, p.name, o.tv)) + '</b>' + (p.gone ? '<small class="mu-left">' + t('seat.left') + '</small>' : legDots(v, p.name)) + '</div>';
+      '<span class="mu-av">' + av(p.name, o.tv ? 'lg' : 'md') + (p.captain && v.phase === 'play' ? icon('hat', 'mu-hat') : '') + U.tick(v, p) + tok + '</span>' +
+      '<b class="mu-nm">' + U.nameOf(v, p, o.tv) + '</b>' + (p.gone ? U.leftTag() : legDots(v, p.name)) + '</div>';
   }
   function tableHTML(v, tv) {
     const n = v.players.length, mi = tv ? -1 : v.players.findIndex(p => p.name === v.me), base = mi < 0 ? 0 : mi;
@@ -197,82 +190,69 @@
     return '<ol class="' + cls + (!tv && rows.length > 3 ? ' dense' : '') + '"' + (tv ? '' : ' data-act="mu-log" role="button"') + '>' + rows.map(h => logRow(v, h, tv)).join('') + '</ol>';
   }
   // the whole record (every call), over the table while open
-  const fullLog = v => (mu.logOpen ? '<div class="mu-open mu-hall" data-act="mu-log"><div class="mu-hbox"><h4>' + t('tv.log') + '</h4><ol class="mu-log all">' + histOf(v).slice().reverse().map(h => logRow(v, h, false)).join('') + '</ol></div></div>' : '');
+  const fullLog = v => (mu.logOpen ? '<div class="hk-open mu-open mu-hall" data-act="mu-log"><div class="mu-hbox"><h4>' + t('tv.log') + '</h4><ol class="mu-log all">' + histOf(v).slice().reverse().map(h => logRow(v, h, false)).join('') + '</ol></div></div>' : '');
 
-  /* ---------- my card: the held card (private) ---------- */
+  /* ---------- my card: the held card (private; the bar, the overlay and the hold are the kit's) ---------- */
   const face = n => '<span class="mu-mate">' + av(n, 'sm') + esc(n) + '</span>';
   const faces2 = a => ({ a: face(a[0]), b: face(a[1]) });
   function cardFace(v) {
-    const mut = v.role === 'mut';
+    const mut = v.role === 'mut', blocks = [];
     // one size, one ink for both sides: from across the table an open card says nothing (no colour, no height)
-    let h = '<div class="mu-cf">' + icon(mut ? 'knife' : 'cap', 'mu-cfart') + '<h3>' + t('role.' + v.role) + '</h3><p class="mu-cfl">' + t(mut ? 'deal.mut' : 'deal.crew') + '</p>';
     if (mut) {
       const mates = (v.mates || []).filter(n => n !== v.me);
-      h += '<p class="mu-mates">' + t('deal.mates', { n: mates.length, faces: mates.map(face).join('') }) + '</p>';
-      if (CHOICE.cover && v.cover) h += '<div class="mu-wh cover">' + icon('whisper') + '<p><small>' + t('cover.title') + '</small>' + t('cover.line', faces2(v.cover)) + '</p></div>';
-    } else if (v.whisper) h += '<div class="mu-wh">' + icon('lantern') + '<p><small>' + t('whisper.title') + '</small>' + t('whisper.line', faces2(v.whisper)) + '</p></div>';
-    else if (v.whisperCount) h += '<div class="mu-wh none"><p>' + t('whisper.none') + '</p></div>';
-    h += '<p class="mu-cfc">' + t('deal.count', { n: v.mutCount }) + (v.whisperCount ? ' · ' + t('whisper.count', { n: v.whisperCount }) : '') + '</p></div>';
-    return h;
+      blocks.push('<p class="mu-mates">' + t('deal.mates', { n: mates.length, faces: mates.map(face).join('') }) + '</p>');
+      if (CHOICE.cover && v.cover) blocks.push('<div class="mu-wh cover">' + icon('whisper') + '<p><small>' + t('cover.title') + '</small>' + t('cover.line', faces2(v.cover)) + '</p></div>');
+    } else if (v.whisper) blocks.push('<div class="mu-wh">' + icon('lantern') + '<p><small>' + t('whisper.title') + '</small>' + t('whisper.line', faces2(v.whisper)) + '</p></div>');
+    else if (v.whisperCount) blocks.push('<div class="mu-wh none"><p>' + t('whisper.none') + '</p></div>');
+    return U.cardFace({ art: cls => icon(mut ? 'knife' : 'cap', cls), title: t('role.' + v.role), goal: t(mut ? 'deal.mut' : 'deal.crew'), blocks,
+      foot: t('deal.count', { n: v.mutCount }) + (v.whisperCount ? ' · ' + t('whisper.count', { n: v.whisperCount }) : '') });
   }
-  function mineHTML(v) {
-    const me = meOf(v); if (!me || !v.role) return '';
-    const big = v.stage === 'deal' && !v.seen;
-    return '<div class="mu-mine' + (big ? ' call' : '') + (mu.peek ? ' open' : '') + '" data-act="mu-peek"><span class="mu-back"></span><b>' + (mu.peek ? t('my.close') : big ? t('my.peekBig') : t('my.peek')) + '</b></div>';
-  }
-  // the open card lies over the table while it is held (the table is the biggest zone: the card is big)
-  const openCard = v => (mu.peek && v.role ? '<div class="mu-open" data-act="mu-peek">' + cardFace(v) + '</div>' : '');
+  const mineHTML = v => U.heldBar(v, { act: 'mu-peek', big: v.stage === 'deal' && !v.seen });
+  const openCard = v => U.heldOpen(v, { act: 'mu-peek', face: v.role ? cardFace(v) : '' });
 
   /* ---------- the buttons ---------- */
   function actions(v) {
-    const A = K(), me = meOf(v);
-    if (!me || me.gone) return '';
-    const st = v.stage, end = (v.receivedAt || Date.now()) + (v.ms || 0);
-    const clk = zero => (v.ms != null && !v.beat && v.msTotal && st !== 'votes' && st !== 'flip' ? { end, total: v.msTotal, zero } : null);
-    const wait = (txt, zero) => '<div class="pk-turn"><div class="pk-btns cols1">' + A.clockIn('<div class="pk-wait-row mu-wait"><span data-fit>' + txt + '</span></div>', zero ? clk(zero) : null) + '</div></div>';
-    const two = (a, b, zero) => '<div class="pk-turn"><div class="pk-btns mu-two-btn">' + A.clockIn(a + b, clk(zero) && Object.assign(clk(zero), { pending: true })) + '</div></div>';
-    const one = (b, zero) => '<div class="pk-turn"><div class="pk-btns cols1">' + A.clockIn(b, clk(zero) && Object.assign(clk(zero), { pending: true })) + '</div></div>';
-    const left = list => (list.length <= 2 ? t('wait.names', { who: list.map(esc).join(', ') }) : t('wait.n', { n: list.length }));
-    if (v.beat) return wait(t('wait.all'));
+    if (!U.inGame(v)) return '';
+    const st = v.stage, skip = ['votes', 'flip'], clk = zero => U.clock(v, zero, skip);
+    if (v.beat) return U.waitAll();
     if (st === 'deal') {
-      if (!v.seen) return one('<button class="btn timed mu-go" data-act="mu-seen"><span data-fit>' + t('btn.seen') + '</span></button>', t('clock.deal'));
-      return wait(left(v.players.filter(p => !p.done && !p.gone).map(p => p.name)), t('clock.deal'));
+      if (!v.seen) return U.one('<button class="btn timed mu-go" data-act="mu-seen"><span data-fit>' + t('btn.seen') + '</span></button>', clk(t('clock.deal')));
+      return U.wait(U.waitNames(v.players.filter(p => !p.done && !p.gone).map(p => p.name)), clk(t('clock.deal')));
     }
     if (st === 'pick') {
       if (v.captain === v.me) { const ok = marksOf(v).length === v.size;
-        return one('<button class="btn timed mu-go" data-act="mu-send"' + (ok ? '' : ' disabled') + '><span data-fit>' + icon('hat', 'mu-bi') + t('btn.propose') + '</span></button>', t('clock.pick')); }
-      return wait(t('wait.talk'), t('clock.pick'));
+        return U.one('<button class="btn timed mu-go" data-act="mu-send"' + (ok ? '' : ' disabled') + '><span data-fit>' + icon('hat', 'mu-bi') + t('btn.propose') + '</span></button>', clk(t('clock.pick'))); }
+      return U.wait(t('wait.talk'), clk(t('clock.pick')));
     }
     if (st === 'vote') {
-      if (v.myVote == null) return two('<button class="btn timed mu-aye" data-act="mu-vote" data-aye="1"><span data-fit>' + t('btn.aye') + '</span></button>', '<button class="btn ghost mu-nay" data-act="mu-vote" data-aye="0"><span data-fit>' + t('btn.nay') + '</span></button>', t('clock.vote'));
-      return wait(t('wait.voted', { v: t(v.myVote ? 'btn.aye' : 'btn.nay'), n: v.players.filter(p => !p.done && !p.gone).length }), t('clock.vote'));
+      if (v.myVote == null) return U.votePanel(v, { act: 'mu-vote', yes: t('btn.aye'), no: t('btn.nay'), cls: ['mu-aye', 'mu-nay'], clk: clk(t('clock.vote')) });
+      return U.voted(v, { label: t(v.myVote ? 'btn.aye' : 'btn.nay'), clk: clk(t('clock.vote')) });
     }
     if (st === 'votes') {
       const r = v.reveal || {};
-      return wait(r.ok ? t('wait.deck') : v.tries >= 2 ? t('wait.third') : t('wait.hat', { name: nextCap(v) || '' }));
+      return U.wait(r.ok ? t('wait.deck') : v.tries >= 2 ? t('wait.third') : t('wait.hat', { name: nextCap(v) || '' }));
     }
     if (st === 'sail') {
-      if (v.team.indexOf(v.me) >= 0 && !v.myCard) return two('<button class="btn timed mu-hold" data-act="mu-card" data-cut="0">' + icon('hold', 'mu-bi') + '<span data-fit>' + t('btn.hold') + '</span></button>',
-        CHOICE.showCut || v.role === 'mut' ? '<button class="btn ghost mu-cut" data-act="mu-card" data-cut="1">' + icon('cut', 'mu-bi') + '<span data-fit>' + t('btn.cut') + '</span></button>' : '', t('clock.sail'));
-      // no names and no count: whoever is still deciding is the one with a real choice
-      return wait(v.team.indexOf(v.me) >= 0 ? t('wait.played') : t('wait.sail'), t('clock.sail'));
+      if (v.team.indexOf(v.me) >= 0 && !v.myCard) return U.two('<button class="btn timed mu-hold" data-act="mu-card" data-cut="0">' + icon('hold', 'mu-bi') + '<span data-fit>' + t('btn.hold') + '</span></button>',
+        CHOICE.showCut || v.role === 'mut' ? '<button class="btn ghost mu-cut" data-act="mu-card" data-cut="1">' + icon('cut', 'mu-bi') + '<span data-fit>' + t('btn.cut') + '</span></button>' : '', clk(t('clock.sail')));
+      // the secret stage: no names and no count, whoever is still deciding is the one with a real choice
+      return U.secretWait(v.team.indexOf(v.me) >= 0 ? t('wait.played') : t('wait.sail'), clk(t('clock.sail')));
     }
     if (st === 'flip') {
       const f = v.flip || {}, F = flipT(), done = since(v, v.stageAgo) >= F.base + F.card * (f.order || []).length;
-      if (!done) return wait(t('wait.need', { n: f.need || 1 }));
-      return wait(v.made >= 3 || v.lost >= 3 ? t('wait.end') : t('wait.next', { leg: v.leg + 1 }));
+      if (!done) return U.wait(t('wait.need', { n: f.need || 1 }));
+      return U.wait(v.made >= 3 || v.lost >= 3 ? t('wait.end') : t('wait.next', { leg: v.leg + 1 }));
     }
     return '';
   }
 
   /* ---------- phone ---------- */
   function phone(v, ctx) {
-    sprite(); mu.ctx = ctx; mu.v = v;
-    const key = v.phase + ':' + v.stage + ':' + v.leg + ':' + v.tries;
-    if (mu.peekKey !== key) { mu.peekKey = key; if (!holding) mu.peek = false; mu.logOpen = false; }
-    if (v.phase === 'over') { mu.peek = false; return '<section class="pk-ph mu over">' + endHTML(v, false) + '<div class="pk-act"><div class="pk-turn mu-endbar">' + K().backBtn(v, v.receivedAt || Date.now(), true) + '</div></div></section>'; }
+    sprite(); mu.ctx = ctx; mu.v = v; U.peek.ctx = ctx; U.bindPeek();
+    if (U.peekKey(v.phase + ':' + v.stage + ':' + v.leg + ':' + v.tries)) mu.logOpen = false;
+    if (v.phase === 'over') { U.peek.open = false; return '<section class="pk-ph hk-ph mu over">' + endHTML(v, false) + U.endBar(v) + '</section>'; }
     const s = status(v);
-    return '<section class="pk-ph mu st-' + v.stage + '">' +
+    return '<section class="pk-ph hk-ph mu st-' + v.stage + '">' +
       '<div class="mu-top">' + track(v) + counts(v) + '<button class="pk-guide-btn" data-act="mu-guide">' + t('land.rules') + '</button></div>' +
       '<div class="mu-st' + (s.cls ? ' ' + s.cls : '') + '"><b data-fit>' + s.a + '</b></div>' +
       '<div class="mu-mid">' + tableHTML(v, false) + fullLog(v) + openCard(v) + '</div>' +
@@ -291,7 +271,7 @@
     const f = best('fooled', n => R[n] === 'crew', 2); if (f) out.push(t('hl.fooled', { name: nm(f.l), n: f.n }));
     const h = names.filter(n => R[n] === 'mut' && (st[n] || {}).legs >= 2 && !(st[n] || {}).cuts);
     if (h.length === 1) out.push(t('hl.hidden', { name: who(v, h[0], tv), n: st[h[0]].legs }));
-    return out.length ? '<ul class="mu-hl">' + out.slice(0, tv ? 5 : 3).map(x => '<li>' + x + '</li>').join('') + '</ul>' : '';
+    return U.highlights(out, tv ? 5 : 3);
   }
   // the crossing: a row per leg with the call that sailed (captain, watch) and who said Aye; mutineers ringed in oxblood
   function crossing(v, tv, el, t0) {
@@ -319,22 +299,18 @@
   function endHTML(v, tv) {
     const side = v.side, el = since(v, v.stageAgo), R = v.roles || {}, W = v.whispers || {};
     const title = side === 'crew' ? t('end.crew') : side === 'mut' ? t('end.mut') : v.why === 'empty' ? t('end.empty') : t('end.host');
-    const won = v.winners.indexOf(v.me) >= 0;
     // roles turn over one by one, crew first, mutineers last (a stamp each)
     const order = v.players.slice().sort((a, b) => (R[a.name] === 'mut') - (R[b.name] === 'mut') || a.seat - b.seat);
-    const R0 = 500, RS = 260, n = order.length;
-    const rows = '<ol class="mu-roles' + (n > 5 ? ' two' : '') + '" style="--rows:' + (n > 5 ? Math.ceil(n / 2) : n) + '">' + order.map((p, i) => { const r = R[p.name], w = W[p.name];
-      return '<li class="' + r + (p.name === v.me && !tv ? ' me' : '') + '" style="' + dl(R0 + i * RS - el) + '">' + av(p.name, tv ? 'md' : 'sm') +
-        '<span class="mu-rn"><b>' + who(v, p.name, tv) + '</b>' + (w ? '<small>' + icon('lantern') + '<span>' + t('end.heard', { a: whoLc(v, w[0], tv), b: whoLc(v, w[1], tv) }) + '</span></small>' : '') + '</span>' +
-        (r === 'mut' ? '<i class="mu-rstamp" style="' + dl(R0 + i * RS + 160 - el) + '">' + t('end.stamp.mut') + '</i>' : '<i class="mu-rcrew">' + t('role.crew') + '</i>') + '</li>'; }).join('') + '</ol>';
-    const after = R0 + n * RS + 300;
-    const art = side && ART() && ART().endArt ? ART().endArt(side, el) : side ? icon(side === 'crew' ? 'port' : 'flag', 'mu-endart') : '';
-    const head = '<div class="mu-endhead">' + art + '<div><h2 class="mu-endt" data-fit>' + title + '</h2>' +
-      (!tv && v.inGame && side ? '<p class="mu-mine-res ' + (won ? 'won' : '') + '">' + t(won ? 'end.won' : 'end.lost') + '</p>' : '') + '</div></div>';
-    const story = '<div class="mu-story" style="' + dl(after - el) + '"><h4>' + t('end.crossing') + '</h4>' + crossing(v, tv, el, after) + decided(v, tv) + highlights(v, tv) + '</div>';
-    const k = 'end' + v.game + (tv ? 't' : '');
-    return '<div class="mu-end side-' + (side || 'none') + (tv ? ' tv' : '') + '" data-key="' + k + '">' + head +
-      (tv ? '<div class="mu-endcols"><div><h4>' + t('end.roles') + '</h4>' + rows + '</div>' + story + '</div>' : '<h4>' + t('end.roles') + '</h4>' + rows + story) + '</div>';
+    const after = U.endAfter(order.length);
+    return U.endScreen(v, {
+      tv, side, title, order,
+      art: side && ART() && ART().endArt ? ART().endArt(side, el) : side ? icon(side === 'crew' ? 'port' : 'flag', 'mu-endart') : '',
+      won: !tv && v.inGame && side ? v.winners.indexOf(v.me) >= 0 : null,
+      rowCls: p => R[p.name],
+      sub: p => { const w = W[p.name]; return w ? '<small>' + icon('lantern') + '<span>' + t('end.heard', { a: whoLc(v, w[0], tv), b: whoLc(v, w[1], tv) }) + '</span></small>' : ''; },
+      tag: (p, i, at) => (R[p.name] === 'mut' ? '<i class="mu-rstamp" style="' + at(160) + '">' + t('end.stamp.mut') + '</i>' : '<i class="mu-rcrew">' + t('role.crew') + '</i>'),
+      rolesTitle: t('end.roles'), storyTitle: t('end.crossing'), story: crossing(v, tv, el, after) + decided(v, tv) + highlights(v, tv)
+    });
   }
 
   /* ---------- rules and lobby ---------- */
@@ -425,16 +401,15 @@
   }
 
   /* ---------- taps ---------- */
-  function shake(el) { if (!el) return; el.classList.remove('mu-no'); void el.offsetWidth; el.classList.add('mu-no'); }
   function onAct(a, el, ctx) {
     const v = ctx.view;
     if (a === 'mu-guide') { mu.guide = !mu.guide; ctx.render(); return; }
     if (a === 'mu-endgame') { if (!mu.endAsk) { mu.endAsk = 1; ctx.render(); setTimeout(() => { mu.endAsk = 0; ctx.render(); }, 4000); } else { mu.guide = false; ctx.send({ type: 'endgame' }); } return; }
     if (a === 'mu-log') { mu.logOpen = !mu.logOpen; ctx.render(); return; }
     // desktop: a click opens the card for 4 s (or until clicked again, or the stage moves on); phones hold (below)
-    if (a === 'mu-peek') { if (!holding) { mu.peek = !mu.peek; clearTimeout(mu.peekT); if (mu.peek) mu.peekT = setTimeout(() => { mu.peek = false; mu.ctx && mu.ctx.render(); }, 4000); ctx.render(); } return; }
+    if (a === 'mu-peek') { U.peekClick(ctx); return; }
     if (!v || v.phase !== 'play' || v.beat) return;
-    if (a === 'mu-seen') { mu.peek = false; K().sfx('flip', 0.4); ctx.send({ type: 'seen' }); return; }
+    if (a === 'mu-seen') { U.peek.open = false; K().sfx('flip', 0.4); ctx.send({ type: 'seen' }); return; }
     if (a === 'mu-mark') {
       if (v.stage !== 'pick' || v.captain !== v.me) return;
       const n = el.dataset.n, m = marksOf(v).slice(), i = m.indexOf(n);
@@ -450,14 +425,6 @@
       K().sfx('snap', 0.4); if (ctx.buzz) ctx.buzz(20); ctx.send({ type: 'card', cut });
     }
   }
-  // hold the card to see it (let go and it closes)
-  let holding = false;
-  if (typeof document !== 'undefined') {
-    const down = e => { const el = e.target.closest && e.target.closest('.mu-mine, .mu-open'); if (!el) return; holding = true; mu.peek = true; mu.ctx && mu.ctx.render(); };
-    const up = () => { if (!holding) return; setTimeout(() => { holding = false; }, 50); mu.peek = false; mu.ctx && mu.ctx.render(); };
-    document.addEventListener('touchstart', down, { passive: true }); document.addEventListener('touchend', up); document.addEventListener('touchcancel', up);
-  }
-
   window.MutinyUI = {
     phone, tvHTML, onAct, phoneModal, lobbyOptsHTML, rulesHTML: rules, CHOICE,
     onEvents: (evs, v, ctx, first) => events(evs, v, ctx, first, false),

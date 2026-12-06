@@ -9,7 +9,7 @@
   const V = '202612070100'; // bump when a meta.js changes (each game's own files carry the v in its meta)
   if (typeof module !== 'undefined' && module.exports) { module.exports = LIST; return; }
   // the files of each motif kit, in load order (strings, engine helpers, UI and CSS join the list as the kit grows)
-  const KIT_FILES = { hidden: { scripts: ['hidden.js'] } };
+  const KIT_FILES = { hidden: { scripts: ['strings.js', 'hidden.js', 'hidden-ui.js'], css: ['hidden.css'] } };
   root.GAME_LIST = LIST;
   root.GAME_META = root.GAME_META || {};
   // each meta.js calls this as it loads: its stylesheets and scripts go into the page right after it, in order

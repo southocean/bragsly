@@ -1,0 +1,90 @@
+/* Hidden-roles kit: the layout of hidden-ui.js's components (.hk-*), themed by CSS variables. A game sets the variables on its
+   phone / big-screen root and tunes anything else through its own `<prefix>-*` hook classes (the kit puts both on every element).
+     --hk-ink (text, lines)  --hk-paper (the sheet)  --hk-paper2 (a second paper)  --hk-calm (the quiet side's colour)
+     --hk-alarm (a cut, a loss)  --hk-spot (the one highlight)  --hk-card-back (the closed card's back: a url() or gradient)
+   The phone root carries `pk-ph hk-ph`. Flat on purpose: no gradients, no glow. */
+.hk-ph, .hk-tv, .hk-open { --hk-ink: #1E1C1A; --hk-paper: #EEE7D7; --hk-paper2: #E2D9C4; --hk-calm: #3F5B63; --hk-alarm: #8C2B1F; --hk-spot: #B38B3F; --hk-card-back: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='4'%3E%3Crect width='6' height='4' fill='%23EEE7D7'/%3E%3Crect y='3' width='6' height='1' fill='%231E1C1A'/%3E%3C/svg%3E"); }
+
+/* ---------- the action slot: wait row, button grid, the vote ---------- */
+.pk-ph.hk-ph .pk-turn { display: flex; flex-direction: column; gap: 8px; position: relative; }
+.pk-ph.hk-ph .pk-btns { display: grid; grid-template-columns: 1fr; gap: 8px; }
+.pk-ph.hk-ph .pk-btns.hk-two-btn { grid-template-columns: 1fr 1fr; column-gap: 14px; }
+.pk-ph.hk-ph .pk-btns .btn { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 8px; border-radius: 16px; min-height: 64px; font-size: 20px; min-width: 0; }
+.pk-ph.hk-ph .pk-btns .btn > span { min-width: 0; white-space: nowrap; overflow: hidden; display: inline-flex; align-items: center; gap: 6px; }
+.pk-ph.hk-ph .pk-btns .btn.hk-no { color: var(--ink, #fff8e7); }
+.pk-ph.hk-ph .pk-wait-row { min-height: 64px; display: flex; align-items: center; justify-content: center; padding: 8px 14px; box-sizing: border-box; border-radius: 16px; font-weight: 700; font-size: 16px; text-align: center; line-height: 1.25; }
+.pk-ph.hk-ph .pk-wait-row > span { white-space: nowrap; overflow: hidden; min-width: 0; }
+.hk-shake { animation: hkNo .36s; }
+@keyframes hkNo { 15%, 55% { transform: translateX(-7px); } 35%, 75% { transform: translateX(7px); } }
+
+/* ---------- the role reveal: the held card ---------- */
+.hk-mine { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 12px 0 4px; border-radius: 10px; background: var(--hk-ink); color: var(--hk-paper); cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.hk-mine b { font-size: 14px; font-weight: 800; }
+.hk-back { width: 44px; height: 30px; border-radius: 5px; box-sizing: border-box; border: 3px solid var(--hk-paper); outline: 2px dashed var(--hk-calm); outline-offset: -6px; background: var(--hk-card-back); }
+.hk-mine.call { animation: hkCall 1.6s ease-in-out infinite; }
+@keyframes hkCall { 50% { box-shadow: 0 0 0 3px var(--hk-spot); } }
+.hk-open { position: absolute; left: 0; right: 0; top: 0; bottom: 0; z-index: 8; display: grid; place-items: center; cursor: pointer; user-select: none; -webkit-user-select: none; }
+.hk-cf { width: 100%; max-width: 340px; height: min(100%, 372px); justify-content: center; box-sizing: border-box; overflow: hidden; background: var(--hk-paper); border: 3px solid var(--hk-ink); outline: 1.5px solid var(--hk-ink); outline-offset: -8px; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; box-shadow: 0 10px 30px rgba(0, 0, 0, .35); }
+.hk-cf .hk-cfart { width: 64px; height: 64px; filter: grayscale(1) contrast(1.2); }
+.hk-cf h3 { margin: 0; font-size: 26px; font-weight: 800; color: var(--hk-ink); }
+.hk-cf p { margin: 0; font-size: 14px; line-height: 1.3; }
+.hk-cfl { font-weight: 700; }
+.hk-cfc { font-size: 12px !important; opacity: .7; }
+@media (max-height: 700px) { .hk-cf { padding: 10px 12px; gap: 4px; height: min(100%, 320px); } .hk-cf .hk-cfart { width: 46px; height: 46px; } .hk-cf h3 { font-size: 22px; } }
+
+/* ---------- the end: who was who, the story, the highlights ---------- */
+.pk-ph.hk-ph.over { gap: 6px; }
+.hk-end { display: flex; flex-direction: column; gap: 6px; flex: 1 1 auto; min-height: 0; }
+.hk-endhead { display: flex; align-items: center; gap: 10px; }
+.hk-endhead > div { min-width: 0; flex: 1; }
+.hk-endt { margin: 0; font-size: 21px; font-weight: 800; line-height: 1.15; white-space: nowrap; overflow: hidden; animation: hkStamp .5s cubic-bezier(.3, 1.6, .5, 1) both; transform: none; }
+.hk-mine-res { margin: 0; font-size: 14px; font-weight: 800; opacity: .75; }
+.hk-mine-res.won { opacity: 1; }
+.hk-end h4 { margin: 2px 0 0; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; opacity: .65; }
+.hk-roles { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px 8px; grid-template-columns: 1fr; grid-auto-rows: minmax(30px, 46px); flex: 0 1 auto; }
+.hk-roles.two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: repeat(var(--rows), minmax(30px, 52px)); grid-auto-flow: column; }
+.pk-ph.hk-ph .hk-end { justify-content: space-between; }
+.pk-ph.hk-ph .hk-roles { flex: none; grid-auto-rows: 42px; }
+.pk-ph.hk-ph .hk-roles.two { grid-template-rows: repeat(var(--rows), 42px); }
+.pk-ph.hk-ph .hk-hl { flex: 0 1 auto; min-height: 0; overflow: hidden; }
+.pk-ph.hk-ph .hk-story { min-height: 0; overflow: hidden; }
+@media (max-height: 700px) {
+  .pk-ph.hk-ph .hk-roles { grid-auto-rows: 34px; gap: 3px 6px; }
+  .pk-ph.hk-ph .hk-roles.two { grid-template-rows: repeat(var(--rows), 34px); }
+  .pk-ph.hk-ph .hk-roles li { min-height: 0; }
+  .pk-ph.hk-ph .hk-end { gap: 4px; }
+}
+.hk-roles li { display: flex; align-items: center; gap: 6px; min-height: 30px; min-width: 0; padding: 2px 6px; border-radius: 8px; background: var(--hk-paper2); position: relative; animation: hkIn .35s both; }
+.hk-roles li.me { box-shadow: inset 0 0 0 2px var(--hk-ink); }
+.hk-roles .av { margin: 0; }
+.hk-rn { min-width: 0; flex: 1; display: flex; flex-direction: column; line-height: 1.1; }
+.hk-rn b { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hk-rn small { font-size: 10px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: .8; display: flex; align-items: center; gap: 2px; }
+.hk-story { display: flex; flex-direction: column; gap: 4px; animation: hkIn .4s both; }
+.hk-hl { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; font-size: 12.5px; font-weight: 700; }
+.hk-hl li::before { content: '· '; }
+/* on the big screen */
+.hk-end.tv { gap: 2vh; }
+.hk-end.tv .hk-endt { font-size: 6vh; }
+.hk-end.tv h4 { font-size: 2.2vh; margin-bottom: 1vh; }
+.hk-endcols { display: grid; grid-template-columns: 1.3fr 1fr; gap: 3vw; flex: 1; min-height: 0; }
+.hk-end.tv .hk-roles { gap: 1vh 1.4vw; }
+.hk-end.tv .hk-roles li { min-height: 6vh; padding: .5vh 1vw; border-radius: 1.4vh; gap: 1vw; }
+.hk-end.tv .hk-rn b { font-size: 2.6vh; }
+.hk-end.tv .hk-rn small { font-size: 1.8vh; }
+.hk-end.tv .hk-hl { font-size: 2.4vh; gap: 1vh; margin-top: 2vh; }
+@media (max-height: 700px) { .pk-ph.hk-ph .hk-hl li:nth-child(n+3) { display: none; } }
+@keyframes hkIn { from { transform: translateY(-10px) scale(1.2); opacity: 0; } }
+@keyframes hkStamp { from { transform: rotate(-4deg) scale(2.2); opacity: 0; } to { transform: rotate(-4deg); opacity: 1; } }
+
+/* the refinements that came after the first pass (kept in their order) */
+.hk-endt { animation-name: hkTitle; }
+@keyframes hkTitle { from { transform: scale(1.6); opacity: 0; } to { transform: none; opacity: 1; } }
+.hk-mine-res { margin-top: 4px !important; }
+.hk-rn { flex: 1 1 0; min-width: 48px; }
+.hk-rn small > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hk-rn small { white-space: normal; align-items: flex-start; }
+.hk-rn small > span { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; line-height: 1.15; }
+.hk-rn small > svg, .hk-rn small > i { flex: none; }
+.hk-roles { grid-auto-rows: minmax(30px, auto); }
+.hk-roles.two { grid-template-rows: repeat(var(--rows), minmax(30px, auto)); }

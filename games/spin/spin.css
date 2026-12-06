@@ -316,3 +316,12 @@ body.pk-on .pk-ph.sc .pk-act > * { max-width: 536px; margin: 0 auto; }
 .sc-board.tv .sc-bempty { font-size: 2.6vh; }
 /* the TV: the load tag above the door, clear of the bottom seat */
 .sc-ttable .sc-loadtag { bottom: auto; top: -2.8vh; }
+
+/* pass-2 batch */
+.sc-okn { position: static; display: inline-grid; vertical-align: middle; margin-left: 6px; }
+.pk-ph.sc.over .sc-end { justify-content: space-between; }
+.pk-ph.sc.over .sc-hl { flex: 1 1 auto; justify-content: space-evenly; max-height: 40%; }
+.sc-hand .sc-card.sel, .sc-hand.spin .sc-card.sel, .sc-hand .sc-card.psd { transform: translateY(-12px); }
+.sc-ttable .sc-cnt { font-size: 3.4vh; }
+.sc-ttable .sc-back.mini { width: 3.2vh; height: 4.5vh; }
+.sc-cap { margin: -2px 0 6px; font-size: 12px; opacity: .8; }

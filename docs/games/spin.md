@@ -224,3 +224,23 @@ Not done:
 - **#25, the length cap (decided after pass 1):** 6–8 players (6 at 3 hands would promise 16 minutes) play at most 2 hands (engine `CAP7`; the lobby's minutes follow), so every lobby promise stays under 15 minutes. **#19:** skipped by decision.
 - **The faded TV board avatars (P2):** not found quickly; still open.
 - **Motion and sound:** still unchecked from stills; they need the recording (spinrec).
+
+## Nam Int pass 2 (admin/qa/spin-pass2.md)
+
+**Verdict:** no P0. Of the 25 pass-1 tickets, 18 are fixed, 4 partly fixed, 1 open and 1 skipped. Culture ✅, Distance ✅, English ⚠️ (one nit). There were three new findings.
+
+**Fixed after pass 2:**
+- The lobby at 6 or more players offers only 1 or 2 hands, snaps a 3 down to 2 and adds a hint line ("Up to 2 hands with 6 or more players").
+- The big screen's headline names the player who is up ("Sofia's turn", "Lukas: take 8 or pile on"). The phone keeps "Then …", and the dark plate is used only for "Piled on you!".
+- The highlights all use one format, "Label: name (n)".
+- On the board, the ready ✓ moved after the name, off the avatar.
+- A lifted card rises 12 px, so the long locale no longer clips at 650.
+- The end screen spreads its highlights.
+- The big screen's seat counts are bigger.
+
+**Still open, all P2:**
+- The picker tiles still cover the top card's edges.
+- The phone end leaves a smaller empty band at the bottom.
+- The faded TV board avatars.
+- The icon beside the TV seat counts still looks small.
+- With 8 players at 650, Erik's "Last card!" plate sits 7 px from Lukas's next-ring, one pixel under the 8 px rule.

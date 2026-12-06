@@ -102,8 +102,9 @@
         if (v.drew) return { a: t('st.drew'), cls: 'me' };
         return { a: t('st.me'), cls: 'me' };
       }
+      if (tv) return { a: v.pending ? t('st.pileTv', { name: turnP, n: v.pending }) : t('st.other', { name: turnP }), cls: v.pending ? 'hot' : '' };
       const nx = nextOf(v, turnP);
-      return { a: nx === v.me && !tv ? t('st.thenMe') : nx ? t('st.then', { name: nx }) : t('st.other', { name: turnP }), cls: v.pending ? 'hot' : '' };
+      return { a: nx === v.me ? t('st.thenMe') : nx ? t('st.then', { name: nx }) : t('st.other', { name: turnP }) };
     }
     if (st === 'spin') { const nx = nextOf(v, v.me); return { a: me && !v.myPass && nx && !v.beat ? t('st.spin', { name: nx }) : t('st.spinWait'), cls: 'spin' }; }
     if (st === 'tumble') return { a: t('st.tumble'), cls: 'spin' };
@@ -184,7 +185,7 @@
       const left = leftOf(p.name), won = p.name === W;
       const cards = won ? '<em class="sc-bempty">' + t('board.empty') + '</em>' : '<span class="sc-bcards">' + left.slice(0, tv ? 16 : 6).map(c => ART().card(c, { cls: 'xs' })).join('') + (left.length > (tv ? 16 : 6) ? '<i class="sc-more">+' + (left.length - (tv ? 16 : 6)) + '</i>' : '') + '</span>';
       return '<div class="sc-brow' + (won ? ' won' : '') + (p.name === v.me && !tv ? ' me' : '') + '" style="' + 'animation-delay:' + Math.round(250 + i * 120 - el) + 'ms">' +
-        '<span class="sc-bav">' + av(p.name, tv ? 'md' : 'sm') + ((v.ready || []).indexOf(p.name) >= 0 ? '<i class="sc-ok">✓</i>' : '') + '</span><b class="sc-bnm">' + who(v, p.name, tv) + '</b>' + cards +
+        '<span class="sc-bav">' + av(p.name, tv ? 'md' : 'sm') + '</span><b class="sc-bnm">' + who(v, p.name, tv) + ((v.ready || []).indexOf(p.name) >= 0 ? '<i class="sc-ok sc-okn">✓</i>' : '') + '</b>' + cards +
         '<b class="sc-btot">' + p.score + '</b></div>';
     }).join('') + '</div>';
     return '<div class="sc-board' + (tv ? ' tv' : '') + '" data-key="board-' + v.game + '-' + v.handNo + '">' + head + '<h4>' + t('board.totals') + '</h4>' + list + '</div>';
@@ -279,11 +280,13 @@
   function lobbyOptsHTML(v, attr) {
     const E = T(), o = Object.assign({}, E ? E.DEFAULTS : { hands: 2, turnSec: 20, pileOn: 1 }, v.scOpts || {});
     o.pileOn = o.pileOn ? 1 : 0;
+    const n = (v.claims || []).length || 4, big = n >= 6;   // 6–8 players play at most 2 hands (engine CAP7): no 3 to pick
+    if (big && o.hands > 2) o.hands = 2;
     return '<div class="pk-opts">' +
-      optsRow(attr, 'hands', t('opt.hands'), [[1, '1'], [2, '2'], [3, '3']], o) +
+      optsRow(attr, 'hands', t('opt.hands'), big ? [[1, '1'], [2, '2']] : [[1, '1'], [2, '2'], [3, '3']], o) + (big ? '<p class="hint sc-cap">' + t('opt.handsCap') + '</p>' : '') +
       optsRow(attr, 'turnSec', t('opt.turnSec'), [[15, t('opt.sec', { n: 15 })], [20, t('opt.sec', { n: 20 })], [30, t('opt.sec', { n: 30 })], [0, t('opt.off')]], o) +
       optsRow(attr, 'pileOn', t('opt.pileOn'), [[1, t('opt.on')], [0, t('opt.off')]], o) +
-      '<p class="hint sc-min">' + t('minutes', { n: minutes((v.claims || []).length >= 6 ? Math.min(o.hands, 2) : o.hands, (v.claims || []).length || 4) }) + '</p></div>';
+      '<p class="hint sc-min">' + t('minutes', { n: minutes(o.hands, n) }) + '</p></div>';
   }
 
   /* ---------- big screen ---------- */

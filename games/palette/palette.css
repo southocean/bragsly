@@ -355,8 +355,6 @@ body.pk-on .pk-ph.bm.over { height: calc(100dvh - 62px - 8px); overflow: hidden;
 .bm-phd { display: none; }
 .bm-tbin .bm-phd { display: inline-block; width: 1.6vh; height: 1.6vh; margin-right: .2vh; vertical-align: -.3vh; }
 .bm-tbin .bm-phd .bm-pimg { filter: none; }
-/* the clock badge sits over the cue input, not on Send */
-body.pk-on .pk-act:has(.bm-cin) .tbar { right: calc(var(--tb-r) + 104px); }
 /* the end */
 .bm-hl { grid-template-columns: repeat(var(--hn, 3), 1fr); }
 .bm-hsum { font-size: 12px; color: #cbbfae; font-style: italic; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block !important; }

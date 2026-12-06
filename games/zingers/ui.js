@@ -219,31 +219,32 @@
     const A = K(), me = meOf(v);
     if (!me || me.gone) return '';
     const end = (v.receivedAt || Date.now()) + (v.ms || 0);
-    const clock = lab => v.ms != null && v.msTotal && !v.beat ? A.tbar(end, v.msTotal, lab) : '';
-    const wait = (t, lab) => '<div class="pk-turn">' + (lab ? clock(lab) : '') + '<div class="pk-btns cols1"><div class="pk-wait-row cg-wait"><span>' + t + '</span></div></div></div>';
+    // D12: the clock is a chip on the wait slot, or the ring on the button zero presses; its label is what zero does
+    const clk = (zero, more) => v.ms != null && v.msTotal && !v.beat ? Object.assign({ end, total: v.msTotal, zero }, more || {}) : null;
+    const wait = (t, lab) => '<div class="pk-turn"><div class="pk-btns cols1">' + A.clockIn('<div class="pk-wait-row cg-wait"><span>' + t + '</span></div>', lab && clk(lab)) + '</div></div>';
     const st = v.stage;
     if (st === 'intro') return wait(v.round === 3 ? 'The finale is coming' : 'Get ready to write…');
     if (st === 'write') {
-      if (todoOf(v).length && !v.beat) return '<div class="pk-turn"><div class="pk-btns cols1"><button class="btn timed cg-send" data-act="cg-send"' + (cg.draft.trim() ? '' : ' data-empty="1"') + '>' + (v.ms != null ? A.ring(end, v.msTotal) : '') + '✍️ Send</button></div></div>';
+      if (todoOf(v).length && !v.beat) return '<div class="pk-turn"><div class="pk-btns cols1"><button class="btn timed cg-send" data-act="cg-send"' + (cg.draft.trim() ? '' : ' data-empty="1"') + '>' + A.clock(clk('Auto-send', { ring: true, pending: true })) + '✍️ Send</button></div></div>';
       const left = v.players.filter(p => !p.gone && !p.done).map(p => p.name);
       if (v.beat || !left.length) return wait('Done! On with the duels…');
-      return wait('Waiting for <b>' + (left.length === 1 ? esc(left[0]) : left.length + ' players') + '</b>', 'At zero: we answer for you');
+      return wait('Waiting for <b>' + (left.length === 1 ? esc(left[0]) : left.length + ' players') + '</b>', 'We answer for them');
     }
     if (st === 'vote') {
       const m = v.match;
       if (v.beat) return wait('All votes are in!');
-      if (m.ans.some(a => a.mine)) return wait('Yours is on stage 🤫', 'At zero: votes lock');
-      if (!m.canVote) return wait('The room is voting', 'At zero: votes lock');
-      return wait(m.myVote === null ? 'Tap your favourite!' : 'Voted · tap to switch', 'At zero: votes lock');
+      if (m.ans.some(a => a.mine)) return wait('Yours is on stage 🤫', 'Votes lock');
+      if (!m.canVote) return wait('The room is voting', 'Votes lock');
+      return wait(m.myVote === null ? 'Tap your favourite!' : 'Voted · tap to switch', 'Votes lock');
     }
     if (st === 'show') { const m = v.match; return wait(m.k + 1 < m.n ? 'Next: duel ' + (m.k + 2) + '/' + m.n : 'Next: the scores'); }
     if (st === 'board') return wait(v.round === 1 ? 'Next: round 2, double points' : 'Next: the Grand Finale');
     if (st === 'fvote') {
       const f = v.final;
       if (v.beat) return wait('All roses are in!');
-      if (!f.sent) return '<div class="pk-turn"><div class="pk-btns cols1"><button class="btn timed" data-act="cg-sendr"' + ((f.myRoses || []).length >= f.R ? '' : ' disabled') + '>' + (v.ms != null ? A.ring(end, v.msTotal) : '') + '🌹 Throw roses</button></div></div>';
+      if (!f.sent) return '<div class="pk-turn"><div class="pk-btns cols1"><button class="btn timed" data-act="cg-sendr"' + ((f.myRoses || []).length >= f.R ? '' : ' disabled') + '>' + A.clock(clk('Roses lock', { ring: true, pending: true })) + '🌹 Throw roses</button></div></div>';
       const left = v.players.filter(p => !p.gone && !p.done).length;
-      return wait('Thrown · waiting for <b>' + left + (left === 1 ? ' player' : ' players') + '</b>', 'At zero: roses lock');
+      return wait('Thrown · waiting for <b>' + left + (left === 1 ? ' player' : ' players') + '</b>', 'Roses lock');
     }
     if (st === 'fshow') return wait('Next: the results');
     return '';
@@ -305,8 +306,10 @@
     avNames(v);
     if (v.phase === 'over') return '<main class="cg-tv over">' + bg() + endHTML(v, true) + '</main>';
     const st = v.stage, A = K();
-    const lab = { write: 'At zero: we answer for you', vote: 'At zero: votes lock', fvote: 'At zero: roses lock' }[st];
-    const clock = lab && v.ms != null && v.msTotal && !v.beat ? '<div class="cg-tclock">' + A.tbar((v.receivedAt || Date.now()) + v.ms, v.msTotal, lab) + '</div>' : '<div class="cg-tclock"></div>';
+    // D12: the clock plate in the reserved bottom-centre slot; writing and roses show how many are in
+    const lab = { write: 'We answer for the rest', vote: 'Votes lock', fvote: 'Roses lock' }[st], live = v.players.filter(p => !p.gone);
+    const clock = A.tvClock(lab && v.ms != null && v.msTotal && !v.beat ? { end: (v.receivedAt || Date.now()) + v.ms, total: v.msTotal, zero: lab,
+      scope: st === 'vote' ? 'round' : 'all', done: live.filter(p => p.done).length, of: live.length } : null);
     let body = '';
     if (st === 'intro') body = introHTML(v, true);
     else if (st === 'write') body = '<div class="cg-twrite">' + (v.round === 3 && v.final ? qcard(v.final.text, '👑 Finale · one prompt for everyone', 'tfq', true) : '<h2>✍️ Everyone is writing</h2><p class="cg-tsub">Check your phone: 2 prompts each</p>') +

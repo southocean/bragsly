@@ -123,6 +123,8 @@ I18N.add('brew', {
   'pile.empty': 'Empty', 'pile.left': { one: '<b>{n}</b> card left', other: '<b>{n}</b> cards left' },
   'pile.allBoom': { one: 'and it’s a Boom Potion!', other: 'all Boom Potions!' }, 'pile.discard': 'Discard pile',
   'log.title': 'Play-by-play',
+  // clocks: what happens at zero
+  'clock.goes': 'Plays on', 'clock.pick': 'Picked for you', 'clock.draw': 'Auto-draw', 'clock.keep': 'Order stays',
 
   // the big moments (TV effects)
   'fx.start': 'Let’s brew!', 'fx.secret': '(secret card 🤐)', 'fx.blocks': '{name} blocks it!', 'fx.blocksBlock': '{name} blocks the block!',

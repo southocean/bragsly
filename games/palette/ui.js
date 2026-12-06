@@ -272,9 +272,10 @@
     const A = K(), me = meOf(v);
     if (!me || me.gone) return '';
     const end = (v.receivedAt || Date.now()) + (v.ms || 0);
-    const clock = lab => (lab && v.ms != null && v.msTotal && !v.beat ? A.tbar(end, v.msTotal, lab) : '');
+    // D12: the chip on the wait slot, or the ring on the button zero presses (the Painter's Send: "Auto hint")
+    const clk = (zero, more) => (zero && v.ms != null && v.msTotal && !v.beat ? Object.assign({ end, total: v.msTotal, zero }, more || {}) : null);
     const wait = t => '<div class="pk-wait-row"><span>' + t + '</span></div>';
-    const row = (inner, lab) => '<div class="pk-turn">' + clock(lab) + inner + '</div>';
+    const row = (inner, lab) => '<div class="pk-turn">' + A.clockIn(inner, clk(lab, { pending: true })) + '</div>';
     const st = v.stage, k = kOf(v), mine = v.pawns[v.me] || [];
     const guessing = v.players.filter(p => !p.gone && p.name !== v.giver), left = guessing.filter(p => !p.placed[k]);
     if (v.beat) return row(wait('<b>' + (left.length ? 'Time’s up!' : 'All in!') + '</b> ' + (left.some(p => p.name === v.me) ? 'No pawn this round' : k ? 'Here comes the frame…' : 'Showing the pawns…')));
@@ -282,18 +283,18 @@
       if (v.giverMe) {
         const ready = k || bm.card != null;
         return row('<div class="bm-cin"><input id="bm-word" maxlength="24" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" placeholder="' + (k ? 'Up to two words' : 'One word, no colour names') + '" value="' + esc(bm.word) + '"' + (ready ? '' : ' disabled') + '>' +
-          '<button class="btn" data-act="bm-send"' + (ready ? '' : ' disabled') + '>Send</button></div>', 'Auto hint at zero');
+          '<button class="btn timed" data-act="bm-send"' + (ready ? '' : ' disabled') + '>Send</button></div>', 'Auto hint');
       }
-      return row(wait(k ? '<b>' + esc(v.giver) + '</b> is adding a second hint' : 'You guess as soon as the Painter’s hint is in'), 'Auto hint at zero');
+      return row(wait(k ? '<b>' + esc(v.giver) + '</b> is adding a second hint' : 'You guess as soon as the Painter’s hint is in'), 'Auto hint');
     }
     if (isGuess(v)) {
-      if (v.giverMe) return row(wait('Everyone is placing'), 'Pawns show at zero');
+      if (v.giverMe) return row(wait('Everyone is placing'), 'Pawns show');
       if (mine[k] == null) {
         const g = bm.ghost;
-        if (g == null) return row(wait('👆 Tap the board to pick ' + (k ? 'your second square' : 'a square')), 'No pawn if time runs out');
-        return '<div class="pk-turn"><div class="pk-btns cols1"><button class="btn timed bm-placebtn" data-act="bm-place">' + (v.ms != null && v.msTotal ? A.ring(end, v.msTotal) : '') + '<span class="bm-bsw" style="background:' + color(g) + '"></span>Place on ' + coord(g) + '</button></div></div>';
+        if (g == null) return row(wait('👆 Tap the board to pick ' + (k ? 'your second square' : 'a square')), 'No pawn this time');
+        return '<div class="pk-turn"><div class="pk-btns cols1"><button class="btn timed bm-placebtn" data-act="bm-place">' + A.clock(clk('Pawn placed', { ring: true, pending: true })) + '<span class="bm-bsw" style="background:' + color(g) + '"></span>Place on ' + coord(g) + '</button></div></div>';
       }
-      return row(wait('Placed · waiting for ' + (left.length === 1 ? '<b>' + esc(left[0].name) + '</b>' : left.length + ' players')), 'Pawns show at zero');
+      return row(wait('Placed · waiting for ' + (left.length === 1 ? '<b>' + esc(left[0].name) + '</b>' : left.length + ' players')), 'Pawns show');
     }
     if (st === 'reveal') {
       const nx = v.round + 1 < v.rounds, landed = since(v, v.stageAgo) >= popsEnd(v);
@@ -331,14 +332,16 @@
     arm(v, () => { if (bm.rerender) bm.rerender(); });
     if (v.phase === 'over') return '<main class="bm-tv over">' + bg() + endHTML(v, true) + '</main>';
     const st = v.stage, el = since(v, v.stageAgo), A = K();
-    const lab = { cue1: 'Auto hint at zero', cue2: 'Auto hint at zero', guess1: 'Pawns show at zero', guess2: 'Pawns show at zero' }[st];
-    const clock = lab && v.ms != null && v.msTotal && !v.beat ? A.tbar((v.receivedAt || Date.now()) + v.ms, v.msTotal, lab) : '';
+    // D12: the clock plate in the reserved bottom-centre slot
+    const lab = { cue1: 'Auto hint', cue2: 'Auto hint', guess1: 'Pawns show', guess2: 'Pawns show' }[st], ing = v.players.filter(p => !p.gone && p.name !== v.giver);
+    const clock = A.tvClock(lab && v.ms != null && v.msTotal && !v.beat ? { end: (v.receivedAt || Date.now()) + v.ms, total: v.msTotal, zero: lab,
+      scope: isCue(v) ? 'turn' : 'all', who: v.giver, done: ing.filter(p => p.placed[kOf(v)] != null).length, of: ing.length } : null);
     const allIn = !v.players.some(p => !p.gone && p.name !== v.giver && !p.placed[kOf(v)]);
     const say = v.beat ? (allIn ? 'All in!' : 'Time’s up!') : st === 'cue1' ? esc(v.giver) + ' is picking a colour…' : st === 'cue2' ? esc(v.giver) + ' is adding a hint…' : isGuess(v) ? 'Place your pawn on your phone!' : st === 'reveal' ? revealLine(v) : '';
     const mascot = st === 'reveal' ? 'mascot-cheer' : isCue(v) ? 'mascot-think' : 'mascot-clue';
     const fr = v.target != null ? frame(v, v.target, 0, 0, COLS, ROWS, 'tfr' + v.round, st === 'reveal' ? T().FRAME_AT - el : null, st === 'reveal' && el > T().FRAME_AT + 900) : '';
     return '<main class="bm-tv st-' + st + '">' + bg() +
-      '<header class="bm-thead"><img class="bm-tmascot" src="' + ART + mascot + '.webp' + AV + '" alt="" onerror="this.remove()">' + cueLine(v, true) + '<div class="bm-tright"><p class="bm-tsay">' + say + '</p><div class="bm-tclock">' + clock + '</div></div></header>' +
+      '<header class="bm-thead"><img class="bm-tmascot" src="' + ART + mascot + '.webp' + AV + '" alt="" onerror="this.remove()">' + cueLine(v, true) + '<div class="bm-tright"><p class="bm-tsay">' + say + '</p></div></header>' + clock +
       '<div class="bm-tboard"><div class="bm-tbin' + tvZoom(v, true) + '">' + labelsTop(0, COLS) + labelsLeft(0, ROWS) + '<div class="bm-board"><div class="bm-zoom"' + tvZoom(v) + '>' + grid(false) + '<div class="bm-over">' + fr + pawns(v, 0, 0, COLS, ROWS, false) + answer(v, 0, 0, COLS, ROWS) + pops(v, 0, 0, COLS, ROWS) + '</div></div></div></div></div>' +
       '<aside class="bm-tside">' + seats(v, true) + '</aside></main>';
   }

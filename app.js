@@ -502,26 +502,60 @@
     const k = { favor: 'prompt.favor', arrange: 'prompt.arrange', pick: 'prompt.pick', mega: 'prompt.mega', alter: pr.n > 3 ? 'prompt.alterN' : 'prompt.alter', dig: 'prompt.dig', garbage: 'prompt.garbage' }[pr.kind] || 'prompt.hide';
     return tb(k, { from: pr.from, to: pr.to, player: pr.player, n: pr.n, waiting: (pr.waiting || []).join(', ') });
   }
-  /* Timers: a draining bar with a seconds count, or a draining outline around a button. One ticker keeps the numbers fresh. */
-  const secs = end => '<b class="secs" data-end="' + end + '">' + Math.max(0, Math.ceil((end - Date.now()) / 1000)) + 's</b>';
-  /* The draining bar / ring is one CSS animation started "elapsed ago" (a negative delay). morph() keeps elements between
-     renders, and re-setting the delay on a running animation counts the elapsed time twice (the bar emptied at half
-     time). So the element is keyed by its clock (data-key: a new clock is a new element, started right) and kept as it
-     is while the clock is the same (data-keep: later renders don't touch it). */
+  /* The clock (NAM-NGU D12): one chip on the thing that happens at zero.
+     A.clock({ end, total, zero, scope: 'turn' | 'all' | 'round', who, done, of, tv, ring, pending, wait })
+     - phone: returns the chip (plus the ring when ring: true, for a .btn host). Put it as the host's FIRST child and give the
+       host the class "timed" (A.clockHost(cls) does both class names). wait: true on a wait slot (fades out at zero).
+       pending: my action is still open, so the last 5 s widen the chip to say what happens at zero ("Votes lock · 4s").
+     - tv: returns the clock plate, for the reserved bottom-centre slot: A.tvClock(o) gives the whole slot (empty when o is null).
+     The label is always the outcome at zero (zero: a t() string), never a name; on the TV the scope adds who / progress.
+     The pie, the ring and the plate's bar are one CSS animation started "elapsed ago" (a negative delay), keyed by the clock
+     (data-key / data-keep): morph() keeps them while the clock is the same, and a new clock is a new element. The 250 ms ticker
+     keeps the seconds, the last-5-seconds state and the zero state fresh. */
   const clockKey = (end, total) => Math.round(end / 1000) + ':' + total;
-  function tbar(end, total, label) {
-    const left = Math.max(0, Math.min(total, end - Date.now())), k = clockKey(end, total);
-    return '<div class="tbar">' + (label ? '<span>' + label + '</span>' : '') + '<div class="bar"><i data-key="' + k + '" data-keep="' + k + '" style="animation-duration:' + total + 'ms;animation-delay:-' + (total - left) + 'ms"></i></div>' + secs(end) + '</div>';
+  const secsOf = end => Math.max(0, Math.ceil((end - Date.now()) / 1000));
+  const anim = (end, total) => { const left = Math.max(0, Math.min(total, end - Date.now())), k = clockKey(end, total);
+    return ' data-key="' + k + '" data-keep="' + k + '" style="animation-duration:' + total + 'ms;animation-delay:-' + (total - left) + 'ms"'; };
+  function clock(o) {
+    if (!o || o.end == null || !o.total) return '';
+    const n = secsOf(o.end), st = n <= 5 ? (n === 0 ? ' urgent zero' : ' urgent') : '', zero = o.zero || '';
+    if (o.tv) {
+      const lab = o.scope === 'turn' && o.who ? t('clock.turn', { who: o.who, zero }) : o.scope === 'all' && o.of ? t('clock.all', { zero, done: o.done || 0, of: o.of }) : zero;
+      return '<div class="tvc-plate' + st + '" role="timer" data-clock="tv"><span class="tvc-l">' + lab + '</span><span class="tvc-bar"><i' + anim(o.end, o.total) + '></i></span>' +
+        '<b class="tvc-s" data-end="' + o.end + '">' + n + 's</b></div>';
+    }
+    return (o.ring ? '<i class="tring" aria-hidden="true"' + anim(o.end, o.total) + '></i>' : '') +
+      '<span class="cchip' + (o.pending ? ' pend' : '') + (o.wait ? ' wait' : '') + st + '" role="timer" aria-label="' + esc(zero) + '" data-clock="phone">' +
+      '<i class="cc-pie" aria-hidden="true"' + anim(o.end, o.total) + '></i>' + (zero && o.pending ? '<span class="cc-z">' + zero + ' ·</span>' : '') +
+      '<b class="cc-s" data-end="' + o.end + '">' + n + 's</b></span>';
   }
-  function ring(end, total) {
-    const left = Math.max(0, Math.min(total, end - Date.now())), k = clockKey(end, total);
-    return '<i class="tring" aria-hidden="true" data-key="' + k + '" data-keep="' + k + '" style="animation-duration:' + total + 'ms;animation-delay:-' + (total - left) + 'ms"></i><b class="secs ring-secs" data-end="' + end + '">' + Math.max(0, Math.ceil((end - Date.now()) / 1000)) + 's</b>';
+  // the TV's reserved clock slot (bottom centre): it keeps its place when there is no clock
+  const tvClock = o => '<div class="tv-clock">' + (o ? clock(Object.assign({ tv: true }, o)) : '') + '</div>';
+  let clockWarned = false;
+  setInterval(() => {
+    document.querySelectorAll('[data-end]').forEach(el => {
+      const n = secsOf(+el.dataset.end), urgent = n <= 5, zero = n === 0;
+      if (el.textContent !== n + 's') el.textContent = n + 's';
+      const box = el.closest('.cchip, .tvc-plate') || el;
+      box.classList.toggle('urgent', urgent); box.classList.toggle('zero', zero);
+      const host = el.closest('.timed'); if (host) { host.classList.toggle('urgent', urgent); host.classList.toggle('zero', zero); }
+    });
+    // one clock per screen (D12): say so in development when two show at once
+    if (!clockWarned && /^(localhost|127\.)/.test(location.hostname)) {
+      const shown = Array.from(document.querySelectorAll('[data-clock]')).filter(el => el.offsetParent !== null);
+      if (shown.length > 1) { clockWarned = true; console.warn('D12: ' + shown.length + ' clocks on screen at once', shown); }
+    }
+  }, 250);
+  // puts the clock on the first host in a row's html: a .btn.timed (the button zero presses: ring + chip), else the first
+  // wait slot (chip). o = false/null: no clock. Games call A.clockIn(rowHtml, { end, total, zero, pending }).
+  function clockIn(html, o) {
+    if (!o || o.end == null || !o.total || !html) return html;
+    let m = /<button\b[^>]*class="btn\b[^"]*\btimed\b[^"]*"[^>]*>/.exec(html);
+    if (m) return html.slice(0, m.index + m[0].length) + clock(Object.assign({ ring: true }, o)) + html.slice(m.index + m[0].length);
+    m = /<div class="pk-wait-row\b([^"]*)"([^>]*)>/.exec(html);
+    if (m) return html.slice(0, m.index) + '<div class="pk-wait-row' + m[1] + ' timed"' + m[2] + '>' + clock(Object.assign({ wait: true }, o, { pending: false })) + html.slice(m.index + m[0].length);
+    return html;
   }
-  setInterval(() => document.querySelectorAll('[data-end]').forEach(el => {
-    const n = Math.max(0, Math.ceil((+el.dataset.end - Date.now()) / 1000));
-    el.textContent = n + 's'; el.classList.toggle('urgent', n <= 5);
-    const t = el.closest('.timed'); if (t) t.classList.toggle('urgent', n <= 5);
-  }), 250);
 
   /* The games of Bragsly, from games/registry.js (each games/<id>/meta.js; name and blurb from its string table). Each room
      runs one; the lobby can switch. */
@@ -590,16 +624,18 @@
   // …or taps Play again: the avatars of everyone who wants one more pile up on it; when all do, the next game starts by itself.
   function backBtn(v, rcv, big) {
     // status, not a control: the wait slot with its seconds badge
-    if (v.startIn != null) return '<div class="again-row rxr">' + (v.me ? rxBtn() : '') + '<div class="pk-wait-row starting"><span>' + icon('play') + ' ' + t('end.starting') + '</span><span class="aw-clock">' + icon('timer') + ' ' + secs(rcv + v.startIn) + '</span></div></div>';
+    if (v.startIn != null) return '<div class="again-row rxr">' + (v.me ? rxBtn() : '') + startSlot(v, rcv) + '</div>';
     const more = v.more || [], mine = more.indexOf(v.me) >= 0;
     const pile = more.length ? '<span class="more-pile">' + more.slice(0, 6).map(p => av(p, 'sm')).join('') + (more.length > 6 ? '<em>+' + (more.length - 6) + '</em>' : '') + '</span>' : '';
     return '<div class="again-row rxr">' + (v.me ? rxBtn() : '') +
-      '<button class="btn ' + (big ? 'big ' : '') + 'ghost' + (v.lobbyIn != null ? ' timed' : '') + '" data-act="again"><span class="more-l">' + icon('again') + ' ' + t('end.back') + '</span>' + (v.lobbyIn != null ? ring(rcv + v.lobbyIn, 30000) : '') + '</button>' +
+      '<button class="btn ' + (big ? 'big ' : '') + 'ghost' + (v.lobbyIn != null ? ' timed' : '') + '" data-act="again">' + (v.lobbyIn != null ? clock({ end: rcv + v.lobbyIn, total: 30000, zero: t('clock.toRoom'), ring: true }) : '') + '<span class="more-l">' + icon('again') + ' ' + t('end.back') + '</span></button>' +
       '<button class="btn ' + (big ? 'big ' : '') + 'more-btn' + (mine ? ' on' : '') + '" data-act="more">' + pile + '<span class="more-l">' + (mine ? '✓ ' : icon('play') + ' ') + t('end.again') + '</span></button></div>';
   }
   // the 3 s countdown to a new game, over whatever screen this device shows
-  const startCountdown = (v, rcv) => v && v.startIn != null ? '<div class="start-cd"><span>' + t('end.newGame') + '</span><b class="secs" data-end="' + (rcv + v.startIn) + '">' + Math.max(1, Math.ceil(v.startIn / 1000)) + 's</b></div>' : '';
-  window.Arena = { BRAND, profile, backBtn, rxBtn, icon, av, esc, sfx, score, clip, preloadClip, toast, tbar, ring, paint, colorOf, XSVG, t };
+  // "New game starting": the wait slot with its chip (phone); on the big screen, the clock plate
+  const startSlot = (v, rcv) => '<div class="pk-wait-row starting timed">' + clock({ end: rcv + v.startIn, total: v.startTotal || 3000, zero: t('clock.newGame'), wait: true }) + '<span>' + icon('play') + ' ' + t('end.starting') + '</span></div>';
+  const startCountdown = (v, rcv) => v && v.startIn != null ? tvClock({ end: rcv + v.startIn, total: v.startTotal || 3000, zero: t('clock.newGame'), scope: 'round' }) : '';
+  window.Arena = { BRAND, profile, backBtn, rxBtn, clock, tvClock, clockIn, icon, av, esc, sfx, score, clip, preloadClip, toast, paint, colorOf, XSVG, t };
   /* Table effects the game modules call through window.CardTable (each guards for it): confetti, a card slam, a shake. */
   const calmMotion = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   function fxShake(level, onMe) {
@@ -811,7 +847,7 @@
       if (v.phase === 'lobby') h += tvLobby(v, joinUrl);
       else h += mod ? mod.tvHTML(v) : tvGame(v);
 
-      if (v.phase === 'over' && v.startIn == null) h += '<div class="tv-end-bar"><button class="btn timed" data-admin="again">' + icon('again') + ' ' + t('end.back') + (v.lobbyIn != null ? ring(v.receivedAt + v.lobbyIn, 30000) : '') + '</button></div>';
+      if (v.phase === 'over' && v.startIn == null) h += '<div class="tv-end-bar"><button class="btn' + (v.lobbyIn != null ? ' timed' : '') + '" data-admin="again">' + (v.lobbyIn != null ? clock({ end: v.receivedAt + v.lobbyIn, total: 30000, zero: t('clock.toRoom') }) : '') + icon('again') + ' ' + t('end.back') + '</button></div>';
       h += '<div class="tv-controls">' +
         (v.phase === 'lobby' ? '<button class="btn" data-admin="start"' + (v.claims.length < 2 ? ' disabled' : '') + '>' + icon('play') + ' ' + t('lobby.start') + '</button>' : '') +
         (v.phase === 'play' ? '<button class="btn ghost" data-admin="abort">' + t('tv.endGame') + '</button>' : '') +
@@ -898,19 +934,21 @@
       } else top = v.discard[v.discard.length - 1];
       let center = '';
       {
-        let status = '' +
+        let tvc = null, status = '' +
           (v.megaPos >= 0 ? '<div class="mega-warn' + (v.megaPos === 0 ? ' top' : '') + '">🌋 ' + (v.megaPos === 0 ? '<b>' + tb('mega.onTopShort') + '</b>' : tb('mega.faceUp', { where: v.megaPos === v.deckCount - 1 ? tb('mega.bottom') : ordinal(v.megaPos + 1) })) + '</div>' : '');
         if (v.pending) {
           status += '<div class="pending"><div>' + describePending(v.pending) + '</div>' +
             (v.pending.nopes ? '<div class="nopes">' + v.pending.nopers.map(n => '<span class="stamp">✋ ' + esc(n) + '</span>').join('') +
               '<em>' + tb(v.pending.nopes % 2 ? 'nope.blocked' : 'nope.through') + '</em></div>' : '') +
-            tbar(v.receivedAt + v.pending.ms, E.NOPE_MS) + '</div>';
+            '</div>';
+          tvc = { end: v.receivedAt + v.pending.ms, total: E.NOPE_MS, zero: tb('clock.goes'), scope: 'round' };
         } else if (v.prompt) status += '<div class="pending">' + describePrompt(v.prompt) +
           (v.prompt.kind === 'pick' ? pickFan(v.prompt.n, v.prompt.lifted, { big: true }) : v.prompt.kind === 'arrange' ? '<div class="arranging">' + pickFan(v.prompt.n, null) + '</div>' : '') +
-          tbar(v.receivedAt + v.prompt.ms, v.prompt.total || 30000) + '</div>';
-        else status += (v.turnIdle && v.turnIdle.ms < 20000 ? tbar(v.receivedAt + v.turnIdle.ms, 20000, icon('bot') + ' ' + t('bot.takesOver')) : '');
+          '</div>';
+        if (v.prompt) tvc = { end: v.receivedAt + v.prompt.ms, total: v.prompt.total || 30000, zero: tb('clock.pick'), scope: 'turn', who: v.prompt.player || v.prompt.from || '' };
+        else if (!v.pending && v.turnIdle && v.turnIdle.ms < 20000) tvc = { end: v.receivedAt + v.turnIdle.ms, total: 20000, zero: tb('clock.draw'), scope: 'turn', who: v.turn };
         const picking = v.prompt && (v.prompt.kind === 'pick' || v.prompt.kind === 'arrange');
-        center = (v.phase === 'play' && !picking ? turnHandHTML(v) : '') + playedHTML() + status;
+        center = (v.phase === 'play' && !picking ? turnHandHTML(v) : '') + playedHTML() + status + tvClock(v.phase === 'play' ? tvc : null);
       }
       if (v.phase === 'over') return '<main class="tv-main tv-over">' + tvOverHTML(v) + '</main>'; // the end screen hides the table
       const stage = tb('heat.' + cauldronLvl(d, v.megaPos === 0));
@@ -1613,7 +1651,7 @@
         '<span class="pill ' + (view.stale ? 'bad' : 'ok') + '" title="' + (me ? esc(me) + ' · ' : '') + t('head.roomCode', { code }) + '">' + (me ? av(me, 'sm') : t('head.spectator') + ' · ') + code + (view.stale ? ' · ' + t('lobby.offline') : '') + '</span></span></header>';
       h += body;
       if (me && reactOpen) h += trayHTML();
-      h += (view.phase === 'lobby' ? startCountdown(view, receivedAt) : '') + '</div>'; // on the result screen the back button counts down instead
+      h += '</div>'; // "New game starting" is the wait slot in the bottom row (D12: no full-screen countdown)
       h = paint(h);
       const inp = document.getElementById('newname'), typed = inp ? inp.value : null, focused = inp && document.activeElement === inp;
       morph($app, h); placeTray(); remeasureHand(); // only what changed is touched: running animations run on
@@ -1674,7 +1712,7 @@
       // Start (or who it is waiting for) is pinned in the bottom row, like the game screens: the host never hunts for it
       if (me) {
         h += '<button class="btn ghost" data-act="release">' + t('lobby.notMe') + '</button>';
-        h += '<div class="lobby-act rxr">' + rxBtn() + (view.host === me
+        h += '<div class="lobby-act rxr">' + rxBtn() + (view.startIn != null ? startSlot(view, receivedAt) : view.host === me
           ? '<button class="btn big" data-act="start"' + (view.claims.length < 2 ? ' disabled' : '') + '>' + icon('play') + ' ' + t('lobby.start') + '</button>'
           : '<div class="pk-wait-row"><span>' + icon('timer') + ' ' + t('lobby.waitHost', { crown: icon('crown'), name: view.host || '?' }) + '</span></div>') + '</div>';
       }
@@ -1756,20 +1794,21 @@
       const pd = v.pending, pr = v.prompt;
       const haveNope = pd && v.hand.some(c => c.t === 'nope');
       const nopeErr = haveNope ? E.nopeBlocked(pd, me) : null;
-      const waitRow = (txt, end, total, ico) => '<div class="pk-wait-row ab-wait"><span class="aw-t">' + txt + '</span>' + (end ? '<span class="aw-clock">' + (ico || icon('timer')) + ' ' + secs(end) + '</span>' : '') + '</div>';
+      // the wait slot; its chip says what happens at zero (D12)
+      const waitRow = (txt, end, total, zero) => '<div class="pk-wait-row ab-wait' + (end ? ' timed' : '') + '">' + (end ? clock({ end, total: total || 30000, zero, wait: true }) : '') + '<span class="aw-t">' + txt + '</span></div>';
       let row;
-      if (pd && haveNope && !nopeErr) row = '<button class="btn nope-btn timed" data-act="nope">' + ring(receivedAt + pd.ms, E.NOPE_MS) + '✋ ' + L.nopeStamp + '</button>';
-      else if (pd) row = waitRow(nopeErr && pd.nopes ? '✓ ' + esc(nopeErr) : myTurn ? tb('wait.nopeWindow') : nopeErr ? esc(nopeErr) : tb('wait.noNope'), receivedAt + pd.ms);
+      if (pd && haveNope && !nopeErr) row = '<button class="btn nope-btn timed" data-act="nope">' + clock({ end: receivedAt + pd.ms, total: E.NOPE_MS, zero: tb('clock.goes'), pending: true }) + '✋ ' + L.nopeStamp + '</button>';
+      else if (pd) row = waitRow(nopeErr && pd.nopes ? '✓ ' + esc(nopeErr) : myTurn ? tb('wait.nopeWindow') : nopeErr ? esc(nopeErr) : tb('wait.noNope'), receivedAt + pd.ms, E.NOPE_MS, tb('clock.goes'));
       else if (pr && !canAct) row = (pr.kind === 'garbage' ? (pr.waiting || []).indexOf(me) >= 0 : pr.player === me || pr.from === me || (pr.kind === 'pick' && pr.to === me))
         ? '<div class="pk-slot ab-slot solo" aria-hidden="true"></div>' // your own prompt: its modal carries the clock (one clock per screen)
-        : waitRow(describePrompt(pr), receivedAt + pr.ms);
+        : waitRow(describePrompt(pr), receivedAt + pr.ms, pr.total || 30000, tb('clock.pick'));
       else if (canAct) {
         const idle = v.turnIdle && v.turnIdle.name === me;
         row = (si && si.ok ? '<button class="btn play" data-act="play">' + esc(si.label) + '</button>' : '<div class="pk-slot ab-slot" aria-hidden="true"></div>') +
-          '<button class="btn draw' + (idle ? ' timed' : '') + '" data-act="draw">' + (idle ? ring(receivedAt + v.turnIdle.ms, v.turnIdle.total) : '') + tb('draw') + '</button>';
+          '<button class="btn draw' + (idle ? ' timed' : '') + '" data-act="draw">' + (idle ? clock({ end: receivedAt + v.turnIdle.ms, total: v.turnIdle.total, zero: tb('clock.draw'), ring: true, pending: true }) : '') + tb('draw') + '</button>';
       } else if (playing && v.turn) {
         const idle = v.turnIdle && v.turnIdle.name === v.turn && (v.away || []).indexOf(v.turn) < 0;
-        row = waitRow(t('wait.playing', { av: av(v.turn, 'sm'), name: v.turn }), idle ? receivedAt + v.turnIdle.ms : 0, 0, icon('bot'));
+        row = waitRow(t('wait.playing', { av: av(v.turn, 'sm'), name: v.turn }), idle ? receivedAt + v.turnIdle.ms : 0, v.turnIdle && v.turnIdle.total, tb('clock.draw'));
       } else row = '';
       h += '<div class="actionbar">' + detail + '<div class="ab-row rxr">' + rxBtn() + row + '</div></div>';
       return h;
@@ -1996,7 +2035,7 @@
       if (!view) return '';
       const v = view, me = v.me;
       const pr = v.prompt;
-      const tm = pr ? { end: receivedAt + pr.ms, total: pr.total || 30000 } : null;
+      const tm = pr ? { end: receivedAt + pr.ms, total: pr.total || 30000, zero: tb(pr.kind === 'alter' ? 'clock.keep' : 'clock.pick') } : null;
       // forced prompts from the game come first
       if (v.phase === 'play' && pr && pr.kind === 'arrange' && pr.from === me) {
         const byId = {}; v.hand.forEach(c => { byId[c.id] = c; });
@@ -2098,7 +2137,10 @@
         items.map(it => '<div class="fg">' + C.card(it[0], { attrs: it[1], cls: 'pick', noDesc: w < 115 }) + (it[2] ? '<b class="fg-n">' + it[2] + '</b>' : '') + '</div>').join('') + '</div>';
     }
     function wrapModal(title, body, closable, timer, closeLabel) {
-      return '<div class="modal-bg"><div class="modal"><h3>' + title + '</h3>' + (timer ? tbar(timer.end, timer.total) : '') + body +
+      const o = timer && { end: timer.end, total: timer.total, zero: timer.zero || tb('clock.pick'), pending: true };
+      const confirm = o && /data-act="(arr-done|adone)"/.test(body);
+      if (confirm) body = body.replace(/<button class="btn( big)?" data-act="(arr-done|adone)">/, (m0, big, act) => '<button class="btn' + (big || '') + ' timed" data-act="' + act + '">' + clock(Object.assign({ ring: true }, o)));
+      return '<div class="modal-bg"><div class="modal' + (o && !confirm ? ' timed' : '') + '">' + (o && !confirm ? clock(o) : '') + '<h3>' + title + '</h3>' + body +
         (closable ? '<button class="btn ghost" data-act="close">' + (closeLabel || t('cancel')) + '</button>' : '') + '</div></div>';
     }
 

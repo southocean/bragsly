@@ -140,35 +140,35 @@
     const A = K(), me = v.players.find(p => p.name === v.me);
     if (!me) return '';
     const end = (v.receivedAt || Date.now()) + (v.ms || 0);
-    const bar = label => v.ms != null ? A.tbar(end, v.total, label) : ''; // no clock (the default): no bar at all
+    // D12: the chip on the wait slot, or the ring on the button zero presses; the label says what zero does (no clock by default)
     const row = one => '<div class="pk-btns">' + one + '</div>'; // the table is on screen already: one wide button
     // every status line sits in the same 64 px dashed slot as the buttons, so the bottom never jumps
     const say = t => '<div class="pk-btns"><div class="pk-wait-row"><span>' + t + '</span></div></div>';
-    const turn = (label, inner) => '<div class="pk-turn">' + bar(label) + inner + '</div>';
+    const turn = (label, inner) => '<div class="pk-turn">' + A.clockIn(inner, label && v.ms != null && { end, total: v.total, zero: label, pending: true }) + '</div>';
     if (v.stage === 'see') {
       if (v.hold) return turn('', say('✓ Everyone has read their word'));
       const done = me.seen, late = v.players.filter(p => !p.seen).length;
-      return turn('Time’s up: describing starts', done ? say('Waiting for ' + late + ' guest' + (late === 1 ? '' : 's') + ' to read their word') : row('<button class="btn timed" data-act="sp-seen">👀 Seen it</button>'));
+      return turn('Describing starts', done ? say('Waiting for ' + late + ' guest' + (late === 1 ? '' : 's') + ' to read their word') : row('<button class="btn timed" data-act="sp-seen">👀 Seen it</button>'));
     }
     if (v.stage === 'desc') {
       if (!v.speaker) return turn('', say('✓ Everyone has spoken · the vote opens'));
-      if (v.speaker === v.me) return turn('Time’s up: next speaker', row('<button class="btn timed" data-act="sp-done">✓ Done</button>'));
-      return turn(esc(v.speaker) + '’s turn', say(A.av(v.speaker, 'sm') + '<b>' + esc(v.speaker) + '</b> is describing'));
+      if (v.speaker === v.me) return turn('Next speaker', row('<button class="btn timed" data-act="sp-done">✓ Done</button>'));
+      return turn('Next speaker', say(A.av(v.speaker, 'sm') + '<b>' + esc(v.speaker) + '</b> is describing'));
     }
     if (v.stage === 'vote') {
       if (v.hold) return turn('', say('🗳️ The votes are in…'));
-      const lab = 'Time’s up: votes counted', cnt = ' <small>' + v.nVoted + '/' + v.nVoters + '</small>';
+      const lab = 'Votes counted', cnt = ' <small>' + v.nVoted + '/' + v.nVoters + '</small>';
       if (!v.meAlive) return turn(lab, say('Everyone is voting' + cnt));
       if (v.myVote !== undefined) return turn(lab, say(v.myVote ? '✓ Voted · tap another face to change' : '✓ You voted for nobody'));
       return turn(lab, say('Tap a face to vote' + cnt));
     }
     if (v.stage === 'guess') {
-      if (v.guess && v.guess.who === v.me) return turn('Time’s up: guess lost', '<div class="sp-guess"><input id="sp-guess" maxlength="40" placeholder="The Guests’ word is…" autocomplete="off" value="' + esc(sp.guess) + '"><button class="btn" data-act="sp-guessgo">Guess</button></div>');
-      return turn('Guessing', say(A.av(v.guess ? v.guess.who : '', 'sm') + '<b>' + esc(v.guess ? v.guess.who : '') + '</b> is guessing the word'));
+      if (v.guess && v.guess.who === v.me) return turn('Guess lost', '<div class="sp-guess"><input id="sp-guess" maxlength="40" placeholder="The Guests’ word is…" autocomplete="off" value="' + esc(sp.guess) + '"><button class="btn" data-act="sp-guessgo">Guess</button></div>');
+      return turn('Guess lost', say(A.av(v.guess ? v.guess.who : '', 'sm') + '<b>' + esc(v.guess ? v.guess.who : '') + '</b> is guessing the word'));
     }
     if (v.stage === 'out') {
       const done = v.ready.indexOf(v.me) >= 0, late = v.players.filter(p => v.ready.indexOf(p.name) < 0).map(p => esc(p.name));
-      return turn('Time’s up: next round starts', done ? say('Waiting for ' + (late.length <= 2 ? late.join(' and ') : late.length + ' guests')) : row('<button class="btn timed" data-act="sp-next">▶ Next round</button>'));
+      return turn('Next round starts', done ? say('Waiting for ' + (late.length <= 2 ? late.join(' and ') : late.length + ' guests')) : row('<button class="btn timed" data-act="sp-next">▶ Next round</button>'));
     }
     return '';
   }
@@ -208,14 +208,16 @@
   function tvHTML(v) {
     if (v.phase === 'over') return '<main class="sp-tv over">' + bg() + endHTML(v, true) + '</main>';
     const st = v.stage, A = K();
-    const clock = label => v.ms != null ? A.tbar((v.receivedAt || Date.now()) + v.ms, v.total, label) : '';
+    // D12: one clock plate in the reserved bottom-centre slot (filled in at the end of the page); clock(label) records its label
+    let tvc = null;
+    const clock = (label, more) => { if (v.ms != null) tvc = Object.assign({ end: (v.receivedAt || Date.now()) + v.ms, total: v.total, zero: label }, more || {}); return ''; };
     let mid = '';
-    if (st === 'see') mid = '<div class="sp-tmid"><div class="sp-tenv">' + art('back') + '</div><h2>' + (v.hold ? 'Everyone has read their word' : 'Everyone reads their secret word') + '</h2><p>' + oddName(v.nSpy) + (v.blank ? ' and 1 Blank Mask' : '') + ' hiding among the guests…</p>' + clock('Time’s up: describing starts') + '</div>';
+    if (st === 'see') mid = '<div class="sp-tmid"><div class="sp-tenv">' + art('back') + '</div><h2>' + (v.hold ? 'Everyone has read their word' : 'Everyone reads their secret word') + '</h2><p>' + oddName(v.nSpy) + (v.blank ? ' and 1 Blank Mask' : '') + ' hiding among the guests…</p>' + clock('Describing starts', { scope: 'all', done: v.players.filter(p => p.seen).length, of: v.players.length }) + '</div>';
     else if (st === 'desc' && !v.speaker) mid = '<div class="sp-tmid"><h2>Everyone has spoken</h2><p>The vote opens…</p></div>';
-    else if (st === 'desc') mid = '<div class="sp-tmid"><div class="sp-tnow"><span class="sp-avw">' + K().av(v.speaker, 'xl') + '<i class="sp-mic big">' + MIC + '</i></span></div><h2>' + esc(v.speaker) + ' is describing</h2><p>One short sentence about their word</p>' + clock('Turn ' + (v.turn + 1) + '/' + v.order.length) + '</div>';
-    else if (st === 'vote') mid = '<div class="sp-tmid"><h2>' + (v.hold ? 'The votes are in!' : v.revote ? 'Tie! Revote' : 'Vote!') + '</h2>' + (v.hold ? '' : '<p>' + (v.revote ? 'Only between ' + v.revote.map(esc).join(' and ') : 'Who is the Odd One Out?') + '</p>') + '<p class="sp-tvc">' + v.nVoted + ' / ' + v.nVoters + ' voted</p>' + clock('Time’s up: votes counted') + '</div>';
-    else mid = '<div class="sp-tmid">' + outHTML(v, true) + clock(st === 'guess' ? 'Guessing the word' : 'Next round') + '</div>';
-    return '<main class="sp-tv st-' + st + '">' + bg() + '<div class="sp-thead"><span>' + (st === 'see' ? 'Reading' : 'Round <b>' + v.round + '</b>') + '</span>' + (v.theme ? '<span class="sp-ttheme">' + packIcon(v.pack) + ' ' + esc(v.theme) + '</span>' : '') + '</div>' + ring(v) + mid + '</main>';
+    else if (st === 'desc') mid = '<div class="sp-tmid"><div class="sp-tnow"><span class="sp-avw">' + K().av(v.speaker, 'xl') + '<i class="sp-mic big">' + MIC + '</i></span></div><h2>' + esc(v.speaker) + ' is describing</h2><p>One short sentence about their word</p>' + clock('Next speaker', { scope: 'turn', who: v.speaker }) + '</div>';
+    else if (st === 'vote') mid = '<div class="sp-tmid"><h2>' + (v.hold ? 'The votes are in!' : v.revote ? 'Tie! Revote' : 'Vote!') + '</h2>' + (v.hold ? '' : '<p>' + (v.revote ? 'Only between ' + v.revote.map(esc).join(' and ') : 'Who is the Odd One Out?') + '</p>') + '<p class="sp-tvc">' + v.nVoted + ' / ' + v.nVoters + ' voted</p>' + clock('Votes counted', { scope: 'all', done: v.nVoted, of: v.nVoters }) + '</div>';
+    else mid = '<div class="sp-tmid">' + outHTML(v, true) + clock(st === 'guess' ? 'Guess lost' : 'Next round starts', st === 'guess' && v.guess ? { scope: 'turn', who: v.guess.who } : { scope: 'round' }) + '</div>';
+    return '<main class="sp-tv st-' + st + '">' + bg() + '<div class="sp-thead"><span>' + (st === 'see' ? 'Reading' : 'Round <b>' + v.round + '</b>') + '</span>' + (v.theme ? '<span class="sp-ttheme">' + packIcon(v.pack) + ' ' + esc(v.theme) + '</span>' : '') + '</div>' + ring(v) + mid + A.tvClock(tvc) + '</main>';
   }
   // the table: everyone on a rounded rectangle; the mic on the speaker, a tick on who has spoken, "Voted" stamps in the vote;
   // after the vote an arrow flies from every voter to their pick, and the one unmasked gets the red X

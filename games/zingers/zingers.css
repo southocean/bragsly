@@ -511,7 +511,6 @@ body.cg-kb .pk-ph.cg .cg-count { font-size: 13px; color: rgba(42, 21, 48, .6); }
   .cg-rays { animation: none !important; }
 }
 .cg-rules .rules-cover { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; margin: 0 0 4px; }
-.pk-ph.cg .pk-turn:has(.tbar .bar) .pk-wait-row { padding-left: 74px; padding-right: 74px; } /* the clock pill sits in the bar's top-right corner */
 
 /* ---------- Nam Int pass 1 ---------- */
 /* 14: gold only on the crowned finale card, lit when the crown lands */
@@ -580,7 +579,7 @@ body.cg-kb .pk-ph.cg .cg-count { font-size: 13px; color: rgba(42, 21, 48, .6); }
 /* 2: the big-screen clock on a dark plate, light seconds */
 .cg-tv .cg-tclock .tbar { padding: .7vh 1.8vh; border-radius: 99px; background: rgba(28, 8, 36, .86); box-shadow: 0 .4vh 1.4vh rgba(0, 0, 0, .4); }
 .cg-tv .cg-tclock .tbar > span, .cg-tv .cg-tclock .tbar .secs { color: var(--cg-text); opacity: 1; font-weight: 800; }
-.cg-tv .cg-tclock .tbar .secs.urgent { color: #ff8a7a; }
+.cg-tv .cg-tclock .tbar .secs.urgent { color: var(--red); }
 /* 3: the big-screen finale grid centres its last row: 2 / 3 / 4 / 5 to a row */
 .cg-fgrid.tv { display: flex; flex-wrap: wrap; justify-content: center; align-content: stretch; --per: 3; }
 .cg-fgrid.tv > .cg-fans { flex: 0 0 calc((100% - (var(--per) - 1) * 1.4vw) / var(--per)); box-sizing: border-box; }

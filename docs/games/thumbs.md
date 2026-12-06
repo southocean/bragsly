@@ -1,0 +1,196 @@
+# Thumbs Down (`thumbs`)
+
+Game #17 on the roster (docs/ROSTER.md): **hidden roles with hero skills**, lite. 4–8 players, about 6–15 minutes (longer with more players), under a minute to start. Built 6–7 Dec 2026: research, this doc, `games/thumbs/engine.js`, `strings.js`, `test/thumbs-sim.js` (all green), then the UI, the art and the cover (see "UI as built").
+
+**Pitch:** the Emperor steps into the arena, and some of the fighters around him want him gone. Everyone has a hidden role and an open fighting style with one skill. Strike someone in reach with a **Sword**, a **Shield** in your hand blocks by itself, **Bread** keeps you going, and **Lions** go for everyone. When a fighter falls, the whole arena (the knocked-out too, from the stands) gives a **thumb**: up, and they're spared; down, and they're out.
+
+**Brag hook:** "I was the Usurper. You all gave me a thumbs up."
+
+## Name
+
+| Option | For | Against |
+|---|---|---|
+| **Thumbs Down** (pick) | Two plain words everyone knows, in every language's gesture too; it names our twist (the crowd's vote) and the end of a fighter; a natural cover (one fist, thumb down); funny in the room ("thumbs down for Lukas?") | Doesn't say "hidden roles" (the blurb does) |
+| Et Tu | The famous betrayal line, two syllables | Senate, not arena; Latin-ish; some players won't get it |
+| Ides | Short, ominous | Obscure, and says nothing about play |
+
+**Web check (6 Dec 2026):** no well-known card, board or party game is called "Thumbs Down". Nearby: *Loser* (a card game with a thumbs-up/down guess), *Thumbs Up Mr. Duck* (an unpublished single-card game), *Hands Down* (1964 slap game). Gladiator games use a thumbs gesture (Avalon Hill's *Gladiator* rolls a die for the crowd; *Spartacus* lets the host decide; *Vox Populi* has supporters vote on a duel's loser), but none is named for it and none uses it as a hidden-role tell, which is our twist.
+
+Id `thumbs` (state `s.td`, options `s.tdOpts`, prefix `td`, engine `window.ThumbsDown`, UI `window.ThumbsUI`).
+
+## Research notes
+
+**The genre.** Bang! (Emiliano Sciarra, 2002) set the shape: an open Sheriff, hidden Deputies, Outlaws and a lone Renegade; every player a character with one ability; shots that must be dodged; a range set by seats round the table and equipment. Legends of the Three Kingdoms (Sanguosha, 2008) kept the roles and gave each hero more and stronger skills, a bigger deck and judgement cards. Bubble Arena has our own two takes (Giang Hồ and Tam Quốc, read for mechanics only); its Tam Quốc sim ran about 35 turns, roughly 24 minutes. The engine is a free motif (docs/GAME-MOTIFS.md); only names, text and art belong to anyone.
+
+**What makes it fun**
+- **The open leader.** One person everyone knows, and a table that must decide who's protecting them and who's lying.
+- **Every attack is a statement.** Who you shoot says what you are. The table reads it.
+- **Heroes.** "I'm the one with two swords" gives each player an identity and a favourite.
+- **The Renegade's tightrope:** helping the Sheriff until they don't.
+- **Comebacks:** a beer at the last moment, a dodge at one life.
+
+**What players complain about** (reviews and threads; sources at the end)
+1. **Player elimination.** You die in minute ten and watch for forty. The most common complaint by far.
+2. **Too long for what it is.** A light, random game that runs an hour (BGA and table reports; our own Tam Quốc measured ~24 minutes with bots and no talk).
+3. **Equipment and card text.** Weapons, horses, barrels, jail, dynamite: lots to read, and on a phone each item is one more chip on a seat.
+4. **The reply phase.** Every shot waits for the target to decide whether to dodge. On a phone that's a round trip per attack.
+5. **Slow endgames.** The last two players trade shots that both dodge, turn after turn.
+6. **The Renegade almost never wins** and is the hardest role to play.
+
+## The lite cuts
+
+| Complaint | The cut |
+|---|---|
+| Elimination | **The crowd** (our twist, below): the fallen keep voting from the stands, and a fall isn't final until the arena says so. |
+| Length | **3 life** (Brute 4), the Emperor a little more; **Draw 2, keep 5**; one Sword a turn. Medians of 16–33 turns (6–13 minutes at 20 s a turn). |
+| Equipment, card text | **No equipment at all.** Four cards: Sword, Shield, Bread, Lions. **Reach 2 for everyone**, changed only by two heroes. |
+| The reply phase | **Nobody answers on someone else's turn.** A Shield in your hand blocks by itself; Bread at 0 life is eaten by itself. The only off-turn act is the thumb. |
+| Hand management | **No discard step:** the hand keeps its 5 newest cards; the oldest go at the draw. |
+| Slow endgames | **The showdown:** two fighters left, Shields stop working. |
+| Skill text | One sentence per hero, and every skill fires by itself (no buttons). |
+| Slow start | One deal card (role + hero), one Got it, and the Emperor is already playing. |
+
+## The twist: the crowd's thumbs
+**When a fighter hits 0 life with no Bread, they fall, and everyone else votes at once, thumbs up or down (8–10 s). More ups than downs: spared, back on 1 life. A tie, or more downs: out, and the role turns over.** Each fighter can be spared once a game (the Darling twice).
+- **It keeps the knocked-out playing.** Out players vote from the stands for the rest of the game, so being out early still matters.
+- **Every thumb is a tell.** The thumbs turn over on every face. Who voted to keep the Emperor? Who wanted the Guard gone? The vote is the genre's best moment (the hidden side shows a little) made into a ritual everyone takes part in.
+- **It's a bluff.** A Rebel can thumbs-up the Emperor to look loyal, and pay for it if the vote goes up.
+- **Missing thumbs count down** (the crowd is hungry), so nobody stalls a vote.
+- It can be turned off in the lobby (classic play: a fall is out).
+- **Theme:** the arena, the stands, *pollice verso*.
+
+## Theme
+**A Roman arena, about the 2nd century.** The Emperor has stepped onto the sand (some did), the fighters around him are hand-picked, and some of them are plotting. The **Guards** protect him; the **Rebels** want him gone; the **Usurper** wants the throne, which means everyone else gone first and the Emperor last. Every fighter has an arena fighting style: Twin Blades, Archer, Brute, Trident, Medic, Darling (the crowd's favourite), Veteran, Charioteer, Lion Tamer, Pickpocket, Hothead.
+
+Why this world: Rome is understood everywhere, the arena gives the twist (the crowd's thumb), the Lions write themselves, and it's neither China nor the Wild West. It is also far from the other two roster worlds in this genre family (a ship at night for Mutiny, a narrated village for Werewolf).
+
+**Our vocabulary on screen:** **Emperor**, **Guard**, **Rebel**, **Usurper** (roles); **Sword**, **Shield**, **Bread**, **Lions** (cards); **life**, **reach**, **fall**, **spared**, **out**, **the stands**, **the showdown**; **Spare** / **Down** (the thumb buttons).
+
+## Rules as built
+1. **Seats and roles.** 4–8 players. The Emperor is open; the rest are hidden. The split is public:
+
+   | Players | 4 | 5 | 6 | 7 | 8 |
+   |---|---|---|---|---|---|
+   | Emperor | 1 | 1 | 1 | 1 | 1 |
+   | Guards | 1 | 1 | 1 | 2 | 2 |
+   | Rebels | 2 | 2 | 3 | 3 | 4 |
+   | Usurper | 0 | 1 | 1 | 1 | 1 |
+   | Emperor's life | 5 | 4 | 7 | 5 | 8 |
+
+2. **Heroes.** Everyone gets a random hero (all different, all public). Life is 3 (the Brute 4); the Emperor adds the bonus above (2 / 1 / 4 / 2 / 5). Nobody else's life depends on their role, so life never gives a role away.
+3. **The deal.** Three cards each; everyone looks at their role and hero (Got it, or the 20 s clock). The Emperor goes first; turns go round the seats.
+4. **A turn.** Draw 2 (the Veteran 3); the hand keeps its 5 newest. Then play any cards, **one Sword a turn** (Twin Blades two), and End turn (or the clock, 30 s by default, ends it).
+   - **Sword:** someone within reach loses 1 life, unless they hold a Shield, which blocks it by itself (the Trident's Sword takes two).
+   - **Shield:** not played; it blocks a Sword or the Lions by itself.
+   - **Bread:** +1 life (the Medic +2), not above the maximum. At 0 life, Bread in hand is eaten by itself.
+   - **Lions:** everyone else blocks with a Shield or loses 1 (the Lion Tamer is never hurt).
+5. **Reach.** Seats round the living table, the short way. Everyone reaches 2 (the Archer 4); the Charioteer counts as one seat further away. The fallen close the gap.
+6. **The fall and the crowd** (above). Lions can fell several at once; they go to the vote one at a time, and the turn clock waits.
+7. **The showdown.** With two fighters left, Shields stop working.
+8. **Winning.** The Emperor and the Guards win when every Rebel and the Usurper are out. The Rebels win when the Emperor is out (dead or alive), unless the Usurper is the only one left, who then wins alone.
+9. Leavers keep their seat; a bot plays their turns and thumbs at once, and they can't win. The host can end the game from the rules sheet.
+
+### Heroes
+| Hero | Skill (fires by itself) |
+|---|---|
+| Twin Blades | Two Swords a turn. |
+| Archer | Reach 4. |
+| Brute | One more life. |
+| Trident | Your Sword takes two Shields to block. |
+| Medic | Your Bread heals 2. |
+| Darling | The crowd can spare you twice, and a tie spares you. |
+| Veteran | Draw 3 a turn. |
+| Charioteer | You count as one seat further away. |
+| Lion Tamer | Lions never hurt you. |
+| Pickpocket | Your Sword that lands takes a card from them. |
+| Hothead | Lose a life, draw a card. |
+
+### The deck (41)
+Sword 20 · Shield 11 · Bread 7 · Lions 3. The discard is reshuffled when the deck runs out.
+
+## Distance includes the numbers
+The shape of each rule is the genre's (an open leader, hidden sides, a lone renegade, shots and dodges, range in seats, one-ability characters). The numbers are ours at every point and were set by the sim:
+
+| | Bang! (the original) | Thumbs Down |
+|---|---|---|
+| Deck | 80 cards: Bang! 25, Missed! 12, Beer 6, Gatling 1, Indians 2, plus 34 equipment and specials | **41: Sword 20, Shield 11, Bread 7, Lions 3**, no equipment |
+| Roles at 4 | Sheriff, Renegade, 2 Outlaws | **Emperor, Guard, 2 Rebels** (no Usurper) |
+| Roles at 8 | Sheriff, 2 Deputies, 3 Outlaws, **2 Renegades** | Emperor, 2 Guards, **4 Rebels, 1 Usurper** |
+| Life | 3–4 by character, Sheriff +1 | **3** (Brute 4), Emperor **+2 / +1 / +4 / +2 / +5** by table size |
+| Start hand | equal to life | **3** |
+| Hand limit | discard down to life at the end of the turn | **keep 5 newest at the draw**, no discard step |
+| Range | 1, raised by weapons (up to 5) and horses | **2 for everyone**, Archer 4, Charioteer +1 distance |
+| Answering | the target chooses to play Missed! | **automatic** Shield and Bread |
+| Leaving play | out at 0 | **the crowd's vote**, spared once; out players keep voting |
+| End | last ones standing | plus **the showdown** (Shields stop at two left) |
+
+At 5–7 players the role split has the genre's shape (one leader, a renegade, the rest split loyal/rebel); every number around it (life, bonus, deck, hand, reach) differs, and 4 and 8 differ too. Sanguosha's 108-card deck (30 attacks, 15 dodges, 8 peaches, equipment, tricks, judgements) and its 4-life generals are further still.
+
+## Art direction
+- **Mood:** rowdy, sly, theatrical.
+- **Style reference:** **Roman arena floor mosaics** (the gladiator mosaics of Zliten and the Villa Borghese, 2nd–4th century): flat objects laid in square tesserae on a plain ground, each ringed in one row of dark stones, set on a lot of empty floor. In the game the mosaic is suggested, not literal: flat shapes with a single thick dark outline (the ring of stones), a faint tessera grid on plain surfaces, and the arena's edge as a ring of square stones (a dashed stroke). The cover is a real mosaic: every stone is a square.
+  - Why this and not a painted gladiator scene: a crowd of fighters fills every space (the first AI tell) and fights mutiny's engraving and zingers' crowd for attention. One object on a wall of stones is a signature nothing else on the front page has: texture, not illustration.
+- **Palette** (flat, no gradients):
+  - Pompeian red `#A3322A` (the wall, the shields, the hits; the Rebels' colour once public);
+  - arena sand `#D8B26E` (the floor, the bread, the lion);
+  - limestone `#EDE3CC` (the ground of every card and the phone);
+  - lamp black `#22201D` (the outline stones, the text);
+  - verdigris `#3F7466` (the laurel, the Guards once public, the heal);
+  - Tyrian purple `#5A2D5C` (only the Emperor).
+  - Role colours show only on a public role (the Emperor, the fallen, the end), never during play for a hidden one.
+- **Light:** none. A mosaic is flat; no shading, no glow, no gloss.
+- **Empty space:** a lot. The phone is limestone with the sand oval in the middle; the TV is a limestone floor with the oval and nothing else.
+- **Cover subject:** **one fist with the thumb turned down**, off-centre right, the arm in a white tunic coming in from the top edge, the thumb pointing at a band of arena sand along the bottom; the rest is a Pompeian red wall of stones. No face, no text. One subject.
+- **Pieces drawn (games/thumbs/art.js, SVG):** the four cards (gladius, scutum, round loaf, lion's head), the two thumbs (one fist, turned), the role marks (laurel for the Emperor, spear and round shield for the Guards, a broken chain for the Rebels, a dagger with a purple grip for the Usurper), eleven hero marks (crossed blades, bow, club, trident, a herb sprig, a rose, a crested helmet, a wheel, a whip, a purse, a flame), the card back (red stones, a sand lozenge), the arena ring.
+- **Shapes and line:** one line weight (5 in a 100 box, the stone ring), rounded joins, simple heavy shapes. Exaggeration comes from size (a big fist, a big lion head), never from detail.
+
+## Clocks (D12)
+| Stage | Engine | Phone chip on | Label at zero | TV plate |
+|---|---|---|---|---|
+| deal | `DEAL_SEC` 20 s (clock on) | **Got it** | "The games begin" | same |
+| turn | `turnSec` 20 / 30 / 45 / off (default 30) | **End turn** (the turn player's default); the wait slot for the rest | "Turn ends" | "Lukas · turn ends at zero" |
+| thumbs | `VOTE_SEC` 10 s (clock on) | **Down** (the default at zero) before I vote; the wait slot after; the fallen's wait slot | "Missing thumbs go down" | "Thumbs lock · 4/7 in" |
+| beat | `DONE_MS` 0.9 s | none | | |
+| verdict | `VERDICT_MS` 3.4 s | none (a moment to watch) | | |
+
+With the clock off, nothing is timed except the verdict; leavers are played at once.
+
+## Bots
+Bots know their own role, the Emperor and the roles of the fallen, and read the public record: every Sword, Lions hit and thumb moves a "lean" score per player (hitting the Emperor, or someone who looks loyal, looks rebel; voting the Emperor down looks very rebel).
+- **Rebels** strike the Emperor whenever he's in reach, otherwise whoever looks most loyal.
+- **Guards and the Emperor** strike whoever looks least loyal (only once someone does, now and then at random before), and the least loyal-looking survivor once no Rebel is left.
+- **The Usurper** backs the weaker side and leaves the Emperor for last.
+- Everyone eats Bread when low, releases the Lions when they hit more foes than friends, and gives thumbs by side.
+- A player who times out gets the clock's default (End turn, a thumb down). A leaver keeps the seat; the bots play it at once.
+
+## Sim results (`node test/thumbs-sim.js`, all green)
+- Seats 4–8 (3 and 9 refused); the deal at every size (roles, a different hero each, life, 3 cards, the Emperor first).
+- **Privacy:** at every stage, for every player, swapping two hidden roles among the others (or another player's cards) leaves the view byte-identical; nobody sees another hand or an unrevealed role; thumbs are secret until the verdict; spectators see nothing private; roles turn over on a fall and at the end.
+- Reach (short way round, Archer, Charioteer, the fallen closing the gap); every card; every hero skill; the hand keeping 5; the reshuffle; Bread at 0; the thumbs (secret, the fallen can't vote, the stands can, missing = down, tie = down, once a game, the Darling twice and on a tie, off in the lobby); two falls in a row; the showdown; all three wins (Rebels win dead or alive); clocks and timeouts; leavers; the host; reserved message types.
+- **1000 mixed bot games** (4–8 players, every clock, the crowd on and off, leavers, lazy players): all end, every card conserved; about 28 turns, 3.4 falls and 0.14 spares a game.
+- **Fairness and length** (1500 seeded bot games per size; the test asserts Emperor's side and Rebels 38–58%, Usurper 2–20%, median length ≤ 16 minutes at 20 s a turn):
+
+| Players | Emperor's side | Rebels | Usurper | Median turns | Median minutes (90% under) |
+|---|---|---|---|---|---|
+| 4 | 54% | 46% | none | 16 | 6 (9) |
+| 5 | 51% | 40% | 9% | 23 | 9 (13) |
+| 6 | 41% | 48% | 11% | 28 | 11 (17) |
+| 7 | 50% | 45% | 5% | 27 | 11 (17) |
+| 8 | 49% | 44% | 6% | 33 | 13 (21) |
+
+- Heroes win 36–56% (the Lion Tamer highest, the Archer and Darling lowest); the test asserts 30–60%.
+- **Caveats:** bots don't talk, bluff thumbs or read faces. The Usurper is the genre's hardest role and our bots play it plainly (5–11%); human Usurpers do better. If the Emperor's side runs away with real games, lower its bonus at that size first. A "Usurper bonus life" was tried and dropped: life is public, so it would name the Usurper.
+
+## Engine interface
+- `require('games/thumbs/engine.js')(E)` / `window.ThumbsDown`; the standard set `start, again, act, tick, due, needed, botMove, kick, view`, plus `DEFAULTS` (`turnSec: 30, thumbs: 1`), `OPTS_OK` (`turnSec: [20, 30, 45, 0]`, `thumbs: [1, 0]`), `ROLES`, `LIFE`, `EMP_BONUS`, `DECK`, `HEROES`, `HAND_MAX`, `REACH`, the timing constants and `dist`, `inReach`, `reachOf`.
+- Moves: `{ type: 'seen' }`, `{ type: 'play', card, target }` (Sword needs a target), `{ type: 'end' }`, `{ type: 'thumb', up: bool }`, `{ type: 'endgame' }` (host).
+- Events: `deal`, `seen`, `turn` (who, drew, dropped), `sword` (by, to, blocked, hit, trident, showdown, stole), `bread`, `lions` (hits, blocks, safe), `skill` (Hothead), `rescue`, `fall` (who, vote), `voted`, `verdict` (who, spared, ups, downs, role), `reshuffle`, `gameover`.
+- View: mine only `role`, `hero`, `hand`, `myThumb`, `seen`, `myTurn`, `swordsLeft`, `reach`; the table `players[]` (`hero`, `life`, `max`, `count`, `spared`, `role` only if public, `turn`, `fallen`, `done`, `thumb` at the verdict, `dist`, `reach` from me), `stage`, `turn`, `emp`, `round`, `deck`, `discardTop`, `counts` (`all`, `left`: public role totals and how many of each are still in), `fallen`, `voters`, `votesIn`, `verdict`, `last` (the last play), timing, and at the end `side`, `winners`, `roles`, `order`, `kills`, `stats`.
+
+## Sources (research)
+- [Bang! (Wikipedia)](https://en.wikipedia.com/wiki/Bang!_(card_game)): roles, the Renegade, the deck.
+- [Bang! review (Zatu)](https://zatu.com/blogs/reviews/bang-the-card-game-review) and [Ode to the shoot-outs (Tampere PlayLab)](https://blogs.tuni.fi/playlab/game-reviews/ode-to-the-shoot-outs-of-spaghetti-westerns-bang-review/): elimination and the Renegade's task.
+- [This table ain't big enough (I Slay the Dragon)](https://islaythedragon.com/game-reviews/this-table-aint-big-enough-a-review-of-bang): too long for a light game.
+- [Board Game Arena: Bang!](https://en.boardgamearena.com/gamepanel?game=bang&sp=1hxc5n): how the online version stages range and replies.
+- Name check: [Hands Down](https://en.wikipedia.org/wiki/Hands_Down_(game)), [Loser rulebook](https://rulespal.com/loser/rulebook), [Thumbs Up Mr. Duck](https://www.thegamecrafter.com/games/thumbs-up-mr.-duck), [Vox Populi](https://boardgamematcher.com/game/vox-populi), [Spartacus review](https://www.meeplemountain.com/reviews/spartacus/).
+- Bubble Arena (read only, mechanics): docs/TAMQUOC.md, docs/GIANGHO.md.

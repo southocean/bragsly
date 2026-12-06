@@ -6,6 +6,7 @@ const E = require('../games/brew/engine.js');
 const G = require('../games/hush/engine.js')(E);
 const assert = require('assert');
 const ok = m => console.log('OK ' + m);
+const SH = G.OPTS_OK.legs[0], LG = G.OPTS_OK.legs[1];                             // the short and the long journey
 const NAMES = ['A', 'B', 'C', 'D', 'F', 'H', 'I', 'J', 'K'];
 // the lobby's claim() caps seats from the registry's meta (not registered yet), so seat the table directly.
 // bots: true → every seat is a bot seat (claims "bot:…"), played by tick() at its planned moments
@@ -47,26 +48,26 @@ function play(s, f) {
 /* ---------- seats, options, the deal ---------- */
 { const s = E.newRoom(); s.gameId = 'hush'; s.claims.A = 'c0'; assert(G.start(s), '1 is too few'); }
 { const s = E.newRoom(); s.gameId = 'hush'; NAMES.forEach((n, i) => { s.claims[n] = 'c' + i; }); assert(G.start(s), '9 is too many'); }
-for (let n = 2; n <= 8; n++) for (const legs of [8, 12]) {
+for (let n = 2; n <= 8; n++) for (const legs of [SH, LG]) {
   const s = room(n, { legs }), g = s.hu;
-  assert.strictEqual(g.stage, 'ready'); assert.strictEqual(g.lives, G.LIVES[n] + (legs === 12 ? 1 : 0)); assert.strictEqual(g.winds, 1); assert.strictEqual(g.route.length, legs);
+  assert.strictEqual(g.stage, 'ready'); assert.strictEqual(g.lives, G.LIVES[n] + (legs === LG ? 1 : 0)); assert.strictEqual(g.winds, 1); assert.strictEqual(g.route.length, legs);
   assert.strictEqual(g.route[legs - 1], 'lake');
   for (let leg = 1; leg <= legs; leg++) {
     if (leg > 1) { g.leg = leg - 1; s.hu.stage = 'clear'; s.hu.deadline = s.hu.stageAt; G.tick(s, s.hu.deadline); }
     const all = [].concat(...Object.values(g.hands)), sizes = Object.values(g.hands).map(h => h.length);
     assert.strictEqual(all.length, G.cardsFor(leg, n)); assert.strictEqual(new Set(all).size, all.length, 'every card once');
-    assert(all.every(c => c >= 1 && c <= 100)); Object.values(g.hands).forEach(h => assert.deepStrictEqual(h, h.slice().sort((a, b) => a - b)));
+    assert(all.every(c => c >= 1 && c <= G.TOP)); Object.values(g.hands).forEach(h => assert.deepStrictEqual(h, h.slice().sort((a, b) => a - b)));
     assert(Math.max(...sizes) - Math.min(...sizes) <= 1, 'hands differ by at most one'); assert(Math.min(...sizes) >= 1, 'at least one each');
   }
 }
 { const s = room(3); assert.deepStrictEqual(G.view(s, 'A').opts, G.DEFAULTS);
   const t = room(3, { legs: 9, lift: 'x' }); assert.deepStrictEqual(G.view(t, 'A').opts, G.DEFAULTS, 'bad options fall back'); }
 // the odd cards go round: over a long journey every seat holds the extra card about as often
-{ const s = room(5, { legs: 12 }), g = s.hu, extra = [0, 0, 0, 0, 0];
-  for (let leg = 1; leg <= 12; leg++) { if (leg > 1) { g.stage = 'clear'; g.deadline = g.stageAt; G.tick(s, g.deadline); }
+{ const s = room(5, { legs: LG }), g = s.hu, extra = [0, 0, 0, 0, 0];
+  for (let leg = 1; leg <= LG; leg++) { if (leg > 1) { g.stage = 'clear'; g.deadline = g.stageAt; G.tick(s, g.deadline); }
     s.players.forEach((p, i) => { if (g.hands[p.name].length > g.each) extra[i]++; }); }
   assert(Math.max(...extra) - Math.min(...extra) <= 1, 'odd cards spread: ' + extra); }
-ok('2–8 players (1 and 9 refused); each leg deals ' + [2, 4, 8].map(n => n + 'p ' + [1, 4, 8, 12].map(l => G.cardsFor(l, n)).join('/')).join(', ') + ' cards (legs 1/4/8/12), all different, sorted, hands within one; odd cards rotate; options checked');
+ok('2–8 players (1 and 9 refused); each leg deals ' + [2, 4, 8].map(n => n + 'p ' + [1, 4, SH, LG].map(l => G.cardsFor(l, n)).join('/')).join(', ') + ' cards (legs 1/4/' + SH + '/' + LG + '), numbers 1–' + G.TOP + ', all different, sorted, hands within one; odd cards rotate; options checked');
 
 /* ---------- the ritual: everyone taps Ready, or the clock ---------- */
 { const s = room(3), g = s.hu;
@@ -201,16 +202,17 @@ ok('Tailwind: raise and lower freely; when every player still holding has raised
 ok('drift net: after ' + G.DRIFT_WARN / 1000 + ' s of silence a chip; at ' + G.DRIFT_MS / 1000 + ' s the lowest card on the table lays itself, never a Squawk');
 
 /* ---------- legs, rewards, win and lose ---------- */
-{ const s = room(2, { legs: 8 }); const g = s.hu; let rewards = [];
-  for (let leg = 1; leg <= 8; leg++) {
+{ const s = room(2, { legs: SH }); const g = s.hu; let rewards = [];
+  for (let leg = 1; leg <= SH; leg++) {
     toPlay(s); assert.strictEqual(g.leg, leg); let t = g.stageAt;
     while (g.stage === 'play') { const lo = Object.keys(g.hands).filter(n => g.hands[n].length).sort((a, b) => g.hands[a][0] - g.hands[b][0])[0]; lay(s, lo, t += 700); }
     assert.strictEqual(g.stage, 'clear'); assert(g.res.perfect); rewards.push(g.res.reward || '-');
-    if (leg < 8) run(s);
+    if (leg < SH) run(s);
   }
-  assert.deepStrictEqual(rewards, ['-', 't', 'f', '-', 't', 'f', '-', '-']); assert.strictEqual(g.lives, 5); assert.strictEqual(g.winds, 3);
-  run(s); assert.strictEqual(s.phase, 'over'); assert(g.won); assert.strictEqual(g.why, 'won'); assert.strictEqual(g.progress, 8);
-  assert.deepStrictEqual(g.winners.sort(), ['A', 'B']); const v = G.view(s, 'A'); assert(v.won && v.record.beat && v.legHist.length === 8 && v.legHist.every(x => x.perfect)); }
+  const want = Array.from({ length: SH }, (_, i) => (i + 1 < SH && G.REWARDS[SH][i + 1]) || '-'), nOf = k => want.filter(x => x === k).length;
+  assert.deepStrictEqual(rewards, want); assert.strictEqual(g.lives, Math.min(G.MAX_LIVES, G.LIVES[2] + nOf('f'))); assert.strictEqual(g.winds, Math.min(G.MAX_WINDS, 1 + nOf('t')));
+  run(s); assert.strictEqual(s.phase, 'over'); assert(g.won); assert.strictEqual(g.why, 'won'); assert.strictEqual(g.progress, SH);
+  assert.deepStrictEqual(g.winners.sort(), ['A', 'B']); const v = G.view(s, 'A'); assert(v.won && v.record.beat && v.legHist.length === SH && v.legHist.every(x => x.perfect)); }
 // caps: a feather at 5 doesn't grow, a tailwind at 3 doesn't grow
 { const s = room(2); toPlay(s); const g = s.hu; g.lives = G.MAX_LIVES; g.winds = G.MAX_WINDS; g.leg = 2; setHands(s, { A: [5], B: [] }); lay(s, 'A', g.stageAt + 100);
   assert.strictEqual(g.res.reward, null); assert.strictEqual(g.winds, G.MAX_WINDS); }
@@ -221,8 +223,8 @@ ok('drift net: after ' + G.DRIFT_WARN / 1000 + ' s of silence a chip; at ' + G.D
   run(s); assert.strictEqual(s.phase, 'over'); assert(!g.won); assert.strictEqual(g.why, 'lives'); assert.strictEqual(g.progress, 0.5, '2 of 4 cards landed on leg 1');
   assert.deepStrictEqual(g.winners, []); const v = G.view(s, 'B'); assert.deepStrictEqual(v.players[0].held, [], 'at the end everyone sees what was still held');
   // the room keeps its record across games
-  assert.strictEqual(s.huRec[8], 0.5); G.again(s); assert.ifError(G.start(s)); assert.strictEqual(G.view(s, 'A').best, 0.5); }
-ok('legs: rewards on legs 2/5 (tailwind) and 3/6 (feather) of the short journey, capped at ' + G.MAX_LIVES + ' feathers and ' + G.MAX_WINDS + ' tailwinds; clearing the last leg wins; the last feather loses after its beat; progress and the room record');
+  assert.strictEqual(s.huRec[SH], 0.5); G.again(s); assert.ifError(G.start(s)); assert.strictEqual(G.view(s, 'A').best, 0.5); }
+ok('legs: rewards on the short journey (' + Object.keys(G.REWARDS[SH]).map(l => 'leg ' + l + ' ' + (G.REWARDS[SH][l] === 'f' ? 'feather' : 'tailwind')).join(', ') + '), capped at ' + G.MAX_LIVES + ' feathers and ' + G.MAX_WINDS + ' tailwinds; clearing the last leg wins; the last feather loses after its beat; progress and the room record');
 
 /* ---------- leavers, away players, the host ---------- */
 { const s = room(4); toPlay(s); const g = s.hu; setHands(s, { A: [10], B: [20], C: [30], D: [40, 60] });
@@ -284,7 +286,7 @@ ok('privacy: at every stage and every table size, swapping everyone else\'s hidd
 /* ---------- hundreds of bot games: every size, both journeys, lifts on/off, people and leavers; invariants on every step ---------- */
 { const NG = 700; let squawks = 0, crossed = 0, drifts = 0, winds = 0, games = 0;
   for (let gi = 0; gi < NG; gi++) {
-    const n = 2 + (gi % 7), legs = gi % 5 === 4 ? 12 : 8, lift = gi % 6 === 5 ? 0 : 1;
+    const n = 2 + (gi % 7), legs = gi % 5 === 4 ? LG : SH, lift = gi % 6 === 5 ? 0 : 1;
     const people = gi % 4 === 1;                                               // some tables of "people" driven by botMove
     const s = room(n, { legs, lift }, !people);
     const leaver = gi % 9 === 3 ? s.players[n - 1].name : null, leaveAt = 4 + (gi % 20);
@@ -323,21 +325,21 @@ for (const [n, NG] of [[3, 300], [6, 200]]) { const laid = new Array(n).fill(0),
 
 /* ---------- the difficulty curve: how far bot tables get, by player count ---------- */
 const curve = {};
-for (const legs of [8, 12]) { const rows = [];
-  for (let n = 2; n <= 8; n++) { const NG = legs === 8 ? 300 : 150; let win = 0, prog = 0, sq = 0, ms = 0; const reach = [], hit = new Array(legs + 1).fill(0);
+for (const legs of [SH, LG]) { const rows = [];
+  for (let n = 2; n <= 8; n++) { const NG = legs === SH ? 300 : 150; let win = 0, prog = 0, sq = 0, ms = 0; const reach = [], hit = new Array(legs + 1).fill(0);
     for (let gi = 0; gi < NG; gi++) { const s = room(n, { legs }, true); const t0 = s.hu.stageAt, t1 = play(s); const g = s.hu;
       if (g.won) win++; prog += g.progress; reach.push(g.progress); sq += g.squawks; ms += t1 - t0; for (let l = 1; l <= legs; l++) if (g.progress >= l) hit[l]++; }
     reach.sort((a, b) => a - b);
     const r = { n, win: win / NG, avg: prog / NG, med: reach[NG >> 1], sq: sq / NG, min: ms / NG / 60000, hit: hit.map(h => h / NG) };
     rows.push(r); curve[legs + ':' + n] = r;
     // a playable curve: nobody walks it, nobody is hopeless
-    if (legs === 8) { assert(r.win > 0.15 && r.win < 0.75, n + 'p short journey win rate ' + r.win); assert(r.avg > 4, n + 'p reach ' + r.avg); }
+    if (legs === SH) { assert(r.win > 0.15 && r.win < 0.75, n + 'p short journey win rate ' + r.win); assert(r.avg > 4, n + 'p reach ' + r.avg); }
   }
-  console.log('   ' + (legs === 8 ? 'Short' : 'Long') + ' journey (' + legs + ' legs), bot tables: players | win | avg reach | median | cleared leg 2 / ' + Math.round(legs / 2) + ' / ' + (legs - 1) + ' | squawks | minutes');
+  console.log('   ' + (legs === SH ? 'Short' : 'Long') + ' journey (' + legs + ' legs), bot tables: players | win | avg reach | median | cleared leg 2 / ' + Math.round(legs / 2) + ' / ' + (legs - 1) + ' | squawks | minutes');
   rows.forEach(r => console.log('     ' + r.n + 'p | ' + Math.round(100 * r.win) + '% | ' + r.avg.toFixed(1) + ' | ' + r.med.toFixed(1) + ' | ' +
     [2, Math.round(legs / 2), legs - 1].map(l => Math.round(100 * r.hit[l]) + '%').join(' / ') + ' | ' + r.sq.toFixed(1) + ' | ' + r.min.toFixed(1)));
 }
-ok('difficulty curve reported (bots count at ' + G.BOT.per + ' ms a number, σ ' + G.BOT.sigma + '); short journey win rates ' + [2, 3, 4, 5, 6, 7, 8].map(n => Math.round(100 * curve['8:' + n].win) + '%').join(' '));
+ok('difficulty curve reported (bots count at ' + G.BOT.per + ' ms a number, σ ' + G.BOT.sigma + '); short journey win rates ' + [2, 3, 4, 5, 6, 7, 8].map(n => Math.round(100 * curve[SH + ':' + n].win) + '%').join(' '));
 
 /* ---------- the Lift with naive yielding bots ("after you" when another crane lifts): measured, off by default ---------- */
 { const res = {}; for (const y of [false, true]) { G.BOT.yield = y; let win = 0, prog = 0; const NG = 300;

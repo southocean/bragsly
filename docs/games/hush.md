@@ -1,18 +1,24 @@
 # Hush (`hush`)
 
-Game #12 on the roster (docs/ROSTER.md): **silent co-op sync**. Everyone holds secret numbers from 1 to 100, and the whole
+Game #12 on the roster (docs/ROSTER.md): **silent co-op sync**. Everyone holds secret numbers from 1 to 90, and the whole
 table has to lay them on one shared line in rising order, with no talking and no turns. Co-op: the table wins or loses
 together. Built from the mechanics of The Mind (Wolfgang Warsch, NSV, 2018); every name, word, theme and picture is ours.
-2–8 players, about 8–12 minutes for the short journey (12–15 for the long one), and it starts in under a minute.
+2–8 players, about 7–11 minutes for the short journey (11–14 for the long one), and it starts in under a minute.
 
 Phase 1 (6 Dec 2026): research, this doc, `games/hush/engine.js`, `games/hush/strings.js`, `test/hush-sim.js` (all green,
-stable over repeated runs, about 3 s). No UI, no registry entry, no meta.js and no art yet.
+stable over repeated runs, about 3 s).
+
+Phase 2 (7 Dec 2026): the UI. `games/hush/ui.js` (phone and TV), `hush.css`, `meta.js`, the art drawn in code (SVG/CSS),
+a placeholder cover drawn in code (`art/hush/make_cover.py`), the numbers re-tuned away from The Mind's (below), the art
+reference moved to a European ink-wash tradition, scenes (`test/scenes/hush.js`) and shot rows (`test/rows/hush.mjs`).
+The registry entry is local only (not committed): add `'hush'` to `games/registry.js` and run `node tools/build.mjs --gen`
+when it ships.
 
 **Pitch:** a flock of cranes flies south for the winter, in silence. Every leg of the journey, each crane holds a few
 secret numbers. Lay them all in rising order without a word and the flock reaches the next stop. Lay one too soon and
 someone squawks: you lose a feather. How far does the flock get before winter?
 
-**Brag hook:** "We reached the Winter Lake with one feather left. Linh waited 14 seconds for her 92 and nailed it."
+**Brag hook:** "We reached the Winter Lake with one feather left. Linh waited 14 seconds for her 84 and nailed it."
 
 ## Name
 
@@ -20,7 +26,7 @@ someone squawks: you lose a feather. How far does the flock get before winter?
 |---|---|---|
 | **Hush** (pick) | It is the rule (no talking) and the mood in one soft syllable. No consonant clusters, easy in any accent, says itself on a TV menu. It pairs with the mistake, **Squawk!**: the hush breaks. Short like Mine!, Zingers, Palette. | Common English word, so not searchable on its own (it never needs to be: it lives inside Bragsly). |
 | Lull | Soft, calm, one syllable, no clusters. | Means "a quiet pause", not the whole idea; reads as a sleep app. |
-| Sumi | The ink of the art style; two easy syllables. | Says nothing about the game; a Japanese word people may say wrongly. |
+| Sumi | Two easy syllables. | Says nothing about the game; a Japanese ink word, and the art is no longer East Asian (Phase 2). |
 
 Id `hush` (state `s.hu`, options `s.huOpts`, room record `s.huRec`, prefix `hu`, global `Hush`) works for all three.
 
@@ -43,15 +49,15 @@ three Golden Geek awards including Best Party Game and Best Co-op), and our own 
 **What players complain about** (and our answer)
 - **"It's random / is it even a game?"** (it divides reviewers; some call it just counting). *Answer:* the fun is in
   reading people, and online that's exactly what gets lost (next point). The **Lift** gives the tell back. And we score
-  **how far you got**, so a loss still says something ("leg 7 of 8, 81% of the way, room record").
+  **how far you got**, so a loss still says something ("leg 6 of 7, 81% of the way, room record").
 - **Online it loses its soul.** At the table you see a hand hovering over the pile; on a phone you see nothing. *Answer:*
   the **Lift** (our twist, below).
 - **Network lag ruins the timing.** Two people tap together and the slower phone gets blamed. *Answer:* the server's
   receive order decides, plus **Crossed wings**: a lower card tapped within 200 ms of the card above it slips under (by the
   phone's own clock, with up to 600 ms of lag credit). The credit only ever **forgives**; it never turns a clean arrival
   into a mistake.
-- **Too hard at high levels; one bad leg undoes 20 minutes.** *Answer:* lite journeys: **8 legs** by default (12 for the
-  real challenge), card counts tuned per table size so bots reach the end about 40% of the time, rewards along the way,
+- **Too hard at high levels; one bad leg undoes 20 minutes.** *Answer:* lite journeys: **7 legs** by default (11 for the
+  real challenge), card counts tuned per table size so bots reach the end about 35–40% of the time, rewards along the way,
   and a score that keeps the progress you made.
 - **Scales badly past 4 players** (The Mind is 2–4). More hands mean more neighbours on the number line held by different
   people, so mistakes multiply. *Answer:* bigger tables hold fewer cards each (the sim tuned the curve flat from 2 to 8),
@@ -68,29 +74,44 @@ matters: up to 8 players with a tuned curve, the Lift, latency-fair Crossed wing
 progress score with a room record, and a different world and art.
 
 ## Rules as built
-- **Players:** 2–8. **Lobby options:** *Journey* short (8 legs, default) or long (12 legs); *Show lifts* on (default) or
+- **Players:** 2–8. **Lobby options:** *Journey* short (7 legs, default) or long (11 legs); *Show lifts* on (default) or
   off (for purists).
 - **Start:** feathers (lives) 3 at 2–4 players, 4 at 5–8 (one more on the long journey), and 1 tailwind.
-- **Each leg** (a stop on the route, named: Birch Lake, Pine Ridge, … the Winter Lake):
-  - **Deal:** about `DENSITY × leg` cards in all (at least one each), all different, from 1–100. Hands differ by at most
-    one; the odd cards go round the table leg by leg. Short journey: 2p 2→19 cards, 4p 4→14, 8p 8→11 (legs 1→8).
+- **Each leg** (a stop on the route, named: Birch Lake, Heather Moor, … the Winter Lake):
+  - **Deal:** about `DENSITY × leg` cards in all (at least one each), all different, from **1–90**. Hands differ by at
+    most one; the odd cards go round the table leg by leg. 2p 3/11/19/30 cards, 4p 4/8/14/22, 8p 8/8/11/17 (legs
+    1/4/7/11).
   - **Ready:** everyone looks at their numbers and taps Ready (the ritual), or 10 s runs out. Then 3·2·1, and the leg flies.
   - **Play:** no turns, no clock. Anyone may lay their **lowest** card at any moment. Hold the card to **lift** (every
-    screen sees your crane lift, never your number); slide off to settle, release to lay it.
+    screen sees your crane lift, never your number); **swipe it up to lay it**; let go without the swipe and it settles.
   - **Squawk:** a card laid while anyone still holds a lower one costs one feather, and every lower card still held falls
     out face up, named. A 2.8 s beat, then play goes on. At 0 feathers the flight is over.
   - **Crossed wings:** two cards tapped together (within 200 ms) land in order, whatever order the packets arrive in.
   - **Tailwind:** anyone holding cards can raise for it (and lower again). When every player still holding has raised,
     one tailwind is spent and everyone drops their lowest card face up. The sky's top stays.
   - **Clear:** when every card is down, the leg is flown. A leg without a squawk is "not a sound".
-- **Rewards** (on clearing, not the last leg; caps 5 feathers, 3 tailwinds): short journey: leg 2 tailwind, 3 feather,
-  5 tailwind, 6 feather. Long: 2 t, 3 f, 5 t, 6 f, 8 t, 9 f, 11 f.
+- **Rewards** (on clearing, not the last leg; caps **6 feathers, 2 tailwinds**): short journey: leg 2 feather, leg 4
+  tailwind. Long: 2 f, 4 t, 5 f, 7 f, 8 t, 9 f.
 - **Win:** reach the Winter Lake. **Lose:** the last feather goes. Either way the score is **how far**: legs cleared plus
-  the share of this leg's cards that landed ("leg 7, 81% of the way"). The room keeps its best per journey (`s.huRec`).
+  the share of this leg's cards that landed ("leg 6, 81% of the way"). The room keeps its best per journey (`s.huRec`).
 - **Ends early** when fewer than 2 players are left, or when the host ends it.
 
-**Lite cuts from The Mind:** 8 legs instead of 12/10/8; no unanimous vote dialog for the star (a toggle, play continues);
+**Lite cuts from The Mind:** 7 legs instead of 12/10/8; no unanimous vote dialog for the star (a toggle, play continues);
 no pause-and-concentrate ritual mid-level (the Lift and the start ritual cover it); fewer cards each at big tables.
+
+## Numbers: re-tuned away from The Mind (Phase 2)
+Phase 1 had copied several of The Mind's numbers one to one. Every number that matched the box was moved, then the bot
+curve was re-tuned so the game still lands where it should (short journey ~35–40% at every table size).
+
+| Number | Phase 1 (= The Mind) | Now | Why this one |
+|---|---|---|---|
+| Card range | 1–100 | **1–90** (`TOP`) | A smaller line is a little denser: same feel, own number. |
+| Journeys | 8 / 12 legs (The Mind: 12/10/8 levels) | **7 / 11** | Lite by default; the long one stays the real challenge. |
+| Caps | 5 feathers / 3 tailwinds (The Mind: 5 lives / 3 stars) | **6 / 2** | More room to recover, fewer bailouts: the tailwind stays rare. |
+| Rewards | leg 2 t, 3 f, 5 t, 6 f (+8 t, 9 f, 11 f long): The Mind's pattern | short **2 f, 4 t**; long **2 f, 4 t, 5 f, 7 f, 8 t, 9 f** | Feathers first (a forgiving start), one tailwind mid-way. |
+| Density (cards per leg number, 2→8p) | 2.4 / 2.1 / 1.8 / 2.0 / 1.75 / 1.6 / 1.4 | **2.75 / 2.3 / 2.0 / 2.25 / 2.0 / 1.85 / 1.5** | Re-tuned for the new range, legs and rewards. |
+
+Kept (already ours, not The Mind's): 1 tailwind to start; starting feathers 3 at 2–4 players and 4 at 5–8 (+1 long).
 
 ## The twist: the Lift 🪽
 At a real table, The Mind lives on the hand hovering over the pile. Online, that tell is gone, and the game feels random.
@@ -124,91 +145,92 @@ number. Two cranes lifting at once see each other: one settles ("after you"), or
   Squawk then lands as the beat.
 
 ## Theme
-**A crane migration, in silence.** Each player is a crane; each leg is a stop on the long flight south from Birch Lake to
-the Winter Lake, through Pine Ridge, the Old Ferry, the Rice Terraces, the Stone Bridge, the Misty Gorge and the Delta (the
-long journey adds the Reed Beds, Salt Pans, Bamboo Vale and Tea Hills). Your numbers are your moments to take the lead in
-the line. The shared pile is **the sky**. Lives are **feathers**; the star is a **tailwind**; a mistake is a **Squawk!**
-(the hush breaks); two at once is **Crossed wings**; the AFK net is a card that **drifts in**.
+**A crane migration, in silence.** Each player is a common crane; each leg is a stop on the long autumn flight south over
+Europe, from Birch Lake to the Winter Lake: Heather Moor, the Old Ferry, the Windmills, the Misty Gorge and the Delta (the
+long journey adds the Reed Beds, the Salt Marsh, the Stone Bridge and the Vineyards). Common cranes really do this, in grey
+flocks calling over Sweden, Germany and Spain every autumn. Your numbers are your moments to take the lead in the line.
+The shared pile is **the sky**. Lives are **feathers**; the star is a **tailwind**; a mistake is a **Squawk!** (the hush
+breaks); two at once is **Crossed wings**; the AFK net is a card that **drifts in**.
 
 Why it fits: the silence is the game, and a flock that flies as one is the feeling of a perfect leg; a journey gives the
 "how far did we get" score a map; one squawk in a silent flock is funny, not cruel. Considered and dropped: lanterns,
 lotuses and a lake (Đồng Tâm's world), a sleeping tiger to tiptoe past (fun, but loud art, not calm), a tea ceremony (too
-still, no journey).
+still, no journey). Phase 2 moved the route off East-Asian places (Pine Ridge, Rice Terraces, Bamboo Vale, Tea Hills) to
+European ones, with the art.
 
 ## Art direction
 - **Mood:** hushed, airy, focused.
-- **Style reference:** **suiboku-ga ink wash**, in the spirit of **Hasegawa Tōhaku's *Pine Trees* screens** (c. 1595):
-  forms made of a few wet brush strokes that dissolve into mist, the mist being bare paper. Wet-in-wet bleeds and dry-brush
-  edges, real paper texture, one red the way a seal stamp is the only colour on a scroll.
-- **Palette** (5, flat washes, no pinks or purples):
-  sumi ink `#1F1F1C` (the cranes, the numbers), wash grey `#8E9290` (diluted ink: far ridges, the sky line),
-  rice paper `#F2EEE3` (the ground of everything), celadon `#A9C2B0` (a pale grey-green wash: the band of sky or water the
-  cards land on; the game's signature tint), seal vermilion `#C23B22` (only three things: the crane's crown, a Squawk, the
-  current leg on the route).
-- **Light:** none modelled. Tone comes from how wet the ink is. No glow, no haze effects, no rim light (the mist is paper,
-  not a filter).
-- **Empty space:** the most of any game: at least 70% of the cover and the TV is bare paper. One subject.
-- **Cover's single subject:** **one red-crowned crane in flight**, a few strokes, small, crossing the upper right third of a
-  wide blank paper field, wings at the top of a beat; low at the left a single grey wash of a far ridge fading into nothing.
-  No sun, no moon, no seal text, no border.
-- **Distance from the set:** Mutiny is fine engraved lines, black-dominant, night; Pencil is dry graphite line on cream;
-  Picnic, Big Fib, Sure Thing, Called It and Mine! are flat, bright screen-print graphics. Hush is the only **wet brush,
-  tonal** game and the emptiest frame on the front page, with celadon and one vermilion accent. Judge it on the front page
-  next to Mutiny and Pencil (the two other quiet ones).
-- **Pieces:** painted (ChatGPT sheets, MAGENTA keying is safe: no violet in the palette): the cover (16:9); a crane style
-  sheet in four poses the UI needs (gliding, wings lifted, squawking with ruffled feathers, landed); a feather; a tailwind
-  (three brush strokes of wind); the TV background (paper, a far ridge, the celadon sky band; 1920×1080 and 1080×1920).
-  **Drawn in code:** the numbers (in type, never in images), the cards (paper slips in CSS), the route map (a brushed line
-  in SVG with dots for stops), the counters.
-- **STYLE block (for the sheets):** "Japanese suiboku-ga ink wash painting in the spirit of Hasegawa Tōhaku's Pine Trees
-  screens: a few confident wet brush strokes in sumi ink on warm rice paper, wet-in-wet bleeds and dry-brush edges,
-  forms dissolving into bare paper, pale grey washes, one small accent of seal vermilion, a pale celadon wash only where
-  asked. Most of the frame is empty paper." Plus RESTRAINT (docs/ART-RECIPE.md); no WACKY (a quiet game), except a little
-  comedy in the squawk pose (ruffled feathers, beak open).
-- **AI tells to watch:** a too-perfect, symmetric crane (ask for asymmetry and broken strokes); fake "brush" texture laid
-  evenly over everything; a red sun disc added by habit; mist done as a glow filter; feathers drawn in even detail (one
-  focal stroke, the rest loose).
+- **Style reference (Phase 2):** the **European ink-wash tradition**: **Alexander Cozens's blots** (*A New Method*, 1785:
+  a landscape found in a loose wash, the paper doing half the work) and **Turner's sepia *Liber Studiorum*** (c. 1807–19:
+  a few tones of wash, a far ridge, air). Forms made of a few wet washes that dissolve into bare paper; one small red.
+  No pines, no East-Asian motifs, no seals, no calligraphy.
+- **Palette** (flat washes, no pinks or purples): iron-gall ink `#24201C` (the cranes, the numbers), wash grey `#8E8A84`
+  and pale wash `#BDB8AF` (diluted ink: the ridge, the far wing), laid paper `#F1ECE0` (and slips `#F8F4EA`), sage wash
+  `#A9C2B0` (the band of sky the cards land on; the game's signature tint), crown red `#B8402A` (only three things: the
+  crane's crown, a Squawk, the leg we fly to on the route). On the TV the sheet lies on a dark sepia table `#2A2622`.
+- **Light:** none modelled. Tone comes from how wet the wash is. No glow, no haze, no rim light (the mist is paper).
+- **Empty space:** the most of any game: most of the cover and the TV is bare paper. One subject.
+- **The crane:** a **common crane** (grey body, black neck with the white stripe, red crown), side on, flying right,
+  legs trailing, fingered primaries. Drawn once in SVG (`crane(pose)` in ui.js) in four poses: gliding, wings lifted (the
+  Lift), squawking (beak open in red, wings flapping), landed (faded: no cards left).
+- **Cover (placeholder, drawn in code):** one common crane in flight, small, in the upper-right third, wings up; a soft
+  grey ridge wash low at the left fading into the paper, a fainter one behind it; laid paper. The crown is the only
+  colour. No sun, no seal, no border, no text. `python art/hush/make_cover.py` writes `art/hush/src/cover.svg` and
+  `art/hush/cover.webp`. Next to the set it is the quiet one (Mutiny, Going Gone, Boom Brew and Zingers are all busier).
+- **Distance from the set:** Mutiny is fine engraved lines, black-dominant; Pencil is dry graphite line on cream;
+  Picnic, Big Fib, Sure Thing, Called It and Mine! are flat, bright screen-print graphics. Hush is the only **wet wash,
+  tonal** game and the emptiest frame on the front page, with sage and one red.
+- **Pieces, all drawn in code:** the crane (four poses), a feather and a tailwind icon, the far ridge (a masked grey wash
+  with an SVG displacement filter `hu-wash`, fading both ways), the sage sky band (same filter), the paper (CSS grain and
+  laid lines), the cards (paper slips in CSS, numbers in type), the route map (a brushed SVG line, one dot a stop), the
+  counters. A painted version later can follow the same STYLE: "European ink-wash landscape in the manner of Alexander
+  Cozens's blots and Turner's sepia Liber Studiorum: a few loose wet washes of iron-gall ink on warm laid paper, forms
+  dissolving into bare paper, one small accent of red, a pale sage wash only where asked. Most of the frame is empty."
+- **AI tells to watch:** a too-perfect, symmetric crane; fake brush texture laid evenly over everything; a sun disc added
+  by habit; mist done as a glow filter; feathers drawn in even detail.
 
-## Screens (D11 skeleton)
+## Screens (D11 skeleton, as built)
 
-**Phone, play (390 × 650 worst case)**
+**Phone, play (fits 390 × 650 and 390 × 760 with no scrolling at 2–8 players)**
 1. **Header** (shell).
-2. **Status line:** "Leg 4 · 9 cards in the air" with the place; feathers 🪶 and tailwinds 🌬 as small counters on the
-   right.
-3. **The table:** the **sky**: a celadon band with the cards laid this leg as paper slips, the top one big and in ink;
-   older ones step back and fade. Above it, the **seats** as small cranes in a row (2–8 fit one row at 390 px): name, a
-   cards-left count, the crane **lifts its wings** when that player lifts, a raised-wing badge for the Tailwind.
-4. **My zone:** **my lowest card** as one big paper slip (the only playable card); the rest of my hand small beside it in
-   order. Hold to lift (my crane lifts too), drag up or release to lay, slide off to settle.
-5. **Button row:** [💬 reactions] [**Tailwind** toggle, with the count; "Raised" when on] [wait slot: "No words. Feel the
-   moment."]. No clock during play (D12, below).
+2. **Status line:** "Leg 4 · 9 cards in the air" (or the beat: "Squawk!", "Tailwind!", "Heather Moor reached, not a
+   sound"), a Rules button; under it the **route ribbon** (the leg we fly to in red) and the counters (feather, tailwind).
+3. **The flock:** one row of small cranes, 2–8 at 390 px; the cards-left count sits on the crane, the name under it
+   (clipped with an ellipsis at 8). The crane lifts its wings when that player lifts, a ✓ in the ritual, a wind mark when
+   raised, faded when out of cards or gone.
+4. **The sky:** the sage band with the cards laid this leg as paper slips (the top one big with its owner's name, up to 4
+   behind it stepping back); during a beat a plate names the fallen or blown cards.
+5. **My zone:** **my lowest card** big (the only playable card), the rest small in order, my crane, and the hint ("Hold to
+   lift, swipe up to lay" / "Wings up · swipe up to lay").
+6. **Button row:** [💬 reactions, first] [**Tailwind** toggle with the count badge; "Raised" when on] [wait slot: "No
+   words. Feel the moment."; after 30 s of silence it carries the drift chip and says "Lowest card drifts in"].
 
-**Phone, ready:** my hand face up, "Leg 4 of 8 · Rice Terraces", [💬][**Ready** with the ring and chip "Leg starts"].
-**Count:** 3·2·1 over the sky, everything else still. **Squawk beat:** the culprit's card stays on top, cracked in
-vermilion, with their crane squawking; the fallen cards fly out of their owners' seats (or my hand) into a plate beside the
-sky, each named; a feather drops off the counter. **Tailwind beat:** three brush strokes sweep the screen and everyone's
-lowest blows off into the plate. **Clear:** the route map slides in, the flock hops to the next stop, the reward (a feather
-or a tailwind) lands on its counter; "not a sound" if perfect.
+**Phone, ready:** my hand face up, "Leg 3 of 7 · Old Ferry", the sky says how many cards fly; [💬][**Ready** with the
+ring and chip "Leg starts"], or once ready the wait slot names who is still looking. **Count:** 3·2·1 over the sky (the 1
+holds until the leg flies). **Squawk beat:** the culprit's card stays on top, cracked in red, their crane squawks; the
+"Fell" plate names each fallen card; a red edge on the culprit's phone, a jolt on all. **Tailwind beat:** three strokes
+of wind sweep the sky and the "Blew away" plate names everyone's lowest. **Clear:** the route map fills the sky, the flock
+hops to the next stop, "Next: …".
 
-**Phone, end:** the route map with how far the flock got ("Leg 7 of 8, 81% of the way"), the room record ("New room
-record" or "Room record: 92%"), **Still holding** (everyone's leftover cards: the groan), and highlights: closest call
-("Linh laid 41 with 42 still out"), loudest squawk (biggest gap over a fallen card), coolest nerve (longest wait before a
-big leap), crossed wings, silent legs.
+**Phone, end (the game's own co-op end body, no ranking):** the crane and "We reached the Winter Lake" / "We landed at
+Windmills", "Leg 4 of 7, 46% of the way"; **The journey** map with the flock where it stopped and the room record stamp
+("New room record" or "Room record: 92%"); **Still holding** (everyone's leftover cards, two columns past three players);
+**Highlights** (closest call, loudest squawk, coolest nerve, crossed wings, silent legs). Then the shell's end row (Back
+to room with its clock, Play again).
 
-**TV:** the sky huge across the middle on paper, the far ridge low, the route map along the bottom with the flock's
-position; players' cranes along the top, lifting live; the clock plate (D12) only for the ritual and the drift net; the
-log at one side. Never a number that is still in someone's hand.
+**TV:** a paper sheet on the dark table: the flock along the top (lifting live), the status, the sky huge, the route along
+the bottom; a side panel with the counters, the leg and place, and the play-by-play. The clock plate (D12) only for the
+ritual ("Leg 3 starts · 2/5 in") and the drift net. The end uses the same co-op body, wide. Never a number that is still
+in someone's hand.
 
-**Juice ladder** (§0b, frequency first: a card lands every 1–3 s)
-- a card lands: a soft paper "tap" and a small ripple in the celadon band (every move, quiet);
+**Juice ladder** (§0b, frequency first: a card lands every 1–3 s), as built with the shared kit's sounds:
+- a card lands: `flick` (quiet) and the slip drops in;
 - a lift: the crane's wings rise on every screen, no sound (the silence matters);
-- Crossed wings: a soft double flap and the pop "Crossed wings!" (rare, a smile);
-- Squawk: a real crane squawk, a shake 1 on everyone, a stronger buzz and red edge on the culprit, a lighter one on those
-  who lost cards; the feather drops (level 2);
-- the last feather: "Last feather" sticker (level 2); the Tailwind: a whoosh (level 1);
-- a perfect leg: a soft chime and "Not a sound"; reaching the Winter Lake: the flock lands, gentle confetti of feathers
-  (level 3).
-New sounds for the kit: `paperTap`, `squawk`, `flap`, `whoosh`, `chime`. Check every name exists in `LIB`.
+- Crossed wings: `flip` and the pop "Crossed wings!";
+- Squawk: `croak` + `nope`, a jolt on everyone, a red edge on the culprit; the feather counter drops;
+- the last feather: "Last feather" sticker; the Tailwind: `shuffle` and the wind sweep;
+- a perfect leg: `saved` and "Not a sound"; the Winter Lake: `win` and a gentle confetti.
+Better later: dedicated `paperTap`, `squawk`, `flap`, `whoosh`, `chime` in the kit (not added: shared file).
 
 ## Clocks (D12)
 
@@ -226,9 +248,9 @@ feeling the game has. The drift net is a safety for a sleeping table; its chip a
 (`view.drift`), and at 50 s the lowest card on the table lays itself (safe, never a Squawk). In the sims it never fires.
 
 ## Strings (D13)
-- `games/hush/strings.js` holds every string so far: name and blurb, the 12 places (`place.<key>`), lobby options, status
-  lines, counters, my zone and wait slot, buttons, clock labels, pops, the end and highlights, the engine's log keys, the
-  rules sheet. 87 keys.
+- `games/hush/strings.js` holds every player-visible string: name and blurb, the 11 places (`place.<key>`), lobby options,
+  status lines, counters, the sky, my zone and wait slot, buttons, clock labels, pops, the end and highlights, the engine's
+  log keys, the rules sheet. 108 keys; the UI writes nothing that isn't `t()`.
 - **The engine writes no text.** Log lines are `{ k: 'hush.log.<key>', p }` (start, leg, squawk, crossed, drift, raise,
   wind, clear, perfect, gotFeather, gotWind, left, win, lose). Places travel as keys. Log lines carry the leg number, not the
   place, so the shell's log needs no nested lookup. Error strings returned by `act` stay English (developer-facing). The
@@ -246,9 +268,10 @@ feeling the game has. The drift net is a safety for a sleeping table; its chip a
   them out. `botMove()` returns the same plan (ready / lift / play / wind) for sims and the harness, only when its moment
   has come.
 
-## Sim results (`node test/hush-sim.js`, all green, stable over 20 repeated runs, about 3 s)
+## Sim results (`node test/hush-sim.js`, all green, about 3 s)
 - **Seats and deal:** 2–8 (1 and 9 refused); every leg of both journeys at every size deals `cardsFor(leg, n)` different
-  cards, sorted, hands within one, at least one each; the odd cards spread evenly over a journey; bad options fall back.
+  cards from 1–90, sorted, hands within one, at least one each; the odd cards spread evenly over a journey; bad options
+  fall back.
 - **Ritual:** Ready from everyone (or 10 s), 3·2·1, play; bot seats ready themselves; a leaver isn't waited for.
 - **Laying:** lowest only; stale cards dropped quietly; clean cards land at once; the last card clears the leg.
 - **Squawk:** unseen 800 ms wobble, then −1 feather, every lower card falls (named, culprit and gap recorded); a late lower
@@ -260,33 +283,32 @@ feeling the game has. The drift net is a safety for a sleeping table; its chip a
   hands clear the leg, refused with no cards or none left.
 - **Lift:** shows on every view without the number, settles on release, lay or beat, expires after 8 s, option off ignores it.
 - **Drift net:** chip after 30 s, lowest table card at 50 s, never a Squawk, restarts from there.
-- **Legs:** rewards on the right legs, caps hold, clearing the last leg wins, the last feather loses after its beat,
-  progress counts the landed share, the room record survives `again()`.
+- **Legs:** rewards on the right legs (read from `REWARDS`), caps hold, clearing the last leg wins, the last feather loses
+  after its beat, progress counts the landed share, the room record survives `again()`.
 - **Leavers / host:** a bot flies a leaver's seat with gap-shaped timing; under 2 players ends it; the Tailwind call doesn't
   wait for a leaver; host ends early; reserved message types are not moves.
 - **Privacy:** at ready, play, wobble and break, for 2–8 players, replacing everyone else's hidden numbers leaves my view and
   the TV view byte-identical; no plans, wobble, tempo or deal in any view; leftover hands only at the end.
 - **700 bot games** (2–8, both journeys, lifts on/off, "people" via botMove, leavers) all end; the sky always rises; every
-  card of every leg landed, fell or blew away; ~4.7 squawks, ~1.2 crossed wings, ~0.7 tailwinds a game; 0 drifts.
-- **Seat fairness:** cards laid 33/34/33% at 3 players, 15–17% each at 6; squawks caused even within noise.
+  card of every leg landed, fell or blew away; ~4.7 squawks, ~1.5 crossed wings, ~0.7 tailwinds a game; 0 drifts.
+- **Seat fairness:** cards laid 34/33/33% at 3 players, 16–18% each at 6; squawks caused even within noise.
 
-**The difficulty curve** (bot tables, 300 games per size short, 150 long; one run, others within ±5 points):
+**The difficulty curve after the re-tune** (bot tables; one run, others within about ±5 points):
 
-| Players | Short: win | avg reach (of 8) | cleared leg 4 / 7 | min | Long: win | avg reach (of 12) | cleared leg 6 / 11 |
-|---|---|---|---|---|---|---|---|
-| 2 | 49–51% | 7.0 | 97% / 70% | 4.4 | 11% | 9.0 | 89% / 15% |
-| 3 | 37–43% | 6.6 | 95% / 56% | 4.0 | 3–5% | 8.1 | 83% / 5% |
-| 4 | 37–44% | 6.7 | 94% / 60% | 4.0 | 7–12% | 8.5 | 89% / 13% |
-| 5 | 37–39% | 6.8 | 97% / 60% | 4.2 | 5–7% | 8.1 | 82% / 11% |
-| 6 | 41–44% | 6.8 | 95% / 60% | 4.1 | 4–8% | 8.3 | 84% / 9% |
-| 7 | 38–45% | 6.5 | 90% / 59% | 3.9 | 8–9% | 8.3 | 84% / 14% |
-| 8 | 33–35% | 6.3 | 86% / 52% | 3.8 | 9–10% | 8.1 | 73% / 17% |
+| Players | Short (7): win | avg reach | cleared leg 2 / 4 / 6 | Long (11): win | avg reach | cleared leg 2 / 6 / 10 |
+|---|---|---|---|---|---|---|
+| 2 | 39% | 6.2 | 100% / 97% / 64% | 10% | 8.5 | 100% / 91% / 29% |
+| 3 | 36% | 6.0 | 99% / 95% / 59% | 12% | 8.4 | 100% / 91% / 27% |
+| 4 | 35% | 6.0 | 99% / 96% / 59% | 19% | 8.7 | 100% / 92% / 36% |
+| 5 | 34% | 6.0 | 100% / 97% / 59% | 5% | 8.1 | 100% / 91% / 15% |
+| 6 | 44% | 6.2 | 100% / 97% / 70% | 14% | 8.4 | 100% / 95% / 25% |
+| 7 | 35% | 5.9 | 99% / 94% / 56% | 15% | 8.3 | 100% / 89% / 27% |
+| 8 | 38% | 5.9 | 99% / 89% / 58% | 18% | 8.5 | 100% / 84% / 36% |
 
-Read it as: almost every table reaches the middle of the journey, about 6 in 10 get to the last leg or two, and about 4 in
-10 reach the Winter Lake on the short journey; the long journey is the real challenge (5–12%). Flat from 2 to 8 players by
-design (`DENSITY` per table size: 2.4, 2.1, 1.8, 2.0, 1.75, 1.6, 1.4 cards per leg number; 2 cards × leg at 2p is close to
-the box game). **Game length:** bots ~4 min short / ~5.5 long; people count slower (~0.4–0.5 s a number) and take the
-ritual, so real tables should land at about 8–12 / 12–15 minutes.
+Across runs the short journey lands at 33–44% at every size and the long one at 2–22%. Read it as: almost every table
+gets past leg 4, about 6 in 10 reach the last leg, and about 1 in 3 reach the Winter Lake on the short journey. **Game
+length:** bots ~3.5 min short / ~5 long; people count slower and take the ritual, so real tables should land at about
+7–11 / 11–14 minutes. (Phase 1's curve, on The Mind's numbers, was 33–51% short and 3–12% long.)
 
 ## Engine interface (for the UI phase)
 - `require('games/hush/engine.js')(E)` / `window.Hush = make(window.Engine)`. Standard: `start, again, act, tick, due,
@@ -304,29 +326,48 @@ ritual, so real tables should land at about 8–12 / 12–15 minutes.
   only), `res` (beat: squawk / wind / clear details), `ms` / `msTotal`, `drift { ms, total }` (only after 30 s of silence),
   `progress`, `won`, `why`, `record { best, was, beat }`, `best`, `legHist[]`, `squawks`, `crossed`, and at the end
   `closest[]`, `biggest`, `stats` (landed, crossed, squawks, fell, longest wait).
-- **meta.js** (with the UI): id `hush`, global `Hush`, ui `HushUI`, prefix `hu`, state `hu`, opts `huOpts`, players
-  [2, 8], cap 8, `noSeats` not needed, scripts `engine.js`, `strings.js`, `ui.js`. Co-op: `s.winner` is the first live
-  player on a win, null on a loss, and `winners` lists the whole flock; the shell's end screen needs a co-op mode (below).
+- `botMove(s, name, now)` defaults `now` to `Date.now()` (games/index.js calls it without one). The view also carries
+  `quiet` (ms since the last card landed, in play), `driftWarn` and `driftMs`, so the phone can bring the drift chip in on
+  its own timer.
+- **meta.js:** id `hush`, global `Hush`, ui `HushUI`, prefix `hu`, state `hu`, opts `huOpts`, players [2, 8], cap 8,
+  scripts `engine.js`, `strings.js`, `ui.js`, css `hush.css`, art `hush`, cover. Co-op: `s.winner` is the first live
+  player on a win, null on a loss, and `winners` lists the whole flock. The game draws its own end body (below).
 
-## Open questions for the UI phase (and Nam)
-1. **Name:** Hush (recommended), Lull or Sumi. And the theme (crane migration) and twist (the Lift).
-2. **The lay gesture:** hold to lift, release to lay (the Lift is the hold), or hold to lift and **flick up** to lay (a
-   release without the flick settles)? Flick-up is closer to "laying it on the pile" and safer against a nervous release;
-   it is also the §5a "two steps when a tap can miss" rule in one motion. Recommend flick-up, test both.
-3. **Is the Lift too much information?** Purists may see it as signalling. Option exists (on by default). Needs a real
-   playtest A/B; the sim can't answer it.
-4. **Co-op end screen:** the shell assumes a winner and a ranking. Hush needs "we" (the route map, how far, the room
-   record, still holding). A small co-op mode in the shared end screen, or the game draws its own end body?
-5. **The 0.8 s wobble:** show my own card flying at once and the Squawk up to 0.8 s later (recommended), or freeze the
-   sky briefly? Never show the wobble itself (it would leak that someone holds a lower card).
-6. **Closest-call pops during play:** recommended **no** (a "close!" pop would reveal that someone holds the next number);
-   closest calls go to the end screen.
-7. **Room record:** kept on the room per journey (`s.huRec`); reset when the room closes. Keep it per room, or per group of
-   names?
-8. **Numbers' type:** a brush-like display face for the numbers (a web font, licensed) or the shell's Baloo 2? Brush fits
-   the art; legibility at 28 px on the small slips must win.
-9. **Big tables on the phone:** 8 cranes in one row at 390 px is tight with names; drop names to initials with a long-press,
-   or two rows?
-10. **Registration** touches shared files (not done here, per the brief): `games/hush/meta.js`, the id in
-    `games/registry.js`, `node tools/build.mjs --gen`. The sim seats tables directly because the lobby's cap comes from meta.
-11. **Sounds:** `paperTap`, `squawk`, `flap`, `whoosh`, `chime` for the kit.
+## UI module (Phase 2)
+- `window.HushUI = { phone, tvHTML, onAct, phoneModal, lobbyOptsHTML, rulesHTML, onEvents, tvEvents, recGap, recGapFor,
+  recTap }`. Every string through `t()`; the reactions button is first in the row (`rxIntoRow`); the clocks use
+  `A.clockIn` (Ready, the drift chip) and `A.tvClock`.
+- **The gesture:** document-level pointer events on `[data-hu-card]`: down sends `lift on` and the card rises with the
+  finger; past 46 px up (or a flick faster than 0.55 px/ms) it lays; anything else settles (`lift off`). The play carries
+  `v` and `ms` for the fairness clock.
+- **Optimistic card:** my card shows on the sky at once (marked `sending`) until the server's answer; a squawk then lands
+  as the beat.
+- **Shots:** `test/scenes/hush.js` (every state reached with real engine moves; `window.__huGo()` plays the next moment
+  live so effects fire) and `test/rows/hush.mjs` (phone hu01–hu35, TV hu50–hu63; groups "Hush — phone", "Hush — phone, 2 to
+  8 players", "Hush — big screen").
+- **Recording:** scene `hushrec`: Sofia (c0) plus four bots, the short journey. GEN_AUTO in `record.mjs` only ticks when
+  `needed()` is empty, and the Hush bots must keep moving while a person is needed, so the scene runs its own 150 ms tick.
+  `recTap` plays c0's moves (Ready, Tailwind, lift, and an animated swipe for a lay). Not recorded yet.
+
+## UI choices settled (Phase 2), all easy to change
+Each is one switch in `OPT` at the top of `games/hush/ui.js` or one place in the code:
+1. **Name, theme, twist:** Hush, a European crane migration, the Lift (as Phase 1 recommended).
+2. **The lay gesture: swipe up** (`OPT.lay`, `OPT.swipePx` 46, `OPT.flick` 0.55 px/ms). Hold lifts, swipe or flick up lays,
+   letting go anywhere else settles. Safer than release-to-lay against a nervous finger, and it reads as "laying it on the
+   pile". Test release-to-lay against it in the playtest.
+3. **The Lift:** on by default; the lobby option *Show lifts* turns it off. Needs the real A/B playtest.
+4. **Co-op end:** the game draws its own end body ("we", the journey map, how far, the room record stamp, still holding,
+   highlights); the shell's end row (Back to room, Play again) stays as is. No ranking anywhere.
+5. **The wobble:** my card flies at once (`OPT.optimistic`), the Squawk follows up to 0.8 s later as the beat; the sky
+   never shows the wobble.
+6. **Closest-call pops during play:** none (they would leak the next number). Closest calls go to the end highlights.
+7. **Room record:** per room and journey (`s.huRec`), gone when the room closes.
+8. **Numbers' type:** the shell's Baloo 2 (legible on the small slips; no font to license).
+9. **Big tables on the phone:** one row of cranes, the count on the crane, names clipped with an ellipsis at 8
+   (`OPT.seatNames: 'clip'`). Fits 390 px with no scrolling.
+10. **The pile:** the top card plus 4 behind it on the phone, 7 on the TV (`OPT.pile`).
+11. **Sounds:** mapped to the shared kit's existing names (above).
+
+**What the shell could offer (not edited here):** a co-op end mode (a "we" title, one shared score line and a place for a
+game's own body, no podium or ranking); GEN_AUTO ticking bots while a person is needed (for games where bots act in real
+time); dedicated kit sounds `paperTap`, `squawk`, `flap`, `whoosh`, `chime`.

@@ -1,20 +1,22 @@
 /* Hush: every player-visible string (NAM-NGU D13), English first. The engine never writes text: its log lines are
-   { k: 'hush.log.<key>', p: { … } } and places travel as keys (birch, pines, …), drawn here as place.<key>.
+   { k: 'hush.log.<key>', p: { … } } and places travel as keys (birch, heath, …), drawn here as place.<key>.
    Placeholders: {name} is escaped, {=x} raw (markup the UI built: an avatar, a card). Plurals use { one, other }. */
 I18N.add('hush', {
   name: 'Hush',
   desc: 'A silent flight. Lay your secret numbers in rising order, together, without a word.',
 
-  // the route south: one place a leg (short for the 40% growth rule; the last is always the Winter Lake)
-  'place.birch': 'Birch Lake', 'place.reeds': 'Reed Beds', 'place.pines': 'Pine Ridge', 'place.ferry': 'Old Ferry',
-  'place.terraces': 'Rice Terraces', 'place.salt': 'Salt Pans', 'place.bridge': 'Stone Bridge', 'place.bamboo': 'Bamboo Vale',
-  'place.gorge': 'Misty Gorge', 'place.tea': 'Tea Hills', 'place.delta': 'The Delta', 'place.lake': 'Winter Lake',
+  // the route south over Europe: one place a leg (short for the 40% growth rule; the last is always the Winter Lake)
+  'place.birch': 'Birch Lake', 'place.reeds': 'Reed Beds', 'place.heath': 'Heather Moor', 'place.ferry': 'Old Ferry',
+  'place.mill': 'Windmills', 'place.salt': 'Salt Marsh', 'place.bridge': 'Stone Bridge', 'place.gorge': 'Misty Gorge',
+  'place.vines': 'Vineyards', 'place.delta': 'The Delta', 'place.lake': 'Winter Lake',
 
   // lobby options
   'opt.legs': 'Journey',
-  'opt.legs.8': 'Short (8 legs)', 'opt.legs.12': 'Long (12 legs)',
+  'opt.legs.7': 'Short (7 legs)', 'opt.legs.11': 'Long (11 legs)',
   'opt.lift': 'Show lifts',
   'opt.on': 'On', 'opt.off': 'Off',
+  'opt.line': { one: '1 player · {f} feathers and 1 tailwind to start', other: '{n} players · {f} feathers and 1 tailwind to start' },
+  'opt.needs': 'For 2 to 8 players',
 
   // status line
   'st.ready': 'Leg {leg} of {legs} · {place}',
@@ -24,21 +26,36 @@ I18N.add('hush', {
   'st.wind': 'Tailwind!',
   'st.clear': '{place} reached',
   'st.perfect': '{place} reached, not a sound',
+  'st.over': 'The flight is over',
 
-  // the counters (seat strip and TV)
+  // the counters (status and TV)
   'ct.feathers': { one: '1 feather', other: '{n} feathers' },
   'ct.winds': { one: '1 tailwind', other: '{n} tailwinds' },
   'ct.cards': { one: '1 card', other: '{n} cards' },
+  'ct.route': 'Leg {leg} of {legs}',
+
+  // the sky
+  'sky.leg': { one: '1 card flies this leg', other: '{n} cards fly this leg' },
+  'sky.empty': 'The sky is clear',
+  'sky.fell': 'Fell',
+  'sky.blew': 'Blew away',
+  'sky.next': 'Next: {place}',
 
   // my zone and the wait slot
   'me.lowest': 'Your lowest',
-  'me.hold': 'Hold to lift, release to fly',
-  'me.lifted': 'Wings up',
+  'me.hold': 'Hold to lift, swipe up to lay',
+  'me.lifted': 'Wings up · swipe up to lay',
+  'me.ready': 'Your numbers this leg',
   'me.empty': 'All yours are flying',
-  'me.under': 'Too late for this one',
-  'wait.ready': { one: 'Waiting for {who}', other: 'Waiting for {who}' },
+  'me.flown': 'Leg flown. Rest your wings.',
+  'wait.ready': 'Waiting for {who}',
+  'wait.readyN': 'Waiting for {who} and {n} more',
+  'wait.count': 'Hush…',
   'wait.play': 'No words. Feel the moment.',
   'wait.done': 'Watch the others fly',
+  'wait.beat': 'The flock gathers itself',
+  'wait.clear': 'Next leg coming',
+  'you': 'You',
 
   // buttons and the clock (D12: the label is what happens at zero)
   'btn.ready': 'Ready',
@@ -48,12 +65,13 @@ I18N.add('hush', {
   'clock.drift': 'Lowest card drifts in',
   'tv.clock.ready': 'Leg {leg} starts',
   'tv.clock.drift': 'The lowest card drifts in at zero',
-  'tv.raise': { one: 'Tailwind · {n} of {of} raised', other: 'Tailwind · {n} of {of} raised' },
+  'tv.raise': 'Tailwind · {n} of {of} raised',
+  'tv.log': 'The flight',
 
   // the moment (stickers and pops)
   'pop.squawk': 'Squawk!',
   'pop.fell': '{c} fell',
-  'pop.crossed': 'Crossed wings! {c} slipped under {under}',
+  'pop.crossed': 'Crossed wings!',
   'pop.drift': '{c} drifted in',
   'pop.wind': 'Tailwind!',
   'pop.feather': '+1 feather',
@@ -62,14 +80,17 @@ I18N.add('hush', {
   'pop.lastFeather': 'Last feather',
 
   // the end
-  'end.won': 'The flock reached the Winter Lake',
-  'end.lost': 'The flock landed at {place}',
+  'end.won': 'We reached the Winter Lake',
+  'end.lost': 'We landed at {place}',
   'end.host': 'The flight was called off at {place}',
+  'end.empty': 'Too few cranes to fly on from {place}',
   'end.far': 'Leg {leg} of {legs}, {pct}% of the way',
   'end.record': 'New room record',
   'end.best': 'Room record: {pct}%',
   'end.held': 'Still holding',
+  'end.none': 'Every card flew',
   'end.track': 'The journey',
+  'hl.title': 'Highlights',
   'hl.close': 'Closest call: {name} laid {c} with {next} still out',
   'hl.big': 'Loudest squawk: {name} laid {c} over {low}',
   'hl.wait': 'Coolest nerve: {name} waited {s} s, then laid {c}',
@@ -93,9 +114,12 @@ I18N.add('hush', {
   'log.lose': '🍂 The flock landed on leg {leg}',
 
   // rules sheet
-  'rules.1': 'Everyone holds secret numbers from 1 to 100. Together, lay them all in rising order. No talking, no turns.',
+  'rules.btn': 'Rules',
+  'rules.close': 'Close',
+  'rules.1': 'Everyone holds secret numbers from 1 to {top}. Together, lay them all in rising order. No talking, no turns.',
   'rules.2': 'Lay your lowest card whenever it feels right. If someone still held a lower one: Squawk! You lose a feather and every lower card falls.',
-  'rules.3': 'Hold your card to lift your wings: everyone sees you are about to fly (not your number). Release to lay it.',
+  'rules.3': 'Hold your card to lift your wings: everyone sees you are about to fly (never your number). Swipe up to lay it; let go to settle.',
   'rules.4': 'Tailwind: when everyone still holding cards raises for it, each drops their lowest card.',
-  'rules.5': 'Some legs give back a feather or a tailwind. Reach the Winter Lake to win; how far you get is your score.'
+  'rules.5': 'Some legs give back a feather or a tailwind. Reach the Winter Lake to win; how far you get is your score.',
+  'rules.ex': 'One sky, rising: 12, then 31, then 58'
 });

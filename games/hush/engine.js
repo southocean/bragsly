@@ -1,7 +1,7 @@
 /* Hush: the silent flight (our take on the silent co-op sync genre, mechanics of The Mind). Pure state machine on the room
    (state in s.hu, lobby options in s.huOpts). Browser: window.Hush = make(window.Engine). Node / server: require(...)(E).
 
-   A flock of cranes flies south in silence. Every leg of the journey, each player is dealt secret numbers from 1 to 100 and the
+   A flock of cranes flies south in silence. Every leg of the journey, each player is dealt secret numbers from 1 to 90 (TOP) and the
    whole table must lay them onto one shared line, the sky, in rising order: no talking, no turns, no clock. Co-op: the table
    wins or loses together.
 
@@ -38,14 +38,16 @@
 
   // the route: place keys (strings: place.<key>), one per leg; the last is always the Winter Lake
   const ROUTES = {
-    8: ['birch', 'pines', 'ferry', 'terraces', 'bridge', 'gorge', 'delta', 'lake'],
-    12: ['birch', 'reeds', 'pines', 'ferry', 'terraces', 'salt', 'bridge', 'bamboo', 'gorge', 'tea', 'delta', 'lake']
+    7: ['birch', 'heath', 'ferry', 'mill', 'gorge', 'delta', 'lake'],
+    11: ['birch', 'reeds', 'heath', 'ferry', 'mill', 'salt', 'bridge', 'gorge', 'vines', 'delta', 'lake']
   };
 
   function make(E) {
-    const DEFAULTS = { legs: 8, lift: 1 };
-    const OPTS_OK = { legs: [8, 12], lift: [1, 0] };
-    const MIN_P = 2, MAX_P = 8, TOP = 100;
+    // our own numbers (docs/games/hush.md "Numbers"): cards 1–90, journeys of 7 or 11 legs, caps 6 feathers and 2 tailwinds
+    const DEFAULTS = { legs: 7, lift: 1 };
+    const OPTS_OK = { legs: [7, 11], lift: [1, 0] };
+    const LONG = OPTS_OK.legs[1];
+    const MIN_P = 2, MAX_P = 8, TOP = 90;
     const READY_MS = 10000;        // the ritual: everyone taps Ready, or this runs out
     const COUNT_MS = 2400;         // 3·2·1
     const BREAK_MS = 2800;         // the Squawk beat: the fallen cards fly out, named
@@ -55,15 +57,15 @@
     const TIE_MS = 200;            // two taps this close are simultaneous: nobody reacts that fast
     const DRIFT_WARN = 30000, DRIFT_MS = 50000;   // the drift net: a chip after 30 s of silence, the table's lowest lays itself at 50 s
     const LIFT_MAX = 8000;         // a lift older than this reads as settled (a phone that dropped mid-hold)
-    const MAX_LIVES = 5, MAX_WINDS = 3;
+    const MAX_LIVES = 6, MAX_WINDS = 2;
     // cards in the air per leg: about DENSITY × leg in all, at least one each. Difficulty is about how many neighbours on the
     // number line sit in different hands, which grows with the table: so big tables hold fewer cards each (tuned in the sim)
-    const DENSITY = { 2: 2.4, 3: 2.1, 4: 1.8, 5: 2.0, 6: 1.75, 7: 1.6, 8: 1.4 };
+    const DENSITY = { 2: 2.75, 3: 2.3, 4: 2.0, 5: 2.25, 6: 2.0, 7: 1.85, 8: 1.5 };
     const cardsFor = (leg, n) => Math.max(n, Math.round(leg * DENSITY[n]));
     // feathers to start, by table size; one tailwind
     const LIVES = { 2: 3, 3: 3, 4: 3, 5: 4, 6: 4, 7: 4, 8: 4 };
     // rewards for clearing a leg (not the last): t = a tailwind, f = a feather
-    const REWARDS = { 8: { 2: 't', 3: 'f', 5: 't', 6: 'f' }, 12: { 2: 't', 3: 'f', 5: 't', 6: 'f', 8: 't', 9: 'f', 11: 'f' } };
+    const REWARDS = { 7: { 2: 'f', 4: 't' }, 11: { 2: 'f', 4: 't', 5: 'f', 7: 'f', 8: 't', 9: 'f' } };
     // bots: wait base + per × gap (ms), × lognormal noise; a per-bot tempo; lift lead; yield to an earlier lift
     const BOT = { base: 900, per: 230, sigma: 0.2, tempo: 0.08, react: 250, lead: [450, 1100], yieldWin: 1200, yieldBy: 900, yield: false,
       ready: [600, 2200], agree: [700, 1900], agreeP: 0.92, windEach: 4 };
@@ -99,7 +101,7 @@
       const tempo = {}; names.forEach(nm => { tempo[nm] = 1 + (Math.random() * 2 - 1) * BOT.tempo; });
       const n = names.length;
       s.hu = { legs: o.legs, route: ROUTES[o.legs].slice(), lift: !!o.lift, leg: 0, each: 0, cards: 0, odd: 0, stage: null, stageAt: 0, deadline: null,
-        lives: LIVES[n] + (o.legs === 12 ? 1 : 0), winds: 1, hands: {}, dealt: {}, pile: [], fell: [], v: 0, vAt: {}, lastAt: 0, wob: null,
+        lives: LIVES[n] + (o.legs === LONG ? 1 : 0), winds: 1, hands: {}, dealt: {}, pile: [], fell: [], v: 0, vAt: {}, lastAt: 0, wob: null,
         lifts: {}, raise: {}, ready: [], big: null, plan: {}, wplan: {}, rplan: {}, tempo, res: null, legHist: [], squawks: 0, crossed: 0,
         stats: {}, closest: [], won: false, why: null, progress: 0, record: null, clock: 0 };
       log(s, 'start', { n, legs: o.legs });
@@ -422,6 +424,7 @@
     }
     // for sims and the harness: the same human-like plan; a move only when its moment has come
     function botMove(s, name, now) {
+      now = now || Date.now();                                               // the router (games/index.js) passes no time
       const g = s.hu; if (!g || s.phase !== 'play') return null;
       if (g.stage === 'ready') return g.ready.indexOf(name) < 0 ? { type: 'ready' } : null;
       if (g.stage !== 'play' || !(g.hands[name] || []).length) return null;
@@ -474,6 +477,8 @@
         ms: g.deadline ? Math.max(0, g.deadline - now) : null, msTotal: total, stageAgo: g.stageAt ? now - g.stageAt : 0,
         // the drift net's chip: only after DRIFT_WARN of silence
         drift: st === 'play' && !g.wob && quiet >= DRIFT_WARN ? { ms: Math.max(0, DRIFT_MS - quiet), total: DRIFT_MS - DRIFT_WARN } : null,
+        // ms since the last card landed (public: every landing is seen), so a phone can show the drift chip at 30 s by itself
+        quiet: st === 'play' ? now - g.lastAt : null, driftWarn: DRIFT_WARN, driftMs: DRIFT_MS,
         progress: over ? g.progress : (g.leg ? g.leg - 1 : 0), won: !!g.won, why: g.why || null, record: g.record || null,
         best: (s.huRec || {})[g.legs || o.legs] || 0,
         legHist: (g.legHist || []).map(x => Object.assign({}, x)), squawks: g.squawks || 0, crossed: g.crossed || 0,

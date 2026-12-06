@@ -134,8 +134,10 @@
     P.push('<path d="M352 -34L452 -7L452 7L352 34Z" fill="' + INK.p + '"/>' + hatch([[352, 6], [452, 3], [452, 7], [352, 34]], { gap: 4, op: 0.55, w: 1.5, ang: 30, id: 'cvc' }));
     P.push(line([[352, -34], [362, -24], [356, -12], [364, 0], [356, 12], [362, 24], [352, 34]], { c: 'r', w: 2.6, seed: 720, j: 0.8 }));
     P.push(line([[352, -34], [446, -8]], { c: 'g', w: 3, seed: 721 }) + line([[352, 34], [446, 8]], { c: 'g', w: 3, seed: 722 }));
-    P.push('<path d="M440 -9.5L478 0L440 9.5Z" fill="' + INK.r + '"/>' + line([[440, -9.5], [478, 0], [440, 9.5]], { c: 'r', w: 2.2, seed: 723, over: 0.4 }));
-    const PS = 1.32, pencil = '<g transform="translate(300 540) rotate(-33) scale(' + PS + ') translate(-240 0)">' + P.join('') + '</g>';
+    P.push('<path d="M440 -9.5L478 0L440 9.5Z" fill="' + INK.b + '"/>' + line([[440, -9.5], [478, 0], [440, 9.5]], { c: 'n', w: 2.2, seed: 723, over: 0.4 }));
+    const PS = 1.32, tr = 'translate(300 540) rotate(-33) scale(' + PS + ') translate(-240 0)', pencil = '<g transform="' + tr + '">' + P.join('') + '</g>';
+    // a solid silhouette under the grainy drawing, so the page's ruling stops at the pencil's edge
+    const solid = '<path transform="' + tr + '" d="M4 -34H352L478 0L352 34H4Z" fill="#F6F0E0"/>';
     // where the tip lands on the page
     const a = -33 * Math.PI / 180, tip = [300 + Math.cos(a) * (478 - 240) * PS, 540 + Math.sin(a) * (478 - 240) * PS];
     // the looping ballpoint line (a prolate cycloid), running right and down to the cat
@@ -156,11 +158,11 @@
       '<filter id="pcpaper"><feTurbulence type="fractalNoise" baseFrequency="0.6" numOctaves="3" seed="9"/><feColorMatrix type="matrix" values="0 0 0 0 0.27  0 0 0 0 0.25  0 0 0 0 0.2  0 0 0 0.06 0"/></filter>';
     // a page from a ruled sketchbook: blue lines, a red margin, the bound edge in the owner's red cover
     let rule = '';
-    for (let y = 96; y < H; y += 62) rule += line([[0, y], [W, y + 2]], { c: 'u', w: 2.4, seed: 800 + y, pass: 1, j: 0.4, op: 0.9 });
-    rule += line([[176, 0], [178, H]], { c: 'r', w: 2.4, seed: 799, pass: 1, j: 0.4, op: 0.55 }) + '<rect x="0" y="0" width="34" height="' + H + '" fill="#9E3326"/>' + Array.from({ length: 12 }, (_, i) => ring(17, 40 + i * 70, 10, 10, { c: 'p', w: 4, seed: 820 + i })).join('');
+    for (let y = 96; y < 820; y += 62) rule += line([[0, y], [1512, y + 2]], { c: 'u', w: 2.4, seed: 800 + y, pass: 1, j: 0.4, op: 0.9 });
+    rule += line([[176, 36], [178, 832]], { c: 'r', w: 2.4, seed: 799, pass: 1, j: 0.4, op: 0.55 }) + '<rect x="-40" y="34" width="74" height="800" fill="#9E3326"/>' + Array.from({ length: 12 }, (_, i) => ring(17, 40 + i * 70, 10, 10, { c: 'p', w: 4, seed: 820 + i })).join('');
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '"><defs>' + grain + '</defs>' +
-      '<rect width="' + W + '" height="' + H + '" fill="' + INK.p + '"/><rect width="' + W + '" height="' + H + '" filter="url(#pcpaper)"/>' +
-      rule + '<g filter="url(#pcgrain)">' + pencil + pen + face + '</g></svg>';
+      '<rect width="' + W + '" height="' + H + '" fill="#3B3F4A"/>' + '<g transform="rotate(-1.6 768 432)"><rect x="-40" y="34" width="1560" height="800" fill="#1E2230" opacity=".45" transform="translate(10 12)"/><rect x="-40" y="34" width="1560" height="800" fill="' + INK.p + '"/><rect x="-40" y="34" width="1560" height="800" filter="url(#pcpaper)"/>' +
+      rule + '</g>' + solid + '<g filter="url(#pcgrain)">' + pencil + pen + face + '</g></svg>';
   }
 
   function sprite() {

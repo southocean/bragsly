@@ -18,6 +18,7 @@ I18N.add('pencil', {
   'tv.do.draw': 'Everyone draws',
   'tv.do.guess': 'Everyone guesses',
   'you': 'You',
+  'you.lc': 'you',
   'and': '{=a} and {=b}',
 
   // the table (phone)
@@ -89,7 +90,8 @@ I18N.add('pencil', {
   'rv.full': 'Full circle!',
   'rv.fairy': 'The pencil fairy, for {name}',
   'end.ownerBook': '{name}’s book',
-  'rv.more': { one: '+ {n} more', other: '+ {n} more' },
+  'rv.more': { one: '▾ {n} more', other: '▾ {n} more' },
+  'rv.less': '▴ Less',
   'rv.starHint': 'Give one ⭐ to the best page',
   'rv.stars': { one: '{n} star', other: '{n} stars' },
 
@@ -100,7 +102,8 @@ I18N.add('pencil', {
   'end.none': 'No stars tonight: the books speak for themselves',
   'end.bestDraw': 'Best drawing',
   'end.bestGuess': 'Best guess',
-  'end.fullCircles': { one: 'Came home intact', other: 'Came home intact' },
+  'end.fullCircles': { one: 'Full circle: {names} book', other: 'Full circle: {names} books' },
+  'end.whose': '{name}’s',
   'end.album': 'The album',
   'end.early': 'The host ended the game early',
   'end.empty': 'Too few players left',

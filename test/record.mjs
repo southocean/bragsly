@@ -1,7 +1,7 @@
 // Record a short scripted round (headless Edge screencast -> ffmpeg MP4) from test/shots.html.
 // node test/record.mjs <out.mp4> [baseUrl]   (needs the static server, e.g. the preview on :5195, and ffmpeg on PATH or FFMPEG=...)
 import { spawn, spawnSync } from 'node:child_process';
-import { mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { createRequire } from 'node:module';
 
@@ -18,6 +18,9 @@ const EDGE = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
 const FFMPEG = process.env.FFMPEG || 'ffmpeg';
 const W = PHONE_REC ? 390 : 1600, H = PHONE_REC ? 844 : 900;
 const wait = ms => new Promise(r => setTimeout(r, ms));
+// frames go to disk as they arrive (a busy 1600x900 TV scene is ~350 KB a frame, ~35/s: kept in memory a long game ate GBs and froze the whole machine)
+const dir = join(dirname(OUT), 'rec-frames' + (process.env.REC_PORT || ''));
+rmSync(dir, { recursive: true, force: true }); mkdirSync(dir, { recursive: true });
 
 // [wait before (ms), what happens, page expression]
 const F = 'window.__fake';
@@ -86,7 +89,8 @@ ws.onmessage = e => {
   const m = JSON.parse(e.data);
   if (m.id && pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id); return; }
   if (m.method === 'Page.screencastFrame') {
-    frames.push({ t: m.params.metadata.timestamp, data: m.params.data }); lastFrame = Date.now();
+    lastFrame = Date.now(); const ft = m.params.metadata.timestamp; // the video is 30 fps: a frame less than 1/30 s after the last kept one is only acked
+    if (!frames.length || ft - frames[frames.length - 1].t >= 0.032) { const name = 'f' + String(frames.length).padStart(6, '0') + '.jpg'; writeFileSync(join(dir, name), Buffer.from(m.params.data, 'base64')); frames.push({ t: ft, name }); }
     ws.send(JSON.stringify({ id: ++id, method: 'Page.screencastFrameAck', params: { sessionId: m.params.sessionId } }));
   }
 };
@@ -121,20 +125,17 @@ await cdp('Page.stopScreencast');
 ws.close(); edge.kill();
 
 // frames → constant 30 fps video (each frame held until the next one arrived)
-const dir = join(dirname(OUT), 'rec-frames' + (process.env.REC_PORT || ''));
-rmSync(dir, { recursive: true, force: true }); mkdirSync(dir, { recursive: true });
 let list = 'ffconcat version 1.0\n';
 frames.forEach((f, i) => {
-  const name = 'f' + String(i).padStart(5, '0') + '.jpg';
-  writeFileSync(join(dir, name), Buffer.from(f.data, 'base64'));
+  const name = f.name;
   const dur = i < frames.length - 1 ? frames[i + 1].t - f.t : 1;
   list += 'file ' + name + '\nduration ' + Math.max(0.001, dur).toFixed(3) + '\n';
 });
-list += 'file f' + String(frames.length - 1).padStart(5, '0') + '.jpg\n';
+list += 'file ' + frames[frames.length - 1].name + '\n';
 writeFileSync(join(dir, 'list.txt'), list);
 // every frame is scaled to the most common (even) frame size: a restarted cast can deliver an odd-sized frame, which libx264 refuses
 const jpgSize = b => { for (let i = 2; i < b.length - 9;) { if (b[i] !== 0xFF) { i++; continue; } const m = b[i + 1]; if (m >= 0xC0 && m <= 0xC3) return [b.readUInt16BE(i + 7), b.readUInt16BE(i + 5)]; i += 2 + b.readUInt16BE(i + 2); } return null; };
-const tally = {}; frames.forEach((f, i) => { if (i % 25) return; const z = jpgSize(Buffer.from(f.data, 'base64')); if (z) tally[z] = (tally[z] || 0) + 1; });
+const tally = {}; frames.forEach((f, i) => { if (i % 25) return; const z = jpgSize(readFileSync(join(dir, f.name))); if (z) tally[z] = (tally[z] || 0) + 1; });
 const [VW, VH] = (Object.keys(tally).sort((x, y) => tally[y] - tally[x])[0] || '1280,720').split(',').map(n => Math.floor(n / 2) * 2);
 const ff = spawnSync(FFMPEG, ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', join(dir, 'list.txt'), '-vf', 'scale=' + VW + ':' + VH + ',setsar=1,fps=30,format=yuv420p', '-c:v', 'libx264', '-crf', '22', '-preset', 'slow', '-movflags', '+faststart', OUT], { stdio: 'inherit' });
 rmSync(dir, { recursive: true, force: true });

@@ -18,7 +18,7 @@ export default [
   ['fc10-night', G, 'Night 1: choose a face', 'The same screen for every card. No ✓ and no count at night: nobody can tell who has chosen.', 'fcnight', P, ME, []],
   ['fc11-night-sel', G, 'Night 1: a face picked', 'Tap a face, then Choose (it wears the clock: at zero the picked face is sent).', 'fcnight', P, ME, [pick('Mateo'), 'WAIT:150']],
   ['fc12-night-wolf', G, 'Night 1 as a wolf (card held)', 'The pack’s choices live only on the held card.', 'fcnightwolf', P, ME, [peek, 'WAIT:200']],
-  ['fc13-night-wolf-mate', G, 'A wolf taps a packmate', 'A shake, no words.', 'fcnightwolf', P, ME, [pick('Erik'), 'WAIT:120']],
+  ['fc13-night-wolf-mate', G, 'A wolf taps a packmate', 'A shake, no words.', 'fcnightwolf', P, ME, [pick('Chloé'), 'WAIT:120']],
   ['fc14-night-dog', G, 'Night 2 as the Sheepdog (card held)', 'The nose: what each sniff found.', 'fcnightdog', P, ME, [peek, 'WAIT:200']],
   ['fc15-chosen', G, 'Chosen: the night goes on', '', 'fcchosen', P, ME, []],
   ['fc16-night-cloud', G, 'Night 2 as a cloud', 'Clouds choose too: their shadow is one extra vote tomorrow.', 'fcnightcloud', P, ME, []],

@@ -25,7 +25,7 @@ window.MORE_SCENES.push(rig => {
     const n = names.length, wolves = ['Erik', 'Chloé', 'Yusuf'].slice(0, window.Fleeced.WOLVES[n]);
     const R = {}; names.forEach(x => { R[x] = 'sheep'; });
     wolves.forEach(x => { R[x] = 'wolf'; }); R.Amara = 'dog';
-    if (n === 11) R.Lukas = 'dog';
+    if (window.Fleeced.DOGS[n] > 1) R.Lukas = 'dog';
     if (n >= 7 && S.fcOpts.black) R.Noah = 'black';
     if (o.me && o.me !== 'sheep') { const swap = Object.keys(R).find(x => R[x] === o.me && x !== ME); R[swap] = R[ME]; R[ME] = o.me; }
     g().roles = R;

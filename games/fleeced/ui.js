@@ -205,7 +205,7 @@
     }
     if (st === 'night') {
       if (v.myPick == null) { const s = selOf(v);
-        return one('<button class="btn timed fc-go" data-act="fc-choose"' + (s ? '' : ' disabled') + '><span data-fit>' + t('btn.choose') + '</span></button>', t('clock.night')); }
+        return one('<button class="btn timed fc-go" data-act="fc-choose"' + (s ? '' : ' disabled') + '><span data-fit>' + (s ? t('btn.choose') : t('hint.choose')) + '</span></button>', t('clock.night')); }
       return wait(t('wait.night'), t('clock.night'));
     }
     if (st === 'dawn') return wait(t('wait.dawn'));
@@ -218,7 +218,7 @@
     if (st === 'vote') {
       if (!me.alive) return wait(t('wait.cloudVote'), t('clock.vote'));
       if (v.myVote === undefined) { const s = selOf(v);
-        return one('<button class="btn timed fc-go" data-act="fc-vote"' + (s ? '' : ' disabled') + '><span data-fit>' + icon('ballot', 'fc-bi') + t('btn.vote') + '</span></button>', t('clock.vote')); }
+        return one('<button class="btn timed fc-go" data-act="fc-vote"' + (s ? '' : ' disabled') + '><span data-fit>' + (s ? icon('ballot', 'fc-bi') + t('btn.vote') : t('hint.vote')) + '</span></button>', t('clock.vote')); }
       return wait(v.myVote ? t('wait.voted', { name: v.myVote }) : left(v.players.filter(p => p.alive && !p.done).map(p => p.name)), t('clock.vote'));
     }
     if (st === 'verdict') return wait(t('wait.next', { n: v.round + 1 }));
@@ -252,7 +252,7 @@
     return '<section class="pk-ph fc ' + tod(v) + ' st-' + v.stage + '">' +
       '<div class="fc-top">' + top(v, false) + '</div>' +
       '<div class="fc-st"><b data-fit>' + status(v) + '</b></div>' +
-      '<p class="fc-say" data-key="say-' + key + '">' + say(v) + '</p>' +
+      '<p class="fc-say" data-key="say-' + key + '"><span>' + say(v) + '</span></p>' +
       '<div class="fc-mid">' + meadowHTML(v, false) + fullRecord(v) + openCard(v) + '</div>' +
       recordHTML(v, false) + mineHTML(v) +
       '<div class="pk-act">' + actions(v) + '</div></section>';
@@ -350,7 +350,7 @@
     }
     return '<main class="fc-tv ' + tod(v) + ' st-' + st + '">' + hillSVG(tod(v)) + '<div class="fc-tsky">' + icon(isNight(v) ? 'moon' : 'sun') + '</div>' +
       '<div class="fc-thead">' + top(v, true) + '</div>' +
-      '<div class="fc-tbody"><div class="fc-tleft"><div class="fc-tst"><b data-fit>' + status(v) + '</b></div><p class="fc-tsay" data-key="tsay-' + v.stage + v.round + '">' + say(v) + '</p>' + meadowHTML(v, true) + '</div>' +
+      '<div class="fc-tbody"><div class="fc-tleft"><div class="fc-tst"><b data-fit>' + status(v) + '</b></div><p class="fc-tsay" data-key="tsay-' + v.stage + v.round + '"><span>' + say(v) + '</span></p>' + meadowHTML(v, true) + '</div>' +
       '<aside class="fc-tlog"><h4>' + t('rec.title') + '</h4>' + tvRecord(v) + '</aside></div>' + K().tvClock(clock) + '</main>';
   }
   // the TV's record: every day with its votes, every night (newest first, what fits)

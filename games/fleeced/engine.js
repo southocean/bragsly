@@ -27,7 +27,7 @@
     // wolves per table, tuned with test/fleeced-sim.js (bots on both sides) to keep each side near half
     const WOLVES = { 5: 1, 6: 1, 7: 1, 8: 2, 9: 2, 10: 2, 11: 3, 12: 3 };
     const BLACK_FROM = 7;            // the black sheep joins from this many players (when the lobby has it on)
-    const DOGS = { 5: 1, 6: 1, 7: 1, 8: 1, 9: 1, 10: 1, 11: 2, 12: 1 };   // sheepdogs per table
+    const DOGS = { 5: 1, 6: 1, 7: 1, 8: 1, 9: 2, 10: 1, 11: 2, 12: 2 };   // sheepdogs per table
     const HUDDLE = { 5: 1, 6: 2, 7: 2, 8: 1, 9: 2, 10: 2, 11: 1, 12: 2 };   // the flock beside the pack's choice that keeps them safe
     const DEAL_SEC = 25, NIGHT_SEC = 30, VOTE_SEC = 25;      // only when the table plays with a clock
     const DONE_MS = 900;             // the last mark shows before the next show (NAM-NGU §5b)

@@ -153,11 +153,11 @@ With the talk clock off, nothing is timed except the shows (votes reveal, flip);
 - Caveat: bots don't talk, so they can't share or fake whispers. Human tables will use whispers more (shared claims help the crew; fake claims help the mutineers). Watch the first real games: if the crew wins too easily, drop a whisper at that size.
 
 ## Engine interface (for the UI phase)
-- `require('games/mutiny/engine.js')(E)` / `window.Mutiny = make(window.Engine)`; the standard set: `start, again, act, tick, due, needed, botMove, kick, view`, plus `DEFAULTS` (`talkSec: 90, whispers: true`), `OPTS_OK` (`talkSec: [60, 90, 120, 0]`, `whispers: [true, false]`), `MUT`, `WHISPERS`, `SIZES`, `needOf`, the timing constants, and the bot helpers.
+- `require('games/mutiny/engine.js')(E)` / `window.Mutiny = make(window.Engine)`; the standard set: `start, again, act, tick, due, needed, botMove, kick, view`, plus `DEFAULTS` (`talkSec: 90, whispers: 1`), `OPTS_OK` (`talkSec: [60, 90, 120, 0]`, `whispers: [1, 0]`; numbers, because the shell's lobby options set numbers), `MUT`, `WHISPERS`, `SIZES`, `needOf`, the timing constants, and the bot helpers.
 - Moves: `{ type: 'seen' }` (deal), `{ type: 'mark', team: [names] }` (captain, up to the size), `{ type: 'propose', team: [names] }` (captain, exactly the size), `{ type: 'vote', aye: bool }`, `{ type: 'card', cut: bool }`, `{ type: 'endgame' }` (host).
 - Events: `deal`, `seen`, `pick` (leg, tries, captain, forced), `mark`, `proposed`, `forced`, `voted`, `votes` (ok, ayes, nays), `sail`, `played`, `flip` (leg, ok, cuts), `gameover` (side, winners, why).
 - View: mine only: `role`, `mates`, `whisper`, `cover`, `myVote`, `myCard`, `seen`. The table: `players[]` (`captain`, `done`, `onTeam`, `vote` during the reveal, `role` only at the end), `stage`, `leg`, `sizes`, `needs`, `mutCount`, `whisperCount`, `tries`, `maxTries`, `forced`, `captain`, `size`, `marks`, `team`, `auto`, `made`, `lost`, `results` (legs: team, captain, cuts, need, ok, forced), `hist` (every proposal: leg, try, captain, team, ayes, nays, ok, forced), `reveal` (votes stage), `flip` (order, cuts, need, ok), the timing fields, and at the end `side`, `winners`, `why`, `roles`, `whispers`, `stats` (per player: `legs`, `cuts`, `picked`, `sharp`, `fooled`, `blind`).
-- A meta.js (id `mutiny`, global `Mutiny`, prefix `mu`, state `mu`, opts `muOpts`, players [5, 10], cap 10) comes with the UI.
+- `games/mutiny/meta.js`: id `mutiny`, global `Mutiny`, ui `MutinyUI`, prefix `mu`, state `mu`, opts `muOpts`, players [5, 10], cap 10.
 
 ## Open UI questions (for the UI phase and Nam)
 1. **Name:** Mutiny (proposed), Aye or Nay, or Rat Aboard? And is the theme (a brig, about 1800) and the art direction (Bewick wood engraving, one spot colour) right next to #10's tavern woodcut?
@@ -172,6 +172,26 @@ With the talk clock off, nothing is timed except the shows (votes reveal, flip);
 10. **The end screen:** roles turn over one by one (mutineers last, a stamp each), then the whispers ("Linh heard: Erik or Mai") and the timeline of legs, then highlights from `stats` (most trusted, sharpest knife, sharp eye, easy to fool, never caught).
 11. **Sounds:** rope creak, a knife through rope, a ship's bell for each new leg, a gavel-like "Aye" stamp, rain under the talk clock (very low). They go into the sound kit with the UI.
 12. **Shell:** the TV log needs to `t()` the `{ k, p }` entries (same open item as Picnic Pass). `log.propose` / `log.forced` carry `team` and `log.win.*` carry `names` as arrays; the UI turns them into faces.
+
+## UI as built (phase 2)
+Files: `games/mutiny/ui.js` (phone, TV, end, rules, events), `mutiny.css`, `art.js` (every drawing is code: an SVG sprite of engraved symbols plus the sea and the cover), `art/mutiny/make_cover.py` (renders `cover.webp` from `art.js`). Harness: `test/scenes/mutiny.js` (scenes `mu*`, recording `mutinyrec`), `test/rows/mutiny.mjs` (phone mu01–mu42, TV mu50–mu61).
+
+Phone, top to bottom: the track (five leg medallions with team size, a ring for two-cut legs, three call pips, home port; knife + lantern counts; Rules), the status line, the table (seats on a rounded oval, me at the bottom; captain's hat, live marks as a slate ring, ✓ after the deal, Aye/Nay tokens at the reveal, leg dots under each name), the plate in the middle of the table (whatever the stage is about), the log of the last calls, my held card, then the shell's action slot.
+
+### UI choices (the open questions, settled the player-friendly way)
+Each one is a flag in `MutinyUI.CHOICE` or one small block in `ui.js`, so any can be changed.
+1. **Name:** Mutiny kept. Bewick wood engraving: ink + one oxblood spot (slate for the crew's knot, brass for the third call) on bone paper.
+2. **The cover:** shown to mutineers on the deal card (`CHOICE.cover`).
+3. **Counts:** knife (mutineers) and lantern (whispers) counts always in the track (`CHOICE.countsInTrack`), and spelled out on the deal plate and the held card.
+4. **The deal card:** the held card (`CHOICE.holdToSee`): press and hold the bar at the bottom (tap to toggle on desktop); closed, it shows only a neutral engraving, never a side colour. "Got it" wears the deal clock.
+5. **Seats at 10 on 390×650:** fit without scroll (rounded-oval seats, smaller faces at 9–10).
+6. **History:** leg dots under each name (`CHOICE.legDots`: hollow = not aboard, slate = aboard a made leg, oxblood diamond = aboard a lost leg) plus a log of the last calls (`CHOICE.logRows` 3, 2 on short phones): leg·call, captain, watch, sailed / turned down / no vote, and the Nay faces. The full crossing is on the end screen; the TV log shows every call.
+7. **Third call:** brass status line ("Third call: this watch sails, no vote"), brass third pip; the captain's plate says it once more; the vote stage is skipped.
+8. **Cut for crew:** both cards on every phone; a crew Cut shakes with no words (`CHOICE.showCut`).
+9. **Juice:** new leg gong, hat knock, forced thump + slam, each flip card a flip sound, a cut a snap + thump + jolt of the table, made leg a chip, end a win or attack/shout. Phones stay quiet when a TV is in the room (`CHOICE.quietPhones`). The flip is staged (holds first, cuts last, then the stamp); the track and leg dots don't spoil it.
+10. **End:** heading vignette (home port or the flag), roles turn over crew first, mutineers last with a stamp; each whisper on its row ("heard Erik or Lukas"); the crossing (each leg's result and who sailed); highlights from `stats`.
+11. **Sounds:** only the existing kit (no `app.js` edits); the rope/bell/knife sounds are a later job.
+12. **TV log:** drawn by the UI from `hist` (faces, not the shell's text log).
 
 ## Sources (research)
 - [The Resistance (Wikipedia)](https://en.wikipedia.org/wiki/The_Resistance_(game)): rules, team sizes, the five-reject rule.

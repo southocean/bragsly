@@ -20,8 +20,8 @@
   'use strict';
 
   function make(E) {
-    const DEFAULTS = { talkSec: 90, whispers: true };
-    const OPTS_OK = { talkSec: [60, 90, 120, 0], whispers: [true, false] };   // talkSec 0 = no clock anywhere
+    const DEFAULTS = { talkSec: 90, whispers: 1 };
+    const OPTS_OK = { talkSec: [60, 90, 120, 0], whispers: [1, 0] };   // talkSec 0 = no clock anywhere; whispers 1/0 (numbers: the lobby's setOpts only takes numbers or strings)
     const MIN = 5, MAX = 10, LEGS = 5, WIN = 3, TRIES = 3;
     const MUT = { 5: 2, 6: 2, 7: 3, 8: 3, 9: 3, 10: 3 };
     const WHISPERS = { 5: 2, 6: 1, 7: 4, 8: 5, 9: 4, 10: 1 };   // how many crew hear a whisper (public; tuned by the sim)

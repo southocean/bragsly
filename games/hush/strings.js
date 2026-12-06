@@ -83,7 +83,7 @@ I18N.add('hush', {
   'end.won': 'We reached the Winter Lake',
   'end.lost': 'We landed at {place}',
   'end.host': 'The flight was called off at {place}',
-  'end.empty': 'Too few cranes to fly on from {place}',
+  'end.empty': 'Too few of us left to fly on from {place}',
   'end.far': 'Leg {leg} of {legs}, {pct}% of the way',
   'end.record': 'New room record',
   'end.best': 'Room record: {pct}%',

@@ -29,7 +29,7 @@ window.MORE_SCENES.push(rig => {
   const lift = (n, t) => A(n, { type: 'lift', on: true }, t || Date.now() - 400);
   // a leg in the air: leg L, these hands, the k lowest already laid (the last one ago ms ago)
   function mid(o) {
-    start(o); toLeg(o.leg || 4, Date.now() - 60000); const t0 = Date.now() - 30000; fly(t0); hands(o.hands); if (!o.k) g().lastAt = Date.now() - 3000;
+    start(o); toLeg(o.leg || 4, Date.now() - 60000); const t0 = Date.now() - 30000; fly(t0); hands(o.hands); g().winds = o.winds != null ? o.winds : 1; if (!o.k) g().lastAt = Date.now() - 3000;
     if (o.k) layLow(o.k, Date.now() - (o.ago || 2500) - (o.k - 1) * 3000, 3000);
   }
   const H5 = { Sofia: [44, 61, 83], Lukas: [12, 70], Erik: [27, 52, 88], Amara: [5, 39], Mateo: [18, 66] };

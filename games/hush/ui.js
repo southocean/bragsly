@@ -1,11 +1,12 @@
-/* Hush: the phone and the big screen (docs/games/hush.md "Screens"). European ink wash in the manner of Alexander Cozens's
-   blot landscapes and Turner's sepia Liber Studiorum: iron-gall ink and grey washes on laid paper, a sage wash for the sky
-   the cards land on, one crown red. Everything is drawn here (inline SVG and CSS): the cranes, the far ridge, the route,
-   the feather and the tailwind; the numbers are type, never pictures.
+/* Hush: the phone and the big screen (docs/games/hush.md "Screens"). A sepia sheet in the manner of Turner's Liber
+   Studiorum and Cozens's blots: flat, hard-edged washes in sepia and grey-green on laid paper, brushed edges, no blur. A
+   skein of greylag geese flies south over a flat northern marsh; the one red is a windmill's sails on the horizon. Drawn
+   here in SVG and CSS: the geese, the marsh, the reeds, the mill, the route, the feather and the tailwind; the numbers
+   are type, never pictures.
    Phone (D11, one screen at 390 × 650 with 8 players):
      status   what happens now ("Leg 4 · 9 cards in the air"), Rules; the route ribbon (one dot a stop, the next one red),
               feathers and tailwinds
-     flock    the other players as cranes in one row: name, cards left; wings rise when they lift; ✓ at the ritual; a wind
+     flock    the other players as geese in one row: name, cards left; wings rise when they lift; ✓ at the ritual; a wind
               mark when they raised for the Tailwind
      sky      the sage band the cards land on: the top card big and in ink, older ones stepping back; the beats (3·2·1, a
               Squawk with the fallen cards named, the Tailwind with the cards it blew away, the route when a leg is flown)
@@ -28,7 +29,7 @@
      swipePx:    how far up the card must travel to lay it; flick: a fast flick up (px/ms) lays it from half that
      optimistic: my card leaves my hand and lands on the sky at once (the server's unseen wobble hides in its flight)
      pile:       how many cards of this leg the sky shows (phone, TV)
-     seatNames:  'clip' = every crane in one row with its name clipped (8 players fit 390 px); 'initials' = initials only */
+     seatNames:  'clip' = every goose in one row with its name clipped (8 players fit 390 px); 'initials' = initials only */
   const OPT = { lay: 'swipe', swipePx: 46, flick: 0.55, optimistic: true, pile: { phone: 5, tv: 8 }, seatNames: 'clip' };
   const hu = { guide: false, seen: 0, born: {}, hold: null, sent: null, lastV: -1, seenAt: 0, ctx: null, driftKey: '', tvKey: '', rerender: null };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
@@ -42,37 +43,56 @@
   const born = k => { if (!hu.born[k]) hu.born[k] = Date.now(); return Date.now() - hu.born[k]; };
 
   /* ---------- the pieces: drawn in code ---------- */
-  // the ink filters, once per screen: a slight wobble on every stroke (the pen on laid paper), a wet bleed for washes
+  // the filters, once per screen: a slight wobble on every stroke (a pen on laid paper, no blur), and a flat wash: a
+  // ragged hard edge (displacement only), a darker tide-line where the wet edge dried, and the paper showing through
   const DEFS = '<svg class="hu-defs" width="0" height="0" aria-hidden="true" focusable="false" data-keep="hudefs"><defs>' +
     '<filter id="hu-ink" x="-10%" y="-20%" width="120%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3" result="n"/>' +
-    '<feDisplacementMap in="SourceGraphic" in2="n" scale="2" xChannelSelector="R" yChannelSelector="G" result="d"/><feGaussianBlur in="d" stdDeviation=".3"/></filter>' +
-    '<filter id="hu-wash" x="-10%" y="-30%" width="120%" height="160%"><feTurbulence type="fractalNoise" baseFrequency=".018 .045" numOctaves="3" seed="8" result="n"/>' +
-    '<feDisplacementMap in="SourceGraphic" in2="n" scale="16" xChannelSelector="R" yChannelSelector="G" result="d"/><feGaussianBlur in="d" stdDeviation="2.4"/></filter>' +
+    '<feDisplacementMap in="SourceGraphic" in2="n" scale="1.6" xChannelSelector="R" yChannelSelector="G"/></filter>' +
+    '<filter id="hu-wash" x="-5%" y="-10%" width="110%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".035 .09" numOctaves="3" seed="8" result="n"/>' +
+    '<feDisplacementMap in="SourceGraphic" in2="n" scale="9" xChannelSelector="R" yChannelSelector="G" result="d"/>' +
+    '<feMorphology in="d" operator="erode" radius="1.6" result="e"/><feComposite in="d" in2="e" operator="out" result="rim"/>' +
+    '<feColorMatrix in="rim" values=".7 0 0 0 0  0 .7 0 0 0  0 0 .7 0 0  0 0 0 .9 0" result="rim2"/>' +
+    '<feTurbulence type="fractalNoise" baseFrequency=".5" numOctaves="2" seed="2" result="g"/><feColorMatrix in="g" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -.45 1.1" result="ga"/>' +
+    '<feComposite in="d" in2="ga" operator="in" result="dg"/><feMerge><feMergeNode in="dg"/><feMergeNode in="rim2"/></feMerge></filter>' +
     '</defs></svg>';
-  // a common crane in flight, side on, flying right: grey wash body, black neck and head, the red crown, legs trailing.
-  // pose: '' (gliding), 'lift' (wings up: about to fly), 'squawk' (wings flared, beak open), 'out' (landed: no cards left)
-  function crane(pose) {
-    return '<svg class="hu-crane' + (pose ? ' ' + pose : '') + '" viewBox="0 0 120 64" aria-hidden="true"><g filter="url(#hu-ink)">' +
-      '<path class="hu-far" d="M63 30 C59 22 51 15 41 10 L35 8.5 L40.5 12.5 L33.5 12.8 L41 16 C47 22 51 27 54 31 Z"/>' +
-      '<path class="hu-legs" d="M42 36.5 L6 40 M42.5 37.8 L8.5 43.5"/>' +
-      '<path class="hu-torso" d="M35 35 C43 29 62 28 77 31.5 C72 37 52 40.5 35 35 Z"/>' +
-      '<path class="hu-tail" d="M39 34.6 C34 33.6 30.5 34.6 28.5 36.6 C32.5 37 36 36.8 39.5 36 Z"/>' +
-      '<path class="hu-neck" d="M75 31.5 C84 29.6 92 27.2 101 25.6"/><path class="hu-stripe" d="M87 29.2 C91.5 28.1 95.5 27.2 99.5 26.7"/>' +
-      '<circle class="hu-head" cx="102.4" cy="25.3" r="3.5"/><circle class="hu-crown" cx="102.8" cy="22.9" r="1.6"/>' +
-      '<path class="hu-beak" d="M105.6 25.4 L115.5 27.6"/><path class="hu-beak2" d="M105.2 26.4 L113.5 31"/>' +
-      '<g class="hu-wing"><path class="hu-wwash" d="M65 30.5 C57 24 43 18 24 13.5 L22 21.5 C33 26 42 31 49 35 Z"/>' +
-      '<path class="hu-prim" d="M25 13.6 L11 10.5 L19 14.6 L9.5 15 L18 18 L10.5 19.8 L19.5 21.4 L23.5 21.6 C25 19 25.5 16 25 13.6 Z"/>' +
-      '<path class="hu-trail" d="M24 21.4 C34 26 42 30.5 48.5 34.6"/></g>' +
-      '</g></svg>';
+  // a greylag goose in flight, side on, flying right: sepia-grey body, darker neck and head, a pale bill, the pale rump,
+  // feet tucked. pose: '' (flying), 'lift' (wings up: about to lay), 'squawk' (bill open, wings flapping), 'out' (no cards)
+  const GOOSE = '<path class="hu-far" d="M68 30 C62 22 54 15 44 9 L40 7.5 L44 12 L39 12.5 L46 16 C52 22 57 27 60 31 Z"/>' +
+    '<path class="hu-tail" d="M37 33.6 C32 32.6 27.5 34 25 36.4 C29 37.6 33.5 37.4 37.5 36.2 Z"/>' +
+    '<path class="hu-torso" d="M34 35 C40 27 62 25.5 80 29.5 C84 31 84.5 34 80.5 36 C64 41.5 46 41.2 34 35 Z"/>' +
+    '<ellipse class="hu-rump" cx="38.5" cy="36.4" rx="3.2" ry="1.7"/><path class="hu-neck" d="M79 31.2 C85 29.6 90 28 96 26.8"/>' +
+    '<ellipse class="hu-head" cx="99" cy="26.2" rx="5" ry="3.7"/>' +
+    '<path class="hu-beak" d="M103 24.4 L112.5 26.4 L103.3 28.2 Z"/><path class="hu-beak2" d="M103 27.6 L111 31.6 L102.4 29.6 Z"/>' +
+    '<g class="hu-wing"><path class="hu-wwash" d="M66 30 C58 24 46 18 28 13 L26 21 C36 25.5 46 30.5 52 35 Z"/>' +
+    '<path class="hu-prim" d="M29 13.2 L14 9.5 L22 14 L12.5 14.8 L21.5 17.6 L13.5 19.8 L22.5 21.2 L27 21.4 C28.5 18.6 29.6 15.8 29 13.2 Z"/>' +
+    '<path class="hu-trail" d="M28 21.2 C37 25.5 46 30 52 34.6"/></g>';
+  function bird(pose) {
+    return '<svg class="hu-bird' + (pose ? ' ' + pose : '') + '" viewBox="0 0 120 64" aria-hidden="true"><g filter="url(#hu-ink)">' + GOOSE + '</g></svg>';
+  }
+  // a skein in a V, flying right: the lead in front, the rest trailing back in two lines (n geese, inside a 120 x 64 box)
+  function vee(n, cls) {
+    let g = '';
+    for (let i = n - 1; i >= 0; i--) {
+      const k = (i + 1) >> 1, side = i % 2 ? -1 : 1, x = 94 - k * 24, y = 32 + (i ? side * k * 10 : 0);
+      g += '<g transform="translate(' + x + ' ' + y + ') scale(.32) translate(-60 -32)">' + GOOSE + '</g>';
+    }
+    return '<svg class="hu-bird hu-vee' + (cls ? ' ' + cls : '') + '" viewBox="0 0 120 64" aria-hidden="true"><g filter="url(#hu-ink)">' + g + '</g></svg>';
   }
   const FEATHER = '<svg class="hu-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21 C7 14 12 7 20 3 C21 10 16 16 8.5 18.5 Z" fill="var(--hu-wash)" opacity=".75"/>' +
     '<path d="M4.5 21.5 C9 15 13.5 9.5 18.5 5" fill="none" stroke="var(--hu-ink)" stroke-width="1.7" stroke-linecap="round"/></svg>';
   const WIND = '<svg class="hu-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 8 C8 5.5 13 9.5 19 6.5 M2.5 13.5 C9 11 14 15 21.5 12 M5 18.5 C9.5 16.5 13 19 17 17.5" fill="none" stroke="var(--hu-ink)" stroke-width="1.9" stroke-linecap="round"/></svg>';
-  // the far ridge: one grey wash low on the paper, fading upwards into nothing (the mist is the paper)
-  const RIDGE = '<svg class="hu-ridge" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="hu-fade" x1="0" y1="0" x2="0" y2="1">' +
-    '<stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity=".95"/><stop offset=".78" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>' +
-    '<mask id="hu-fm"><rect width="400" height="60" fill="url(#hu-fade)"/></mask></defs>' +
-    '<path d="M-10 60 L-10 44 C30 30 52 36 78 26 C104 16 126 30 152 33 C182 37 196 22 224 24 C250 26 262 40 292 38 C322 36 340 28 372 34 L410 40 L410 60 Z" fill="var(--hu-wash)" opacity=".34" mask="url(#hu-fm)" filter="url(#hu-wash)"/></svg>';
+  // the ground under the sky: a flat northern marsh. The far shore a flat strip of sepia wash, the near marsh grey-green,
+  // a clump of reeds at the left, and on the horizon a windmill: its sails are the one red in the picture
+  const MARSH = '<div class="hu-marsh" aria-hidden="true"><svg class="hu-flat" viewBox="0 0 400 40" preserveAspectRatio="none">' +
+    '<path d="M-10 12 L150 10.5 C220 10 260 11.5 300 10.8 L410 11.5 L410 20 L-10 21 Z" fill="var(--hu-wash)" opacity=".55" filter="url(#hu-wash)"/>' +
+    '<path d="M-10 22 C60 20 120 21.5 200 20.5 C280 19.5 340 21.5 410 20.8 L410 40 L-10 40 Z" fill="var(--hu-sage2)" opacity=".5" filter="url(#hu-wash)"/></svg>' +
+    '<svg class="hu-reeds" viewBox="0 0 60 60" preserveAspectRatio="xMinYMax meet"><g filter="url(#hu-ink)" fill="none" stroke="var(--hu-ink)" stroke-linecap="round" opacity=".8">' +
+    '<path d="M8 60 C9 44 11 30 10 16" stroke-width="1.4"/><path d="M14 60 C14 46 16 36 19 26" stroke-width="1.2"/><path d="M20 60 C21 50 24 42 30 36" stroke-width="1"/>' +
+    '<path d="M4 60 C3 50 1 42 -2 36" stroke-width="1"/><path d="M26 60 C28 54 34 50 40 48" stroke-width=".9"/></g>' +
+    '<g filter="url(#hu-ink)" fill="var(--hu-ink)" opacity=".85"><rect x="8.4" y="16" width="3.2" height="10" rx="1.6"/><rect x="16.6" y="26" width="3" height="8.5" rx="1.5" transform="rotate(16 18 30)"/></g></svg>' +
+    '<svg class="hu-mill" viewBox="0 0 40 50"><g filter="url(#hu-ink)"><path d="M15 50 L17.5 22 L22.5 22 L25 50 Z" fill="var(--hu-ink)"/><path d="M16.5 22 L20 16.5 L23.5 22 Z" fill="var(--hu-ink)"/>' +
+    [45, 135, 225, 315].map(a => '<g transform="rotate(' + a + ' 20 19)"><path d="M20 19 V2" stroke="var(--hu-red)" stroke-width="1.8" stroke-linecap="round"/><path d="M20.5 14 h3.4 v-11 h-3.4 Z M20.5 10.3 h3.4 M20.5 6.6 h3.4" fill="none" stroke="var(--hu-red)" stroke-width="1"/></g>').join('') +
+    '</g></svg></div>';
   const slip = (c, cls, attr) => '<i class="hu-c' + (cls ? ' ' + cls : '') + '"' + (attr || '') + '><b>' + c + '</b></i>';
   const counters = v => '<span class="hu-cts"><span class="hu-ct" aria-label="' + esc(t('ct.feathers', { n: v.lives || 0 })) + '">' + FEATHER + '<b>' + (v.lives || 0) + '</b></span>' +
     '<span class="hu-ct" aria-label="' + esc(t('ct.winds', { n: v.winds || 0 })) + '">' + WIND + '<b>' + (v.winds || 0) + '</b></span></span>';
@@ -91,14 +111,14 @@
       const cls = i === next ? 'next' : i <= at ? 'done' : 'todo';
       return '<circle class="hu-dot ' + cls + '" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="' + (o.big ? (i === n ? 6.5 : 4.6) : (i === next ? 3.6 : 2.6)) + '"/>';
     }).join('');
-    // the flock: a small crane above its stop (between stops at the end); it hops over from the last stop when a leg clears
+    // the flock: a small V of geese above its stop (between stops at the end); it hops over from the last stop when a leg clears
     let flock = '';
     if (o.big) {
       const i0 = Math.floor(at), f = at - i0, p0 = pts[Math.min(i0, n)], p1 = pts[Math.min(i0 + 1, n)];
       const x = p0[0] + (p1[0] - p0[0]) * f, y = p0[1] + (p1[1] - p0[1]) * f;
       const from = o.hop && i0 > 0 ? pts[i0 - 1] : null;
       flock = '<g class="hu-flockmark' + (from ? ' hop' : '') + '" style="--fx:' + (from ? (from[0] - x).toFixed(1) : 0) + 'px;--fy:' + (from ? (from[1] - y).toFixed(1) : 0) + 'px' + (o.hopAt != null ? ';' + dl(o.hopAt) : '') + '">' +
-        '<g class="hu-crane" transform="translate(' + (x - 25).toFixed(1) + ' ' + (y - 36).toFixed(1) + ') scale(.42)">' + crane('').replace(/^<svg[^>]*>|<\/svg>$/g, '') + '</g></g>';
+        '<g class="hu-bird" transform="translate(' + (x - 40).toFixed(1) + ' ' + (y - 40).toFixed(1) + ') scale(.6)">' + vee(3).replace(/^<svg[^>]*>|<\/svg>$/g, '') + '</g></g>';
     }
     const names = o.big && o.names ? '<text class="hu-rname s" x="' + pad + '" y="' + (H - 4) + '">' + esc(place(v.route[0])) + '</text>' +
       '<text class="hu-rname e" x="' + (W - pad) + '" y="' + (H - 4) + '" text-anchor="end">' + esc(place(v.route[n - 1])) + '</text>' : '';
@@ -129,7 +149,7 @@
       '<div class="hu-srow r2" aria-label="' + esc(t('ct.route', { leg: v.leg, legs: v.legs })) + '">' + route(v, { at: v.stage === 'clear' ? v.leg : v.leg - 1, next }) + counters(v) + '</div></div>';
   }
 
-  /* ---------- the flock: the other players as cranes ---------- */
+  /* ---------- the flock: the other players as geese ---------- */
   function seatHTML(v, p, tv) {
     const st = v.stage, out = (st === 'play' || st === 'break' || st === 'wind') && !p.left;
     const sq = st === 'break' && v.res && v.res.by === p.name;
@@ -138,7 +158,7 @@
     const badge = st === 'ready' && p.ready ? '<i class="hu-badge ok" aria-hidden="true">✓</i>' : p.raise ? '<i class="hu-badge wind" aria-hidden="true">' + WIND + '</i>' : '';
     const left = st === 'ready' || st === 'play' || st === 'break' || st === 'wind' || st === 'count' ? '<em class="hu-left" aria-label="' + esc(t('ct.cards', { n: p.left })) + '">' + p.left + '</em>' : '';
     return '<div class="hu-seat' + (p.lift ? ' lift' : '') + (p.gone ? ' gone' : '') + (out ? ' out' : '') + (sq ? ' sq' : '') + (p.name === v.me ? ' me' : '') + '" data-hu-seat="' + esc(p.name) + '">' +
-      '<span class="hu-cr">' + crane(pose) + badge + left + '</span><b class="hu-nm">' + esc(nm) + '</b></div>';
+      '<span class="hu-cr">' + bird(pose) + badge + left + '</span><b class="hu-nm">' + esc(nm) + '</b></div>';
   }
   function flock(v, tv) {
     const ps = tv ? v.players : (() => { const a = v.players.slice(), i = a.findIndex(p => p.name === v.me); return i < 0 ? a : a.slice(i + 1).concat(a.slice(0, i)); })();
@@ -180,7 +200,7 @@
       inner = '<div class="hu-cleared">' + route(v, { big: true, at: v.leg, hop: true, hopAt: 200 - el, names: true, W: tv ? 900 : 400 }) +
         (!r.last ? '<p class="hu-skytxt">' + t('sky.next', { place: place(v.route[v.leg]) }) + '</p>' : '') + '</div>';
     } else inner = pileHTML(v, tv) + plateHTML(v, tv);
-    return '<div class="hu-sky st-' + st + (tv ? ' tv' : '') + '"><div class="hu-band"></div>' + RIDGE + '<div class="hu-skyin">' + inner + '</div></div>';
+    return '<div class="hu-sky st-' + st + (tv ? ' tv' : '') + '"><div class="hu-band"></div>' + MARSH + '<div class="hu-skyin">' + inner + '</div></div>';
   }
 
   /* ---------- my zone: my lowest big (hold to lift, swipe up to lay), the rest small ---------- */
@@ -192,7 +212,7 @@
   function mine(v) {
     if (!v.inGame || !v.my) return '';
     const st = v.stage, h = myHand(v), play = st === 'play';
-    if (!h.length) return '<div class="hu-me empty"><span class="hu-mycr">' + crane(st === 'clear' ? '' : 'out') + '</span><p class="hu-none">' + t(st === 'clear' ? 'me.flown' : 'me.empty') + '</p></div>';
+    if (!h.length) return '<div class="hu-me empty"><span class="hu-mycr">' + bird(st === 'clear' ? '' : 'out') + '</span><p class="hu-none">' + t(st === 'clear' ? 'me.flown' : 'me.empty') + '</p></div>';
     const held = play && hu.hold && hu.hold.c === h[0], lifted = held || (play && v.my.lift);
     const dy = held ? Math.round(hu.hold.dy) : 0;
     const lo = '<i class="hu-c big lo' + (play ? ' live' : '') + (lifted ? ' held' : '') + (held && hu.hold.go ? ' go' : '') + '" data-hu-card="' + h[0] + '" data-key="lo' + h[0] + '" role="button" aria-label="' + esc(t('me.lowest')) + ' ' + h[0] + '"' +
@@ -200,7 +220,7 @@
     const rest = h.slice(1);
     const hint = play ? (lifted ? t('me.lifted') : t('me.hold')) : t('me.ready');
     return '<div class="hu-me' + (lifted ? ' lifted' : '') + ' r' + Math.min(rest.length, 14) + '"><div class="hu-lo">' + lo + '</div>' +
-      '<div class="hu-mr"><div class="hu-mh"><span class="hu-mycr">' + crane(lifted ? 'lift' : '') + '</span><small>' + (st === 'ready' ? '' : t('me.lowest')) + '</small></div>' +
+      '<div class="hu-mr"><div class="hu-mh"><span class="hu-mycr">' + bird(lifted ? 'lift' : '') + '</span><small>' + (st === 'ready' ? '' : t('me.lowest')) + '</small></div>' +
       '<div class="hu-rest">' + rest.map(c => slip(c, 'sm')).join('') + '</div><p class="hu-hint">' + hint + '</p></div></div>';
   }
 
@@ -277,7 +297,7 @@
     const hls = hl.length ? '<div class="hu-ebox hu-ehl" style="' + dl(1300 - el) + '"><h4>' + t('hl.title') + '</h4><ul>' + hl.slice(0, cap).map(x => '<li>' + esc(x) + '</li>').join('') + '</ul></div>' : '';
     const k = 'huend' + v.game + (tv ? 't' : '');
     return '<div class="hu-end' + (tv ? ' tv' : '') + (v.won ? ' won' : '') + '" data-key="' + k + '">' +
-      '<div class="hu-ehead"><span class="hu-ecr">' + crane(v.won ? 'lift' : '') + '</span><div><h2 data-fit>' + esc(title) + '</h2><p>' + esc(far) + '</p></div></div>' +
+      '<div class="hu-ehead"><span class="hu-ecr">' + vee(5, v.won ? 'won' : '') + '</span><div><h2 data-fit>' + esc(title) + '</h2><p>' + esc(far) + '</p></div></div>' +
       '<div class="hu-ebox hu-emap"><h4>' + t('end.track') + recH + '</h4>' + route(v, { big: true, at: prog, names: true, W: tv ? 1100 : 400 }) + '</div>' +
       '<div class="hu-ecols">' + H + hls + '</div></div>';
   }
@@ -285,7 +305,7 @@
   /* ---------- rules and the lobby ---------- */
   function rules() {
     return '<div class="pk-rules hu-rules"><p>' + t('rules.1', { top: TOP() }) + '</p><div class="hu-rex">' + [12, 31, 58].map((c, i) => slip(c, i === 2 ? 'top' : 'old b' + (2 - i))).join('') + '</div>' +
-      '<p class="hu-rcap">' + t('rules.ex') + '</p><p>' + t('rules.2') + '</p><p class="hu-rlift">' + crane('lift') + '<span>' + t('rules.3') + '</span></p>' +
+      '<p class="hu-rcap">' + t('rules.ex') + '</p><p>' + t('rules.2') + '</p><p class="hu-rlift">' + bird('lift') + '<span>' + t('rules.3') + '</span></p>' +
       '<p class="hu-rlift">' + WIND + '<span>' + t('rules.4') + '</span></p><p class="hu-rlift">' + FEATHER + '<span>' + t('rules.5') + '</span></p></div>';
   }
   function phoneModal() {
@@ -294,7 +314,7 @@
   }
   function lobbyOptsHTML(v, attr) {
     const G = HU() || {}, o = Object.assign({ legs: 7, lift: 1 }, v.huOpts || {}), n = (v.claims || []).length;
-    const f = G.LIVES && G.LIVES[n] != null ? G.LIVES[n] + (o.legs === (G.OPTS_OK ? G.OPTS_OK.legs[1] : 11) ? 1 : 0) : null;
+    const f = G.LIVES && G.LIVES[n] != null ? G.LIVES[n] + (o.legs === (G.OPTS_OK ? G.OPTS_OK.legs[1] : 11) ? (G.LONG_LIVES || 0) : 0) : null;
     const line = n >= 2 && n <= 8 && f != null ? '<p class="hu-lobline">' + t('opt.line', { n, f }) + '</p>' : '<p class="hu-lobline">' + t('opt.needs') + '</p>';
     const row = CT() && CT().optsRow ? CT().optsRow : (vv, a, key, label, list, oo) => '<div class="pk-opt"><span>' + label + '</span>' + list.map(x => '<button class="btn sm' + (String(oo[key]) === String(x[0]) ? '' : ' ghost') + '" ' + a + '="gopts" data-arg="' + key + '|' + x[0] + '">' + x[1] + '</button>').join('') + '</div>';
     const legs = (G.OPTS_OK && G.OPTS_OK.legs) || [7, 11];
@@ -321,7 +341,7 @@
     return null;
   }
   function tvHTML(v) {
-    if (v.phase === 'over') return '<main class="hu-tv over">' + DEFS + RIDGE + endHTML(v, true) + '</main>';
+    if (v.phase === 'over') return '<main class="hu-tv over">' + DEFS + endHTML(v, true) + '</main>';
     const A = K(), st = v.stage, n = (v.players || []).length;
     const logs = (v.log || []).slice(-12).reverse().map((l, i) => '<li class="' + (i ? '' : 'new') + '">' + logText(l) + '</li>').join('');
     const txt = statusText(v, true);

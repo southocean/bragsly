@@ -14,7 +14,7 @@ reference moved to a European ink-wash tradition, scenes (`test/scenes/hush.js`)
 The registry entry is local only (not committed): add `'hush'` to `games/registry.js` and run `node tools/build.mjs --gen`
 when it ships.
 
-**Pitch:** a flock of cranes flies south for the winter, in silence. Every leg of the journey, each crane holds a few
+**Pitch:** a skein of geese flies south for the winter, in silence. Every leg of the journey, each goose holds a few
 secret numbers. Lay them all in rising order without a word and the flock reaches the next stop. Lay one too soon and
 someone squawks: you lose a feather. How far does the flock get before winter?
 
@@ -83,7 +83,7 @@ progress score with a room record, and a different world and art.
     1/4/7/11).
   - **Ready:** everyone looks at their numbers and taps Ready (the ritual), or 10 s runs out. Then 3·2·1, and the leg flies.
   - **Play:** no turns, no clock. Anyone may lay their **lowest** card at any moment. Hold the card to **lift** (every
-    screen sees your crane lift, never your number); **swipe it up to lay it**; let go without the swipe and it settles.
+    screen sees your goose lift, never your number); **swipe it up to lay it**; let go without the swipe and it settles.
   - **Squawk:** a card laid while anyone still holds a lower one costs one feather, and every lower card still held falls
     out face up, named. A 2.8 s beat, then play goes on. At 0 feathers the flight is over.
   - **Crossed wings:** two cards tapped together (within 200 ms) land in order, whatever order the packets arrive in.
@@ -115,8 +115,8 @@ Kept (already ours, not The Mind's): 1 tailwind to start; starting feathers 3 at
 
 ## The twist: the Lift 🪽
 At a real table, The Mind lives on the hand hovering over the pile. Online, that tell is gone, and the game feels random.
-**Holding your finger on your card lifts your crane's wings on every screen** (the TV and every phone), without your
-number. Two cranes lifting at once see each other: one settles ("after you"), or both go and hope for Crossed wings.
+**Holding your finger on your card lifts your goose's wings on every screen** (the TV and every phone), without your
+number. Two geese lifting at once see each other: one settles ("after you"), or both go and hope for Crossed wings.
 - Engine: `{ type: 'lift', on: true|false }`; the view shows `players[].lift`; a lift older than 8 s reads as settled (a
   phone that dropped mid-hold); laying the card or any beat settles it. Option off: lifts are ignored.
 - **Honest sim result:** a pure timing bot gains nothing from a lift. With naive "after you" yielding, 4-player bot tables
@@ -145,49 +145,50 @@ number. Two cranes lifting at once see each other: one settles ("after you"), or
   Squawk then lands as the beat.
 
 ## Theme
-**A crane migration, in silence.** Each player is a common crane; each leg is a stop on the long autumn flight south over
-Europe, from Birch Lake to the Winter Lake: Heather Moor, the Old Ferry, the Windmills, the Misty Gorge and the Delta (the
-long journey adds the Reed Beds, the Salt Marsh, the Stone Bridge and the Vineyards). Common cranes really do this, in grey
-flocks calling over Sweden, Germany and Spain every autumn. Your numbers are your moments to take the lead in the line.
-The shared pile is **the sky**. Lives are **feathers**; the star is a **tailwind**; a mistake is a **Squawk!** (the hush
-breaks); two at once is **Crossed wings**; the AFK net is a card that **drifts in**.
+**A goose migration, in silence (Pass 1: geese, not cranes).** Each player is a greylag goose; the table is the skein,
+flying in a V. Each leg is a stop on the long autumn flight south over Europe, from Birch Lake to the Winter Lake: Heather
+Moor, the Old Ferry, the Windmills, the Misty Gorge and the Delta (the long journey adds the Reed Beds, the Salt Marsh, the
+Stone Bridge and the Vineyards). Geese in a V over a marsh are what Europeans see every autumn (and Nils Holgersson's
+flight). Your numbers are your moments to take the lead in the line. The shared pile is **the sky**. Lives are
+**feathers**; the star is a **tailwind**; a mistake is a **Squawk!** (the hush breaks); two at once is **Crossed wings**;
+the AFK net is a card that **drifts in**.
 
-Why it fits: the silence is the game, and a flock that flies as one is the feeling of a perfect leg; a journey gives the
-"how far did we get" score a map; one squawk in a silent flock is funny, not cruel. Considered and dropped: lanterns,
-lotuses and a lake (Đồng Tâm's world), a sleeping tiger to tiptoe past (fun, but loud art, not calm), a tea ceremony (too
-still, no journey). Phase 2 moved the route off East-Asian places (Pine Ridge, Rice Terraces, Bamboo Vale, Tea Hills) to
-European ones, with the art.
+Why it fits: the silence is the game, and a skein that flies as one is the feeling of a perfect leg; a journey gives the
+"how far did we get" score a map; one squawk in a silent skein is funny, not cruel. Considered and dropped: lanterns,
+lotuses and a lake (Đồng Tâm's world), a sleeping tiger to tiptoe past (loud art), a tea ceremony (no journey). Phase 2
+moved the route off East-Asian places; Nam Int pass 1 then found the picture still read East Asian (a lone red-crowned
+crane over misty mountains), so the bird became the goose, the mountains a flat marsh, and the red moved to a windmill.
 
-## Art direction
+## Art direction (after Nam Int pass 1)
 - **Mood:** hushed, airy, focused.
-- **Style reference (Phase 2):** the **European ink-wash tradition**: **Alexander Cozens's blots** (*A New Method*, 1785:
-  a landscape found in a loose wash, the paper doing half the work) and **Turner's sepia *Liber Studiorum*** (c. 1807–19:
-  a few tones of wash, a far ridge, air). Forms made of a few wet washes that dissolve into bare paper; one small red.
-  No pines, no East-Asian motifs, no seals, no calligraphy.
-- **Palette** (flat washes, no pinks or purples): iron-gall ink `#24201C` (the cranes, the numbers), wash grey `#8E8A84`
-  and pale wash `#BDB8AF` (diluted ink: the ridge, the far wing), laid paper `#F1ECE0` (and slips `#F8F4EA`), sage wash
-  `#A9C2B0` (the band of sky the cards land on; the game's signature tint), crown red `#B8402A` (only three things: the
-  crane's crown, a Squawk, the leg we fly to on the route). On the TV the sheet lies on a dark sepia table `#2A2622`.
-- **Light:** none modelled. Tone comes from how wet the wash is. No glow, no haze, no rim light (the mist is paper).
-- **Empty space:** the most of any game: most of the cover and the TV is bare paper. One subject.
-- **The crane:** a **common crane** (grey body, black neck with the white stripe, red crown), side on, flying right,
-  legs trailing, fingered primaries. Drawn once in SVG (`crane(pose)` in ui.js) in four poses: gliding, wings lifted (the
-  Lift), squawking (beak open in red, wings flapping), landed (faded: no cards left).
-- **Cover (placeholder, drawn in code):** one common crane in flight, small, in the upper-right third, wings up; a soft
-  grey ridge wash low at the left fading into the paper, a fainter one behind it; laid paper. The crown is the only
-  colour. No sun, no seal, no border, no text. `python art/hush/make_cover.py` writes `art/hush/src/cover.svg` and
-  `art/hush/cover.webp`. Next to the set it is the quiet one (Mutiny, Going Gone, Boom Brew and Zingers are all busier).
-- **Distance from the set:** Mutiny is fine engraved lines, black-dominant; Pencil is dry graphite line on cream;
-  Picnic, Lids Up, Sure Thing, Called It and Mine! are flat, bright screen-print graphics. Hush is the only **wet wash,
-  tonal** game and the emptiest frame on the front page, with sage and one red.
-- **Pieces, all drawn in code:** the crane (four poses), a feather and a tailwind icon, the far ridge (a masked grey wash
-  with an SVG displacement filter `hu-wash`, fading both ways), the sage sky band (same filter), the paper (CSS grain and
-  laid lines), the cards (paper slips in CSS, numbers in type), the route map (a brushed SVG line, one dot a stop), the
-  counters. A painted version later can follow the same STYLE: "European ink-wash landscape in the manner of Alexander
-  Cozens's blots and Turner's sepia Liber Studiorum: a few loose wet washes of iron-gall ink on warm laid paper, forms
-  dissolving into bare paper, one small accent of red, a pale sage wash only where asked. Most of the frame is empty."
-- **AI tells to watch:** a too-perfect, symmetric crane; fake brush texture laid evenly over everything; a sun disc added
-  by habit; mist done as a glow filter; feathers drawn in even detail.
+- **Style reference:** **Turner's sepia *Liber Studiorum*** (c. 1807–19: a few flat tones of sepia wash, a flat horizon,
+  air) and **Alexander Cozens's blots** (1785: a landscape found in a loose wash). Flat, hard-edged washes with a dried
+  tide-line at the edge and the paper showing through; brushed strokes; **no Gaussian blur anywhere** (the pass-1 sky was
+  a blurred mint blob: the "mist as a glow filter" tell).
+- **Never:** a lone crane, a red crown or any red on a bird, mountains in mist, pines, seals, calligraphy, any East-Asian
+  motif.
+- **Palette** (flat washes, no pinks or purples): sepia ink `#3A2A1E` (the geese's heads and wing tips, the numbers,
+  reeds), sepia-grey wash `#8A7B69` and pale wash `#BFB3A2` (the geese, the far shore), laid paper `#F2EBDD` (slips
+  `#F8F3E8`), grey-green wash `#A9B59A` / `#7D8C6E` (the sky band, the marsh), red `#B4432B`: **the windmill's sails
+  only** in the picture (the UI also uses it for a Squawk, which is feedback, not the picture). The TV table `#2A221B`.
+- **Light:** none modelled. Tone comes from the washes. No glow, no haze, no rim light.
+- **Empty space:** the most of any game: most of the cover and the TV is bare paper. One subject: the skein.
+- **The goose:** a greylag in flight, side on, flying right: sepia-grey body, darker neck and head, pale bill, pale rump,
+  feet tucked, fingered primaries. Drawn once in SVG (`GOOSE` / `bird(pose)` in ui.js) in four poses: flying, wings up
+  (the Lift), squawking (bill open, wings flapping), out of cards (faded). `vee(n)` draws a skein of n in a V (the route
+  marker, the end header).
+- **The ground:** under every sky a flat northern marsh: the far shore as one flat sepia strip, the marsh grey-green, a
+  clump of reeds at the left, and a windmill on the horizon with red sails (`MARSH` in ui.js).
+- **Cover (placeholder, drawn in code):** nine geese in a V crossing the upper right of laid paper; below, a flat marsh with
+  paper-white channels, reeds in the near left, a windmill with red sails on the far shore. No sun, no mountains, no
+  border, no text. `python art/hush/make_cover.py` writes `art/hush/src/cover.svg` and `art/hush/cover.webp`.
+- **AI-tells check (docs/ART-RECIPE.md), cover and screens:** horror vacui: no (two thirds bare paper); even detail: no
+  (the skein is the focus, the marsh flat); plastic polish, glow and haze: none (flat washes, no blur, no gradients);
+  over-saturated: no (five muted colours plus one red); dead-centre: no (skein upper right, mill left of centre); generic
+  look: a named tradition (Liber Studiorum); mush: none (every goose the same clean drawing, no text); epic: no.
+- **Distance from the set:** Mutiny is fine engraved lines, black-dominant; Pencil is dry graphite on cream; Picnic, Big
+  Fib, Sure Thing, Called It and Mine! are flat bright screen prints. Hush is the only flat-wash sepia landscape, the
+  quietest tile, with one red.
 
 ## Screens (D11 skeleton, as built)
 
@@ -195,24 +196,24 @@ European ones, with the art.
 1. **Header** (shell).
 2. **Status line:** "Leg 4 · 9 cards in the air" (or the beat: "Squawk!", "Tailwind!", "Heather Moor reached, not a
    sound"), a Rules button; under it the **route ribbon** (the leg we fly to in red) and the counters (feather, tailwind).
-3. **The flock:** one row of small cranes, 2–8 at 390 px; the cards-left count sits on the crane, the name under it
-   (clipped with an ellipsis at 8). The crane lifts its wings when that player lifts, a ✓ in the ritual, a wind mark when
+3. **The flock:** one row of small geese, 2–8 at 390 px; the cards-left count sits on the goose, the name under it
+   (clipped with an ellipsis at 8). The goose lifts its wings when that player lifts, a ✓ in the ritual, a wind mark when
    raised, faded when out of cards or gone.
 4. **The sky:** the sage band with the cards laid this leg as paper slips (the top one big with its owner's name, up to 4
    behind it stepping back); during a beat a plate names the fallen or blown cards.
-5. **My zone:** **my lowest card** big (the only playable card), the rest small in order, my crane, and the hint ("Hold to
+5. **My zone:** **my lowest card** big (the only playable card), the rest small in order, my goose, and the hint ("Hold to
    lift, swipe up to lay" / "Wings up · swipe up to lay").
 6. **Button row:** [💬 reactions, first] [**Tailwind** toggle with the count badge; "Raised" when on] [wait slot: "No
    words. Feel the moment."; after 30 s of silence it carries the drift chip and says "Lowest card drifts in"].
 
 **Phone, ready:** my hand face up, "Leg 3 of 7 · Old Ferry", the sky says how many cards fly; [💬][**Ready** with the
 ring and chip "Leg starts"], or once ready the wait slot names who is still looking. **Count:** 3·2·1 over the sky (the 1
-holds until the leg flies). **Squawk beat:** the culprit's card stays on top, cracked in red, their crane squawks; the
+holds until the leg flies). **Squawk beat:** the culprit's card stays on top, cracked in red, their goose squawks; the
 "Fell" plate names each fallen card; a red edge on the culprit's phone, a jolt on all. **Tailwind beat:** three strokes
 of wind sweep the sky and the "Blew away" plate names everyone's lowest. **Clear:** the route map fills the sky, the flock
 hops to the next stop, "Next: …".
 
-**Phone, end (the game's own co-op end body, no ranking):** the crane and "We reached the Winter Lake" / "We landed at
+**Phone, end (the game's own co-op end body, no ranking):** the goose and "We reached the Winter Lake" / "We landed at
 Windmills", "Leg 4 of 7, 46% of the way"; **The journey** map with the flock where it stopped and the room record stamp
 ("New room record" or "Room record: 92%"); **Still holding** (everyone's leftover cards, two columns past three players);
 **Highlights** (closest call, loudest squawk, coolest nerve, crossed wings, silent legs). Then the shell's end row (Back
@@ -225,7 +226,7 @@ in someone's hand.
 
 **Juice ladder** (§0b, frequency first: a card lands every 1–3 s), as built with the shared kit's sounds:
 - a card lands: `flick` (quiet) and the slip drops in;
-- a lift: the crane's wings rise on every screen, no sound (the silence matters);
+- a lift: the goose's wings rise on every screen, no sound (the silence matters);
 - Crossed wings: `flip` and the pop "Crossed wings!";
 - Squawk: `croak` + `nope`, a jolt on everyone, a red edge on the culprit; the feather counter drops;
 - the last feather: "Last feather" sticker; the Tailwind: `shuffle` and the wind sweep;
@@ -351,7 +352,7 @@ length:** bots ~3.5 min short / ~5 long; people count slower and take the ritual
 
 ## UI choices settled (Phase 2), all easy to change
 Each is one switch in `OPT` at the top of `games/hush/ui.js` or one place in the code:
-1. **Name, theme, twist:** Hush, a European crane migration, the Lift (as Phase 1 recommended).
+1. **Name, theme, twist:** Hush, a European goose migration, the Lift (as Phase 1 recommended).
 2. **The lay gesture: swipe up** (`OPT.lay`, `OPT.swipePx` 46, `OPT.flick` 0.55 px/ms). Hold lifts, swipe or flick up lays,
    letting go anywhere else settles. Safer than release-to-lay against a nervous finger, and it reads as "laying it on the
    pile". Test release-to-lay against it in the playtest.
@@ -363,7 +364,7 @@ Each is one switch in `OPT` at the top of `games/hush/ui.js` or one place in the
 6. **Closest-call pops during play:** none (they would leak the next number). Closest calls go to the end highlights.
 7. **Room record:** per room and journey (`s.huRec`), gone when the room closes.
 8. **Numbers' type:** the shell's Baloo 2 (legible on the small slips; no font to license).
-9. **Big tables on the phone:** one row of cranes, the count on the crane, names clipped with an ellipsis at 8
+9. **Big tables on the phone:** one row of geese, the count on the goose, names clipped with an ellipsis at 8
    (`OPT.seatNames: 'clip'`). Fits 390 px with no scrolling.
 10. **The pile:** the top card plus 4 behind it on the phone, 7 on the TV (`OPT.pile`).
 11. **Sounds:** mapped to the shared kit's existing names (above).

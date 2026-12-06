@@ -18,6 +18,8 @@ import mine_meta from '../../games/mine/meta.js';
 import mine_engine from '../../games/mine/engine.js';
 import mutiny_meta from '../../games/mutiny/meta.js';
 import mutiny_engine from '../../games/mutiny/engine.js';
+import going_meta from '../../games/going/meta.js';
+import going_engine from '../../games/going/engine.js';
 export default [
   { meta: brew_meta },
   { meta: zingers_meta, engine: zingers_engine },
@@ -28,5 +30,6 @@ export default [
   { meta: calledit_meta, engine: calledit_engine },
   { meta: bigfib_meta, engine: bigfib_engine },
   { meta: mine_meta, engine: mine_engine },
-  { meta: mutiny_meta, engine: mutiny_engine }
+  { meta: mutiny_meta, engine: mutiny_engine },
+  { meta: going_meta, engine: going_engine }
 ];

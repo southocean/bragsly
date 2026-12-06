@@ -5,7 +5,7 @@
    Brew comes first: it is also the lobby engine the others build on. */
 (function (root) {
   'use strict';
-  const LIST = ['brew', 'zingers', 'oddone', 'palette', 'surething', 'picnic', 'calledit', 'bigfib', 'mine', 'mutiny'];
+  const LIST = ['brew', 'zingers', 'oddone', 'palette', 'surething', 'picnic', 'calledit', 'bigfib', 'mine', 'mutiny', 'going'];
   const V = '202612070100'; // bump when a meta.js changes (each game's own files carry the v in its meta)
   if (typeof module !== 'undefined' && module.exports) { module.exports = LIST; return; }
   root.GAME_LIST = LIST;

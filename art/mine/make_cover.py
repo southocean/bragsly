@@ -1,6 +1,6 @@
 """Mine! placeholder cover, drawn in code (no image generation): the moment of spotting (docs/games/mine.md, Art direction).
 One flat Isotype pointing hand in ink enters from the lower left, its fingertip on the rubber duck of a big tilted chalk disc
-cropped by the right edge; the disc shows four big pictograms only (duck, umbrella, key, anchor). Saffron field, one
+cropped by the right edge; the disc shows four big pictograms only (duck, umbrella, key, passport). Saffron field, one
 hard-edged offset shadow under the disc, nothing else: no text, no gradients, no glow, no gloss.
 The symbols and the hand come from games/mine/symbols.js (via node), so the cover matches the game.
 Writes art/mine/src/cover.svg and renders it with headless Edge (2x, then downscaled) to art/mine/cover.webp.
@@ -39,12 +39,12 @@ def cover():
     g.append(sym('duck', 930, 470, 270, 8))
     g.append(sym('umbrella', 1150, 210, 220, -18))
     g.append(sym('key', 1260, 520, 190, 32))
-    g.append(sym('anchor', 1050, 730, 200, -6))
+    g.append(sym('passport', 1060, 730, 190, -8))
     g.append('</g>')
     p += g
     # the hand: an Isotype mitten-hand drawn in the symbols' hand (rounded bars and blocks, chalk cuts for the folded fingers),
     # built pointing along +x with the fingertip at the origin, then turned up-right so the fingertip rests on the duck
-    tipx, tipy, a = 836, 590, -27
+    tipx, tipy, a = 872, 566, -27
     K, C = INK['k'], CHALK
     h = ['<g transform="translate(%g %g) rotate(%g) scale(1.25)">' % (tipx, tipy, a)]
     h.append('<rect x="-1100" y="-6" width="790" height="132" fill="%s"/>' % K)                      # the arm, off the lower-left edge

@@ -86,40 +86,50 @@ our own Bubble Arena take, Nhanh Mắt (docs/NHANHMAT.md there, read-only).
 - **Easy deck, q = 5:** 31 symbols (the first 31 of our list, the boldest silhouettes), 31 discs, 6 a disc.
 - **Every game shuffles which symbol sits on which point**, so the same two discs never pair the same way twice.
 - The sim checks all 1596 pairs (and all 465 of the easy deck), also after 20 random shuffles.
+- **Why 57 and 8 (pass 1, #22):** "any two discs share exactly one thing" only works with q² + q + 1 things and q + 1 a
+  disc, so the sizes near a phone-sized disc are 31 / 6, 57 / 8 and 133 / 12. 57 / 8 is forced by the maths, not copied;
+  it is Dobble's size because Dobble faces the same maths. Dropping a symbol (Dobble's 55 discs) would only shorten the
+  pile. What we could change is what is on the discs, so the Dobble-coded symbols went (below).
 
 ### The 57 lost things (keys in the engine, names in strings.js)
 The first 31 are the easy deck. Colour is a second cue only; each is told apart by silhouette.
 
 | # | Key | Ink | # | Key | Ink | # | Key | Ink |
 |---|---|---|---|---|---|---|---|---|
-| 1 | umbrella | vermilion | 20 | sun | vermilion | 39 | drum | ultramarine |
-| 2 | key | ink | 21 | tree | jade | 40 | clock (alarm) | ultramarine |
-| 3 | duck | ultramarine | 22 | house | vermilion | 41 | mug | ink |
-| 4 | anchor | ultramarine | 23 | car | ink | 42 | bottle | jade |
+| 1 | umbrella | vermilion | 20 | sandal | vermilion | 39 | drum | ultramarine |
+| 2 | key | ink | 21 | backpack | ultramarine | 40 | clock | ultramarine |
+| 3 | duck | ultramarine | 22 | phone | ink | 41 | mug | ink |
+| 4 | passport | ultramarine | 23 | car | ink | 42 | bottle | jade |
 | 5 | apple | vermilion | 24 | sailboat | ultramarine | 43 | pear | jade |
 | 6 | fish | ultramarine | 25 | bell | ink | 44 | banana | jade |
-| 7 | cat | ink | 26 | scissors | ink | 45 | carrot | vermilion |
+| 7 | cat | ink | 26 | scissors | ink | 45 | ticket | vermilion |
 | 8 | dog | vermilion | 27 | trumpet | ultramarine | 46 | mushroom | vermilion |
-| 9 | hat (bowler) | ink | 28 | snail | jade | 47 | leaf (autumn) | vermilion |
-| 10 | boot (wellington) | jade | 29 | bulb | ink | 48 | flower | ultramarine |
-| 11 | glasses | ink | 30 | candle | vermilion | 49 | snowman | ultramarine |
-| 12 | teapot | jade | 31 | ghost | ultramarine | 50 | rocket | vermilion |
+| 9 | hat | ink | 28 | wallet | jade | 47 | leaf | vermilion |
+| 10 | boot | jade | 29 | watch | jade | 48 | ring | ultramarine |
+| 11 | glasses | ink | 30 | lipstick | vermilion | 49 | wig | ink |
+| 12 | teapot | jade | 31 | scarf | ultramarine | 50 | rocket | vermilion |
 | 13 | bicycle | ultramarine | 32 | glove | vermilion | 51 | plane | ink |
 | 14 | guitar | vermilion | 33 | sock | vermilion | 52 | hammer | ink |
-| 15 | cactus | jade | 34 | suitcase | ink | 53 | pencil | ultramarine |
-| 16 | balloon | ultramarine | 35 | book | ultramarine | 54 | bone | ink |
-| 17 | star | ink | 36 | camera | ink | 55 | cherries | vermilion |
-| 18 | heart | vermilion | 37 | teddy | vermilion | 56 | padlock | ultramarine |
-| 19 | moon | ultramarine | 38 | kite | jade | 57 | frog | jade |
+| 15 | handbag | vermilion | 34 | suitcase | ink | 53 | pencil | ultramarine |
+| 16 | balloon | ultramarine | 35 | book | ultramarine | 54 | toothbrush | jade |
+| 17 | ball | jade | 36 | camera | ink | 55 | cherries | vermilion |
+| 18 | teeth | vermilion | 37 | teddy | vermilion | 56 | padlock | ultramarine |
+| 19 | headphones | ink | 38 | kite | jade | 57 | comb | ultramarine |
 
-Inks: vermilion 16, ultramarine 16, ink 15, jade 10. Silly lost things (an anchor, a cactus, a ghost, a frog, a snowman) are the joke of the theme:
-who loses an anchor?
+Inks: vermilion 16, ultramarine 16, ink 15, jade 10.
 
-**Confusable pairs to check at 28 px** (UI phase): apple / cherries / pear (one fruit with a leaf; two balls on stems; a
-narrow-topped pear in a different ink), sun / flower (pointed rays in vermilion; round petals in ultramarine), boot / sock
-(different inks; the boot has a heel and sole step, the sock a ribbed cuff), mug / teapot (no spout vs spout and lid, ink
-vs jade), tree / leaf (trunk vs single leaf, jade vs vermilion), balloon / moon, clock / sun (bells on top of the clock),
-cat / dog (pointed ears and upright tail vs floppy ear and short tail), hat / bell. Avoided on purpose: anything that is
+**Pass 1 swap (#21, #22):** 17 symbols that nobody hands in at a Lost & Found, or that read as Dobble (anchor, cactus,
+star, heart, moon, sun, tree, house, snail, bulb, candle, ghost, carrot, flower, snowman, bone, frog) went for things
+people really lose: passport, handbag, ball, false teeth, headphones, sandal, backpack, phone, wallet, watch, lipstick,
+scarf, ticket, ring, wig, toothbrush, comb. Car, sailboat, rocket and plane stay as toys (named "Toy car" and so on).
+Each new silhouette was checked on a contact sheet at 96, 40 and 28 px, in colour and greyscale; trumpet got a flared
+bell and the teddy a proper bear shape so neither leans on its neighbours. The joke of the theme is now the false teeth
+and the wig: who loses those?
+
+**Confusable pairs checked at 28 px:** apple / cherries / pear (one fruit with a leaf; two balls on stems; a
+narrow-topped pear in a different ink), boot / sock / sandal (heel and sole step; ribbed cuff; open straps), mug / teapot
+(no spout vs spout and lid), watch / clock (strap vs bells), handbag / suitcase / backpack / wallet (handle arch; wide
+case; straps and pocket; flat with a clasp), comb / toothbrush, ball / balloon (seams vs string), ring / padlock, cat / dog (pointed ears and upright tail vs floppy ear and short tail), hat / bell. Avoided on purpose: anything that is
 only a colour swap, letters or numbers, and Dobble's own signature symbols (yin-yang, treble clef, question mark, clown,
 spider web, splash, ice cube, lips, target).
 
@@ -218,13 +228,14 @@ last-placed player, beyond the first 2, at most 0.9 s.** Their time is still mea
 
 ## Theme
 **The Lost & Found office of a grand old railway station.** Things pile up on the counter: umbrellas, keys, a rubber duck,
-somebody's anchor. Everyone holds a round claim disc; the clerk slides another across the counter, and the first to spot
+somebody's false teeth. Everyone holds a round claim disc; the clerk slides another across the counter, and the first to spot
 their thing on it shouts *Mine!* and takes it. The crown holder is the office's best customer, and a Showdown is the clerk
 holding up their disc to the room: "Anyone else claim something here?"
 
-Why it fits: everyday objects read instantly in any country and are funny when absurd (who loses an anchor?); "Mine!" is
+Why it fits: everyday objects read instantly in any country and are funny when absurd (who loses their false teeth?); "Mine!" is
 the shout; round claim discs give us the Dobble circle without copying its look. Vocabulary on screen: **disc**, **the
-counter**, **Mine!**, **the crown**, **Showdown**, **head start**. Considered and dropped: a magpie's nest (a second
+counter** (the TV labels the counter disc "Counter"; the counter disc wears a luggage tag "No. 6", its number in the
+pile: the in-world Lost & Found cue of #21, costing no space), **Mine!**, **the crown**, **Showdown**, **head start**. Considered and dropped: a magpie's nest (a second
 thieving bird after Picnic's gull), a flea market (busy and brown), outer space (generic).
 
 ## Art direction
@@ -243,7 +254,7 @@ thieving bird after Picnic's gull), a flea market (busy and brown), outer space 
   saffron surface. On the TV at least half the frame is that field.
 - **Cover's single subject:** the moment of spotting. **One flat Isotype pointing hand** (ink, a simple mitten-hand with an
   extended finger) entering from the lower left, its fingertip on the **rubber duck** of a **big chalk claim disc** that
-  is cropped by the right edge, tilted, showing only four big pictograms (duck, umbrella, key, anchor) at different sizes
+  is cropped by the right edge, tilted, showing only four big pictograms (duck, umbrella, key, passport) at different sizes
   and angles. Saffron field, nothing else, no text.
 - **Made in code, not ChatGPT:** this is a graphic style (ROSTER step 5: "Graphic styles are drawn by hand in SVG/CSS").
   The 57 symbols, the disc, the crown, the hand and the cover are SVG. No magenta sheets, no AI-tells risk.
@@ -259,7 +270,7 @@ thieving bird after Picnic's gull), a flea market (busy and brown), outer space 
 - **The disc:** a chalk circle with an ink rim at 3% of its radius; the counter disc wears a thin saffron ring when it is
   a Showdown. Own discs are identical (no player colour on the disc: colour stays a symbol cue).
 - **Wacky but professional:** the fun is in the absurd objects and the exaggerated proportions (a huge duck next to a tiny
-  anchor), never in clutter. Strict rules: one shape language, five inks.
+  passport), never in clutter. Strict rules: one shape language, five inks.
 
 ## Screens (D11 skeleton)
 
@@ -271,7 +282,7 @@ thieving bird after Picnic's gull), a flea market (busy and brown), outer space 
    they're in. 2–5 players in the corners; 6–10 as a compact row over the counter disc.
 4. **My zone:** **my disc** under it, the same size (in a Showdown it is the crown holder's disc, with their avatar and
    👑 on its rim; my own disc shrinks to a chip beside it).
-5. **Button row:** [💬 reactions] [wait slot: "Tap the thing on both discs"]. The disc clock chip sits on the wait slot
+5. **Button row:** [💬 reactions] [wait slot: "Tap the match on either disc"]. The disc clock chip sits on the wait slot
    (D12, label "Disc set aside"). No other buttons during the race: you touch the pictures.
 
 Sizes: with the button row and header, two discs fit at about 240 px each on 390 × 650. The smallest symbol is then
@@ -407,7 +418,7 @@ disc clock is a safety net for a stuck table (sim: a sleepy table of very slow b
 | # | Question | Choice | Where |
 |---|---|---|---|
 | 2 | Button row in the race | Keep the D11/D14 row: [💬][wait slot], clock chip on the slot | `actions()` |
-| 3 | Head start look | Chalk veil over my counter disc for `my.head` ms ("Head start for the others"), and "+0.4 s" on every seat that has one | `CHOICE.veil`, `CHOICE.headTag` |
+| 3 | Head start look | Chalk veil over my counter disc for `my.head` ms ("Head start for the others"), and "+0.15s" (two decimals) after the score on every seat that has one | `CHOICE.veil`, `CHOICE.headTag` |
 | 4 | Head start strength | Kept as tuned (150 ms a point beyond 2, max 0.9 s); the lobby can turn it off | engine `HEAD` |
 | 5 | Tick seats on `got` | Yes: a ✓ on the seat the moment someone taps right, before the settle | `CHOICE.tickGot` |
 | 6 | Photo finish sticker | Under 150 ms | `CHOICE.photoMs` |
@@ -418,18 +429,37 @@ stays short, the 57 symbols are drawn (checked on a contact sheet at phone size:
 **Phone, as built:** the counter disc top left and my disc bottom right on a diagonal, each as large as the table allows
 (~226 px at 390 × 650, ~235 px at 760); the other players sit in the two free corners (top right: half of them; bottom
 left: me first, then the rest), as compact pills (avatar, name, score, 👑, ✓ / ✗, head tag), 5 a corner at 10 players
-(not a row over the counter disc). A Showdown puts the crown holder's disc in my slot with their avatar and 👑 on its rim,
-my own disc as a mini chip at its lower left. The tap path: one capture `pointerdown` listener on the phone panel, a
+(not a row over the counter disc). A Showdown puts the crown holder's disc in my slot with a name plate on its rim (avatar,
+name, 👑, top right, on the free side); my own disc is hidden until the next flip (no mini chip), and both discs shrink
+enough to keep 8 px between the Showdown rings and the panel edge. The tap path: one capture `pointerdown` listener on the phone panel, a
 lookup of `data-mn` on the symbol, the send, then local feedback (pop + `snap` + buzz, or the freeze), with no layout
 reads. On my own win my slot keeps my old disc (`res.from`) through the beat until the counter disc lands on it.
 
 **Big screen, as built:** the counter disc huge at centre, players' tiles down both sides (mini disc + seat), the
-Showdown pair side by side on a darker saffron band, the clock plate at the bottom. No log column (the beat stickers and
+Showdown pair side by side and big (min(50 vh, 27 vw) each, the side tiles narrowed and their minis hidden for the
+duel) with plates "Counter" and "Lukas 👑", the clock plate at the bottom. At 2–4 players the tiles are wide enough for
+full names. No log column (the beat stickers and
 the tile highlight carry it; a log would crowd the 10-player sides).
 
-**End:** the ranking (two columns from 6 players), the strip "Who claimed each disc" coloured by seat from a 10-ink
-palette (avatar colours repeat across a table, so they cannot tell ten players apart; a swatch beside each ranking row is
-the key), a dark foot on Showdown discs, highlights from `stats`.
+**The beat (pass 1):** a win pops "Mine! +1" in ink with a jade chip just above the winner's seat (below it for seats
+at the top of the phone, so it never covers Rules); a Showdown win holds the beat 1.9 s (`SHOW_MS`) so the room can read
+it. A steal: "−1" above the victim's seat, a centre splash "Sofia took one from Lukas!", `CT.shake(2)` on the TV, the red
+edge and buzz for the victim. A defence: "Lukas defends the crown". A crown change without a steal: "Erik takes the
+crown", and the crown flies seat to seat. Under 10 ms the photo sticker says "A whisker ahead of Erik". On a skip the
+counter disc stays (my match dashed) until 1.45 s, then slides off.
+
+**Board:** a ✓ on each ready row, no "+13" beside "13", and one line of the round under the rows ("Round 1: 5
+Showdowns, 2 steals").
+
+**End:** the winner's face (avatars big under the crown) and title ("You found the most!" / "Lukas found the most"),
+one story line (the decisive Showdown, else the best run, else the margin), the ranking (two columns from 6 players)
+with seat swatches, the highlights (a tie naming the whole table is skipped), then "Who claimed each disc" filling the
+rest: one cell per disc in the claimer's seat colour from a 10-ink palette (avatar colours repeat across a table), with
+their initial when the cells are 15 px or more, round numbers as dark dots, a small crown on Showdown discs and a red
+corner on steals. `post()` sizes the cells to the free space (and again once the fitted title settles).
+
+**Lost & Found cue (#21):** the counter disc wears a luggage tag "No. 6" (its number in the pile), on the phone and
+the TV; it sits in the disc's free corner, so it costs no space.
 
 **Sounds used** (the doc's `stamp`, `drumroll`, `clink` are not in the kit; app.js is shared, so nothing was added):
 my right tap `snap`; a disc won `snap` (mine: `chipsWin`) + `thump` on the slam; a Showdown starts `rattle` + `thump`;
@@ -437,6 +467,16 @@ a steal: `steal` for the room, `miss` + red edge + buzz on the victim; crown cha
 `chips`; skip `fizz`; round `gong`; board `chips`; wrong tap `nope`; the game's winner `win` + confetti.
 
 **Known gaps:** no TV log; the three new sounds above; the cover is a code-drawn placeholder.
+
+**Nam Int pass 1 (6 Dec 2026, admin/qa/mine-pass1.md):** fixed #1–#13 and #15–#24. #1 "Tap the match on either disc",
+"Got it!" only in the wait slot; #2 Showdown inset and gap in `post()`; #3 the long locale's wait slot and pill (the pill
+takes the whole status line in a Showdown); #4 "You found the most!"; #5 TV tiles 26 vw at 2–4 players; #6–#8 as above;
+#9 wins in ink; #10 pops beside the seat; #11 the skip beat; #12 "+0.15s" inline after the score; #13 the whisker;
+#15–#17 board and end as above; #18 checked: the TV end's button and plate sit at the centre; #19 the rules say "the
+counter disc", the scroller is padded and wraps; #20 the lobby's minutes follow the options, "8 a disc" / "6 a disc
+(easy)"; #21 the claim tag plus the swap; #22 the deck note and the swap; #23 the name is kept, "found the most", unused
+keys wired or deleted; #24 trumpet, teddy, bone (gone), the cover's fingertip on the duck. Partly: #14, the discs at 760
+grew only a little (seat column 100 px, discs about 240 px); a 2-wide seat grid was not tried.
 
 ## Open questions for the UI phase (and Nam)
 1. **Name:** Mine! (recommended), Same Same or Eagle Eye. And the theme (Lost & Found) and the twist (Showdown).

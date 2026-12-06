@@ -321,7 +321,7 @@
     }
     const label = st === 'intro' ? t('roundSub', { dir: dirWord(v) }) : st === 'pick' ? (v.beat ? t('st.allIn') : t('tv.picking')) : st === 'reveal' ? t('st.reveal') : st === 'tally' ? t('st.tally', { r: v.round }) : t('st.final');
     const mid = '<div class="pc-mid">' +
-      '<div class="pc-ring' + (v.dir > 0 ? ' cw' : ' ccw') + '" data-key="rg' + v.dir + '">' + ico('crate', 'pc-crate') + '<i class="a1">' + (v.dir > 0 ? '➜' : '➜') + '</i><i class="a2">➜</i></div>' +
+      '<div class="pc-ring' + (v.dir > 0 ? ' cw' : ' ccw') + '" data-key="rg' + v.dir + '">' + ARROWS + ico('crate', 'pc-crate') + '</div>' +
       '<div class="pc-mtxt"><em>' + t('round', { r: v.round }) + '</em><b data-key="ml' + st + v.round + '">' + label + '</b>' +
       (st === 'pick' && !v.beat ? '<small>' + v.turn + ' / ' + v.turns + '</small>' : '') + '</div></div>';
     const logs = (v.log || []).slice(-9).reverse().map((l, i) => '<li class="' + (i ? '' : 'new') + '">' + logText(l) + '</li>').join('');
@@ -331,9 +331,17 @@
       (st === 'intro' ? '<div class="pc-banner tv" data-key="bnt' + v.game + '-' + v.round + '"><b>' + t('round', { r: v.round }) + '</b><span><i>' + (v.dir > 0 ? '↻' : '↺') + '</i>' + t('roundSub', { dir: dirWord(v) }) + '</span></div>' : '') + '</div>' +
       '<aside class="pc-tlog"><h3>' + t('tv.log') + '</h3><ul>' + logs + '</ul></aside>' + A.tvClock(clock) + '</main>';
   }
+  // the direction ring: three bold arcs with arrowheads round the crate (mirrored for "right"), turning the way the hands go
+  const ARROWS = '<svg class="pc-arrows" viewBox="0 0 100 100" aria-hidden="true"><g>' + [0, 120, 240].map(a =>
+    '<g transform="rotate(' + a + ' 50 50)"><path d="M50 6 A44 44 0 0 1 84.5 22.7" fill="none" stroke="#2A2420" stroke-width="9" stroke-linecap="round"/>' +
+    '<path d="M50 6 A44 44 0 0 1 84.5 22.7" fill="none" stroke="#D9452B" stroke-width="5.5" stroke-linecap="round"/>' +
+    '<path d="M80 13 L94 28 L74 31 Z" fill="#D9452B" stroke="#2A2420" stroke-width="2.4" stroke-linejoin="round"/></g>').join('') + '</g></svg>';
+  // the log: the engine's { k, p } lines through t(); the gull's lines get the drawn gull, not the emoji songbird
+  const LOGICO = { 'picnic.log.steal': 'gull', 'picnic.log.squawk': 'gull' };
   function logText(l) {
     if (!l) return '';
     if (typeof l === 'string') return esc(l);
+    if (LOGICO[l.k]) return ico(LOGICO[l.k], 'pc-lico') + logText({ k: l.k.replace('picnic.log.', 'picnic.logx.'), p: l.p });
     const p = Object.assign({}, l.p || {});
     if (p.card) p.card = t('lc.' + p.card);
     if (Array.isArray(p.names)) { p.n = p.names.length; p.names = names2(p.names); }
@@ -396,7 +404,7 @@
     const A = K(), quiet = !tv && v.tvs, loud = tv || !quiet, buzz = p => { if (!tv && ctx && ctx.buzz) ctx.buzz(p); };
     const root = tv ? '.pc-tv' : '.pk-ph.pc';
     evs.forEach(e => {
-      if (e.type === 'round') { if (loud) A.sfx('gong', 0.5); }
+      if (e.type === 'round') { if (loud) A.sfx('gong', 0.5); if (tv && e.round > 1) at(400, () => A.sfx('reverse', 0.4)); }
       else if (e.type === 'pick') { if (loud && e.turn > 1) A.sfx('deal', 0.45); pc.mark = null; }
       else if (e.type === 'picked') { if (tv) A.sfx('blip', 0.35); else if (e.who === v.me) A.sfx('snap', 0.5); }
       else if (e.type === 'reveal') {

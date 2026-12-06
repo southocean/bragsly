@@ -105,6 +105,9 @@ I18N.add('picnic', {
   'log.round': '🧺 Round {r}',
   'log.steal': '🐦 {by} snatched {from}’s {card}',
   'log.squawk': '🐦 Squawk! {by} and {from} both sent a gull',
+  // the same two lines on the TV log, which draws the gull itself in front of them
+  'logx.steal': '{by} snatched {from}’s {card}',
+  'logx.squawk': 'Squawk! {by} and {from} both sent a gull',
   'log.timeup': { one: '⏰ Time’s up: 1 pick made for a player', other: '⏰ Time’s up: {n} picks made for players' },
   'log.tally': '🏅 Round {r}: best basket {names} (+{pts})',
   'log.choc': '🍫 The chocolate count',

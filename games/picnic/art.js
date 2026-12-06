@@ -10,7 +10,8 @@
     ochre: '#C98A2E', crust: '#E0A630', choc: '#5B3A29', leaf: '#4F5B20', white: '#FFFDF7' };
   const LW = 2.6;
 
-  // a tiny builder: every shape is drawn once for the offset shadow (ink, flat, no stroke) and once in colour
+  // a tiny builder: every shape is drawn once for the offset print (harbour blue at full strength, 3 units off: the
+  // misregistered second colour of a screen print) and once in colour
   function draw(fn) {
     const sh = [], body = [];
     const att = o => (o.t ? ' transform="' + o.t + '"' : '');
@@ -28,7 +29,7 @@
       dot: (cx, cy, r, fill, o) => add('circle', 'cx="' + cx + '" cy="' + cy + '" r="' + r + '"', fill, Object.assign({ ns: true, sh: false }, o || {}))
     };
     fn(api);
-    return '<g transform="translate(3.2 3.2)" fill="' + C.ink + '" opacity=".22">' + sh.join('') + '</g>' + body.join('');
+    return '<g transform="translate(3 3)" fill="' + C.blue + '">' + sh.join('') + '</g>' + body.join('');
   }
 
   /* ---------- the foods ---------- */

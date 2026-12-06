@@ -1,5 +1,5 @@
 /* Sure Thing: a retro TV quiz show (our take on the quiz-race genre). Pure state machine on the room (state in s.qz).
-   A game is N questions (10–30, default 25) in rounds of 5; the last question is the Final (double points).
+   A game is N questions (10–30, default 20) in rounds of 5; the last question is the Final (double points).
    Every question:
      read    the category and the question, no options yet (3–6 s by length; the Final 1.5 s more). Anyone with a Sure Thing
              token left may arm it (toggle) while they read. The bet is made on the question alone, before the options.
@@ -22,7 +22,7 @@
 
   function make(E, Q) {
     if (!Q && typeof require === 'function') Q = require('./questions.en.js');
-    const DEFAULTS = { questions: 25, askSec: 15 };
+    const DEFAULTS = { questions: 20, askSec: 15 };
     const OPTS_OK = { questions: [10, 15, 20, 25, 30], askSec: [10, 15, 20] };
     const MIN_P = 2, MAX_P = 12, PER_ROUND = 5;
     const INTRO_MS = 3200;              // the round-1 card
@@ -39,7 +39,7 @@
     /* ---------- the bank ---------- */
     const BANK = Q.Q.map(r => ({ id: r[0], cat: r[1], d: r[2], text: r[3], opts: r.slice(4, 8) }));
     const BY_ID = {}; BANK.forEach(q => { BY_ID[q.id] = q; });
-    const CATS = Q.CATS.map(c => c.id), CAT_NAME = {}; Q.CATS.forEach(c => { CAT_NAME[c.id] = c; });
+    const CATS = Q.CATS.map(c => c.id), CAT_OF = {}; Q.CATS.forEach(c => { CAT_OF[c.id] = c; }); // names: the UI's strings.js (cat.<id>)
 
     const rnd = n => Math.floor(Math.random() * n);
     const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -73,7 +73,7 @@
       names.forEach(nm => { tokens[nm] = Math.floor(n / PER_ROUND); streak[nm] = 0; skill[nm] = (Math.random() * 2 - 1) * BOT.skill; });
       s.qz = { n, idx: -1, round: 1, stage: 'intro', plan: planGame(n), used: [], cur: null, armed: {}, decided: {}, sure: {}, ans: {},
         bot: {}, skill, tokens, streak, res: null, beat: null, deadline: null, stageAt: 0, openAt: 0, closeAt: 0,
-        hist: [], gain: {}, before: {}, stats: {}, winners: [], why: null };
+        hist: [], gain: {}, before: {}, rb: {}, stats: {}, winners: [], why: null };
       if (!Array.isArray(s.qzSeen)) s.qzSeen = [];
       log(s, '📺 Sure Thing · ' + names.length + ' players · ' + n + ' questions');
       const now = Date.now();
@@ -125,6 +125,7 @@
     function toRead(s, now, i) {
       const g = s.qz, newRound = i > 0 && i % PER_ROUND === 0;
       g.idx = i; g.round = roundOf(i);
+      if (i % PER_ROUND === 0) { g.rb = {}; s.players.forEach(p => { g.rb[p.name] = p.score; }); } // the scores as the round began (the board's swing)
       const q = pickQ(s, g.plan[i]);
       g.used.push(q.id); s.qzSeen.push(q.id);
       const order = orderOf(q);
@@ -300,7 +301,7 @@
       let q = null;
       if (s.qz && g.cur && (st === 'read' || st === 'ask' || st === 'reveal')) {
         const b = BY_ID[g.cur.id];
-        q = { id: b.id, i: g.idx, n: g.n, cat: b.cat, catName: CAT_NAME[b.cat].name, icon: CAT_NAME[b.cat].icon, d: b.d, final: isFinal(g), text: b.text,
+        q = { id: b.id, i: g.idx, n: g.n, cat: b.cat, icon: CAT_OF[b.cat].icon, d: b.d, final: isFinal(g), text: b.text,
           order: g.cur.order.slice(), opts: st === 'read' ? null : g.cur.order.map(k => b.opts[k]), right: st === 'reveal' ? g.cur.right : null };
       }
       const T = askMs(s);
@@ -311,7 +312,7 @@
         gameId: 'surething', phase: s.phase, game: s.game, me: name || null, host: hostOf(s), claims: Object.keys(s.claims), seats: E.seatOrder(s), opts: o,
         players: s.players.map((p, i) => ({ name: p.name, score: p.score, chips: p.score, gone: !!p.gone, alive: !p.gone, place: p.place, seat: i,
           done: st === 'ask' ? p.name in g.ans : false, armed: st === 'read' && !!g.armed[p.name], sure: !!g.sure[p.name] && (st === 'ask' || st === 'reveal'),
-          tokens: g.tokens[p.name] || 0, streak: g.streak[p.name] || 0, gain: g.gain[p.name] || 0, before: g.before[p.name] != null ? g.before[p.name] : p.score })),
+          tokens: g.tokens[p.name] || 0, streak: g.streak[p.name] || 0, gain: g.gain[p.name] || 0, before: g.before[p.name] != null ? g.before[p.name] : p.score, rb: g.rb && g.rb[p.name] != null ? g.rb[p.name] : 0 })),
         stage: st, i: s.qz ? g.idx : -1, n: s.qz ? g.n : o.questions, round: g.round || 0, rounds: s.qz ? Math.ceil(g.n / PER_ROUND) : 0, perRound: PER_ROUND,
         nextRound: st === 'board' ? g.round + 1 : null,
         beat: !!g.beat, beatAgo: g.beat ? now - g.beat.at : null,

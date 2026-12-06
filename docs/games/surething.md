@@ -3,13 +3,17 @@
 Game #8 on the roster (docs/ROSTER.md): the **quiz race**. A question goes up on the TV, everyone answers on their phone
 at once, fast right answers score more, and the standings swing after every question. Built from the mechanics of
 Trivial Pursuit, You Don't Know Jack and Kahoot!; every name, question, word and picture is ours. 2–12 players, about
-10–12 minutes at the default settings.
+about 8 minutes at the default settings (20 questions).
 
-Phase 1 (this doc, the engine, the sim and the English question bank) is done. No UI yet: it goes on the shared game
-skeleton (NAM-NGU D11) once that is rebuilt.
+Phase 1 (this doc, the engine, the sim and the English question bank) is done. Phase 2 (the UI on the D11 skeleton, the
+TV studio monitor, strings, a placeholder cover drawn in code, scenes and shot rows) is done; see "UI as built" below.
 
 Files: engine `games/surething/engine.js` (state `s.qz`, options `s.qzOpts`, room memory `s.qzSeen`, global
-`window.SureThing`), questions `games/surething/questions.en.js` (`window.SureThingQ.en`), sim `test/surething-sim.js`.
+`window.SureThing`), questions `games/surething/questions.en.js` (`window.SureThingQ.en`), sim `test/surething-sim.js`,
+meta `games/surething/meta.js`, strings `games/surething/strings.js`, screens `games/surething/ui.js` +
+`surething.css`, cover `art/surething/make_surething.py` (SVG → `cover.webp` via headless Edge), scenes
+`test/scenes/surething.js` (recording scene `surethingrec`), shot rows `test/rows/surething.mjs` (files `qz…`; run with
+`ONLY='^qz'`, since ONLY filters file names).
 The `qz` prefix is the internal id (state, and later CSS classes, scene and row ids), like Zingers' `cg`.
 
 ## Name
@@ -75,7 +79,7 @@ Jackbox trivia games, pub quizzes, TV quiz shows from the 1960s to Millionaire),
 - The clock plate at the bottom centre says what happens at zero and who is in ("Answers lock · 5/8 in").
 
 ## Rules as built
-- 2–12 players. N questions (10 / 15 / 20 / **25** / 30), in rounds of 5; answer clock 10 / **15** / 20 s.
+- 2–12 players. N questions (10 / 15 / **20** / 25 / 30; 25–30 is the long game), in rounds of 5; answer clock 10 / **15** / 20 s.
 - **Every question:** the category and the question appear (read, 3–6 s). Then the four options (A–D); everyone taps
   one, once, no changing. A right answer scores **1000 at once down to 500 at the buzzer** by answer time, rounded to 10.
   Wrong or no answer: 0.
@@ -242,7 +246,44 @@ writing, and doubtful ones were dropped or reworded (e.g. "only marsupial in Eur
 distractor, a double bass that can also be plucked). Level 3 is thinner in Film & TV, Sport and Art: the next content
 pass should add 5 hard questions to each.
 
-## Open questions for the UI phase
+## UI as built (phase 2)
+The open questions were settled with the most player-friendly choice:
+1. **Registration:** `meta.js` is in place (cap 12; the shell's seat caps come from meta). `'surething'` was added to
+   `games/registry.js` LIST locally only; the lead commits shared files (registry, `server/src/games.gen.js`).
+2. **`ms` is sent** with every answer: `performance.now()` since the phone first drew the options for that question.
+3. **Bets are public when armed:** the star sits on the player's face (phone strip) and desk (TV) from the moment they
+   arm it, during read and ask; it turns teal when it lands and red when burnt. Copying a confident player is part of
+   the drama.
+4. **Default 20 questions** (~8 min measured at 4–12 players); 25 and 30 are the long games. The lobby line says
+   "{n} questions · about {m} min · {k} Sure Things each" (tokens scale with length: 4 at 20).
+5. **Host is a text voice**, no character: a banner on the TV, the phone's reveal wait slot, the intro card and the
+   board title. Several quips per moment in strings.js (`host.*`, `|`-separated), picked per question with a
+   deterministic seed so phone and TV agree.
+6. **Category names live in strings.js** (`cat.<id>`); `questions.en.js` CATS keeps only id and icon. The view gives
+   `q.cat` (id) and `q.icon`.
+7. **Translations:** not started; the UI reads `SureThingQ[lang][id]` with an English fallback, so a language can be
+   added without UI work.
+8. **Answer time on the fastest only:** ⚡ on their face on the phone, ⚡ + the time on the TV.
+
+Other choices:
+- Tiles keep their colours through the reveal; the right one gets a ✓ ring, my wrong pick a red ✗, the rest dim. Tiles
+  are always buttons (disabled when not tappable) so the geometry never shifts between read, ask and reveal.
+- No "waiting for" during read: holders of a token see the Sure thing toggle wearing the "Answers open" chip; others
+  the wait slot "Read the question" with the chip.
+- "Pick an answer" wears the chip red and widened in the last 5 s ("Answers lock · 3s"); after the tap it becomes
+  "Locked in · n/m" with the same chip, so nothing restarts.
+- Round-1 gains are hidden on the board (they equal the totals), and place arrows are hidden when everyone started
+  level. Zero point pills are not shown on the TV desks.
+- The engine snapshots scores at the start of each round (`g.rb`, given per player as `rb`) so the board can show the
+  round's gains.
+- Negative numbers use a real minus (−1,000).
+- **Sounds:** the shell kit has no ding, buzzer, trombone, clink or applause yet; the UI uses the existing sounds
+  (knock, nope, coin, gong and the like). Add the new ones to the kit later and swap them in `events()`.
+- **Art:** the cover is a code-drawn placeholder (the cabinet TV with a cream star on a tangerine screen, teal field,
+  halftone patch, cut-paper edge filter). The phone and TV backgrounds are CSS (cream with halftone; teal studio wall
+  with one tangerine arc and halftone). No piece sheet yet: the star, crown and TV set are inline SVG in ui.js.
+
+## Open questions (phase 1, now settled above)
 1. **Registration touches shared files** (not done here, by the brief): `games/surething/meta.js` (id `surething`,
    global `SureThing`, ui `SureThingUI`, prefix `qz`, state `qz`, opts `qzOpts`, players [2, 12], cap 12, scripts
    `questions.en.js`, `engine.js`, `strings.js`, `ui.js`), its id in `games/registry.js` and `tools/build.mjs`, and

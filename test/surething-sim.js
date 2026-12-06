@@ -7,9 +7,10 @@ const Q = require('../games/surething/questions.en.js');
 const assert = require('assert');
 const ok = m => console.log('OK ' + m);
 const NAMES = ['A', 'B', 'C', 'D', 'F', 'H', 'I', 'J', 'K', 'L', 'M', 'N'];
-// the lobby's claim() still caps unknown games at 8 seats (games/brew/engine.js), so seat the table directly
+// the lobby's claim() still caps unknown games at 8 seats (games/brew/engine.js), so seat the table directly.
+// room(n) plays 25 questions (5 Sure Things: the rule tests below count on it); room(n, {}) takes the real defaults
 function room(n, o, keep) {
-  const s = keep || E.newRoom(); s.gameId = 'surething'; s.cgOpts = null; s.qzOpts = Object.assign({}, o || {});
+  const s = keep || E.newRoom(); s.gameId = 'surething'; s.cgOpts = null; s.qzOpts = Object.assign({}, o === undefined ? { questions: 25 } : o);
   if (!keep) NAMES.slice(0, n).forEach((nm, i) => { s.claims[nm] = 'c' + i; });
   assert.ifError(G.start(s));
   return s;
@@ -50,9 +51,9 @@ const right = s => s.qz.cur.right, wrong = s => (s.qz.cur.right + 1) % 4;
 { const s = E.newRoom(); s.gameId = 'surething'; s.claims.A = 'c0'; assert(G.start(s)); }
 { const s = E.newRoom(); s.gameId = 'surething'; NAMES.concat(['O']).forEach((n, i) => { s.claims[n] = 'c' + i; }); assert(G.start(s)); }
 { const s = room(2); assert.strictEqual(s.players.length, 2); const t = room(12); assert.strictEqual(t.players.length, 12); }
-{ const s = room(4); assert.strictEqual(s.qz.n, 25); assert.strictEqual(s.qz.tokens.A, 5); assert.strictEqual(s.qz.stage, 'intro');
+{ const s = room(4, {}); assert.strictEqual(s.qz.n, 20); assert.strictEqual(s.qz.tokens.A, 4); assert.strictEqual(s.qz.stage, 'intro');
   const t = room(4, { questions: 10, askSec: 10 }); assert.strictEqual(t.qz.n, 10); assert.strictEqual(t.qz.tokens.A, 2); toAsk(t); assert.strictEqual(t.qz.closeAt - t.qz.openAt, 10000); }
-ok('2–12 players; 25 questions and 5 Sure Things by default (N/5); options change both');
+ok('2–12 players; 20 questions and 4 Sure Things by default (N/5); options change both');
 
 /* ---------- the plan: categories spread, difficulty climbs, the Final is medium ---------- */
 for (let t = 0; t < 200; t++) {
@@ -261,7 +262,7 @@ ok('a bot answers at its planned time (sent as msg.ms), not at the server bot lo
 /* ---------- game length: the default game with people-like answer times (the slowest phone closes each question) ---------- */
 { const mins = [];
   for (const n of [4, 8, 12]) {
-    const s = room(n); let t = Date.now(); const t0 = t;
+    const s = room(n, {}); let t = Date.now(); const t0 = t;
     while (s.phase === 'play') {
       const need = G.needed(s);
       if (s.qz.stage === 'ask' && need.length) { // everyone answers at their planned time, plus a little table chatter
@@ -271,6 +272,6 @@ ok('a bot answers at its planned time (sent as msg.ms), not at the server bot lo
     }
     mins.push(n + ' players ' + ((t - t0) / 60000).toFixed(1) + ' min');
   }
-  ok('a default game (25 questions, 15 s) lasts about ' + mins.join(', '));
+  ok('a default game (20 questions, 15 s) lasts about ' + mins.join(', '));
 }
 console.log('ALL OK');

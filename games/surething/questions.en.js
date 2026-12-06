@@ -7,17 +7,17 @@
    that do not change (no "current", "latest", "tallest building", "most medals"); one answer clearly right, three clearly
    wrong; question under ~110 characters, options under ~26. UK spelling, typographic apostrophes. */
 (function (root) {
-  const CATS = [
-    { id: 'geo', name: 'Geography', icon: '🌍' },
-    { id: 'hist', name: 'History', icon: '🏛️' },
-    { id: 'sci', name: 'Science', icon: '🔬' },
-    { id: 'nature', name: 'Nature', icon: '🦔' },
-    { id: 'food', name: 'Food & Drink', icon: '🍝' },
-    { id: 'sport', name: 'Sport & Games', icon: '⚽' },
-    { id: 'arts', name: 'Art & Books', icon: '🎨' },
-    { id: 'music', name: 'Music', icon: '🎷' },
-    { id: 'screen', name: 'Film & TV', icon: '🎬' },
-    { id: 'words', name: 'Words', icon: '🔤' }
+  const CATS = [ // the names live in games/surething/strings.js (cat.<id>), so they translate with the UI
+    { id: 'geo', icon: '🌍' },
+    { id: 'hist', icon: '🏛️' },
+    { id: 'sci', icon: '🔬' },
+    { id: 'nature', icon: '🦔' },
+    { id: 'food', icon: '🍝' },
+    { id: 'sport', icon: '⚽' },
+    { id: 'arts', icon: '🎨' },
+    { id: 'music', icon: '🎷' },
+    { id: 'screen', icon: '🎬' },
+    { id: 'words', icon: '🔤' }
   ];
   const Q = [
     /* ---------- Geography ---------- */

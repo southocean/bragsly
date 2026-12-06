@@ -58,10 +58,10 @@ body.pk-on .pk-ph.fc .pk-act > * { max-width: 536px; margin: 0 auto; }
 .fc-woolart { width: 100%; height: 100%; }
 .day .fc-woolart { filter: drop-shadow(0 0 1px rgba(29, 37, 64, .8)) drop-shadow(1px 1px 0 rgba(29, 37, 64, .35)); }
 /* the face sits on the sheep's fleece (the fleece is at 40% / 45% of the symbol) */
-.fc-tile .av { position: absolute; left: 38%; top: 49%; transform: translate(-50%, -50%); width: 30px; height: 30px; font-size: 13px; margin: 0; box-shadow: 0 0 0 2px var(--fc-wool); }
-.fc-tile.me .av { box-shadow: 0 0 0 2px var(--fc-wool), 0 0 0 4.5px var(--fc-ochre); }
-.fc-tile.sel .av { box-shadow: 0 0 0 2px var(--fc-wool), 0 0 0 5px var(--fc-ochre), 0 0 0 6.5px var(--fc-ind); }
-.fc-tile.out .av { filter: grayscale(1); opacity: .65; }
+.fc-av > .av { position: absolute; left: 38%; top: 49%; transform: translate(-50%, -50%); width: 30px; height: 30px; font-size: 13px; margin: 0; box-shadow: 0 0 0 2px var(--fc-wool); }
+.fc-tile.me .fc-av > .av { box-shadow: 0 0 0 2px var(--fc-wool), 0 0 0 4.5px var(--fc-ochre); }
+.fc-tile.sel .fc-av > .av { box-shadow: 0 0 0 2px var(--fc-wool), 0 0 0 5px var(--fc-ochre), 0 0 0 6.5px var(--fc-ind); }
+.fc-tile.out .fc-av > .av { filter: grayscale(1); opacity: .65; }
 .fc-tile.out .fc-wool { opacity: .55; }
 .fc-tile.gone { opacity: .45; }
 .fc-tile.fresh .fc-woolart { animation: fcGone 1s 2.2s both; }
@@ -92,19 +92,19 @@ body.pk-on .pk-ph.fc .pk-act > * { max-width: 536px; margin: 0 auto; }
 
 /* 5-6: bigger faces; 10-12 (four across): smaller; the short phone tightens */
 .fc-meadow.n5 .fc-av, .fc-meadow.n6 .fc-av { width: 96px; height: 96px; }
-.fc-meadow.n5 .av, .fc-meadow.n6 .av { width: 40px; height: 40px; font-size: 18px; }
+.fc-meadow.n5 .fc-av > .av, .fc-meadow.n6 .fc-av > .av { width: 40px; height: 40px; font-size: 18px; }
 .fc-meadow.n5 .fc-nm, .fc-meadow.n6 .fc-nm { font-size: 15px; }
 .fc-meadow.c4 .fc-av { width: 64px; height: 64px; }
-.fc-meadow.c4 .av { width: 26px; height: 26px; font-size: 12px; }
+.fc-meadow.c4 .fc-av > .av { width: 26px; height: 26px; font-size: 12px; }
 .fc-meadow.c4 .fc-nm { font-size: 12px; }
 @media (max-height: 700px) {
   .fc-say { height: 38px; font-size: 13.5px; }
   .fc-av { width: 60px; height: 60px; }
-  .fc-tile .av { width: 25px; height: 25px; font-size: 11px; }
+  .fc-av > .av { width: 25px; height: 25px; font-size: 11px; }
   .fc-meadow.c4 .fc-av { width: 54px; height: 54px; }
-  .fc-meadow.c4 .av { width: 22px; height: 22px; font-size: 10px; }
+  .fc-meadow.c4 .fc-av > .av { width: 22px; height: 22px; font-size: 10px; }
   .fc-meadow.n5 .fc-av, .fc-meadow.n6 .fc-av { width: 82px; height: 82px; }
-  .fc-meadow.n5 .av, .fc-meadow.n6 .av { width: 34px; height: 34px; font-size: 15px; }
+  .fc-meadow.n5 .fc-av > .av, .fc-meadow.n6 .fc-av > .av { width: 34px; height: 34px; font-size: 15px; }
   .fc-nm, .fc-meadow.c4 .fc-nm { font-size: 11.5px; }
   .fc-tag { font-size: 9.5px; }
   .fc-meadow { gap: 2px 4px; }
@@ -254,7 +254,7 @@ small.r-wolf { color: var(--fc-berry); }
 .fc-meadow.tv.n11, .fc-meadow.tv.n12 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 .fc-meadow.tv .fc-tile { border-radius: 2vh; gap: .4vh; }
 .fc-meadow.tv .fc-av { width: 19vh; height: 19vh; }
-.fc-meadow.tv .av { width: 8vh; height: 8vh; font-size: 3.6vh; box-shadow: 0 0 0 .4vh var(--fc-wool); }
+.fc-meadow.tv .fc-av > .av { width: 8vh; height: 8vh; font-size: 3.6vh; box-shadow: 0 0 0 .4vh var(--fc-wool); }
 .fc-meadow.tv .fc-nm { font-size: 2.6vh; }
 .fc-meadow.tv .fc-tag { font-size: 1.9vh; padding: 0 1vh; }
 .fc-meadow.tv .fc-ok { width: 3.4vh; height: 3.4vh; font-size: 2vh; }
@@ -302,7 +302,111 @@ small.r-wolf { color: var(--fc-berry); }
 .day .fc-i-sheep, .day .fc-endart, .fc-modal .fc-i-sheep, .fc-cf .fc-i-sheep { filter: drop-shadow(0 0 1px rgba(29, 37, 64, .8)) drop-shadow(1px 1px 0 rgba(29, 37, 64, .35)); }
 .fc-cf .fc-cfart.fc-i-sheep { filter: grayscale(1) drop-shadow(0 0 1px rgba(29, 37, 64, .8)); }
 .fc-meadow.tv.n11 .fc-av, .fc-meadow.tv.n12 .fc-av, .fc-meadow.tv.n9 .fc-av, .fc-meadow.tv.n10 .fc-av { width: 16vh; height: 16vh; }
-.fc-meadow.tv.n11 .av, .fc-meadow.tv.n12 .av, .fc-meadow.tv.n9 .av, .fc-meadow.tv.n10 .av { width: 6.8vh; height: 6.8vh; font-size: 3vh; }
+.fc-meadow.tv.n11 .fc-av > .av, .fc-meadow.tv.n12 .fc-av > .av, .fc-meadow.tv.n9 .fc-av > .av, .fc-meadow.tv.n10 .fc-av > .av { width: 6.8vh; height: 6.8vh; font-size: 3vh; }
 /* long names win over role names on the end rows */
 .fc-roles b { min-width: 40px; }
 .fc-rname { flex: 0 1 auto; min-width: 0; max-width: 48%; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------- pass 1 ---------- */
+/* the narrator's beats: lines take turns in one box */
+.fc-say { display: grid; animation: none; }
+.fc-ls { display: grid; grid-area: 1 / 1; align-items: center; justify-items: center; }
+.fc-l { grid-area: 1 / 1; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+@keyframes fcLIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+@keyframes fcLOut { from { opacity: 1; } to { opacity: 0; transform: translateY(-5px); } }
+.fc-tsay { display: flex; animation: none; }
+.fc-tsay .fc-ls { width: 100%; }
+.fc-tsay .fc-say2 { display: block; animation: none; }
+/* the top strip says it in words */
+.fc-counts { font-size: 13px; gap: 6px; font-weight: 800; }
+.fc-counts > span + span::before { content: '·'; margin-right: 6px; opacity: .6; }
+.fc-counts .w { color: #E07A62; }
+.day .fc-counts .w { color: var(--fc-berry); }
+.fc-tv .fc-counts { font-size: 3vh; }
+.fc-tv .fc-counts > span + span::before { margin-right: 1vw; }
+/* the meadow grows into the room; the wool shows round the face */
+.fc-av { width: 84px; height: 84px; }
+.fc-av > .av { width: 32px; height: 32px; font-size: 14px; }
+.fc-meadow.c4 .fc-av { width: 70px; height: 70px; }
+.fc-meadow.c4 .fc-av > .av { width: 26px; height: 26px; font-size: 12px; }
+.fc-meadow.n5 .fc-av, .fc-meadow.n6 .fc-av { width: 104px; height: 104px; }
+.fc-meadow.n5 .fc-av > .av, .fc-meadow.n6 .fc-av > .av { width: 40px; height: 40px; font-size: 18px; }
+.fc-meadow.n5, .fc-meadow.n6 { grid-template-rows: repeat(2, minmax(0, 150px)); }
+@media (max-height: 700px) {
+  .fc-av { width: 66px; height: 66px; }
+  .fc-av > .av { width: 26px; height: 26px; font-size: 12px; }
+  .fc-meadow.c4 .fc-av { width: 56px; height: 56px; }
+  .fc-meadow.c4 .fc-av > .av { width: 22px; height: 22px; font-size: 10px; }
+  .fc-meadow.n5 .fc-av, .fc-meadow.n6 .fc-av { width: 86px; height: 86px; }
+  .fc-meadow.n5 .fc-av > .av, .fc-meadow.n6 .fc-av > .av { width: 34px; height: 34px; font-size: 15px; }
+}
+/* the shadow: a cloud over the face, the face dimmed */
+.fc-tile.shaded .fc-av > .av { filter: brightness(.7); }
+.fc-shade { left: 4%; top: 6%; }
+.fc-shade .fc-i { width: 40px; height: 40px; }
+.fc-meadow.tv .fc-shade .fc-i { width: 8vh; height: 8vh; }
+/* who voted for whom, under the face, at the verdict */
+.fc-vby { display: inline-flex; align-items: center; margin-top: -2px; animation: fcPop .35s both; max-width: 100%; }
+.fc-vby .av { width: 16px; height: 16px; font-size: 7px; margin: 0; box-shadow: 0 0 0 1.5px var(--fc-bg); }
+.fc-vby > * + * { margin-left: -4px; }
+.fc-vby i { font-style: normal; font-size: 10px; font-weight: 800; margin-left: 2px; }
+.fc-vbysh { width: 20px; height: 20px; }
+.fc-meadow.tv .fc-vby .av { width: 3.4vh; height: 3.4vh; font-size: 1.5vh; }
+.fc-meadow.tv .fc-vby > * + * { margin-left: -.8vh; }
+.fc-meadow.tv .fc-vbysh { width: 4vh; height: 4vh; }
+/* record chips: an icon for the card, not the word */
+.fc-rr { width: 18px; height: 18px; }
+.fc-rec .fc-rr.r-sheep, .fc-rec .fc-rr.r-dog, .fc-rec .fc-rr.r-black { opacity: .9; }
+.fc-rec li { gap: 2px; }
+/* the held card: one fleece, one ink */
+.fc-cf .av { filter: grayscale(1); }
+.fc-cfart { filter: grayscale(1) contrast(1.1); }
+/* the end: the story fills the room, a second line per round tells who fooled whom */
+.pk-ph.fc .fc-storyw { flex: 1 1 auto; min-height: 0; }
+.fc-story li { height: auto; min-height: 24px; align-items: flex-start; }
+.fc-sr { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.fc-s1 { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.fc-sx { display: inline-flex; align-items: center; gap: 2px; flex-wrap: wrap; font-size: 11px; opacity: .9; }
+.fc-sx > .fc-f + .fc-f { margin-left: -5px; }
+.fc-sx b { margin: 0 3px; }
+.fc-sxi { width: 15px; height: 15px; margin: 0 2px 0 4px; }
+.fc-sx .av { width: 18px; height: 18px; font-size: 8px; }
+.fc-end.tv .fc-sx .av { width: 3.4vh; height: 3.4vh; font-size: 1.5vh; }
+.fc-end.tv .fc-sxi { width: 2.8vh; height: 2.8vh; }
+.fc-end.tv .fc-story li { height: auto; min-height: 5vh; }
+.fc-end.tv .fc-sx { font-size: 2vh; }
+@media (max-height: 700px) { .fc-story li { min-height: 22px; } .fc-sx .av { width: 16px; height: 16px; } }
+/* the TV: a narrower record, the room for the meadow; names on a wool pill over the hill; the night breathes */
+.fc-tbody { grid-template-columns: 1fr 24vw; }
+.fc-meadow.tv .fc-nm { background: var(--fc-wool); color: var(--fc-ind); padding: 0 1vh; border-radius: 99px; margin-top: -.6vh; }
+.fc-tv.night .fc-tsky { animation: fcDrift 14s ease-in-out infinite alternate; }
+@keyframes fcDrift { from { transform: translate(0, 0); } to { transform: translate(4vw, 1.4vh); } }
+.fc-tv.night .fc-meadow .fc-wool { animation: fcDoze 4.2s ease-in-out infinite; transform-origin: 50% 90%; }
+.fc-tv.night .fc-meadow .fc-tile:nth-child(3n+1) .fc-wool { animation-delay: -1.3s; }
+.fc-tv.night .fc-meadow .fc-tile:nth-child(3n+2) .fc-wool { animation-delay: -2.7s; }
+@keyframes fcDoze { 50% { transform: scale(1.03, .97); } }
+@media (prefers-reduced-motion: reduce) { .fc-l, .fc-say2, .fc-vby, .fc-tv.night .fc-tsky, .fc-tv.night .fc-meadow .fc-wool { animation: none !important; opacity: 1; } }
+.fc-say > .fc-ls, .fc-tsay > .fc-ls { display: grid; -webkit-line-clamp: unset; line-clamp: unset; overflow: visible; }
+.fc-tsay > .fc-say2 { display: block; }
+/* the end fills a tall phone */
+@media (min-height: 701px) {
+  .pk-ph.fc .fc-roles { grid-auto-rows: 42px; }
+  .pk-ph.fc .fc-roles.two { grid-template-rows: repeat(var(--rows), 42px); }
+  .pk-ph.fc .fc-story { gap: 8px; }
+  .pk-ph.fc .fc-story .av { width: 24px; height: 24px; font-size: 10px; }
+  .pk-ph.fc .fc-sx .av { width: 22px; height: 22px; }
+  .pk-ph.fc .fc-sx { font-size: 12px; }
+  .pk-ph.fc .fc-hl { font-size: 13.5px; gap: 4px; margin-top: 6px; }
+  .pk-ph.fc .fc-endart { width: 96px; height: 80px; }
+  .pk-ph.fc .fc-endt { font-size: 24px; }
+}
+.fc-rr { width: 20px; height: 20px; }
+/* 9-12 players: the end keeps every row on one screen */
+.pk-ph.fc .fc-end.many .fc-roles { grid-auto-rows: 32px; gap: 3px 6px; }
+.pk-ph.fc .fc-end.many .fc-roles.two { grid-template-rows: repeat(var(--rows), 32px); }
+.pk-ph.fc .fc-end.many .fc-roles .av { width: 24px; height: 24px; font-size: 11px; }
+.pk-ph.fc .fc-end.many .fc-story { gap: 3px; }
+.pk-ph.fc .fc-end.many .fc-story .av, .pk-ph.fc .fc-end.many .fc-sx .av { width: 18px; height: 18px; font-size: 8px; }
+.pk-ph.fc .fc-end.many .fc-endart { width: 64px; height: 54px; }
+.pk-ph.fc .fc-end.many .fc-hl li:nth-child(n+2) { display: none; }
+.pk-ph.fc .fc-storyw { overflow: hidden; }

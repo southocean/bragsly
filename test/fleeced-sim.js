@@ -145,7 +145,7 @@ ok('the night: one choice each, never yourself, wolves never a packmate; the pac
   toVote(s); assert.strictEqual(G.act(s, 'D', { type: 'vote', target: 'A' }), 'Clouds don’t vote'); assert.strictEqual(G.act(s, 'D', { type: 'ready' }), 'Clouds don’t vote');
   voteAll(s, n => (n === 'A' || n === 'B' ? 'C' : 'F')); assert.strictEqual(s.fc.verdict.out, 'F'); run(s);
   // the night: D (a cloud) shades H; F (a cloud) shades H too; the shadow counts at the vote
-  assert.deepStrictEqual(G.needed(s).sort(), alive(s).sort(), 'the night waits for the living, not the clouds');
+  assert.deepStrictEqual(G.needed(s).sort(), alive(s).concat(['D', 'F']).sort(), 'the night waits for the clouds too');
   act(s, 'D', { type: 'choose', target: 'H' }); act(s, 'F', { type: 'choose', target: 'H' });
   assert.strictEqual(G.act(s, 'D', { type: 'choose', target: 'F' }), 'Already chosen');
   night(s, n => (s.fc.roles[n] === 'wolf' ? 'I' : 'J')); assert.strictEqual(s.fc.dawn.shadow, 'H'); assert.strictEqual(G.view(s, 'A').shadow, 'H');
@@ -155,7 +155,23 @@ ok('the night: one choice each, never yourself, wolves never a packmate; the pac
   // C: votes from A, J... count precisely from the tally instead
   const t = s.fc.verdict.tally; assert.strictEqual(t.H, 2, 'one vote + the shadow'); assert(L.length);
 }
-ok('clouds: the taken keep choosing each night (the night waits only for the living); the face most clouds chose carries one extra vote; clouds never vote by day');
+// the clouds' grace: once the living are done the clouds get CLOUD_GRACE_MS (never less than MIN_NIGHT_MS into the night)
+{ const s = room(8, { black: 0 }); rig(s, ['A', 'B'], 'C', null); allSeen(s);
+  night(s, n => (s.fc.roles[n] === 'wolf' ? 'D' : 'I')); toVote(s); voteAll(s, n => (n === 'A' || n === 'B' ? 'C' : 'F')); run(s);
+  assert.strictEqual(s.fc.stage, 'night'); const t0 = s.fc.stageAt;
+  alive(s).forEach((n, i, L) => act(s, n, { type: 'choose', target: n === 'C' ? 'H' : 'C' }));
+  assert(!s.fc.beat, 'the living are done, the clouds are not: no beat yet'); assert.strictEqual(s.fc.stage, 'night');
+  assert(s.fc.deadline <= Math.max(Date.now() + G.CLOUD_GRACE_MS, t0 + G.MIN_NIGHT_MS) + 50 && s.fc.deadline >= t0 + G.MIN_NIGHT_MS, 'the grace (and the minimum night)');
+  act(s, 'D', { type: 'choose', target: 'H' }); assert(!s.fc.beat, 'one cloud still out');
+  act(s, 'F', { type: 'choose', target: 'H' }); assert(s.fc.beat, 'everyone in: the beat');
+  assert(s.fc.beat.until >= t0 + G.MIN_NIGHT_MS, 'never sooner than the minimum night'); run(s); assert.strictEqual(s.fc.dawn.shadow, 'H'); }
+// a cloud who never chooses: the night ends at the grace, not the night clock
+{ const s = room(8, { black: 0 }); rig(s, ['A', 'B'], 'C', null); allSeen(s);
+  night(s, n => (s.fc.roles[n] === 'wolf' ? 'D' : 'I')); toVote(s); voteAll(s, n => (n === 'A' || n === 'B' ? 'C' : 'F')); run(s);
+  s.fc.stageAt -= 20000; const full = s.fc.deadline;
+  alive(s).forEach((n, i, L) => act(s, n, { type: 'choose', target: n === 'C' ? 'H' : 'C' }));
+  assert(s.fc.deadline < full && s.fc.deadline <= Date.now() + G.CLOUD_GRACE_MS + 50, 'the grace cuts the night clock'); run(s); assert.strictEqual(s.fc.stage, 'dawn'); }
+ok('clouds: the taken keep choosing each night; the night waits for them ' + G.CLOUD_GRACE_MS / 1000 + ' s after the living are done (never under ' + G.MIN_NIGHT_MS / 1000 + ' s a night); the face most clouds chose carries one extra vote; clouds never vote by day');
 
 // the vote: final; most votes with at least 2 is chased off and its card turns over; a tie or fewer than 2 chases nobody
 { const s = room(6); rig(s, ['A'], 'B', null); allSeen(s); night(s, n => (n === 'A' ? 'C' : 'D')); toVote(s);
@@ -208,11 +224,12 @@ ok('endings: the flock (no wolf left), the wolves (as many as the rest), the bla
 { const s = room(5); G.kick(s, 'B'); G.kick(s, 'C'); G.kick(s, 'D'); if (s.phase === 'play') { G.kick(s, 'F'); } assert.strictEqual(s.phase, 'over'); }
 ok('leavers: out of the meadow, card turned over, choices on them cleared, never win; the meadow settles at once; the game ends when nobody is left to play');
 
-// no clock: nothing is timed but the shows
-{ const s = room(6, { talkSec: 0 }); assert.strictEqual(s.fc.deadline, null); assert.deepStrictEqual(G.due(s), []); allSeen(s); assert.strictEqual(s.fc.deadline, null);
-  assert.strictEqual(G.tick(s, Date.now() + 1e9), false); night(s); assert(s.fc.deadline, 'the dawn is a show'); run(s); assert.strictEqual(s.fc.deadline, null); }
+// talk clock off: the deal, the night and the vote keep their clocks (one idle phone never stalls the table); only the talk waits
+{ const s = room(6, { talkSec: 0 }); assert(s.fc.deadline, 'the deal is timed'); allSeen(s); assert(s.fc.deadline, 'the night is timed');
+  night(s); assert(s.fc.deadline, 'the dawn is a show'); run(s); assert.strictEqual(s.fc.stage, 'talk'); assert.strictEqual(s.fc.deadline, null, 'the talk waits');
+  assert.strictEqual(G.tick(s, Date.now() + 1e9), false); alive(s).forEach(n => { if (s.fc.stage === 'talk' && !s.fc.beat) act(s, n, { type: 'ready' }); }); run(s); assert(s.fc.deadline, 'the vote is timed'); }
 assert.deepStrictEqual(G.OPTS_OK.talkSec, [60, 90, 120, 180, 0]); assert.strictEqual(G.DEFAULTS.talkSec, 90);
-ok('clocks: talk 60/90/120/180/off (default 90), night ' + G.NIGHT_SEC + ' s, vote ' + G.VOTE_SEC + ' s; off = the table waits, the shows still run');
+ok('clocks: talk 60/90/120/180/off (default 90), night ' + G.NIGHT_SEC + ' s, vote ' + G.VOTE_SEC + ' s; off = only the talk waits; the deal, night and vote are always timed');
 
 // reserved message types are never moves; again returns to the lobby
 { const s = room(5); for (const t of ['claim', 'release', 'start', 'again', 'back', 'more', 'bot', 'admin', 'react', 'hold', 'ping', 'mark']) assert.strictEqual(G.act(s, 'A', { type: t }), 'Not a move');
@@ -233,7 +250,7 @@ function botGame(n, o, g) {
     steps++;
     if (leaver && steps === 30 && !s.players.find(p => p.name === leaver).gone) G.kick(s, leaver);
     if (s.phase !== 'play') break;
-    // the clouds choose too (they're not needed: the night waits only for the living)
+    // the clouds choose too, some of the time (the night gives them a grace once the living are done)
     if (s.fc.stage === 'night' && !s.fc.beat) s.players.forEach(p => { if (!p.alive && !p.gone && s.fc.picks[p.name] == null && (p.name.charCodeAt(0) + steps) % 3) { const m = G.botMove(s, p.name); if (m) assert.ifError(G.act(s, p.name, m, t)); } });
     if (s.phase !== 'play') break;
     const need = G.needed(s);

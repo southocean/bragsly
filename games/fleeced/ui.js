@@ -19,6 +19,8 @@
   const CHOICE = {
     quietPhones: true    // with a big screen in the room, phones only sound for your own moves and a hit on you
   };
+  // the dawn and verdict shows (ms into the stage): the narrator's beats come first, the bad news last (§5c)
+  const AT = { name: 2200, stampT: 3200, roleT: 3400, votes: 1200, out: 2400, roleV: 2600 };
   const fc = { peek: false, peekKey: '', peekT: 0, recOpen: false, guide: false, endAsk: 0, seen: 0, ctx: null, v: null, sel: null, selKey: '', autoT: 0, sent: '' };
   const since = (v, ago) => (ago || 0) + (Date.now() - (v.receivedAt || Date.now()));
   const dl = ms => 'animation-delay:' + Math.round(ms) + 'ms';
@@ -54,9 +56,8 @@
   /* ---------- the top strip, the status and the narrator ---------- */
   function top(v, tv) {
     const sky = isNight(v) ? icon('moon', 'fc-sky') : icon('sun', 'fc-sky');
-    const round = v.round ? '<b class="fc-round">' + sky + (isNight(v) ? t('rec.night', { n: v.round }) : t('rec.day', { n: v.round })) + '</b>' : '<b class="fc-round">' + sky + '</b>';
-    const counts = '<span class="fc-counts"><span title="' + t('count.wolf', { n: wolvesLeft(v) }) + '">' + icon('wolf') + '<b>' + wolvesLeft(v) + '</b></span>' +
-      '<span title="' + t('role.sheep') + '">' + icon('sheep') + '<b>' + living(v).length + '</b></span></span>';
+    const round = '<b class="fc-round">' + sky + '</b>';
+    const counts = '<span class="fc-counts"><span class="w">' + t('top.wolves', { n: wolvesLeft(v) }) + '</span><span>' + t('top.flock', { n: living(v).length }) + '</span></span>';
     return round + counts + (tv ? '' : '<button class="pk-guide-btn fc-guide" data-act="fc-guide">' + t('land.rules') + '</button>');
   }
   function status(v) {
@@ -70,53 +71,70 @@
     return '';
   }
   const nm = n => '<b>' + esc(n) + '</b>';
-  // the narrator's line(s) for this moment (the same on every phone, bigger on the TV)
-  function say(v) {
+  // the narrator's lines for this moment: [[html, ms into the stage], ...] shown one after another in the same box, plus a
+  // second line (sub) that only the TV has room for. The same on every phone.
+  function lines(v) {
     const st = v.stage, d = v.dawn, r = v.verdict;
-    if (st === 'deal') return t('say.deal');
-    if (st === 'night') { const me = meOf(v); return me && !me.alive && v.me ? t('say.nightCloud') : t('say.night'); }
+    const one = h => ({ l: [[h, 0]], sub: null });
+    if (st === 'deal') return one(t('say.deal'));
+    if (st === 'night') { const me = meOf(v); return one(me && !me.alive && v.me ? t('say.nightCloud') : t('say.night')); }
     if (st === 'dawn' && d) {
-      if (d.taken) return t('say.taken', { name: nm(d.taken) }) + ' <span class="fc-say2">' + t('say.takenRole', { name: esc(d.taken), role: roleName(d.role) }) + '</span>';
-      if (d.saved) return t('say.saved', { name: nm(d.saved) });
-      return t('say.quiet');
+      const open = [[t('say.dawn0'), 0], [t('say.dawn1'), 1200]];
+      const shade = d.shadow ? t('say.shadowDawn', { name: nm(d.shadow) }) : '';
+      if (d.taken) return { l: open.concat([[t('say.taken', { name: nm(d.taken) }), AT.name]]), sub: [t('say.takenRole', { name: esc(d.taken), role: t('role.a.' + d.role) }) + (shade ? ' ' + shade : ''), AT.roleT] };
+      if (d.saved) return { l: open.concat([[t('say.saved', { name: nm(d.saved) }), AT.name]]), sub: shade ? [shade, AT.roleT] : null };
+      return { l: open.concat([[t('say.quiet') + (shade ? ' ' + shade : ''), AT.name]]), sub: null };
     }
-    if (st === 'talk') return v.shadow ? t('say.shadow', { name: nm(v.shadow) }) : t('say.talk');
-    if (st === 'vote') return v.shadow ? t('say.shadow', { name: nm(v.shadow) }) : t('say.vote');
+    if (st === 'talk') return one(v.shadow ? t('say.shadow', { name: nm(v.shadow) }) : t('say.talk'));
+    if (st === 'vote') return one(v.shadow ? t('say.shadow', { name: nm(v.shadow) }) : t('say.vote'));
     if (st === 'verdict' && r) {
-      if (r.out && r.role === 'black') return t('say.black', { name: nm(r.out) });
-      if (r.out) return t('say.out', { name: nm(r.out) }) + ' <span class="fc-say2">' + t('say.outRole', { name: esc(r.out), role: roleName(r.role) }) + '</span>';
-      return r.tie ? t('say.tie') : t('say.none');
+      const open = [[t('say.votes0'), 0]];
+      if (r.out && r.role === 'black') return { l: open.concat([[t('say.black', { name: nm(r.out) }), AT.out]]), sub: null };
+      if (r.out) return { l: open.concat([[t('say.out', { name: nm(r.out) }), AT.out]]), sub: [t('say.outRole', { name: esc(r.out), role: t('role.a.' + r.role) }), AT.roleV] };
+      return { l: open.concat([[r.tie ? t('say.tie') : t('say.none'), AT.out]]), sub: null };
     }
-    return '';
+    return one('');
+  }
+  // each line fades in at its moment and out when the next comes (negative delays: a re-render never restarts them)
+  function sayHTML(v, tv) {
+    const L = lines(v), el = since(v, v.stageAgo);
+    const ls = L.l.map((x, i) => { const nx = L.l[i + 1];
+      const anim = 'animation:fcLIn .35s ease ' + Math.round(x[1] - el) + 'ms both' + (nx ? ',fcLOut .25s ease ' + Math.round(nx[1] - 250 - el) + 'ms forwards' : '');
+      return '<span class="fc-l" style="' + anim + '">' + x[0] + '</span>'; }).join('');
+    const sub = tv && L.sub ? '<span class="fc-say2" style="animation:fcLIn .4s ease ' + Math.round(L.sub[1] - el) + 'ms both">' + L.sub[0] + '</span>' : '';
+    return '<span class="fc-ls">' + ls + '</span>' + sub;
   }
 
   /* ---------- the meadow: a grid of faces ---------- */
   const cols = n => (n <= 6 ? 3 : n <= 9 ? 3 : 4);
   function tileHTML(v, p, o) {
     const st = v.stage, el = since(v, v.stageAgo), d = v.dawn, r = v.verdict;
-    const can = o.pick && p.alive && p.name !== v.me;
+    const me = meOf(v), mate = st === 'night' && v.role === 'wolf' && me && me.alive && (v.mates || []).indexOf(p.name) >= 0;
+    const can = o.pick && p.alive && p.name !== v.me && !mate;   // a packmate is like your own face: not a choice, no reaction
     const sel = o.pick && o.sel === p.name;
-    const done = !o.tv || true ? ((st === 'deal' || st === 'vote' || st === 'talk') && p.done && p.alive || (st === 'deal' && p.done)) : false;   // never at night
+    const done = (st === 'vote' || st === 'talk') && p.done && p.alive || (st === 'deal' && p.done);   // never at night
     const taken = st === 'dawn' && d && d.taken === p.name, saved = st === 'dawn' && d && d.saved === p.name;
     const outNow = st === 'verdict' && r && r.out === p.name;
     const votes = st === 'verdict' && r && r.tally[p.name] ? r.tally[p.name] : 0;
-    const shade = (st === 'talk' || st === 'vote' || (st === 'dawn' && el > 2600)) && v.shadow === p.name;
+    const shade = (st === 'talk' || st === 'vote' || (st === 'dawn' && el > AT.roleT)) && v.shadow === p.name;
     // a card that turned over this very moment shows after its show (§5c), the others at once
-    const fresh = (taken || outNow), showRole = p.role && (!fresh || el > (taken ? 2200 : 2600));
+    const fresh = (taken || outNow), showRole = p.role && (!fresh || el > (taken ? AT.roleT : AT.roleV));
     const cls = 'fc-tile' + (p.name === v.me && !o.tv ? ' me' : '') + (p.alive ? '' : ' out') + (p.gone ? ' gone' : '') + (can ? ' can' : '') + (sel ? ' sel' : '') +
-      (fresh ? ' fresh' : '') + (p.role === 'wolf' && !p.alive ? ' wolf' : '');
+      (fresh ? ' fresh' : '') + (p.role === 'wolf' && !p.alive ? ' wolf' : '') + (shade ? ' shaded' : '');
     const token = p.alive || fresh ? '<span class="fc-wool">' + icon('sheep', 'fc-woolart') + '</span>' : '<span class="fc-wool">' + icon('cloud', 'fc-woolart') + '</span>';
-    const fx = (taken ? '<span class="fc-claw" style="' + dl(300 - el) + '">' + icon('claw') + '</span>' : '') +
-      (saved ? '<span class="fc-puff" style="' + dl(300 - el) + '">' + icon('huddle') + '</span>' : '') +
-      (outNow ? '<i class="fc-stamp ' + (r.role === 'wolf' ? 'wolf' : '') + '" style="' + dl(2400 - el) + '">' + t('stamp.' + r.role) + '</i>' : '') +
-      (taken ? '<i class="fc-stamp taken" style="' + dl(1900 - el) + '">' + t('stamp.' + d.role) + '</i>' : '') +
-      (saved ? '<i class="fc-stamp huddle" style="' + dl(900 - el) + '">' + t('stamp.huddle') + '</i>' : '');
+    const fx = (taken ? '<span class="fc-claw" style="' + dl(AT.name - el) + '">' + icon('claw') + '</span>' : '') +
+      (saved ? '<span class="fc-puff" style="' + dl(AT.name - el) + '">' + icon('huddle') + '</span>' : '') +
+      (outNow ? '<i class="fc-stamp ' + (r.role === 'wolf' ? 'wolf' : '') + '" style="' + dl(AT.out - el) + '">' + t('stamp.' + r.role) + '</i>' : '') +
+      (taken ? '<i class="fc-stamp taken" style="' + dl(AT.stampT - el) + '">' + t('stamp.' + d.role) + '</i>' : '') +
+      (saved ? '<i class="fc-stamp huddle" style="' + dl(AT.name + 600 - el) + '">' + t('stamp.huddle') + '</i>' : '');
+    const by = votes ? Object.keys(r.votes).filter(x => r.votes[x] === p.name) : [];
+    const vby = by.length || (votes && r.shadow === p.name) ? '<span class="fc-vby" style="' + dl(AT.votes + 200 - el) + '">' + by.slice(0, 5).map(x => av(x, 'xs')).join('') + (by.length > 5 ? '<i>+' + (by.length - 5) + '</i>' : '') + (r.shadow === p.name ? icon('shadow', 'fc-vbysh') : '') + '</span>' : '';
     const tag = p.gone ? '<small class="fc-tag">' + t('seat.left') + '</small>' : showRole && !fresh ? '<small class="fc-tag r-' + p.role + '">' + roleName(p.role) + '</small>' : '';
     return '<div class="' + cls + '" data-key="t-' + esc(p.name) + '"' + (can ? ' data-act="fc-pick" data-n="' + esc(p.name) + '" role="button"' : '') + '>' +
       '<span class="fc-av">' + token + av(p.name, o.tv ? 'lg' : 'md') + (done && !p.gone ? '<i class="fc-ok">✓</i>' : '') +
       (shade ? '<span class="fc-shade" title="' + t('seat.shadow') + '">' + icon('shadow') + '<b>+1</b></span>' : '') +
-      (votes ? '<b class="fc-votes" style="' + dl(500 + 0 - el) + '">' + votes + '</b>' : '') + fx + '</span>' +
-      '<b class="fc-nm">' + who(v, p.name, o.tv) + '</b>' + tag + '</div>';
+      (votes ? '<b class="fc-votes" style="' + dl(AT.votes - el) + '">' + votes + '</b>' : '') + fx + '</span>' +
+      '<b class="fc-nm">' + who(v, p.name, o.tv) + '</b>' + (vby || tag) + '</div>';
   }
   function meadowHTML(v, tv) {
     const n = v.players.length, pick = !tv && picking(v), sel = pick ? selOf(v) : null;
@@ -128,12 +146,12 @@
   function recChips(v) {
     const out = [];
     const N = v.nights || [], D = v.days || [];
-    const shownN = N.filter(x => !(v.stage === 'dawn' && x.n === v.round && since(v, v.stageAgo) < 2200));
-    const shownD = D.filter(x => !(v.stage === 'verdict' && x.n === v.round && since(v, v.stageAgo) < 2600));
+    const shownN = N.filter(x => !(v.stage === 'dawn' && x.n === v.round && since(v, v.stageAgo) < AT.roleT));
+    const shownD = D.filter(x => !(v.stage === 'verdict' && x.n === v.round && since(v, v.stageAgo) < AT.roleV));
     for (let i = 1; i <= v.round; i++) {
       const x = shownN.find(y => y.n === i), d = shownD.find(y => y.n === i);
-      if (x) out.push('<li class="n" data-key="rn' + i + '"><em>' + icon('moon') + i + '</em>' + (x.taken ? av(x.taken, 'xs') + '<small class="r-' + x.role + '">' + roleName(x.role) + '</small>' : x.saved ? av(x.saved, 'xs') + '<small>' + t('rec.huddle') + '</small>' : '<small>' + t('rec.quiet') + '</small>') + '</li>');
-      if (d) out.push('<li class="d" data-key="rd' + i + '"><em>' + icon('sun') + i + '</em>' + (d.out ? av(d.out, 'xs') + '<small class="r-' + d.role + '">' + roleName(d.role) + '</small>' : '<small>' + t('rec.none') + '</small>') + '</li>');
+      if (x) out.push('<li class="n" data-key="rn' + i + '"><em>' + icon('moon') + i + '</em>' + (x.taken ? av(x.taken, 'xs') + icon(x.role, 'fc-rr r-' + x.role) : x.saved ? av(x.saved, 'xs') + icon('huddle', 'fc-rr') : '<small>' + t('rec.quiet') + '</small>') + '</li>');
+      if (d) out.push('<li class="d" data-key="rd' + i + '"><em>' + icon('sun') + i + '</em>' + (d.out ? av(d.out, 'xs') + icon(d.role, 'fc-rr r-' + d.role) : '<small>' + t('rec.none') + '</small>') + '</li>');
     }
     return out;
   }
@@ -176,8 +194,9 @@
     // everyone: the night's choice (so every card has something new at dawn)
     const ch = v.stage === 'night' ? v.myPick : v.lastPick;
     if (ch) extra += '<p class="fc-cx">' + t(v.stage === 'night' ? 'card.chose' : 'card.last', { a: face(ch) }) + '</p>';
+    else if (v.stage === 'night') extra += '<p class="fc-cx">' + t('card.notYet') + '</p>';
     if (cloud) extra += '<p class="fc-cx">' + t('card.cloud') + '</p>';
-    return '<div class="fc-cf">' + icon(r, 'fc-cfart') + '<h3>' + roleName(r) + '</h3><p class="fc-cfl">' + t('goal.' + r) + '</p>' +
+    return '<div class="fc-cf">' + icon('sheep', 'fc-cfart') + '<h3>' + roleName(r) + '</h3><p class="fc-cfl">' + t('goal.' + r) + '</p>' +
       '<p class="fc-cfn">' + (cloud ? t('night.cloud') : r === 'sheep' || r === 'black' ? t('night.' + r, { n: v.huddleNeed }) : t('night.' + r)) + '</p>' +
       '<div class="fc-cxs">' + extra + '</div>' +
       '<p class="fc-cfc">' + t('count.wolf', { n: v.wolfCount }) + (v.black ? ' ' + t('count.black') : '') + '</p></div>';
@@ -252,7 +271,7 @@
     return '<section class="pk-ph fc ' + tod(v) + ' st-' + v.stage + '">' +
       '<div class="fc-top">' + top(v, false) + '</div>' +
       '<div class="fc-st"><b data-fit>' + status(v) + '</b></div>' +
-      '<p class="fc-say" data-key="say-' + key + '"><span>' + say(v) + '</span></p>' +
+      '<p class="fc-say" data-key="say-' + key + '">' + sayHTML(v, false) + '</p>' +
       '<div class="fc-mid">' + meadowHTML(v, false) + fullRecord(v) + openCard(v) + '</div>' +
       recordHTML(v, false) + mineHTML(v) +
       '<div class="pk-act">' + actions(v) + '</div></section>';
@@ -282,7 +301,16 @@
       const night = x ? (x.taken ? fc2(x.taken) + '<small>' + t('end.taken') + '</small>' : x.saved ? fc2(x.saved) + '<small>' + t('end.saved') + '</small>' : '<small>' + t('end.quiet') + '</small>') +
         (sn.length ? '<span class="fc-sn">' + icon('dog') + sn.map(y => fc2(y.who)).join('') + '</span>' : '') : '';
       const day = d ? (d.out ? fc2(d.out) + '<small>' + t('end.out') + ' · ' + (d.tally[d.out] || 0) + '</small>' : '<small>' + t('end.noOut') + '</small>') : '';
-      rows.push('<li style="' + dl(t0 + rows.length * 220 - el) + '"><em>' + i + '</em><span class="fc-sn1">' + icon('moon') + night + '</span>' + (d ? '<span class="fc-sd">' + icon('sun') + day + '</span>' : '') + '</li>');
+      // the night's choices, turned over: the pack and who it went for, and who stood beside them
+      const st = (v.story || []).find(y => y.n === i);
+      let how = '';
+      if (st) {
+        const pack = Object.keys(st.picks).filter(k => R[k] === 'wolf' && st.picks[k] != null);
+        const tgt = x && (x.taken || x.saved);
+        if (pack.length && tgt) how = '<span class="fc-sx">' + icon('claw', 'fc-sxi') + pack.map(fc2).join('') + '<b>→</b>' + fc2(tgt) +
+          (st.beside.length ? icon('huddle', 'fc-sxi') + st.beside.map(fc2).join('') : '') + '</span>';
+      }
+      rows.push('<li style="' + dl(t0 + rows.length * 220 - el) + '"><em>' + i + '</em><div class="fc-sr"><div class="fc-s1"><span class="fc-sn1">' + icon('moon') + night + '</span>' + (d ? '<span class="fc-sd">' + icon('sun') + day + '</span>' : '') + '</div>' + how + '</div></li>');
     }
     return '<ol class="fc-story' + (tv ? ' tv' : '') + '">' + rows.join('') + '</ol>';
   }
@@ -305,7 +333,7 @@
       (!tv && v.inGame && side ? '<p class="fc-mine-res ' + (won ? 'won' : '') + '">' + t(won ? 'end.won' : 'end.lost') + '</p>' : '') + '</div></div>';
     const story = '<div class="fc-storyw" style="' + dl(after - el) + '"><h4>' + t('end.story') + '</h4>' + storyRows(v, tv, el, after) + highlights(v, tv) + '</div>';
     const k = 'end' + v.game + (tv ? 't' : '');
-    return '<div class="fc-end side-' + (side || 'none') + (tv ? ' tv' : '') + '" data-key="' + k + '">' + head +
+    return '<div class="fc-end side-' + (side || 'none') + (tv ? ' tv' : '') + (n > 8 ? ' many' : '') + '" data-key="' + k + '">' + head +
       (tv ? '<div class="fc-endcols"><div><h4>' + t('end.roles') + '</h4>' + rows + '</div>' + story + '</div>' : '<h4>' + t('end.roles') + '</h4>' + rows + story) + '</div>';
   }
 
@@ -350,7 +378,7 @@
     }
     return '<main class="fc-tv ' + tod(v) + ' st-' + st + '">' + hillSVG(tod(v)) + '<div class="fc-tsky">' + icon(isNight(v) ? 'moon' : 'sun') + '</div>' +
       '<div class="fc-thead">' + top(v, true) + '</div>' +
-      '<div class="fc-tbody"><div class="fc-tleft"><div class="fc-tst"><b data-fit>' + status(v) + '</b></div><p class="fc-tsay" data-key="tsay-' + v.stage + v.round + '"><span>' + say(v) + '</span></p>' + meadowHTML(v, true) + '</div>' +
+      '<div class="fc-tbody"><div class="fc-tleft"><div class="fc-tst"><b data-fit>' + status(v) + '</b></div><p class="fc-tsay" data-key="tsay-' + v.stage + v.round + '">' + sayHTML(v, true) + '</p>' + meadowHTML(v, true) + '</div>' +
       '<aside class="fc-tlog"><h4>' + t('rec.title') + '</h4>' + tvRecord(v) + '</aside></div>' + K().tvClock(clock) + '</main>';
   }
   // the TV's record: every day with its votes, every night (newest first, what fits)
@@ -358,8 +386,8 @@
     const N = v.nights || [], D = v.days || [];
     let h = '';
     for (let i = v.round; i >= 1 && i > v.round - 3; i--) {
-      const x = N.find(y => y.n === i && !(v.stage === 'dawn' && y.n === v.round && since(v, v.stageAgo) < 2200));
-      const d = D.find(y => y.n === i && !(v.stage === 'verdict' && y.n === v.round && since(v, v.stageAgo) < 2600));
+      const x = N.find(y => y.n === i && !(v.stage === 'dawn' && y.n === v.round && since(v, v.stageAgo) < AT.roleT));
+      const d = D.find(y => y.n === i && !(v.stage === 'verdict' && y.n === v.round && since(v, v.stageAgo) < AT.roleV));
       if (d) h += '<li><h5>' + icon('sun') + t('end.day', { n: i }) + '</h5>' + dayRows(v, d) + '</li>';
       if (x) h += '<li><h5>' + icon('moon') + t('end.night', { n: i }) + '</h5><div class="fc-vrow">' + (x.taken ? av(x.taken, 'xs') + '<b>' + esc(x.taken) + '</b><small class="r-' + x.role + '">' + roleName(x.role) + '</small>' : x.saved ? av(x.saved, 'xs') + '<b>' + esc(x.saved) + '</b><small>' + t('rec.huddle') + '</small>' : '<small>' + t('end.quiet') + '</small>') + '</div></li>';
     }
@@ -377,17 +405,17 @@
       else if (e.type === 'night') { if (loud) A.sfx('gong', 0.4); if (!tv) buzz([40]); }
       else if (e.type === 'dawn') {
         const onMe = !tv && e.taken === v.me;
-        if (e.taken) later(300, () => { if (loud || onMe) A.sfx('attack', onMe ? 0.8 : 0.6); if (CT) CT.shake(2, onMe); if (onMe) buzz([300, 100, 300]); });
-        else if (e.saved) later(300, () => { if (loud || e.saved === v.me) A.sfx('saved', 0.6); });
-        else if (loud) A.sfx('turn', 0.4);
+        if (e.taken) later(AT.name, () => { if (loud || onMe) A.sfx('attack', onMe ? 0.8 : 0.6); if (CT) CT.shake(2, onMe); if (onMe) buzz([300, 100, 300]); });
+        else if (e.saved) later(AT.name, () => { if (loud || e.saved === v.me) A.sfx('saved', 0.6); });
+        else if (loud) later(AT.name, () => A.sfx('turn', 0.4));
       }
       else if (e.type === 'talk') { if (loud) A.sfx('turn', 0.3); }
       else if (e.type === 'vote') { if (loud) A.sfx('blip', 0.4); }
       else if (e.type === 'voted' || e.type === 'ready') { if (tv) A.sfx('tick', 0.4); }
       else if (e.type === 'verdict') {
         const onMe = !tv && e.out === v.me;
-        later(500, () => { if (loud) A.sfx('flip', 0.5); });
-        later(2400, () => {
+        later(AT.votes, () => { if (loud) A.sfx('flip', 0.5); });
+        later(AT.out, () => {
           if (!e.out) { if (loud) A.sfx('blocked', 0.5); return; }
           if (e.role === 'wolf') { if (loud || onMe) { A.sfx('thump', 0.7); later(150, () => A.sfx('poppers', 0.6)); } if (CT) CT.shake(2, onMe); }
           else if (e.role === 'black') { if (loud || onMe) { A.sfx('boing', 0.6); later(200, () => A.sfx('laugh', 0.5)); } }
@@ -420,7 +448,7 @@
       if (!picking(v)) return;
       const n = el.dataset.n;
       // a wolf can't choose a packmate: a shake, no words (every refused tap looks the same)
-      if (v.stage === 'night' && v.role === 'wolf' && (meOf(v) || {}).alive && (v.mates || []).indexOf(n) >= 0) { shake(el); if (ctx.buzz) ctx.buzz([30, 30, 30]); return; }
+      if (v.stage === 'night' && v.role === 'wolf' && (meOf(v) || {}).alive && (v.mates || []).indexOf(n) >= 0) return;   // silent, exactly like tapping your own face
       selOf(v); fc.sel = fc.sel === n ? null : n; K().sfx('chip', 0.35); ctx.render(); return;
     }
     if (a === 'fc-choose' && v.stage === 'night' && v.myPick == null) { send('night', ctx); return; }

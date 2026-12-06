@@ -11,7 +11,7 @@ chooses a face on their phone: the wolves take theirs, the Sheepdog sniffs their
 sheep beside the wolves' choice and the flock **huddles** them safe. Every day the meadow argues and votes someone off. The
 taken drift up and become **clouds**: they keep talking, and their shadow puts an extra vote on a face.
 
-**Brag hook:** "I huddled the Sheepdog three nights running and you still voted me off."
+**Brag hook:** "I saved the Sheepdog in a huddle and you still voted me off."
 
 ## Name
 
@@ -153,14 +153,15 @@ whoever wins, not instead of them.
 ## Clocks (D12)
 | Stage | Engine | Phone chip on | Label at zero | TV plate |
 |---|---|---|---|---|
-| deal | `DEAL_SEC` 25 s (clock on) | **Got it** (ring) | "Night falls" | "Night falls" |
-| night | `NIGHT_SEC` 30 s | **Choose** (ring; at zero the phone presses it if a face is picked) | "Dawn breaks" | "Dawn breaks" (no count: a slow phone is a tell) |
-| dawn | `DAWN_MS` 7 s | none (a moment to watch) | | |
+| deal | `DEAL_SEC` 25 s | **Got it** (ring) | "Night falls" | "Night falls" |
+| night | `NIGHT_SEC` 30 s; never under `MIN_NIGHT_MS` 12 s; once the living are done the clouds get `CLOUD_GRACE_MS` 8 s | **Choose** (ring; at zero the phone presses it if a face is picked) | "Dawn breaks" | "Dawn breaks" (no count: a slow phone is a tell) |
+| dawn | `DAWN_MS` 8.5 s | none (a moment to watch) | | |
 | talk | `talkSec` 60 / 90 / 120 / 180 / off | **Vote now** (ring); clouds: the wait slot | "Vote starts" | "Vote starts · 3/7 ready" |
 | vote | `VOTE_SEC` 25 s | **Vote** (ring; pressed at zero if a face is picked); after: the wait slot | "Votes lock" | "Votes lock · 4/7 in" |
-| verdict | `VERDICT_MS` 6.5 s | none (a moment to watch) | | |
+| verdict | `VERDICT_MS` 7 s | none (a moment to watch) | | |
 
-With the talk clock off nothing is timed except the shows.
+The lobby's "Off" switches off the talk clock only: the deal, the night and the vote are always timed, so one idle phone
+never stalls the table (pass 1).
 
 ## Keeping the night screens identical (privacy)
 - One night screen for everyone in the room, wolf, Sheepdog, sheep, Black Sheep or cloud: the same status ("Night 2 ·
@@ -168,11 +169,58 @@ With the talk clock off nothing is timed except the shows.
   after ("Chosen. The night goes on"). What a choice *means* is on the card, which is private.
 - No ✓ on any face at night, no count of who has chosen, on the phone or the TV: a slow phone is a tell.
 - The wolves' live choices ("Erik wants Mia") and the Sheepdog's results live only inside the held card. The held card is one
-  fixed size and one ink for every role, so a glance at an open card across the room says nothing.
+  fixed size and one ink for every role: every card wears the same fleece (wolves in sheep's clothing), faces on it are in
+  grey, and only the words differ, so a glance at an open card across the room says little.
+- Every card has a night line ("Tonight: not chosen yet", then "Tonight you chose Lukas"), so everyone has a reason to hold
+  the card at night, not only the wolves.
 - At dawn every card has a new line (your choice last night, your sniff, the pack's choice), so everyone has a reason to peek.
-- A wolf tapping a packmate gets a wordless shake, the same as any refused tap.
+- A packmate's face does nothing for a wolf, exactly like your own face does nothing for anyone: no wolf-only shake or buzz.
+- The night never ends sooner than 12 s, so a fast end doesn't show who chose last.
 - The engine view (`view()`) carries only the viewer's own role, choices and results; the sim swaps two other players'
   roles and checks a sheep's view is byte-identical at every stage, and checks that another player's choice never changes it.
+
+## UI as built
+- **Phone (D11 zones):** the top strip (moon or sun, "2 wolves left · 7 on the meadow", Rules) · the status line · the
+  narrator's line · the meadow (every face on a cut-paper sheep, three across up to 9 players, four from 10; tap a face at
+  night and at the vote) · the record strip (a chip per night and day; tap for every vote) · my card (hold to see it; a
+  click opens it for 4 s on a laptop) · the button row ([💬] [Choose ◔]). While no face is picked the button reads "Tap a
+  face" (disabled); at zero the clock presses it for you if a face is picked.
+- **The narrator in beats (pass 1):** dawn is "Dawn breaks over the meadow…" → "The flock counts heads…" → the name with the
+  claw (2.2 s) → the card turns over (3.4 s) → the shadow. The verdict is "The votes turn over…" → the counts and the voters'
+  faces under each face (1.2 s) → the name and the stamp (2.4 s) → the card. Lines fade in turn in one box, driven by
+  negative animation delays from `stageAgo`, so a re-render never restarts them. The TV adds a second line ("Lukas was a
+  sheep. The clouds' shadow falls on Noah.").
+- **Clouds:** a taken face turns grey with its card shown; the shadowed face wears a cloud and dims; +1 shows in the count.
+- **TV:** the sky (moon drifting at night, sun by day) over the hill; the status and the narrator large; the meadow with
+  names on wool pills; the record in a 24vw column (the last three rounds, every vote); the clock plate (no count at night).
+  At night the sheep doze (a slow breath, staggered by seat, never by choices).
+- **The end:** the end art and title, the Black Sheep line, you won / lost; "Who was who" turning over sheep first, wolves
+  last with a stamp; "The nights and days": per round the night (taken / huddled / quiet, the Sheepdog's sniffs) and the day
+  (who went off, with the count), and a second line that turns the night's choices over (the pack → its choice, and who
+  stood beside them); highlights. Back to room and Play again pinned at the bottom.
+- **Sound:** the night gong, the claw (attack + shake on the taken phone), the huddle (saved), a quiet night (turn), the
+  verdict (flip, then thump + poppers for a wolf, thump + miss for a sheep, boing + laugh for the Black Sheep, blocked for a
+  tie), the end (win / attack). Phones stay quiet when a TV is in the room, except for your own moves and a hit on you.
+
+## Nam Int passes
+- **Pass 1** (admin/qa/fleeced-pass1.md): no P0. Fixed:
+  - the held card shows the same fleece for every card, with faces in grey, and a night line for every role;
+  - a packmate's face no longer gives a wolf-only shake or buzz;
+  - the night waits for clouds (8 s grace once the living are done) and lasts at least 12 s;
+  - the deal, night and vote clocks are always on;
+  - the narrator's dawn and verdict beats, with the name last;
+  - voters' faces under each face at the verdict;
+  - the TV's second line;
+  - the end's night-by-night line;
+  - bigger meadow tiles with the wool showing;
+  - record chips as icons;
+  - the top strip in words;
+  - a narrower TV record and names on wool pills over the hill;
+  - the night TV breathes;
+  - a bigger shadow, mentioned at dawn;
+  - shorter cloud wait copy, lower-case roles in sentences, "Black Sheep" everywhere;
+  - the rules' night paragraph split per card;
+  - the log plural and the engine header.
 
 ## Strings (D13)
 `games/fleeced/strings.js` holds every string: name and blurb, the four cards and their lines, the narrator's lines, status

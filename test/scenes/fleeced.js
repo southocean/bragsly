@@ -76,12 +76,13 @@ window.MORE_SCENES.push(rig => {
     // a cloud at night (Sofia was taken in night 1)
     fcnightcloud: () => { start(); seeAll(); night({ Erik: ME }); day({ Amara: 'Mateo', Lukas: 'Mateo', Erik: 'Noah' }); next(); hold(20000); done(); },
     // dawn: taken (my card wiggles: something new on it) / huddled / quiet with a shadow
-    fcdawntaken: () => { start(); seeAll(); night({ Erik: 'Lukas', Sofia: 'Mateo' }); hold(); ago(3200); done(); },
-    fcdawntakenearly: () => { start(); seeAll(); night({ Erik: 'Lukas', Sofia: 'Mateo' }); hold(); ago(900); done(); },
-    fcdawnhuddle: () => { start(); seeAll(); night({ Erik: 'Mateo', Sofia: 'Mateo', Amara: 'Mateo', Lukas: 'Mateo' }); hold(); ago(2400); done(); },
+    fcdawntaken: () => { start(); seeAll(); night({ Erik: 'Lukas', Sofia: 'Mateo' }); hold(); ago(4000); done(); },
+    fcdawntakenearly: () => { start(); seeAll(); night({ Erik: 'Lukas', Sofia: 'Mateo' }); hold(); ago(0); done(); },
+    fcdawnclaw: () => { start(); seeAll(); night({ Erik: 'Lukas', Sofia: 'Mateo' }); hold(); ago(1300); done(); },
+    fcdawnhuddle: () => { start(); seeAll(); night({ Erik: 'Mateo', Sofia: 'Mateo', Amara: 'Mateo', Lukas: 'Mateo' }); hold(); ago(3600); done(); },
     fcdawnquiet: () => { start(N10); seeAll(); night({ Erik: 'Lukas', Chloé: 'Lukas' }); day({}); next();
       // night 2: the wolves never choose (the clock runs out on them); Lukas (a cloud) casts the shadow on Noah
-      night({ Lukas: 'Noah' }, ['Erik', 'Chloé']); tk(); hold(); ago(3200); done(); },
+      night({ Lukas: 'Noah' }, ['Erik', 'Chloé']); tk(); hold(); ago(4000); done(); },
     // the day
     fctalk: () => { start(); seeAll(); night({ Erik: 'Lukas' }); tk(); ['Amara', 'Noah'].forEach(n => A(n, { type: 'ready' })); hold(62000); done(); },
     fcready: () => { start(); seeAll(); night({ Erik: 'Lukas' }); tk(); [ME, 'Amara'].forEach(n => A(n, { type: 'ready' })); hold(48000); done(); },
@@ -90,6 +91,7 @@ window.MORE_SCENES.push(rig => {
     fcvoted: () => { start(); seeAll(); night({ Erik: 'Lukas' }); day({ Sofia: 'Erik', Amara: 'Erik', Noah: 'Mateo' }, true); hold(11000); done(); },
     // the verdict: a wolf off / a sheep off / a tie / the Black Sheep off
     fcverdictwolf: () => { start(N10); seeAll(); night({ Erik: 'Lukas', Chloé: 'Lukas' }); day({ Sofia: 'Erik', Amara: 'Erik', Mateo: 'Erik', Ingrid: 'Erik', Erik: 'Mateo', Chloé: 'Mateo', Noah: 'Sofia' }); hold(); ago(3400); done(); },
+    fcverdictearly: () => { start(N10); seeAll(); night({ Erik: 'Lukas', Chloé: 'Lukas' }); day({ Sofia: 'Erik', Amara: 'Erik', Mateo: 'Erik', Ingrid: 'Erik', Erik: 'Mateo', Chloé: 'Mateo', Noah: 'Sofia' }); hold(); ago(300); done(); },
     fcverdictsheep: () => { start(); seeAll(); night({ Erik: 'Lukas' }); day({ Sofia: 'Mateo', Amara: 'Mateo', Erik: 'Mateo', Noah: 'Erik', Chloé: 'Mateo' }); hold(); ago(3400); done(); },
     fcverdicttie: () => { start(); seeAll(); night({ Erik: 'Lukas' }); day({ Sofia: 'Erik', Amara: 'Erik', Erik: 'Mateo', Noah: 'Mateo', Mateo: 'Chloé' }); hold(); ago(3400); done(); },
     fcverdictblack: () => { start(); seeAll(); night({ Erik: 'Lukas' }); day({ Sofia: 'Noah', Amara: 'Noah', Erik: 'Noah', Mateo: 'Noah', Noah: 'Erik' }); hold(); ago(3400); done(); },

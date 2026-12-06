@@ -7,14 +7,17 @@
      night    EVERYONE chooses one face on their phone at once, on identical screens (nobody can tell a role across the room):
               wolves choose who the pack takes (the face most wolves chose; a split is settled at random), the sheepdog
               sniffs one face (wolf or not, in private), sheep and the black sheep stand beside a friend. THE HUDDLE (our
-              twist): two or more of the flock beside the pack's choice keep them safe, but never the same sheep two nights
-              running. The taken are CLOUDS: they keep talking, and each night they cast their SHADOW on a face (the face most
+              twist): enough of the flock beside the pack's choice (HUDDLE) keep them safe, but never the same face two
+              nights running. The taken are CLOUDS: they keep talking, and each night they cast their SHADOW on a face (the face most
               clouds chose carries one extra vote against it at the next vote).
      dawn     the narrator tells the night (who was taken and what they were, or who the huddle saved), then the shadow.
-     talk     the room talks (talkSec; 0 = no clock). Anyone alive taps Vote now; more than half ready, or zero, starts the vote.
+     The night lasts at least MIN_NIGHT_MS (so the end never shows who chose last) and waits for the clouds too, but
+              only CLOUD_GRACE_MS after the living are done (clouds are public: waiting for them leaks nothing).
+     talk     the room talks (talkSec; 0 = no talk clock). Anyone alive taps Vote now; more than half ready, or zero, starts the vote.
      vote     everyone alive votes for a face at once (hidden until all are in; a missing vote is no vote).
      verdict  the votes turn over. The top face with at least 2 votes (the shadow counts as one) is chased off and its card
-              turns over; a tie, or fewer than 2, chases nobody. The black sheep chased off wins alone, at once.
+              turns over; a tie, or fewer than 2, chases nobody. The black sheep chased off wins as well as whichever side wins later
+              (the game goes on).
    The flock wins when no wolf is left; the wolves win when they are as many as the rest of the living.
    No player-visible text here: log lines are { k, p } (string keys in games/fleeced/strings.js) and the UI draws them with t(). */
 (function (root) {
@@ -22,17 +25,19 @@
 
   function make(E) {
     const DEFAULTS = { talkSec: 90, black: 1 };
-    const OPTS_OK = { talkSec: [60, 90, 120, 180, 0], black: [1, 0] };   // talkSec 0 = no clock anywhere; black 1/0
+    const OPTS_OK = { talkSec: [60, 90, 120, 180, 0], black: [1, 0] };   // talkSec 0 = no talk clock (the deal, night and vote keep theirs); black 1/0
     const MIN = 5, MAX = 12;
     // wolves per table, tuned with test/fleeced-sim.js (bots on both sides) to keep each side near half
     const WOLVES = { 5: 1, 6: 1, 7: 1, 8: 2, 9: 2, 10: 2, 11: 3, 12: 3 };
     const BLACK_FROM = 7;            // the black sheep joins from this many players (when the lobby has it on)
     const DOGS = { 5: 1, 6: 1, 7: 1, 8: 1, 9: 2, 10: 1, 11: 2, 12: 2 };   // sheepdogs per table
     const HUDDLE = { 5: 1, 6: 2, 7: 2, 8: 1, 9: 2, 10: 2, 11: 1, 12: 2 };   // the flock beside the pack's choice that keeps them safe
-    const DEAL_SEC = 25, NIGHT_SEC = 30, VOTE_SEC = 25;      // only when the table plays with a clock
+    const DEAL_SEC = 25, NIGHT_SEC = 30, VOTE_SEC = 25;      // always on (the talk clock is the one the lobby can switch off)
+    const MIN_NIGHT_MS = 12000;      // the night never ends sooner: a fast end would show who chose last
+    const CLOUD_GRACE_MS = 8000;     // once the living are done, the clouds get this long (or to the night clock)
     const DONE_MS = 900;             // the last mark shows before the next show (NAM-NGU §5b)
-    const DAWN_MS = 7000;            // the narrator tells the night
-    const VERDICT_MS = 6500;         // the votes turn over, then the card of whoever is chased off
+    const DAWN_MS = 8500;            // the narrator tells the night
+    const VERDICT_MS = 7000;         // the votes turn over, then the card of whoever is chased off
     const MIN_VOTES = 2;
 
     const rnd = n => Math.floor(Math.random() * n);
@@ -72,24 +77,31 @@
       s.fc = { stage: 'deal', roles, round: 0, seen: [], picks: {}, ready: [], votes: {}, beat: null, deadline: null, stageAt: 0,
         nights: [], days: [], sniffs: {}, lastHuddle: null, dawn: null, verdict: null, shadow: null, out: {},
         side: null, winners: [], why: null, stats: {}, bot: { claims: [] } };
-      log(s, 'start', { n, w: WOLVES[n], b: blackOn(s, n) ? 1 : 0 });
+      log(s, 'start', { n: WOLVES[n], p: n, b: blackOn(s, n) ? 1 : 0 });
       const now = Date.now();
-      s.fc.stageAt = now; s.fc.deadline = clockOn(s) ? now + DEAL_SEC * 1000 : null;
+      s.fc.stageAt = now; s.fc.deadline = now + DEAL_SEC * 1000;
       ev(s, { type: 'deal' });
       return null;
     }
     function again(s) { if (s.phase === 'play') return 'Game still running'; s.fc = null; return E.again(s); }
-    function beat(s, now, then) { const g = s.fc; g.beat = { at: now, until: now + DONE_MS, then }; g.deadline = g.beat.until; }
+    function beat(s, now, then, until) { const g = s.fc; g.beat = { at: now, until: Math.max(now + DONE_MS, until || 0), then }; g.deadline = g.beat.until; }
     const stat = (s, n, k, v) => { const st = s.fc.stats[n] || (s.fc.stats[n] = {}); st[k] = (st[k] || 0) + (v == null ? 1 : v); };
 
     function toNight(s, now) {
       const g = s.fc;
       g.round++; g.stage = 'night'; g.beat = null; g.stageAt = now; g.picks = {}; g.ready = []; g.votes = {}; g.dawn = null; g.verdict = null;
-      g.deadline = clockOn(s) ? now + NIGHT_SEC * 1000 : null;
+      g.deadline = now + NIGHT_SEC * 1000;
       log(s, 'night', { n: g.round });
       ev(s, { type: 'night', n: g.round });
     }
     const allChose = s => living(s).every(n => s.fc.picks[n] != null);
+    // after a choice: everyone in (clouds too) → the beat, never before MIN_NIGHT_MS; the living in → the clouds' grace
+    function nightCheck(s, now) {
+      const g = s.fc; if (!allChose(s)) return;
+      const minEnd = g.stageAt + MIN_NIGHT_MS;
+      if (here(s).every(n => g.picks[n] != null)) { beat(s, now, 'night', minEnd); return; }
+      g.deadline = Math.min(g.deadline || Infinity, Math.max(now + CLOUD_GRACE_MS, minEnd));
+    }
     // the night: the pack's choice, the huddle, the sniff, the shadow
     function resolveNight(s, now) {
       const g = s.fc, L = living(s);
@@ -137,7 +149,7 @@
     function toVote(s, now) {
       const g = s.fc;
       g.stage = 'vote'; g.beat = null; g.stageAt = now; g.votes = {};
-      g.deadline = clockOn(s) ? now + VOTE_SEC * 1000 : null;
+      g.deadline = now + VOTE_SEC * 1000;
       ev(s, { type: 'vote', n: g.round });
     }
     const allVoted = s => living(s).every(n => s.fc.votes[n] !== undefined);
@@ -207,7 +219,7 @@
         if (p.alive && isWolf(s, name) && isWolf(s, x)) return 'Not a packmate';
         g.picks[name] = x;
         ev(s, { type: 'chose', who: name });   // the UI never draws who: every phone is busy at night
-        if (allChose(s)) beat(s, now, 'night');
+        nightCheck(s, now);
         return null;
       }
       if (!p.alive) return 'Clouds don’t vote';
@@ -254,7 +266,7 @@
     function needed(s) {
       const g = s.fc; if (!g || s.phase !== 'play' || g.beat) return [];
       if (g.stage === 'deal') return here(s).filter(n => g.seen.indexOf(n) < 0);
-      if (g.stage === 'night') return living(s).filter(n => g.picks[n] == null);
+      if (g.stage === 'night') return here(s).filter(n => g.picks[n] == null);
       if (g.stage === 'talk') return living(s).filter(n => g.ready.indexOf(n) < 0);
       if (g.stage === 'vote') return living(s).filter(n => g.votes[n] === undefined);
       return [];
@@ -374,7 +386,7 @@
         if (decide(s)) return null;
         Object.keys(g.picks).forEach(k => { if (g.picks[k] === name) delete g.picks[k]; });
         Object.keys(g.votes).forEach(k => { if (g.votes[k] === name) delete g.votes[k]; });
-        if (g.stage === 'night' && allChose(s)) beat(s, now, 'night');
+        if (g.stage === 'night') nightCheck(s, now);
         if (g.stage === 'talk' && g.ready.length * 2 > living(s).length) beat(s, now, 'talk');
         if (g.stage === 'vote' && allVoted(s)) beat(s, now, 'vote');
       }
@@ -389,8 +401,8 @@
       const g = s.fc || { roles: {}, seen: [], picks: {}, ready: [], votes: {}, nights: [], days: [], sniffs: {}, out: {}, stats: {}, winners: [] };
       const me = name ? byName(s, name) : null, st = g.stage, over = s.phase === 'over', n = s.players.length;
       const mine = me && s.fc ? me.name : null, role = mine ? g.roles[mine] : null;
-      const total = { deal: clockOn(s) ? DEAL_SEC * 1000 : 0, night: clockOn(s) ? NIGHT_SEC * 1000 : 0, dawn: DAWN_MS, talk: opts(s).talkSec * 1000,
-        vote: clockOn(s) ? VOTE_SEC * 1000 : 0, verdict: VERDICT_MS }[st] || 0;
+      const total = { deal: DEAL_SEC * 1000, night: NIGHT_SEC * 1000, dawn: DAWN_MS, talk: opts(s).talkSec * 1000,
+        vote: VOTE_SEC * 1000, verdict: VERDICT_MS }[st] || 0;
       const shown = x => over || !!g.out[x];                          // a card that has turned over
       const done = x => (st === 'deal' ? g.seen.indexOf(x) >= 0 : st === 'vote' ? g.votes[x] !== undefined : st === 'talk' ? g.ready.indexOf(x) >= 0 : false);
       const wolf = role === 'wolf';
@@ -429,7 +441,7 @@
       };
     }
 
-    return { DEFAULTS, OPTS_OK, MIN, MAX, WOLVES, DOGS, BLACK_FROM, HUDDLE, MIN_VOTES, DEAL_SEC, NIGHT_SEC, VOTE_SEC, DONE_MS, DAWN_MS, VERDICT_MS,
+    return { DEFAULTS, OPTS_OK, MIN, MAX, WOLVES, DOGS, BLACK_FROM, HUDDLE, MIN_VOTES, DEAL_SEC, NIGHT_SEC, VOTE_SEC, DONE_MS, DAWN_MS, VERDICT_MS, MIN_NIGHT_MS, CLOUD_GRACE_MS,
       botChoose, botVote,
       start, again, act, tick, due, needed, botMove, kick, view };
   }

@@ -55,6 +55,7 @@ export default [
   ['fc54-tv-talk', GT, 'Day 1: talk', '', 'fctalk', T, TV, []],
   ['fc55-tv-vote', GT, 'The vote', '', 'fcvote', T, TV, []],
   ['fc56-tv-verdict', GT, 'Verdict: a wolf (10 players)', '', 'fcverdictwolf', T, TV, []],
+  ['fc56b-tv-verdict-early', GT, 'Verdict, 1.8 s', 'The record holds the day row back until the role shows.', 'fcverdictearly', T, TV, []],
   ['fc57-tv-mid-12', GT, 'Day 3, 12 players', '', 'fcmid12', T, TV, []],
   ['fc58-tv-quiet', GT, 'A quiet night and a shadow', '', 'fcdawnquiet', T, TV, []],
   ['fc60-tv-end-flock', GT, 'The flock is safe', '', 'fcendflock', T, TV, ['WAIT:400']],

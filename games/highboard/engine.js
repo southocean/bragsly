@@ -136,10 +136,10 @@
       else if (c.k === 'dbl') r.dbl = true;
       else if (c.k === 'ring') {
         if (!r.ring) r.ring = true;
-        else { const to = ringTargets(s, who); if (to.length) pend = { who, card: 'ring' }; else res = 'lost'; }
+        else { const to = ringTargets(s, who); if (to.length) { pend = { who, card: 'ring' }; res = 'give'; } else res = 'lost'; }
       } else if (c.k === 'whistle' || c.k === 'splash') {
         if (g.splash && g.splash.who === who) { g.queue.push(c.k); res = 'wait'; }
-        else pend = { who, card: c.k };
+        else { pend = { who, card: c.k }; res = 'pick'; }
       }
       if (r.st !== 'in' && g.splash && g.splash.who === who) { g.splash = null; g.queue = []; }
       if (g.splash && g.splash.who === who) g.splash.left--;

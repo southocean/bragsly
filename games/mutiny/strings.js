@@ -95,6 +95,8 @@ I18N.add('mutiny', {
 
   // the UI (phase 2)
   'you': 'You',
+  'you.lc': 'you',
+  'and': '{=a} and {=b}',
   'my.peek': 'Hold to see your card',
   'my.peekBig': 'Hold the card to look',
   'my.close': 'Let go to hide it',

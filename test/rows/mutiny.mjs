@@ -32,6 +32,7 @@ export default [
   ['mu25-third-me', G, 'The third call: I am captain', '', 'muthirdme', P, ME, []],
   ['mu26-mid-open', G, 'Mid-game: my card held', '', 'mumid', P, ME, [peek, 'WAIT:200']],
   ['mu27-log-all', G, 'Every call (tap the log)', 'The log keeps one row per sailed leg plus the leg in hand; a tap shows every call over the table.', 'mumid', P, ME, [click('[data-act=mu-log]'), 'WAIT:200']],
+  ['mu29-leg5-10', G, 'Leg 5, 10 players: five log rows', 'Four sailed legs and a turned-down call: the log goes dense and keeps them all; the table keeps its size.', 'muleg5', P, ME, []],
   ['mu28-left', G, 'A player left', 'Noah’s seat stays, struck, with “left”.', 'muleft', P, ME, []],
   ['mu40-end-crew', GE, 'Home port', 'Roles turn over one by one, mutineers last with a stamp; whispers on the rows; the crossing (who sailed, who said Aye, mutineers ringed); the deciding leg; highlights. The harbour lights come on one by one.', 'muendcrew', P, ME, ['WAIT:400']],
   ['mu41-end-mut-10', GE, 'Mutiny! (10 players)', 'The flag runs up the mast.', 'muendmut', P, ME, ['WAIT:400']],
@@ -45,6 +46,7 @@ export default [
   ['mu55-tv-flip', GT, 'The flip', '', 'muflip', T, TV, []],
   ['mu56-tv-flip-done', GT, 'Leg lost', '', 'muflipdone', T, TV, []],
   ['mu57-tv-mid-10', GT, 'Leg 3, 10 players', '', 'mumid10', T, TV, []],
+  ['mu59-tv-leg5-10', GT, 'Leg 5, 10 players', '', 'muleg5', T, TV, []],
   ['mu58-tv-third', GT, 'The third call', '', 'muthird', T, TV, []],
   ['mu60-tv-end-crew', GT, 'Home port', '', 'muendcrew', T, TV, ['WAIT:400']],
   ['mu61-tv-end-mut-10', GT, 'Mutiny! (10 players)', '', 'muendmut', T, TV, ['WAIT:400']]

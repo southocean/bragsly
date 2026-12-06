@@ -122,73 +122,82 @@
     return out.join('');
   }
 
-  /* ---------- the cover: a broad sailor's knife sawing through a laid rope over a night sea ---------- */
-  // White-line engraving: the sea is a black band low across the frame, cut with fine bone lines, and it fades into the paper
-  // at its top edge (the ink lines thin out and break) and at the sides (they break into dashes). The rope parts under the
-  // blade; four thick oxblood strands spring apart from the cut. Ink, bone, the rope's slate and the oxblood: nothing else.
-  function nightSea(W, H, top, seed) {
-    const r = rng(seed), out = [], step = 7;
-    for (let y = top; y < H + step; y += step) {
-      const depth = Math.min(1, (y - top) / ((H - top) * 0.55));         // 0 at the band's top edge, 1 from about half way down
-      const sw = 0.6 + depth * 9, k = 0.006 + r() * 0.004, ph = r() * 6.28, amp = 2 + depth * 3;
-      let x = -r() * 30;
-      while (x < W) {
-        const ex = Math.min(1, Math.min(x, W - x) / (W * 0.2)), dd = Math.min(ex, 0.15 + depth * 1.6);
-        if (dd < 0.1 || r() > 0.3 + dd) { x += 10 + r() * 30; continue; }
-        const L = 20 + dd * dd * (260 + r() * 500), pts = [];
-        for (let t = 0; t <= L; t += 10) { const xx = Math.min(W, x + t); pts.push(f1(xx) + ' ' + f1(y + Math.sin(xx * k + ph) * amp)); }
-        out.push('<path d="M' + pts.join('L') + '" stroke="' + INK + '" stroke-width="' + f1(sw * Math.max(0.35, dd)) + '" fill="none" stroke-linecap="round"/>');
-        x += L + 2 + (1 - dd) * 34 + r() * 4;
-      }
-    }
-    return out.join('');
-  }
+  /* ---------- the cover: white-line engraving. A black block cut with fine bone lines (sky tint, the night sea), its edges
+     breaking into the paper; a laid rope across it, parting under a sheath knife that saws across it; the cut strands spring
+     apart in solid oxblood. Only ink, bone and the oxblood. ---------- */
   function cover() {
-    const W = 1536, H = 864, p = ['<rect width="' + W + '" height="' + H + '" fill="' + BONE + '"/>'];
-    p.push(nightSea(W, H, 500, 9));
-    // a laid rope on a gentle diagonal: ink edge, slate body, the strands as slanted cuts with a bone light on each
-    const ropeAt = (x1, y1, x2, y2, w, id) => {
-      const L = Math.hypot(x2 - x1, y2 - y1), ax = (x2 - x1) / L, ay = (y2 - y1) / L, nx = -ay, ny = ax, h = w / 2, out = [];
-      out.push('<path d="M' + f1(x1) + ' ' + f1(y1) + ' L ' + f1(x2) + ' ' + f1(y2) + '" stroke="' + INK + '" stroke-width="' + (w + 14) + '"/>');
-      out.push('<path d="M' + f1(x1) + ' ' + f1(y1) + ' L ' + f1(x2) + ' ' + f1(y2) + '" stroke="' + SLATE + '" stroke-width="' + w + '"/>');
-      for (let t = -40; t < L + 40; t += 30) {
-        const sx = x1 + ax * t + nx * h, sy = y1 + ay * t + ny * h, ex = x1 + ax * (t + 62) - nx * h, ey = y1 + ay * (t + 62) - ny * h;
-        out.push('<path d="M' + f1(sx) + ' ' + f1(sy) + ' Q ' + f1((sx + ex) / 2 + ax * 12) + ' ' + f1((sy + ey) / 2 + ay * 12) + ' ' + f1(ex) + ' ' + f1(ey) + '" fill="none" stroke="' + INK + '" stroke-width="8"/>');
-        const bx = x1 + ax * (t + 14) + nx * h * 0.55, by = y1 + ay * (t + 14) + ny * h * 0.55, dx = x1 + ax * (t + 46) - nx * h * 0.15, dy = y1 + ay * (t + 46) - ny * h * 0.15;
-        out.push('<path d="M' + f1(bx) + ' ' + f1(by) + ' L ' + f1(dx) + ' ' + f1(dy) + '" stroke="' + BONE + '" stroke-width="2.4" stroke-linecap="round"/>');
+    const W = 1536, H = 864, r = rng(41), p = ['<rect width="' + W + '" height="' + H + '" fill="' + BONE + '"/>'];
+    // the block: black, a little in from the frame
+    const BX = 70, BY = 60, BW = W - 140, BH = H - 110;
+    p.push('<rect x="' + BX + '" y="' + BY + '" width="' + BW + '" height="' + BH + '" fill="' + INK + '"/>');
+    // the tint: horizontal bone lines cut across the block. Sky: hairlines, wider apart high up; the sea (lower third): wavy,
+    // thicker towards the bottom. Every line widens and breaks near the block's edge, so the black dissolves into the paper.
+    const sea0 = BY + BH * 0.64, lines = [];
+    for (let y = BY + 3; y < BY + BH; y += 6) {
+      const inSea = y > sea0, depth = inSea ? (y - sea0) / (BY + BH - sea0) : 0, k = 0.004 + r() * 0.003, ph = r() * 6.28, amp = inSea ? 2 + depth * 3 : 0;
+      const base = inSea ? 0.9 + depth * 1.6 : 0.5;
+      let x = BX - 4;
+      while (x < BX + BW) {
+        const L = 30 + r() * 160, x2 = Math.min(BX + BW + 4, x + L), pts = [];
+        // distance from the block's edges (left, right, top, bottom) in px; the vignette is the first 90 px
+        const mid = (x + x2) / 2, de = Math.min(mid - BX, BX + BW - mid, y - BY, BY + BH - y), fade = Math.max(0, 1 - de / 90);
+        const w = base + fade * fade * 6.5;
+        if (!(inSea || fade > 0.05 || r() < 0.3)) { x = x2 + 8 + r() * 30; continue; }   // the sky's tint is broken
+        for (let t = x; t <= x2; t += 12) pts.push(f1(t) + ' ' + f1(y + Math.sin(t * k + ph) * amp));
+        lines.push('<path d="M' + pts.join('L') + '" stroke="' + BONE + '" stroke-width="' + f1(w) + '" fill="none" stroke-linecap="round"/>');
+        x = x2 + 3 + r() * (inSea ? 10 : 22);
       }
-      const c = 'M' + f1(x1 + nx * (h + 7)) + ' ' + f1(y1 + ny * (h + 7)) + ' L ' + f1(x2 + nx * (h + 7)) + ' ' + f1(y2 + ny * (h + 7)) + ' L ' + f1(x2 - nx * (h + 7)) + ' ' + f1(y2 - ny * (h + 7)) + ' L ' + f1(x1 - nx * (h + 7)) + ' ' + f1(y1 - ny * (h + 7)) + ' Z';
-      return '<clipPath id="' + id + '"><path d="' + c + '"/></clipPath><g clip-path="url(#' + id + ')">' + out.join('') + '</g>';
-    };
-    const ang = Math.atan2(-300, 1600), ux = Math.cos(ang), uy = Math.sin(ang), cx = 760, cy = 400, gap = 118, RW = 86;
-    p.push(ropeAt(cx - ux * 1000, cy - uy * 1000, cx - ux * gap, cy - uy * gap, RW, 'cv-r1'));
-    p.push(ropeAt(cx + ux * gap, cy + uy * gap, cx + ux * 1000, cy + uy * 1000, RW, 'cv-r2'));
-    // the cut strands: four thick oxblood strands springing out of each cut end, curling away (ink edge first)
-    const r = rng(23), strands = [], nx = -uy, ny = ux;
-    for (const side of [-1, 1]) for (let i = 0; i < 4; i++) {
-      // from the cut end of each part, the four strands spring towards the gap and splay up and down out of the rope's line
-      const off = (i - 1.5) * 20, ex0 = cx + side * ux * gap, ey0 = cy + side * uy * gap, dx = -side * ux, dy = -side * uy;
-      const sx = ex0 + nx * off * 0.8, sy = ey0 + ny * off * 0.8, L = 74 + r() * 26, th = Math.atan2(ny, nx) * (i < 2 ? -1 : 1) * 0 + Math.atan2((i < 2 ? -1 : 1) * ny, (i < 2 ? -1 : 1) * nx) + (i < 2 ? -1 : 1) * side * ((i === 0 || i === 3) ? 0.15 : 0.75);
-      const curl = side * (i < 2 ? 0.45 : -0.45), qx = sx + Math.cos(th) * L, qy = sy + Math.sin(th) * L;
-      const mx = sx + Math.cos(th + curl) * L * 0.6, my = sy + Math.sin(th + curl) * L * 0.6;
-      const d = 'M' + f1(sx) + ' ' + f1(sy) + ' Q ' + f1(mx) + ' ' + f1(my) + ' ' + f1(qx) + ' ' + f1(qy);
-      strands.push('<path d="' + d + '" fill="none" stroke="' + INK + '" stroke-width="30" stroke-linecap="round"/>');
-      strands.push('<path d="' + d + '" fill="none" stroke="' + OX + '" stroke-width="21" stroke-linecap="round"/>');
-      strands.push('<path d="' + d + '" fill="none" stroke="' + INK + '" stroke-width="2.2" stroke-dasharray="6 8" stroke-linecap="round"/>');
     }
-    p.push(strands.join(''));
-    // the knife: a broad sheath knife, one edge with a belly, a straight spine, a riveted wooden grip; its edge in the cut,
-    // the grip up and to the left, the point past the rope over the sea (local x along the knife, y towards the edge)
-    const K = 42, kx = cx - 96 * Math.cos(K * Math.PI / 180) + 4, ky = cy - 96 * Math.sin(K * Math.PI / 180) - 44;
-    const grip = '<path d="M-330 -40 C -350 -40, -356 -10, -352 8 C -350 34, -342 52, -318 52 L -26 50 L -26 -50 Z" fill="url(#cv-wood)" stroke="' + INK + '" stroke-width="9" stroke-linejoin="round"/>' +
-      [-280, -180, -80].map(x => '<circle cx="' + x + '" cy="2" r="11" fill="' + BONE + '" stroke="' + INK + '" stroke-width="5"/>').join('');
-    const bolster = '<path d="M-30 -60 L 6 -60 L 6 66 L -30 66 Z" fill="' + BONE + '" stroke="' + INK + '" stroke-width="8"/><path d="M-20 -50 v108 M-8 -50 v108" stroke="' + INK + '" stroke-width="2.4"/>';
-    const blade = '<path d="M4 -52 L 352 -52 C 392 -44, 424 -18, 448 14 C 360 70, 200 78, 4 64 Z" fill="' + BONE + '" stroke="' + INK + '" stroke-width="9" stroke-linejoin="round"/>' +
-      // the bevel and the engraver's shading under the spine: long lines along the blade, never across it
-      '<path d="M14 28 C 160 36, 320 30, 430 8" fill="none" stroke="' + INK + '" stroke-width="3.5"/>' +
-      [-40, -32, -24, -16].map((y, i) => '<path d="M' + (30 + i * 20) + ' ' + y + ' L ' + (330 - i * 30) + ' ' + y + '" stroke="' + INK + '" stroke-width="' + (2.6 - i * 0.5) + '" stroke-linecap="round"/>').join('');
-    p.push('<defs><pattern id="cv-wood" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(-4)"><rect width="16" height="16" fill="' + INK + '"/><rect y="10" width="16" height="3.2" fill="' + BONE + '"/></pattern></defs>');
-    p.push('<g transform="translate(' + f1(kx) + ' ' + f1(ky) + ') rotate(' + K + ')">' + grip + bolster + blade + '</g>');
+    p.push(lines.join(''));
+    // the rope, in white line: a black body, bone edges, each strand a bowed bone cut; it runs across on a gentle rise
+    const ang = Math.atan2(-120, 1400), ux = Math.cos(ang), uy = Math.sin(ang), nx = -uy, ny = ux, cx = 700, cy = 420, RW = 92, h = RW / 2;
+    const ropePart = (t0, t1, id) => {
+      const x1 = cx + ux * t0, y1 = cy + uy * t0, x2 = cx + ux * t1, y2 = cy + uy * t1, out = [];
+      out.push('<path d="M' + f1(x1) + ' ' + f1(y1) + ' L ' + f1(x2) + ' ' + f1(y2) + '" stroke="' + INK + '" stroke-width="' + (RW + 18) + '"/>');
+      for (let t = Math.min(t0, t1) - 60; t < Math.max(t0, t1) + 60; t += 26) {
+        // one strand: a bowed bone line from edge to edge, leaning along the rope; a second fine line inside it (the lay)
+        for (const [o, w] of [[0, 3.4], [9, 1.4], [16, 1]]) {
+          const sx = cx + ux * (t + o) + nx * h, sy = cy + uy * (t + o) + ny * h, ex = cx + ux * (t + o + 56) - nx * h, ey = cy + uy * (t + o + 56) - ny * h;
+          out.push('<path d="M' + f1(sx) + ' ' + f1(sy) + ' Q ' + f1((sx + ex) / 2 + ux * 14) + ' ' + f1((sy + ey) / 2 + uy * 14) + ' ' + f1(ex) + ' ' + f1(ey) + '" fill="none" stroke="' + BONE + '" stroke-width="' + w + '"/>');
+        }
+      }
+      out.push('<path d="M' + f1(x1 + nx * h) + ' ' + f1(y1 + ny * h) + ' L ' + f1(x2 + nx * h) + ' ' + f1(y2 + ny * h) + ' M' + f1(x1 - nx * h) + ' ' + f1(y1 - ny * h) + ' L ' + f1(x2 - nx * h) + ' ' + f1(y2 - ny * h) + '" stroke="' + BONE + '" stroke-width="3"/>');
+      const lo = Math.min(t0, t1), hi = Math.max(t0, t1), c = (a, s) => f1(cx + ux * a + nx * s * (h + 9)) + ' ' + f1(cy + uy * a + ny * s * (h + 9));
+      return '<clipPath id="' + id + '"><path d="M' + c(lo, 1) + ' L ' + c(hi, 1) + ' L ' + c(hi, -1) + ' L ' + c(lo, -1) + ' Z"/></clipPath><g clip-path="url(#' + id + ')">' + out.join('') + '</g>';
+    };
+    const gap = 66;
+    p.push(ropePart(-900, -gap, 'cv-r1'), ropePart(gap, 1000, 'cv-r2'));
+    // the last strand still holding across the cut, low on the rope, stretched thin (the rope is parting, not parted)
+    const hold = (s, w, col) => '<path d="M' + f1(cx - ux * (gap + 6) - nx * (h - 14)) + ' ' + f1(cy - uy * (gap + 6) - ny * (h - 14)) + ' C ' + f1(cx - ux * 14 - nx * (h - 26)) + ' ' + f1(cy - uy * 14 - ny * (h - 26)) + ', ' + f1(cx + ux * 14 - nx * (h - 26)) + ' ' + f1(cy + uy * 14 - ny * (h - 26)) + ', ' + f1(cx + ux * (gap + 6) - nx * (h - 14)) + ' ' + f1(cy + uy * (gap + 6) - ny * (h - 14)) + '" fill="none" stroke="' + col + '" stroke-width="' + w + '" stroke-linecap="round"/>';
+    p.push(hold(0, 20, BONE), hold(0, 13, INK), hold(0, 2, BONE));
+    // the cut strands: three from each end, solid oxblood, springing up and back, each ending in a frayed tip of fibres
+    for (const side of [-1, 1]) for (let i = 0; i < 3; i++) {
+      // left end: two spring up, one down; right end (under the blade's grip side): two down, one up. Angles from the outward
+      // direction along the rope, towards the rope's normal (positive = down)
+      const A = side < 0 ? [-1.25, -0.62, 0.7][i] : [1.25, 0.62, -0.9][i], off = Math.sign(A) * (10 + (Math.abs(A) > 1 ? 22 : 4));
+      const sx = cx + side * ux * gap + nx * off, sy = cy + side * uy * gap + ny * off, ox0 = side * ux, oy0 = side * uy;
+      const th = Math.atan2(oy0 * Math.cos(A) + ny * Math.sin(A), ox0 * Math.cos(A) + nx * Math.sin(A)), L = 74 + i * 10 + r() * 10;
+      // they leave the end towards the cut first, then curl back and away (the spring)
+      const mx = sx - ox0 * 34 + Math.cos(th) * L * 0.35, my = sy - oy0 * 34 + Math.sin(th) * L * 0.35;
+      const ex = sx + Math.cos(th) * L, ey = sy + Math.sin(th) * L, d = 'M' + f1(sx) + ' ' + f1(sy) + ' Q ' + f1(mx) + ' ' + f1(my) + ' ' + f1(ex) + ' ' + f1(ey);
+      p.push('<path d="' + d + '" fill="none" stroke="' + BONE + '" stroke-width="34" stroke-linecap="round"/><path d="' + d + '" fill="none" stroke="' + OX + '" stroke-width="27" stroke-linecap="round"/>');
+      for (let f = -3; f <= 3; f++) { const a = th + f * 0.07 + (r() - 0.5) * 0.06, fl = 26 + r() * 22; p.push('<path d="M' + f1(ex - Math.cos(th) * 6 + Math.sin(th) * f * 3) + ' ' + f1(ey - Math.sin(th) * 6 - Math.cos(th) * f * 3) + ' l ' + f1(Math.cos(a) * fl) + ' ' + f1(Math.sin(a) * fl) + '" stroke="' + OX + '" stroke-width="' + (f % 2 ? 2.2 : 3.4) + '" stroke-linecap="round"/>'); }
+    }
+    // the knife: a broad sheath knife lying across the rope, its edge down in the cut, the grip up to the right; it saws
+    // (two bone strokes along the spine say the motion). White line: a black blade cut with fine lines along it, a bone edge.
+    const K = 146, kx = cx - 10, ky = cy - 34, rad = K * Math.PI / 180;
+    const blade = '<path d="M0 -50 L 360 -50 C 400 -42, 430 -16, 452 16 C 362 68, 200 74, 0 60 Z" fill="' + INK + '" stroke="' + BONE + '" stroke-width="5" stroke-linejoin="round"/>' +
+      '<path d="M8 46 C 170 58, 340 52, 440 14" fill="none" stroke="' + BONE + '" stroke-width="9"/>' +
+      [-38, -28, -18, -8, 2, 12, 22, 32].map((y, i) => '<path d="M' + (18 + i * 4) + ' ' + y + ' L ' + (352 - i * 14) + ' ' + (y + i * 0.8) + '" stroke="' + BONE + '" stroke-width="' + (1.4 - i * 0.08).toFixed(2) + '" stroke-linecap="round"/>').join('');
+    const bolster = '<path d="M-34 -60 L 2 -60 L 2 68 L -34 68 Z" fill="' + INK + '" stroke="' + BONE + '" stroke-width="5"/>' + [-26, -16, -6].map(x => '<path d="M' + x + ' -52 v112" stroke="' + BONE + '" stroke-width="2"/>').join('');
+    const grip = '<path d="M-330 -42 C -352 -42, -360 -12, -356 8 C -352 34, -344 54, -318 54 L -34 52 L -34 -52 Z" fill="' + INK + '" stroke="' + BONE + '" stroke-width="5" stroke-linejoin="round"/>' +
+      [-34, -24, -14, -4, 6, 16, 26, 36].map((y, i) => '<path d="M' + (-340 + (i % 3) * 6) + ' ' + y + ' C -240 ' + (y + 4) + ', -140 ' + (y - 3) + ', -44 ' + (y + 1) + '" fill="none" stroke="' + BONE + '" stroke-width="1.6"/>').join('') +
+      [-280, -180, -90].map(x => '<circle cx="' + x + '" cy="2" r="11" fill="' + BONE + '" stroke="' + INK + '" stroke-width="4"/>').join('');
+    const motion = [[-40, -82, 200], [-60, -100, 140]].map(([x, y, L]) => '<path d="M' + x + ' ' + y + ' h ' + L + '" stroke="' + BONE + '" stroke-width="3" stroke-linecap="round" stroke-dasharray="' + (L * 0.6) + ' 14 8 10"/>').join('');
+    // the blade's origin sits so the edge's middle (x 200) lies in the cut
+    // (mirrored so the edge faces down into the rope)
+    const c = Math.cos(rad), sn = Math.sin(rad), ox = kx - (330 * c + 40 * sn), oy = ky - (330 * sn - 40 * c);
+    p.push('<g transform="translate(' + f1(ox) + ' ' + f1(oy) + ') rotate(' + K + ') scale(1 -1)">' + grip + bolster + blade + motion + '</g>');
     return '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '"><defs>' + PATTERNS + '</defs>' + p.join('') + '</svg>';
   }
 

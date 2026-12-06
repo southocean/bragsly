@@ -121,7 +121,11 @@ body.pk-on .pk-ph.mu .pk-act > * { max-width: 536px; margin: 0 auto; }
 @keyframes muStamp { from { transform: rotate(-4deg) scale(2.2); opacity: 0; } to { transform: rotate(-4deg); opacity: 1; } }
 
 /* ---------- the log: a row per sailed leg, plus the leg in hand (tap: every call) ---------- */
-.mu-log { list-style: none; margin: 0; padding: 7px 4px 2px; display: flex; flex-direction: column; gap: 3px; border-top: 1.5px solid rgba(30, 28, 26, .25); overflow: hidden; min-height: 82px; box-sizing: border-box; cursor: pointer; }
+.mu-log { list-style: none; margin: 0; padding: 7px 4px 2px; display: flex; flex-direction: column; gap: 3px; border-top: 1.5px solid rgba(30, 28, 26, .25); overflow: hidden; height: 108px; box-sizing: border-box; cursor: pointer; }
+.mu-log.dense { gap: 2px; }
+.mu-log.dense li { height: 18px; }
+.mu-log.dense .av { width: 17px; height: 17px; font-size: 8.5px; }
+.mu-log.dense .mu-lpips { display: none; }
 .mu-log li { display: flex; align-items: center; gap: 5px; height: 22px; font-size: 12px; font-weight: 700; white-space: nowrap; min-width: 0; overflow: hidden; flex: none; }
 .mu-log li.none { justify-content: center; opacity: .6; }
 .mu-log .av { width: 20px; height: 20px; font-size: 10px; margin: 0; box-shadow: 0 0 0 1.5px var(--mu-bone); flex: none; }
@@ -143,12 +147,13 @@ body.pk-on .pk-ph.mu .pk-act > * { max-width: 536px; margin: 0 auto; }
 .mu-lres.third { background: var(--mu-brass); color: var(--mu-ink); }
 .mu-nays { display: inline-flex; align-items: center; gap: 3px; margin-left: auto; min-width: 0; overflow: hidden; }
 .mu-nays em { font-style: normal; font-size: 10.5px; font-weight: 800; background: var(--mu-ink); color: var(--mu-bone); padding: 0 4px; border-radius: 4px; max-width: 52px; overflow: hidden; text-overflow: ellipsis; flex: none; }
-@media (max-height: 700px) { .mu-log { gap: 2px; min-height: 72px; } .mu-log li { height: 20px; } .mu-log .av { width: 18px; height: 18px; font-size: 9px; } }
+@media (max-height: 700px) { .mu-log { gap: 2px; height: 101px; } .mu-log li { height: 20px; } .mu-log .av { width: 18px; height: 18px; font-size: 9px; } .mu-log.dense li { height: 17px; } .mu-log.dense .av { width: 16px; height: 16px; font-size: 8px; } }
 /* every call, over the table */
 .mu-hall { padding: 4px; box-sizing: border-box; }
 .mu-hbox { width: 100%; max-height: 100%; overflow: auto; background: var(--mu-bone); border: 3px solid var(--mu-ink); border-radius: 12px; padding: 8px 10px; box-sizing: border-box; box-shadow: 0 10px 30px rgba(0, 0, 0, .35); }
 .mu-hbox h4 { margin: 0 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; opacity: .65; }
-.mu-log.all { border: 0; padding: 0; min-height: 0; }
+.mu-log.all { border: 0; padding: 0; height: auto; }
+.mu-more { flex: none; font-style: normal; font-size: 10px; font-weight: 800; margin-left: 2px; padding: 0 4px; border-radius: 99px; background: var(--mu-bone2); align-self: center; }
 
 /* ---------- my card ---------- */
 .mu-mine { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 12px 0 4px; border-radius: 10px; background: var(--mu-ink); color: var(--mu-bone); cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
@@ -186,7 +191,7 @@ body.pk-on .pk-ph.mu .pk-act > * { max-width: 536px; margin: 0 auto; }
 .mu-mine-res.won { opacity: 1; }
 .mu-end h4 { margin: 2px 0 0; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; opacity: .65; }
 .mu-roles { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px 8px; grid-template-columns: 1fr; grid-auto-rows: minmax(30px, 46px); flex: 0 1 auto; }
-.mu-roles.two { grid-template-columns: 1fr 1fr; grid-template-rows: repeat(var(--rows), minmax(30px, 52px)); grid-auto-flow: column; }
+.mu-roles.two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: repeat(var(--rows), minmax(30px, 52px)); grid-auto-flow: column; }
 .pk-ph.mu .mu-end { justify-content: space-between; }
 .pk-ph.mu .mu-roles { flex: none; grid-auto-rows: 42px; }
 .pk-ph.mu .mu-roles.two { grid-template-rows: repeat(var(--rows), 42px); }
@@ -199,7 +204,7 @@ body.pk-on .pk-ph.mu .pk-act > * { max-width: 536px; margin: 0 auto; }
   .pk-ph.mu .mu-endart { width: 46px; height: 46px; }
   .pk-ph.mu .mu-end { gap: 4px; }
 }
-.mu-roles li { display: flex; align-items: center; gap: 6px; min-height: 30px; padding: 2px 6px; border-radius: 8px; background: var(--mu-bone2); position: relative; animation: muIn .35s both; }
+.mu-roles li { display: flex; align-items: center; gap: 6px; min-height: 30px; min-width: 0; padding: 2px 6px; border-radius: 8px; background: var(--mu-bone2); position: relative; animation: muIn .35s both; }
 .mu-roles li.me { box-shadow: inset 0 0 0 2px var(--mu-ink); }
 .mu-roles .av { margin: 0; }
 .mu-rn { min-width: 0; flex: 1; display: flex; flex-direction: column; line-height: 1.1; }
@@ -256,7 +261,7 @@ body.pk-on .pk-ph.mu .pk-act > * { max-width: 536px; margin: 0 auto; }
 .mu-track.tv .mu-pips i { width: 1.2vh; height: 1.2vh; }
 .mu-tv .mu-counts { font-size: 3vh; gap: 2vw; }
 .mu-tv .mu-counts .mu-i { width: 4.4vh; height: 4.4vh; }
-.mu-tbody { position: relative; flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 36vw; gap: 1.6vw; margin-top: 1.6vh; }
+.mu-tbody { position: relative; flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 38vw; gap: 1.6vw; margin-top: 1.6vh; }
 .mu-tleft { position: relative; min-height: 0; display: flex; flex-direction: column; }
 .mu-tst { text-align: center; min-height: 5.4vh; }
 .mu-tst b { font-size: 4.4vh; font-weight: 800; white-space: nowrap; }
@@ -290,14 +295,16 @@ body.pk-on .pk-ph.mu .pk-act > * { max-width: 536px; margin: 0 auto; }
 .mu-table.tv .mu-flips { gap: 2.4vh; }
 .mu-table.tv .mu-flips.n4, .mu-table.tv .mu-flips.n5 { gap: 1.4vh; }
 .mu-table.tv .mu-flips.n4 .mu-fc, .mu-table.tv .mu-flips.n5 .mu-fc { width: 15vh; height: 22vh; }
-.mu-table.tv .mu-stamp { font-size: 6vh; border-width: .7vh; padding: .2vh 2.4vh; border-radius: 1.2vh; background: var(--mu-bone); }
+.mu-table.tv .mu-stamp { white-space: nowrap; font-size: 6vh; border-width: .7vh; padding: .2vh 2.4vh; border-radius: 1.2vh; background: var(--mu-bone); }
 .mu-table.tv .st-flip .mu-stamp { margin-top: -4vh; }
+.mu-table.tv .st-votes .mu-stamp { font-size: 4.2vh; padding: 0 2vh; }
 .mu-tlog { position: relative; min-height: 0; overflow: hidden; background: rgba(226, 217, 196, .7); border-radius: 2vh; padding: 1.6vh 1.2vw; }
 .mu-tlog h4 { margin: 0 0 1vh; font-size: 2.2vh; text-transform: uppercase; letter-spacing: .1em; opacity: .7; }
-.mu-log.tv { border: 0; padding: 0; gap: 1.4vh; min-height: 0; cursor: default; }
-.mu-log.tv li { font-size: 2.6vh; height: 5.4vh; gap: .35vw; }
-.mu-log.tv .av { width: 4vh; height: 4vh; font-size: 1.9vh; box-shadow: 0 0 0 .3vh var(--mu-bone); }
-.mu-log.tv .mu-fs > * + * { margin-left: -1vh; }
+.mu-log.tv { border: 0; padding: 0; gap: 1vh; height: auto; min-height: 0; cursor: default; }
+.mu-log.tv li { font-size: 2.6vh; height: 6.2vh; gap: .35vw; }
+.mu-log.tv .av { width: 5vh; height: 5vh; font-size: 2.4vh; box-shadow: 0 0 0 .3vh var(--mu-bone); }
+.mu-log.tv .mu-fs > * + * { margin-left: -1.4vh; }
+.mu-log.tv .mu-more { font-size: 2vh; padding: 0 .8vh; }
 .mu-log.tv .mu-ltag { width: 3.6vh; gap: .3vh; }
 .mu-log.tv .mu-lmed { width: 3.4vh; height: 3.4vh; font-size: 2vh; border-width: .3vh; }
 .mu-log.tv .mu-lpips { gap: .3vh; }
@@ -327,10 +334,28 @@ body.pk-on .pk-ph.mu .pk-act > * { max-width: 536px; margin: 0 auto; }
 .mu-end.tv .mu-f.m .av { box-shadow: 0 0 0 .45vh var(--mu-ox); }
 .mu-end.tv .mu-fs > * + * { margin-left: -1.1vh; }
 .mu-end.tv .mu-lhat { width: 3vh; height: 3vh; }
-.mu-end.tv .mu-cay em { font-size: 2vh; padding: 0 .8vh; }
+.mu-end.tv .mu-cay em { font-size: 2vh; padding: 0 .8vh; flex: none; max-width: none; }
+.mu-end.tv .mu-cay .mu-fs > * + * { margin-left: -.4vh; }
+.mu-end.tv .mu-more { font-size: 1.8vh; padding: 0 .8vh; }
 .mu-end.tv .mu-dec { font-size: 2.8vh; margin-top: 1.4vh; }
 .mu-end.tv .mu-hl { font-size: 2.4vh; gap: 1vh; margin-top: 2vh; }
 @media (prefers-reduced-motion: reduce) { .mu-tok, .mu-stamp, .mu-roles li, .mu-story, .mu-endt, .mu-mine.call, .mu-cross li, .mu-light, .mu-flagup { animation: none !important; } .mu-light { opacity: 1; } }
 @media (max-height: 700px) { .pk-ph.mu .mu-hl li:nth-child(n+3) { display: none; } .pk-ph.mu .mu-cross li { height: 22px; } }
-.mu-cay em { max-width: 44px; overflow: hidden; text-overflow: ellipsis; }
-.pk-ph.mu .mu-cay .mu-fs > * + * { margin-left: -7px; }
+.mu-cay em { flex: none; }
+.mu-cay em.nay { background: var(--mu-ink); color: var(--mu-bone); }
+.mu-cay .mu-fs > * + * { margin-left: -3px; }
+.mu-none { font-style: normal; font-size: 11px; font-weight: 800; opacity: .6; }
+
+/* pass 2 */
+.pk-ph.mu .pk-btns .btn.mu-go:disabled { opacity: .62; }
+/* N8: the end title doesn't rotate into the line under it */
+.mu-endt { animation-name: muTitle; }
+@keyframes muTitle { from { transform: scale(1.6); opacity: 0; } to { transform: none; opacity: 1; } }
+.mu-mine-res { margin-top: 4px !important; }
+/* N9: on the end rows the name wins over the stamp; whispers ellipsise */
+.mu-rn { flex: 1 1 0; min-width: 48px; }
+.mu-rstamp, .mu-rcrew { flex: 0 1 auto; min-width: 0; max-width: 46%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mu-rcrew { flex-shrink: 0; max-width: none; }
+.mu-rn small > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* N11: at 9-10 seats, a marked ring keeps clear of its name */
+.pk-ph.mu .mu-table.n9 .mu-seat.on .mu-nm, .pk-ph.mu .mu-table.n10 .mu-seat.on .mu-nm, .pk-ph.mu .mu-table.n8 .mu-seat.on .mu-nm { margin-top: 8px; }

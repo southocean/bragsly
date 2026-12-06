@@ -26,6 +26,8 @@
     const MUT = { 5: 2, 6: 2, 7: 3, 8: 2, 9: 3, 10: 3 };
     const WHISPERS = { 5: 3, 6: 1, 7: 4, 8: 1, 9: 4, 10: 1 };   // how many crew hear a whisper (public; tuned by the sim)
     const SIZES = { 5: [2, 3, 3, 2, 3], 6: [2, 3, 4, 4, 4], 7: [2, 2, 3, 3, 4], 8: [4, 4, 5, 6, 6], 9: [3, 4, 4, 4, 5], 10: [3, 4, 5, 5, 5] };
+    // with the whispers off, 5 players need a crew-friendlier crossing (2 3 3 2 3 left the crew on 37%): 3 2 3 2 3 is about even
+    const SIZES_OFF = { 5: [3, 2, 3, 2, 3] };
     const needOf = (n, leg) => (leg === 4 && n >= 7 ? 2 : 1);    // cuts that lose the leg
     const DEAL_SEC = 25, VOTE_SEC = 20, SAIL_SEC = 15;           // only when the table plays with a clock
     const DONE_MS = 900;             // the last ✓ shows before the next show (NAM-NGU §5b)
@@ -43,7 +45,8 @@
     const hostOf = s => (s.host && s.claims && s.claims[s.host] ? s.host : (E.seatOrder(s)[0] || null));
     const isMut = (s, n) => s.mu.roles[n] === 'mut';
     const muts = s => names(s).filter(n => isMut(s, n));
-    const sizeOf = s => SIZES[s.players.length][s.mu.leg - 1];
+    const sizesOf = (s, n) => (!opts(s).whispers && SIZES_OFF[n]) || SIZES[n] || [];
+    const sizeOf = s => sizesOf(s, s.players.length)[s.mu.leg - 1];
     const need = s => needOf(s.players.length, s.mu.leg);
     const made = s => s.mu.results.filter(r => r.ok).length;
     const lost = s => s.mu.results.filter(r => !r.ok).length;
@@ -413,7 +416,7 @@
         myCard: mine && g.cards[mine] != null ? g.cards[mine] : null,
         seen: !!(mine && g.seen.indexOf(mine) >= 0),
         // the table
-        stage: st || null, leg: g.leg || 0, legs: LEGS, sizes: SIZES[n] || [], needs: [1, 2, 3, 4, 5].map(l => needOf(n, l)), mutCount: MUT[n] || 0, whisperCount: s.mu && opts(s).whispers ? WHISPERS[n] : 0,
+        stage: st || null, leg: g.leg || 0, legs: LEGS, sizes: sizesOf(s, n), needs: [1, 2, 3, 4, 5].map(l => needOf(n, l)), mutCount: MUT[n] || 0, whisperCount: s.mu && opts(s).whispers ? WHISPERS[n] : 0,
         tries: g.tries || 0, maxTries: TRIES, forced: !!g.forced, captain: g.captain || null, size: s.mu && g.leg ? sizeOf(s) : 0,
         marks: (g.marks || []).slice(), team: (g.team || []).slice(), auto: !!g.auto,
         made: s.mu ? made(s) : 0, lost: s.mu ? lost(s) : 0,
@@ -431,7 +434,7 @@
       };
     }
 
-    return { DEFAULTS, OPTS_OK, MIN, MAX, LEGS, WIN, TRIES, MUT, WHISPERS, SIZES, needOf, DEAL_SEC, VOTE_SEC, SAIL_SEC, DONE_MS, REVEAL_MS, FLIP_BASE, FLIP_CARD, FLIP_END,
+    return { DEFAULTS, OPTS_OK, MIN, MAX, LEGS, WIN, TRIES, MUT, WHISPERS, SIZES, SIZES_OFF, needOf, DEAL_SEC, VOTE_SEC, SAIL_SEC, DONE_MS, REVEAL_MS, FLIP_BASE, FLIP_CARD, FLIP_END,
       worlds, suspicion, pClean, botTeam, botVote, botCard,
       start, again, act, tick, due, needed, botMove, kick, view };
   }

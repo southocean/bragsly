@@ -121,6 +121,8 @@ The sea and a ship are understood everywhere, a mutiny needs no explaining, and 
 - **10:** three mutineers, not four (four was 28% crew even with every crew member whispered), and the long run of five-seat watches starts at leg 3 (51%).
 - **6, 7:** smaller watches than the published ones (6: leg 4 is 4; 7: legs 2 and 4 are 2 and 3\*), as in phase 1.
 
+- **5 with the whispers off:** the watches become 3 2 3 2 3 (2 3 3 2 3 left the crew on 37–38% without whispers; 3 2 3 2 3 is about even). The sim asserts the 40–62% band for both settings at every size.
+
 These are numbers in a table, so they cost nothing to explain; the lobby shows only the count of mutineers and whispers.
 
 ## Clocks (D12)
@@ -154,16 +156,16 @@ With the talk clock off, nothing is timed except the shows (votes reveal, flip);
 - Every phase: deal (one ✓ each, the beat, the clock), pick (captain only, exact size, marks public, the hat moving one seat each proposal), vote (final, tie turned down, reveal, history), the third call, sail (members only, crew can only hold, hidden cards), flip (cuts last, the occasional hold after a cut, leg 4 needing two at 7+), all three endings.
 - Timeouts (marks kept and filled, Aye, Hold), no-clock games, leavers (hat skips, bots act, leavers never win, one left ends it), host end, reserved message types.
 - **1200 mixed bot games** (5–10 players, every clock option, a leaver in one game of seven, lazy players timing out): all end. Per game: 4.0 legs, 6.9 proposals, 2.9 turned down, 0.7 third calls.
-- **Fairness (2000 bot games per table size, whispers on; the test asserts 40–62%):**
+- **Fairness (2000 bot games per table size with whispers on, 500 with them off; the test asserts 40–62% for both):**
 
-| Players | Crew | Mutineers | Crew, whispers off |
+| Players | Crew | Mutineers | Crew, whispers off (500 games) |
 |---|---|---|---|
-| 5 | 52% | 48% | 37% |
-| 6 | 55% | 45% | 49% |
+| 5 | 50% | 50% | 53% (watches 3 2 3 2 3) |
+| 6 | 54% | 46% | 48% |
 | 7 | 52% | 48% | 44% |
-| 8 | 53% | 47% | 49% |
-| 9 | 48% | 52% | 45% |
-| 10 | 51% | 49% | 46% |
+| 8 | 55% | 45% | 44% |
+| 9 | 48% | 52% | 46% |
+| 10 | 50% | 50% | 49% |
 
 - **Length** (the sim now takes the median of 40 games; the old "about 13 minutes" was one random game, not a typical one): a 7-player game where each captain talks 45 s runs **9 minutes** at the median (4–12); if every captain uses the whole 90 s default, about **16 minutes** (6–25). Real tables fall between, so the pitch's 10–15 minutes holds.
 - Caveat: bots don't talk, so they can't share or fake whispers. Human tables will use whispers more (shared claims help the crew; fake claims help the mutineers). Watch the first real games: if the crew wins too easily, drop a whisper at that size.
@@ -215,6 +217,13 @@ Each one is a flag in `MutinyUI.CHOICE` or one small block in `ui.js`, so any ca
 - **C (the show):** #8 the end's vote story, deciding line, lights and flag; #9 TV flip cards about 30 vh with the stamp across the plate, the log at 2.6 vh text and 4 vh faces in a wider column, leg dots 1.8 vh; #10 the cover redrawn (a broad sheath knife with a riveted wooden grip, its edge in the rope; four thick oxblood strands springing from each cut end; a black night sea in white-line engraving fading into the paper).
 - **D (polish):** #11 the log's height is reserved from the deal and the status line has one height; #12 the newest call joins the log after the tally lands; #13 "You said Nay · 4 to go", "Card played", "Leg 4 next"; #14 the tally plain with a stamp, the result as an icon, the pips gone from the track; #15 brass underline instead of a pill; #16 a leg medallion with call pips instead of "3·1", the hat inside the row; #17 46 px faces at 5–7; #18 "You" in whisper text, overlapping faces on the crossing; #20 the laptop peek closes after 4 s and on any stage change; #21 a knitted watch cap, a plain card back; #22 unused strings deleted (`card.crewOnly` among them), a left seat says "left"; #23 the English lines applied, Mutiny kept; #24 the length figure (above).
 - **Not done:** #19 (TV end: Back to room beside the plate) is the shell's own TV end bar (`style.css` `.tv-end-bar`: "the button to its left"), shared by every game; left for the shell.
+
+## Pass 2 fixes (Nam Int, 6 Dec 2026)
+- **N1:** Nay faces cap at 5 (4 + "+n"); sailed rows carry no mark, so a row can't outgrow its width.
+- **N2:** the phone log's height is reserved for five rows from the deal; at four or five rows they go dense (18 px, 17 px on a short phone). Scene `muleg5` (10 players, legs 1–4 sailed, leg 5's first watch turned down) proves five rows fit at 650 and 760 (mu29, TV mu59). The TV log shows the 9 newest calls (what fits).
+- **N3:** the crossing shows the smaller side of each vote (Nays when fewer, labelled), faces barely overlapping; the label never truncates.
+- **N4–N12:** no ✓ on sailed log rows; the TV log at 5 vh faces in a 38 vw column; the TV votes stamp on one line; a readable disabled Send the watch; the end title no longer rotates into "You won"; end rows give the name priority over the stamp and ellipsise whispers; marked rings clear of names at 8–10 seats; whispers off at 5 tuned (above); "Yusuf and Chloé", "heard you or Erik".
+- **N13:** the cover redrawn as white-line engraving: a black block cut with bone lines (sky tint, the night sea) breaking into the paper at its edges; the rope in white line, parting under a sheath knife that saws across it, the last strand stretched thin; the cut strands solid oxblood with frayed tips.
 
 ## Sources (research)
 - [The Resistance (Wikipedia)](https://en.wikipedia.org/wiki/The_Resistance_(game)): rules, team sizes, the five-reject rule.

@@ -266,8 +266,9 @@ ok('every log key (' + logKeys.size + ' seen) is in strings.js (' + Object.keys(
     for (let g = 0; g < NG / 4; g++) { const s = botGame(n, { talkSec: 90, whispers: false }, g * 7 + 1); if (s.mu.side === 'crew') crewOff++; }
     const r = crew / NG; lines.push('   ' + n + ' players: crew ' + Math.round(100 * r) + '% · mutineers ' + Math.round(100 * (1 - r)) + '%   (whispers off: crew ' + Math.round(100 * crewOff / (NG / 4)) + '%)');
     assert(r >= band[0] && r <= band[1], n + ' players: crew win ' + r);
+    assert(crewOff / (NG / 4) >= band[0] && crewOff / (NG / 4) <= band[1], n + ' players, whispers off: crew win ' + crewOff / (NG / 4));
   }
-  ok('fairness (' + NG + ' bot games per table size, crew win rate within ' + band.map(x => Math.round(100 * x) + '%').join('–') + ')');
+  ok('fairness (' + NG + ' bot games per table size, ' + NG / 4 + ' with whispers off; crew win rate within ' + band.map(x => Math.round(100 * x) + '%').join('–') + ')');
   lines.forEach(l => console.log(l));
 }
 // game length: a 7-player game where every choice takes its full clock would be the slowest; a quick table

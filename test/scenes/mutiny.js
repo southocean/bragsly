@@ -81,6 +81,11 @@ window.MORE_SCENES.push(rig => {
     // two legs in, a watch turned down: the log and the leg dots carry the story
     mumid: () => { midGame(); mark('Mateo', ['Mateo']); hold(50000); done(); },
     mumid10: () => { midGame(N10); mark('Mateo', ['Mateo', 'Yusuf']); hold(50000); done(); },
+    // leg 5 at 10 players, two legs each: legs 1 and 4 made, 2 and 3 lost, and leg 5's first watch turned down (five log rows)
+    muleg5: () => { midGame(N10); leg('Mateo', ['Mateo', 'Yusuf', 'Lukas', 'Amara', 'Ingrid'], ['Noah'], ['Yusuf']);
+      leg('Yusuf', ['Yusuf', 'Chloé', ME, 'Lukas', 'Amara'], [ME, 'Ingrid', 'Noah'], []);
+      down('Sofia', [ME, 'Lukas', 'Amara', 'Ingrid', 'Noah'], ['Erik', 'Chloé', 'Yusuf', 'Mateo', 'Maximilian', 'Noah']);
+      mark(g().captain, [g().captain]); hold(50000); done(); },
     // a player who left: Noah's seat stays, struck, the bots play it
     muleft: () => { midGame(); Gm.kick(S, 'Noah'); mark('Mateo', ['Mateo']); hold(50000); done(); },
     // the third call: two watches turned down, Noah's sails without a vote

@@ -32,6 +32,10 @@
   const dl = ms => 'animation-delay:' + Math.round(ms) + 'ms';
   const meOf = v => v.players.find(p => p.name === v.me);
   const who = (v, n, tv) => (n === v.me && !tv ? t('you') : esc(n));
+  const whoLc = (v, n, tv) => (n === v.me && !tv ? t('you.lc') : esc(n));
+  const andList = l => (l.length < 2 ? l.join('') : t('and', { a: l.slice(0, -1).join(', '), b: l[l.length - 1] }));
+  // a row of faces that can't outgrow its slot: past max, the first max-1 and a "+n" chip
+  const faceRow = (list, f, max) => (list.length > max ? list.slice(0, max - 1).map(f).join('') + '<i class="mu-more">+' + (list.length - max + 1) + '</i>' : list.map(f).join(''));
   const av = (n, s) => K().av(n, s);
   const icon = (k, cls) => ART().icon(k, cls);
   function sprite() { if (typeof document === 'undefined' || document.getElementById('mu-sprite') || !ART()) return; const d = document.createElement('div'); d.innerHTML = ART().sprite(); document.body.appendChild(d.firstChild); }
@@ -169,8 +173,8 @@
   function logRow(v, h, tv) {
     const res = shown(v)[h.leg - 1], med = res && h.ok ? (res.ok ? ' made' : ' lost') : '';
     const pips = '<span class="mu-lpips">' + [1, 2, 3].map(k => '<i class="' + (k <= h.try ? 'on' : '') + '"></i>').join('') + '</span>';
-    const mark = h.forced ? '<i class="mu-lres third" title="' + t('hist.noVote') + '">3</i>' : '<i class="mu-lres ' + (h.ok ? 'ok' : 'no') + '" title="' + t(h.ok ? 'hist.sailed' : 'hist.down') + '">' + (h.ok ? '✓' : '✗') + '</i>';
-    const nays = !h.forced && h.nays.length ? '<span class="mu-nays"><em>' + t('btn.nay') + '</em><span class="mu-fs">' + h.nays.map(n => av(n, 'xs')).join('') + '</span></span>' : '';
+    const mark = h.forced ? '<i class="mu-lres third" title="' + t('hist.noVote') + '">3</i>' : h.ok ? '' : '<i class="mu-lres no" title="' + t('hist.down') + '">✗</i>';
+    const nays = !h.forced && h.nays.length ? '<span class="mu-nays"><em>' + t('btn.nay') + '</em><span class="mu-fs">' + faceRow(h.nays, n => av(n, 'xs'), 5) + '</span></span>' : '';
     return '<li class="' + (h.forced ? 'third' : h.ok ? 'ok' : 'no') + '" data-key="h' + h.leg + '-' + h.try + '"><span class="mu-ltag"><span class="mu-lmed' + med + '">' + h.leg + '</span>' + pips + '</span>' +
       '<span class="mu-lcap">' + icon('hat', 'mu-lhat') + av(h.captain, 'xs') + '</span><span class="mu-lteam mu-fs">' + h.team.map(n => av(n, 'xs')).join('') + '</span>' + mark + nays + '</li>';
   }
@@ -183,14 +187,14 @@
     const H = histOf(v), cls = 'mu-log' + (tv ? ' tv' : '');
     if (!H.length) return '<ol class="' + cls + ' empty"><li class="none">' + t('tv.logEmpty') + '</li></ol>';
     let rows;
-    if (tv || !CHOICE.logSailed) rows = H.slice().reverse().slice(0, tv ? 12 : 3);
+    if (tv || !CHOICE.logSailed) rows = H.slice().reverse().slice(0, tv ? 9 : 3);
     else {
       // every sailed call (one per leg), and the latest call of the leg in hand if it was turned down
       const sailed = H.filter(h => h.ok), last = H[H.length - 1];
       rows = sailed.slice(); if (!last.ok) rows.push(last);
       rows.reverse();
     }
-    return '<ol class="' + cls + '"' + (tv ? '' : ' data-act="mu-log" role="button"') + '>' + rows.map(h => logRow(v, h, tv)).join('') + '</ol>';
+    return '<ol class="' + cls + (!tv && rows.length > 3 ? ' dense' : '') + '"' + (tv ? '' : ' data-act="mu-log" role="button"') + '>' + rows.map(h => logRow(v, h, tv)).join('') + '</ol>';
   }
   // the whole record (every call), over the table while open
   const fullLog = v => (mu.logOpen ? '<div class="mu-open mu-hall" data-act="mu-log"><div class="mu-hbox"><h4>' + t('tv.log') + '</h4><ol class="mu-log all">' + histOf(v).slice().reverse().map(h => logRow(v, h, false)).join('') + '</ol></div></div>' : '');
@@ -296,7 +300,9 @@
     const fc = n => '<span class="mu-f' + (R[n] === 'mut' ? ' m' : '') + '">' + av(n, 'xs') + '</span>';
     return '<ol class="mu-cross' + (tv ? ' tv' : '') + '">' + res.map((r, i) => {
       const h = H.filter(x => x.leg === r.leg && x.ok).pop() || { captain: r.captain, ayes: [], forced: r.forced };
-      const ayes = h.forced ? '<span class="mu-cay"><em class="third">' + t('hist.noVote') + '</em></span>' : '<span class="mu-cay"><em>' + t('btn.aye') + '</em><span class="mu-fs">' + h.ayes.map(fc).join('') + '</span></span>';
+      const nay = (h.nays || []).length < h.ayes.length, side = nay ? h.nays : h.ayes;
+      const ayes = h.forced ? '<span class="mu-cay"><em class="third">' + t('hist.noVote') + '</em></span>' :
+        '<span class="mu-cay"><em class="' + (nay ? 'nay' : 'aye') + '">' + t(nay ? 'btn.nay' : 'btn.aye') + '</em>' + (side.length ? '<span class="mu-fs">' + faceRow(side, fc, tv ? 6 : 5) + '</span>' : '<i class="mu-none">0</i>') + '</span>';
       return '<li class="' + (r.ok ? 'made' : 'lost') + '" style="' + dl(t0 + i * 220 - el) + '"><span class="mu-med">' + icon(r.ok ? 'gknot' : 'gcut') + '</span>' +
         '<span class="mu-ccap">' + icon('hat', 'mu-lhat') + fc(h.captain) + '</span><span class="mu-cw mu-fs">' + r.team.map(fc).join('') + '</span>' + ayes + '</li>';
     }).join('') + '</ol>';
@@ -306,7 +312,7 @@
     const res = v.results || [], r = res[res.length - 1], R = v.roles || {};
     if (!r || !v.side) return '';
     const h = (v.hist || []).filter(x => x.leg === r.leg && x.ok).pop() || { ayes: [], forced: r.forced };
-    const muts = r.team.filter(n => R[n] === 'mut').map(n => '<b>' + who(v, n, tv) + '</b>').join(', ');
+    const muts = andList(r.team.filter(n => R[n] === 'mut').map(n => '<b>' + whoLc(v, n, tv) + '</b>'));
     const k = v.side === 'mut' ? (h.forced ? 'end.dec.mutThird' : 'end.dec.mut') : (h.forced ? 'end.dec.crewThird' : 'end.dec.crew');
     return '<p class="mu-dec">' + t(k, { leg: r.leg, n: h.ayes.length, names: muts }) + '</p>';
   }
@@ -319,7 +325,7 @@
     const R0 = 500, RS = 260, n = order.length;
     const rows = '<ol class="mu-roles' + (n > 5 ? ' two' : '') + '" style="--rows:' + (n > 5 ? Math.ceil(n / 2) : n) + '">' + order.map((p, i) => { const r = R[p.name], w = W[p.name];
       return '<li class="' + r + (p.name === v.me && !tv ? ' me' : '') + '" style="' + dl(R0 + i * RS - el) + '">' + av(p.name, tv ? 'md' : 'sm') +
-        '<span class="mu-rn"><b>' + who(v, p.name, tv) + '</b>' + (w ? '<small>' + icon('lantern') + t('end.heard', { a: who(v, w[0], tv), b: who(v, w[1], tv) }) + '</small>' : '') + '</span>' +
+        '<span class="mu-rn"><b>' + who(v, p.name, tv) + '</b>' + (w ? '<small>' + icon('lantern') + '<span>' + t('end.heard', { a: whoLc(v, w[0], tv), b: whoLc(v, w[1], tv) }) + '</span></small>' : '') + '</span>' +
         (r === 'mut' ? '<i class="mu-rstamp" style="' + dl(R0 + i * RS + 160 - el) + '">' + t('end.stamp.mut') + '</i>' : '<i class="mu-rcrew">' + t('role.crew') + '</i>') + '</li>'; }).join('') + '</ol>';
     const after = R0 + n * RS + 300;
     const art = side && ART() && ART().endArt ? ART().endArt(side, el) : side ? icon(side === 'crew' ? 'port' : 'flag', 'mu-endart') : '';

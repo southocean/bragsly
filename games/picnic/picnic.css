@@ -51,7 +51,7 @@ body.pk-on .pk-ph.pc .pk-act, body.pk-on.myturn .pk-ph.pc .pk-act { padding: 12p
 .pc-ts { text-align: right; padding-right: 2px; }
 .pc-ts b { font-weight: 800; font-variant-numeric: tabular-nums; }
 .pc-tp { display: grid; place-items: center; height: 100%; }
-.pc-tr.me { height: calc(var(--rh) + 12px); background: var(--pc-yel); margin: 2px -4px 0; padding: 0 4px; border-radius: 0 0 9px 9px; border-top: 1.5px solid var(--pc-ink); border-bottom: 0; }
+.pc-tr.me { height: calc(var(--rh) + 6px); background: var(--pc-yel); margin: 2px -4px 0; padding: 0 4px; border-radius: 0 0 9px 9px; border-top: 1.5px solid var(--pc-ink); border-bottom: 0; }
 .pc-tr.me .pc-tn b { font-weight: 800; }
 .pc-tr.me .pc-tc { align-content: center; gap: 1px; }
 .pc-prog { display: flex; gap: 2px; justify-content: center; }

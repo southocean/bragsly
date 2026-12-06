@@ -4,7 +4,7 @@
      status   the round dots, what to do now, Rules
      table    every basket as one row of the same seven columns (strawberries, baguettes, cheese, olives, fish points (the lemons' bonus
               included), lemons, chocolate), the score and the pick slot (a face-down card once they've picked, face up at the reveal);
-              my row last, in lemon yellow, with progress pips. Olive and chocolate leaders wear a crown.
+              my row last, in lemon yellow. Olive and chocolate leaders wear a crown.
      pass     who gets my hand ("Your hand goes to Erik"); while I hold a gull, what Erik picks from (the hand I passed)
      hand     my cards in two rows: art, name, scoring line, the +N hint (what it adds now). Tap to lift, Pick (or tap it
               again) to confirm; change it until the last pick is in.
@@ -45,10 +45,9 @@
     o = o || {};
     const k = c.k, fam = famOf(v, k), tag = o.act ? 'button' : 'div';
     const how = fam === 'olive' ? t('how.olive') : k === 'gull' ? (o.target ? t('how.gull', { name: o.target }) : t('how.gullAny')) : t('how.' + k);
-    const n = v.kinds && v.kinds[k] ? v.kinds[k].olives : 0;
     return '<' + tag + ' class="pc-card f-' + fam + ' k-' + k + (o.up ? ' up' : '') + (o.picked ? ' picked' : '') + (o.dim ? ' dim' : '') + (o.cls ? ' ' + o.cls : '') + '"' +
       (o.act ? ' data-act="pc-card" data-id="' + c.id + '"' : '') + (c.id != null ? ' data-id="' + c.id + '" data-key="c' + c.id + '"' : '') + '>' +
-      '<span class="pc-art">' + ico(k) + (n ? '<i class="pc-pips" aria-label="' + n + '">' + '<b></b>'.repeat(n) + '</i>' : '') + '</span>' +
+      '<span class="pc-art">' + ico(k) + '</span>' +
       '<span class="pc-band"><b>' + t('card.' + k) + '</b><small>' + how + '</small></span>' +
       (o.hint ? hintHTML(o.hint) : '') +
       (o.picked ? '<i class="pc-ok">✓</i>' : '') + '</' + tag + '>';
@@ -115,18 +114,14 @@
   /* ---------- the table: one row per basket ---------- */
   function table(v, tv) {
     const lead = leaders(v), rv = revealOf(v), st = v.stage, ring = seatRing(v), n = ring.length;
+    // the PTS column is blank on the score screens (the tally panel shows the round), so its header goes too
     const head = '<div class="pc-tr pc-th"><span class="pc-tn"></span>' + COLS.map(f => '<span class="pc-tc" title="' + t('fam.' + f) + '">' + ico(COLICO[f]) + '</span>').join('') +
-      '<span class="pc-ts">' + t('col.pts') + '</span><span class="pc-tp"></span></div>';
+      '<span class="pc-ts">' + (st === 'tally' || st === 'final' ? '' : t('col.pts')) + '</span><span class="pc-tp"></span></div>';
     const rows = ring.map(p => {
       const c = counts(v, p), me = p.name === v.me, r = rv[p.name];
       const cells = COLS.map(f => {
         const x = c[f], crown = (f === 'olive' || f === 'choc') && lead[f].indexOf(p.name) >= 0;
-        let pips = '';
-        if (me && !tv) {
-          const full = f === 'straw' ? 5 : f === 'bag' ? 2 : f === 'cheese' ? 3 : 0, on = f === 'straw' ? Math.min(5, x) : f === 'bag' ? x % 2 : f === 'cheese' ? x % 3 : 0;
-          if (full) pips = '<i class="pc-prog">' + Array.from({ length: full }, (_, j) => '<b class="' + (j < on ? 'on' : '') + '"></b>').join('') + '</i>';
-        }
-        return '<span class="pc-tc' + (x ? '' : ' nil') + (crown ? ' crown' : '') + '" data-key="' + p.name + f + x + '">' + (x ? '<em>' + x + '</em>' : '<em>·</em>') + pips + '</span>';
+        return '<span class="pc-tc' + (x ? '' : ' nil') + (crown ? ' crown' : '') + '" data-key="' + p.name + f + x + '">' + (x ? '<em>' + x + '</em>' : '<em>·</em>') + '</span>';
       }).join('');
       let slot = '';
       if (st === 'pick') slot = p.done || v.beat ? back() : '<i class="pc-empty"></i>';

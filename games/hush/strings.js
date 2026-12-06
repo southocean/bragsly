@@ -19,7 +19,7 @@ I18N.add('hush', {
   'opt.legs.7': 'Short (7 legs)', 'opt.legs.11': 'Long (11 legs)',
   'opt.lift': 'Show lifts',
   'opt.on': 'On', 'opt.off': 'Off',
-  'opt.line': { one: '1 player · {f} feathers and 1 tailwind to start', other: '{n} players · {f} feathers and 1 tailwind to start' },
+  'opt.line': { one: '1 player · {f} feathers to start, tailwinds earned on the way', other: '{n} players · {f} feathers to start, tailwinds earned on the way' },
   'opt.needs': 'For 2 to 8 players',
 
   // status line

@@ -50,7 +50,7 @@ function play(s, f) {
 { const s = E.newRoom(); s.gameId = 'hush'; NAMES.forEach((n, i) => { s.claims[n] = 'c' + i; }); assert(G.start(s), '9 is too many'); }
 for (let n = 2; n <= 8; n++) for (const legs of [SH, LG]) {
   const s = room(n, { legs }), g = s.hu;
-  assert.strictEqual(g.stage, 'ready'); assert.strictEqual(g.lives, G.LIVES[n] + (legs === LG ? 1 : 0)); assert.strictEqual(g.winds, 1); assert.strictEqual(g.route.length, legs);
+  assert.strictEqual(g.stage, 'ready'); assert.strictEqual(g.lives, G.LIVES[n] + (legs === LG ? G.LONG_LIVES : 0)); assert.strictEqual(g.winds, G.WINDS0); assert.strictEqual(g.route.length, legs);
   assert.strictEqual(g.route[legs - 1], 'lake');
   for (let leg = 1; leg <= legs; leg++) {
     if (leg > 1) { g.leg = leg - 1; s.hu.stage = 'clear'; s.hu.deadline = s.hu.stageAt; G.tick(s, s.hu.deadline); }
@@ -88,7 +88,7 @@ ok('ritual: everyone taps Ready (or ' + G.READY_MS / 1000 + ' s), then 3·2·1 (
   assert.deepStrictEqual(pileOf(s), [10, 20, 30, 40]); assert(!g.wob); assert.strictEqual(g.lives, 3);
   assert.strictEqual(G.view(s, 'B').top, 40); assert.strictEqual(G.view(s, 'B').players[0].left, 1);
   lay(s, 'A', t0 + 5000); assert.strictEqual(g.stage, 'clear', 'every card down: the leg is flown'); assert(g.res.perfect);
-  assert.strictEqual(g.res.reward, null, 'no reward on leg 1'); }
+  assert.strictEqual(g.res.reward, G.REWARDS[g.legs][1] || null, 'leg 1 gives what REWARDS says'); }
 ok('laying: only your lowest; stale cards dropped quietly; clean plays land at once; the last card clears the leg');
 
 /* ---------- the Squawk: an unseen wobble, then a feather and the fallen cards ---------- */
@@ -159,7 +159,7 @@ ok('Squawk: a card over a lower held card waits ' + (G.LAG_MS + G.TIE_MS) + ' ms
   ok('Crossed wings: a lower card tapped no later than ' + G.TIE_MS + ' ms after the card above slips under (server receive order, phone clock credit ≤ ' + G.LAG_MS + ' ms, capped); 600 random near-misses with random lags: Squawk exactly when the higher card arrived first and the lower was really late; the clock credit only ever forgives (' + sq + ' squawks, ' + cross + ' crossings)'); }
 
 /* ---------- the Tailwind ---------- */
-{ const s = room(3); toPlay(s); const g = s.hu, t0 = g.stageAt; setHands(s, { A: [10, 50], B: [20, 60], C: [] });
+{ const s = room(3); toPlay(s); const g = s.hu, t0 = g.stageAt; g.winds = 1; setHands(s, { A: [10, 50], B: [20, 60], C: [] });
   assert.strictEqual(G.act(s, 'C', { type: 'wind' }, t0 + 100), 'You have no cards left');
   G.act(s, 'A', { type: 'wind' }, t0 + 200); assert.strictEqual(g.stage, 'play'); assert(G.view(s, 'B').players[0].raise);
   G.act(s, 'A', { type: 'wind', on: false }, t0 + 300); assert(!g.raise.A, 'you can lower it again');
@@ -168,11 +168,11 @@ ok('Squawk: a card over a lower held card waits ' + (G.LAG_MS + G.TIE_MS) + ' ms
   assert.deepStrictEqual(g.res.out.map(x => x.c), [10, 20]); assert.deepStrictEqual(g.hands.A, [50]); assert.deepStrictEqual(pileOf(s), [], 'the sky keeps its top');
   run(s); assert.strictEqual(g.stage, 'play'); assert.strictEqual(G.act(s, 'A', { type: 'wind' }, g.stageAt + 100), 'No tailwind left'); }
 // a holder who lays their last card no longer counts: the raise of the rest is enough
-{ const s = room(3); toPlay(s); const g = s.hu, t0 = g.stageAt; setHands(s, { A: [10, 50], B: [20, 60], C: [5] });
+{ const s = room(3); toPlay(s); const g = s.hu, t0 = g.stageAt; g.winds = 1; setHands(s, { A: [10, 50], B: [20, 60], C: [5] });
   G.act(s, 'A', { type: 'wind' }, t0 + 100); G.act(s, 'B', { type: 'wind' }, t0 + 200); assert.strictEqual(g.stage, 'play');
   lay(s, 'C', t0 + 300); assert.strictEqual(g.stage, 'wind'); }
 // a Tailwind that empties every hand clears the leg after its beat
-{ const s = room(2); toPlay(s); const g = s.hu, t0 = g.stageAt; setHands(s, { A: [10], B: [20] });
+{ const s = room(2); toPlay(s); const g = s.hu, t0 = g.stageAt; g.winds = 1; setHands(s, { A: [10], B: [20] });
   G.act(s, 'A', { type: 'wind' }, t0 + 100); G.act(s, 'B', { type: 'wind' }, t0 + 200); run(s); assert.strictEqual(g.stage, 'clear'); }
 ok('Tailwind: raise and lower freely; when every player still holding has raised, each drops their lowest (the top stays); refused with no cards or none left');
 
@@ -210,9 +210,9 @@ ok('drift net: after ' + G.DRIFT_WARN / 1000 + ' s of silence a chip; at ' + G.D
     if (leg < SH) run(s);
   }
   const want = Array.from({ length: SH }, (_, i) => (i + 1 < SH && G.REWARDS[SH][i + 1]) || '-'), nOf = k => want.filter(x => x === k).length;
-  assert.deepStrictEqual(rewards, want); assert.strictEqual(g.lives, Math.min(G.MAX_LIVES, G.LIVES[2] + nOf('f'))); assert.strictEqual(g.winds, Math.min(G.MAX_WINDS, 1 + nOf('t')));
+  assert.deepStrictEqual(rewards, want); assert.strictEqual(g.lives, Math.min(G.MAX_LIVES, G.LIVES[2] + nOf('f'))); assert.strictEqual(g.winds, Math.min(G.MAX_WINDS, G.WINDS0 + nOf('t')));
   run(s); assert.strictEqual(s.phase, 'over'); assert(g.won); assert.strictEqual(g.why, 'won'); assert.strictEqual(g.progress, SH);
-  assert.deepStrictEqual(g.winners.sort(), ['A', 'B']); const v = G.view(s, 'A'); assert(v.won && v.record.beat && v.legHist.length === SH && v.legHist.every(x => x.perfect)); }
+  assert.deepStrictEqual(g.winners.sort(), ['A', 'B']); const v = G.view(s, 'A'); assert(v.won && v.record.first && !v.record.beat && v.legHist.length === SH && v.legHist.every(x => x.perfect)); }
 // caps: a feather at 5 doesn't grow, a tailwind at 3 doesn't grow
 { const s = room(2); toPlay(s); const g = s.hu; g.lives = G.MAX_LIVES; g.winds = G.MAX_WINDS; g.leg = 2; setHands(s, { A: [5], B: [] }); lay(s, 'A', g.stageAt + 100);
   assert.strictEqual(g.res.reward, null); assert.strictEqual(g.winds, G.MAX_WINDS); }
@@ -241,7 +241,7 @@ ok('legs: rewards on the short journey (' + Object.keys(G.REWARDS[SH]).map(l => 
 { const s = room(3); toPlay(s); G.kick(s, 'A'); assert.strictEqual(s.phase, 'play'); G.kick(s, 'B'); assert.strictEqual(s.phase, 'over'); assert.strictEqual(s.hu.why, 'empty'); }
 { const s = room(3); G.act(s, 'A', { type: 'ready' }); G.act(s, 'B', { type: 'ready' }); G.kick(s, 'C'); assert.strictEqual(s.hu.stage, 'count', 'a leaver is not waited for at the ritual'); }
 // a raise pending when someone leaves: their stand-in agrees
-{ const s = room(3); toPlay(s); const g = s.hu, t0 = g.stageAt; setHands(s, { A: [10, 50], B: [20], C: [30] });
+{ const s = room(3); toPlay(s); const g = s.hu, t0 = g.stageAt; g.winds = 1; setHands(s, { A: [10, 50], B: [20], C: [30] });
   G.act(s, 'A', { type: 'wind' }, t0 + 100); G.act(s, 'B', { type: 'wind' }, t0 + 200); G.kick(s, 'C'); G.tick(s, t0 + 1000); assert.strictEqual(g.stage, 'wind'); }
 // an away player (s.away) is flown by a bot until they come back
 { const s = room(3); s.away = { B: true }; toPlay(s); const g = s.hu;

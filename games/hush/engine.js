@@ -57,7 +57,7 @@
     const TIE_MS = 200;            // two taps this close are simultaneous: nobody reacts that fast
     const DRIFT_WARN = 30000, DRIFT_MS = 50000;   // the drift net: a chip after 30 s of silence, the table's lowest lays itself at 50 s
     const LIFT_MAX = 8000;         // a lift older than this reads as settled (a phone that dropped mid-hold)
-    const MAX_LIVES = 6, MAX_WINDS = 2;
+    const MAX_LIVES = 7, MAX_WINDS = 2, WINDS0 = 0, LONG_LIVES = 2;   // no tailwind to start: the first is earned on the way
     // cards in the air per leg: about DENSITY × leg in all, at least one each. Difficulty is about how many neighbours on the
     // number line sit in different hands, which grows with the table: so big tables hold fewer cards each (tuned in the sim)
     const DENSITY = { 2: 2.75, 3: 2.3, 4: 2.0, 5: 2.25, 6: 2.0, 7: 1.85, 8: 1.5 };
@@ -65,7 +65,7 @@
     // feathers to start, by table size; one tailwind
     const LIVES = { 2: 3, 3: 3, 4: 3, 5: 4, 6: 4, 7: 4, 8: 4 };
     // rewards for clearing a leg (not the last): t = a tailwind, f = a feather
-    const REWARDS = { 7: { 2: 'f', 4: 't' }, 11: { 2: 'f', 4: 't', 5: 'f', 7: 'f', 8: 't', 9: 'f' } };
+    const REWARDS = { 7: { 1: 'f', 4: 't' }, 11: { 1: 'f', 4: 't', 7: 'f', 10: 't' } };
     // bots: wait base + per × gap (ms), × lognormal noise; a per-bot tempo; lift lead; yield to an earlier lift
     const BOT = { base: 900, per: 230, sigma: 0.2, tempo: 0.08, react: 250, lead: [450, 1100], yieldWin: 1200, yieldBy: 900, yield: false,
       ready: [600, 2200], agree: [700, 1900], agreeP: 0.92, windEach: 4 };
@@ -101,7 +101,7 @@
       const tempo = {}; names.forEach(nm => { tempo[nm] = 1 + (Math.random() * 2 - 1) * BOT.tempo; });
       const n = names.length;
       s.hu = { legs: o.legs, route: ROUTES[o.legs].slice(), lift: !!o.lift, leg: 0, each: 0, cards: 0, odd: 0, stage: null, stageAt: 0, deadline: null,
-        lives: LIVES[n] + (o.legs === LONG ? 1 : 0), winds: 1, hands: {}, dealt: {}, pile: [], fell: [], v: 0, vAt: {}, lastAt: 0, wob: null,
+        lives: LIVES[n] + (o.legs === LONG ? LONG_LIVES : 0), winds: WINDS0, hands: {}, dealt: {}, pile: [], fell: [], v: 0, vAt: {}, lastAt: 0, wob: null,
         lifts: {}, raise: {}, ready: [], big: null, plan: {}, wplan: {}, rplan: {}, tempo, res: null, legHist: [], squawks: 0, crossed: 0,
         stats: {}, closest: [], won: false, why: null, progress: 0, record: null, clock: 0 };
       log(s, 'start', { n, legs: o.legs });
@@ -142,7 +142,7 @@
       if (r === 't' && g.winds < MAX_WINDS) { g.winds++; got = 't'; }
       if (r === 'f' && g.lives < MAX_LIVES) { g.lives++; got = 'f'; }
       const perfect = !g.legSquawks;
-      g.legHist.push({ leg: g.leg, cards: g.cards, landed: g.pile.length, squawks: g.legSquawks, perfect, cleared: true });
+      g.legHist.push({ leg: g.leg, cards: g.cards, landed: g.pile.length, squawks: g.legSquawks, perfect, cleared: true, reward: got });
       g.progress = g.leg; g.stage = 'clear'; g.stageAt = now; g.deadline = now + CLEAR_MS; g.plan = {}; g.wplan = {}; g.lifts = {}; g.raise = {};
       g.res = { kind: 'clear', leg: g.leg, perfect, reward: got, last };
       log(s, perfect ? 'perfect' : 'clear', { leg: g.leg, place: g.route[g.leg - 1] });
@@ -160,7 +160,7 @@
       g.won = why === 'won'; g.why = why; g.stage = 'end'; g.deadline = null; g.plan = {}; g.wplan = {}; g.rplan = {}; g.lifts = {}; g.raise = {}; g.wob = null; g.stageAt = now;
       // the room's record for this journey (kept across games on the room)
       const rec = s.huRec || (s.huRec = {}), was = rec[g.legs] || 0;
-      g.record = { best: Math.max(was, g.progress), was, beat: g.progress > was };
+      g.record = { best: Math.max(was, g.progress), was, beat: was > 0 && g.progress > was, first: !was };   // the first flight sets the record, it doesn't beat one
       rec[g.legs] = g.record.best;
       const winners = g.won ? live(s).map(p => p.name) : [];
       s.players.forEach(p => { p.place = g.won ? 1 : null; p.score = Math.floor(g.progress); p.chips = p.score; });
@@ -242,6 +242,7 @@
       g.fell.forEach(f => stat(s, f.by, 'fell'));
       const low = g.fell.length ? g.fell[0].c : null;
       g.res = { kind: 'squawk', by: cul ? cul.by : null, c: cul ? cul.c : null, fell: g.fell.slice(), gap: cul && low != null ? cul.c - low : null, lives: g.lives };
+      if (cul && low != null) g.lastSq = { by: cul.by, c: cul.c, low, who: g.fell[0].by, leg: g.leg };
       if (cul && low != null && (!g.big || g.res.gap > g.big.gap)) g.big = { by: cul.by, c: cul.c, low, who: g.fell[0].by, gap: g.res.gap, n: g.fell.length, leg: g.leg };
       g.stage = 'break'; g.stageAt = now; g.deadline = now + BREAK_MS;
       log(s, 'squawk', { name: cul ? cul.by : '', c: cul ? cul.c : 0, n: g.fell.length });
@@ -482,7 +483,7 @@
         progress: over ? g.progress : (g.leg ? g.leg - 1 : 0), won: !!g.won, why: g.why || null, record: g.record || null,
         best: (s.huRec || {})[g.legs || o.legs] || 0,
         legHist: (g.legHist || []).map(x => Object.assign({}, x)), squawks: g.squawks || 0, crossed: g.crossed || 0,
-        closest: over ? JSON.parse(JSON.stringify(g.closest)) : [], biggest: over ? (g.big || null) : null, stats,
+        closest: over ? JSON.parse(JSON.stringify(g.closest)) : [], biggest: over ? (g.big || null) : null, lastSquawk: over ? (g.lastSq || null) : null, stats,
         winners: g.winners || [],
         inGame: !!me, canEnd: !!(me && (me.name === hostOf(s) || !s.players.some(x => x.name === hostOf(s)))),
         log: s.log.slice(-30), events: s.events.slice(), winner: s.winner, awards: s.awards || null, notices: []
@@ -490,7 +491,7 @@
     }
 
     return { DEFAULTS, OPTS_OK, MIN_P, MAX_P, TOP, READY_MS, COUNT_MS, BREAK_MS, WIND_MS, CLEAR_MS, LAG_MS, TIE_MS, DRIFT_WARN, DRIFT_MS,
-      LIFT_MAX, MAX_LIVES, MAX_WINDS, LIVES, REWARDS, ROUTES, BOT, DENSITY, cardsFor,
+      LIFT_MAX, MAX_LIVES, MAX_WINDS, WINDS0, LONG_LIVES, LIVES, REWARDS, ROUTES, BOT, DENSITY, cardsFor,
       start, again, act, tick, due, needed, botMove, kick, view };
   }
 

@@ -42,7 +42,7 @@
     if (k < 5) { const a = Math.PI - (i + 0.5) / k * Math.PI; return { x: 50 + Math.cos(a) * 41, y: 52 - Math.sin(a) * 41 }; }   // π (left) … 0 (right)
     // 5–7 others: the arc runs past level, down the sides beside the door, so the seats don't bunch on top
     const d = 0.5, a = Math.PI + d - (i + 0.5) / k * (Math.PI + 2 * d);
-    return { x: 50 + Math.cos(a) * 42, y: 50 - Math.sin(a) * 40 };
+    return { x: 50 + Math.cos(a) * 42, y: 53 - Math.sin(a) * 40 };
   }
   // the big screen: everyone round an oval, the first seat at the bottom
   function ovalXY(i, n) {
@@ -53,15 +53,14 @@
   /* ---------- seats ---------- */
   function seatHTML(v, p, xy, tv) {
     const st = v.stage, last = p.count === 1 && (st === 'turn' || st === 'spin' || st === 'tumble');
-    const on = p.turn && !v.beat, cls = (on ? ' on' : '') + (last ? ' last' : '') + (p.gone ? ' gone' : '') + (p.name === v.me ? ' me' : '');
+    const on = p.turn && !v.beat, nx = p.next && st === 'turn' && !v.beat, cls = (on ? ' on' : '') + (nx ? ' next' : '') + (last ? ' last' : '') + (p.gone ? ' gone' : '') + (p.name === v.me ? ' me' : '');
     const tick = (st === 'spin' && p.passed) || (st === 'board' && p.ready) ? '<i class="sc-ok">✓</i>' : '';
-    const pile = st === 'turn' && on && v.pending ? '<i class="sc-sp">' + t('pile.n', { n: v.pending }) + '</i>' : '';
     const win = (st === 'out' && v.result && v.result.winner === p.name) ? '<i class="sc-win">' + t('stk.out') + '</i>' : '';
     return '<div class="sc-seat' + cls + '" data-seat="' + esc(p.name) + '" data-key="s-' + esc(p.name) + '" style="left:' + xy.x.toFixed(1) + '%;top:' + xy.y.toFixed(1) + '%">' +
-      '<span class="sc-av">' + av(p.name, tv ? 'lg' : 'md') + tick + pile + '</span>' +
+      '<span class="sc-av">' + av(p.name, tv ? 'lg' : 'md') + tick + '</span>' +
       '<b class="sc-nm">' + (p.gone ? '<s>' + who(v, p.name, tv) + '</s>' : who(v, p.name, tv)) + '</b>' +
-      (p.gone ? '<small class="sc-left">' + t('seat.left') + '</small>' : '<span class="sc-cnt">' + ART().back({ cls: 'mini' }) + '<b>' + p.count + '</b></span>') +
-      (last ? '<em class="sc-lastt">' + t('seat.last') + '</em>' : '') + win + '</div>';
+      (p.gone ? '<small class="sc-left">' + t('seat.left') + '</small>' : last ? '<em class="sc-lastt">' + t('seat.last') + '</em>' : '<span class="sc-cnt">' + ART().back({ cls: 'mini' }) + '<b>' + p.count + '</b></span>') +
+      win + '</div>';
   }
 
   /* ---------- the machine door: the pile behind the glass, the load in play, the direction ---------- */
@@ -86,7 +85,7 @@
   function pickerHTML(v) {
     if (!sc.pick || !sc.sel || !isWild(sc.sel)) return '';
     return '<div class="sc-picker">' + LOADS.map((l, i) => { const a = -Math.PI / 2 + i / 5 * Math.PI * 2;
-      return '<button class="sc-pk" data-act="sc-load" data-load="' + l + '" style="left:' + (50 + Math.cos(a) * 30).toFixed(1) + '%;top:' + (50 + Math.sin(a) * 33).toFixed(1) + '%" aria-label="' + t('load.' + l) + '">' + ART().swatch(l) + '<b>' + t('load.' + l) + '</b></button>'; }).join('') + '</div>';
+      return '<button class="sc-pk" data-act="sc-load" data-load="' + l + '" style="left:' + (50 + Math.cos(a) * 47).toFixed(1) + '%;top:' + (50 + Math.sin(a) * 45).toFixed(1) + '%" aria-label="' + t('load.' + l) + '">' + ART().swatch(l) + '<b>' + t('load.' + l) + '</b></button>'; }).join('') + '</div>';
   }
   function tableHTML(v) {
     const os = others(v), k = os.length;
@@ -103,8 +102,8 @@
         if (v.drew) return { a: t('st.drew'), cls: 'me' };
         return { a: t('st.me'), cls: 'me' };
       }
-      if (v.pending) return { a: t('st.pile', { name: turnP, n: v.pending }), cls: 'hot' };
-      return { a: t('st.other', { name: turnP }) };
+      const nx = nextOf(v, turnP);
+      return { a: nx === v.me && !tv ? t('st.thenMe') : nx ? t('st.then', { name: nx }) : t('st.other', { name: turnP }), cls: v.pending ? 'hot' : '' };
     }
     if (st === 'spin') { const nx = nextOf(v, v.me); return { a: me && !v.myPass && nx && !v.beat ? t('st.spin', { name: nx }) : t('st.spinWait'), cls: 'spin' }; }
     if (st === 'tumble') return { a: t('st.tumble'), cls: 'spin' };
@@ -132,9 +131,9 @@
   function handHTML(v) {
     const my = v.myTurn, sel = selOf(v), spin = v.stage === 'spin' && !v.myPass && !v.beat, n = v.hand.length;
     const got = v.swap && v.swap.got;
-    return '<div class="sc-hand' + (my ? ' my' : '') + (spin ? ' spin' : '') + (v.stage === 'board' ? ' off' : '') + '" data-key="hand" style="--n1:' + Math.max(1, n - 1) + '">' + v.hand.map(c => {
+    return '<div class="sc-hand' + (my ? ' my' : '') + (spin ? ' spin' : '') + (v.stage === 'board' ? ' off' : '') + (n > 9 ? ' long' : '') + '" data-key="hand" style="--n1:' + Math.max(1, n - 1) + '">' + v.hand.filter(isWild).concat(v.hand.filter(c => !isWild(c))).map(c => {
       const can = my ? v.playable.indexOf(c) >= 0 : spin;
-      const cls = (can ? ' can' : my ? ' dim' : '') + (c === sel ? ' sel' : '') + (c === got ? ' got' : '') + (spin && c === v.myPass ? ' sel' : '');
+      const cls = (can ? ' can' : my ? ' dim' : '') + (c === sel ? ' sel' : '') + (c === got ? ' got' : '') + (v.stage === 'spin' && c === v.myPass ? ' psd' : '');
       return ART().card(c, { cls: 'in' + cls, attrs: ' data-act="sc-card" data-c="' + c + '" data-k="' + c + '" role="button" aria-label="' + esc(cardName(c)) + '"' });
     }).join('') + '</div>';
   }
@@ -159,7 +158,7 @@
       return wait(v.pending ? t('wait.pile', { name: v.turn, n: v.pending }) : t('wait.other', { name: v.turn }), v.pending ? t('clock.take') : t('clock.turn'));
     }
     if (st === 'spin') {
-      if (!v.myPass && !v.beat && v.hand.length) return row('<span class="pk-slot"></span>', '<button class="btn timed sc-pass" data-act="sc-pass"' + (sc.sel ? '' : ' disabled') + '><span data-fit>' + t('btn.pass') + '</span></button>', t('clock.pass'));
+      if (!v.myPass && !v.beat && v.hand.length) return row('<button class="btn timed sc-pass" data-act="sc-pass"' + (sc.sel ? '' : ' disabled') + '><span data-fit>' + t('btn.pass') + '</span></button>', '<span class="pk-slot"></span>', t('clock.pass'));
       const left = v.players.filter(p => !p.gone && p.count && !p.passed).length;
       return wait(v.beat ? t('wait.tumble') : t('wait.passed', { n: left }), v.beat ? null : t('clock.pass'));
     }
@@ -183,9 +182,9 @@
       '<b class="sc-bgain">' + t('board.gain', { n: r.gain }) + '</b></div></div>';
     const list = '<div class="sc-brows' + (rows.length > 5 ? ' dense' : '') + '">' + rows.map((p, i) => {
       const left = leftOf(p.name), won = p.name === W;
-      const cards = won ? '<em class="sc-bempty">' + t('board.empty') + '</em>' : '<span class="sc-bcards">' + left.slice(0, tv ? 16 : 9).map(c => ART().card(c, { cls: 'xs' })).join('') + (left.length > (tv ? 16 : 9) ? '<i class="sc-more">+' + (left.length - (tv ? 16 : 9)) + '</i>' : '') + '</span>';
+      const cards = won ? '<em class="sc-bempty">' + t('board.empty') + '</em>' : '<span class="sc-bcards">' + left.slice(0, tv ? 16 : 6).map(c => ART().card(c, { cls: 'xs' })).join('') + (left.length > (tv ? 16 : 6) ? '<i class="sc-more">+' + (left.length - (tv ? 16 : 6)) + '</i>' : '') + '</span>';
       return '<div class="sc-brow' + (won ? ' won' : '') + (p.name === v.me && !tv ? ' me' : '') + '" style="' + 'animation-delay:' + Math.round(250 + i * 120 - el) + 'ms">' +
-        '<span class="sc-bav">' + av(p.name, 'sm') + ((v.ready || []).indexOf(p.name) >= 0 ? '<i class="sc-ok">✓</i>' : '') + '</span><b class="sc-bnm">' + who(v, p.name, tv) + '</b>' + cards +
+        '<span class="sc-bav">' + av(p.name, tv ? 'md' : 'sm') + ((v.ready || []).indexOf(p.name) >= 0 ? '<i class="sc-ok">✓</i>' : '') + '</span><b class="sc-bnm">' + who(v, p.name, tv) + '</b>' + cards +
         '<b class="sc-btot">' + p.score + '</b></div>';
     }).join('') + '</div>';
     return '<div class="sc-board' + (tv ? ' tv' : '') + '" data-key="board-' + v.game + '-' + v.handNo + '">' + head + '<h4>' + t('board.totals') + '</h4>' + list + '</div>';
@@ -208,9 +207,10 @@
     const H = v.hist || []; if (!H.length) return '';
     const max = Math.max(1, ...v.players.map(p => p.score));
     const rows = v.players.slice().sort((a, b) => (a.place || 9) - (b.place || 9) || b.score - a.score);
-    return '<div class="sc-chart' + (tv ? ' tv' : '') + '"><h4>' + t('end.chart') + '</h4><ol>' + rows.map((p, i) => {
+    const legend = H.length > 1 ? '<span class="sc-leg">' + H.map((h, j) => '<span><i class="h' + (j % 5) + '"></i>' + t('end.hand', { n: h.hand }) + '</span>').join('') + '</span>' : '';
+    return '<div class="sc-chart' + (tv ? ' tv' : '') + '"><div class="sc-chead"><h4>' + t('end.chart') + '</h4>' + legend + '</div><ol>' + rows.map((p, i) => {
       let prev = 0;
-      const segs = H.map((h, j) => { const tot = h.scores[p.name] || 0, d = tot - prev; prev = tot; return d ? '<i class="h' + (j % 5) + '" style="width:' + (d / max * 100).toFixed(1) + '%" title="' + t('end.hand', { n: h.hand }) + '"><b>' + (d / max > 0.12 ? '+' + d : '') + '</b></i>' : ''; }).join('');
+      const segs = H.map((h, j) => { const tot = h.scores[p.name] || 0, d = tot - prev; prev = tot; return d ? '<i class="h' + (j % 5) + '" style="width:' + (d / max * 100).toFixed(1) + '%" title="' + t('end.hand', { n: h.hand }) + '"><b>' + (d / max > 0.12 ? t('board.gain', { n: d }) : '') + '</b></i>' : ''; }).join('');
       return '<li class="' + ((v.winners || []).indexOf(p.name) >= 0 ? 'won' : '') + (p.name === v.me && !tv ? ' me' : '') + '" style="animation-delay:' + (300 + i * 140) + 'ms">' + av(p.name, 'sm') + '<b class="sc-cnm">' + who(v, p.name, tv) + '</b><span class="sc-bar">' + segs + '</span><b class="sc-ctot">' + p.score + '</b></li>';
     }).join('') + '</ol></div>';
   }
@@ -244,6 +244,13 @@
       '<div class="sc-mid">' + mid + '</div>' + handHTML(v) +
       '<div class="pk-act">' + actions(v) + '</div></section>';
     sc.warm = true;
+    // a long basket: on my turn (or a drawn card), slide the first card I can put down into view, once per turn
+    const want = v.myTurn ? (v.drew || v.playable.filter(c => !isWild(c))[0]) : null, sk = want ? v.game + ':' + v.handNo + ':' + (v.top || '') + ':' + v.deck + ':' + want : '';
+    if (want && sc.scrolled !== sk && v.hand.length > 6) {
+      sc.scrolled = sk;
+      setTimeout(() => { const el = document.querySelector('.pk-ph.sc .sc-hand [data-c="' + want + '"]'), hd = el && el.parentNode; if (!hd || hd.scrollWidth <= hd.clientWidth) return;
+        const r = el.getBoundingClientRect(), rh = hd.getBoundingClientRect(); if (r.left < rh.left || r.right > rh.right) hd.scrollTo({ left: hd.scrollLeft + r.left - rh.left - 24, behavior: 'smooth' }); }, 60);
+    }
     return h;
   }
   const dots = v => '<span class="sc-dots">' + Array.from({ length: v.hands }, (_, i) => '<i class="' + (i + 1 < v.handNo ? 'done' : i + 1 === v.handNo ? 'now' : '') + '"></i>').join('') + '</span>';

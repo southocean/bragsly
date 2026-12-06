@@ -36,7 +36,7 @@ window.MORE_SCENES.push(rig => {
   }
   function turnOf(n, ms) { const g0 = g(); g0.stage = 'turn'; g0.turn = S.players.findIndex(p => p.name === n); g0.drew = null; g0.stageAt = now() - 1200; g0.deadline = later(ms || 14000); }
   const UNDER = ['t-tee-2', 'v-dress-1', 'o-jeans-2'];
-  const MYHAND = ['o-sock-2', 'o-hoodie-1', 't-sock-1', 'v-undies-1', 'k-jeans-1', 'x-bleach-1', 'w-out-1'];
+  const MYHAND = ['o-sock-2', 'o-hoodie-1', 't-sock-1', 'v-undies-1', 'x-bleach-1', 'w-out-1'];   // six, like everyone's deal
   // a whole bot game from the start to the end (for the end screens): bots play every seat
   function botGame(names, o) {
     start(names, o);

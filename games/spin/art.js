@@ -1,6 +1,6 @@
 /* Spin Cycle art, drawn in code (docs/games/spin.md, Art direction): pop-art laundry in the manner of Lichtenstein's early
    consumer-object paintings (1961–63): thick even ink outlines, flat fills, Ben-Day dots for tone, no gradients, no gloss.
-   The five loads are fills (colour AND pattern, so colour-blind players read them too): whites (plain white), orange
+   The five loads are fills (colour AND pattern, so colour-blind players read them too): whites (white with a fine blue-grey dot), orange
    stripes, teal gingham, violet zigzags, darks (near-black, cream stitching). One SVG sprite holds the patterns and the
    eleven pictures (six garments, Out of Order, Spin, Heap, Bleach, Overflow); cards use them with <use>.
    window.SpinArt = { sprite(), card(id, o), back(o), swatch(load, o), glyph(kind, load, cls), INK, FIELD } */
@@ -14,7 +14,7 @@
 
   // the load fills: 20-unit tiles in user space, so a pattern reads the same on a 20 px glyph and a 300 px cover
   const PATTERNS =
-    '<pattern id="scp-w" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="#FFFFFF"/></pattern>' +
+    '<pattern id="scp-w" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#FFFFFF"/><circle cx="2.5" cy="2.5" r="1.3" fill="#B9C3D6"/><circle cx="7.5" cy="7.5" r="1.3" fill="#B9C3D6"/></pattern>' +
     '<pattern id="scp-o" width="20" height="12" patternUnits="userSpaceOnUse"><rect width="20" height="12" fill="' + FILL.o + '"/><rect y="7" width="20" height="5" fill="#FFE0B8"/></pattern>' +
     '<pattern id="scp-t" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#D9F3EF"/><rect width="8" height="16" fill="' + FILL.t + '" opacity=".55"/><rect width="16" height="8" fill="' + FILL.t + '" opacity=".55"/></pattern>' +
     '<pattern id="scp-v" width="16" height="12" patternUnits="userSpaceOnUse"><rect width="16" height="12" fill="' + FILL.v + '"/><path d="M-2 8 L4 3 L12 9 L18 4" fill="none" stroke="#CDB8FF" stroke-width="2.6"/></pattern>' +
@@ -25,7 +25,7 @@
   // the pictures, each in a 100 × 100 box: shapes take the <use>'s fill (the load), outlines in ink, details in --sc-det
   const G = {
     sock: '<path d="M35 9 H63 V55 C63 60 66 62 71 63 L83 66 C95 70 95 88 83 90 L43 90 C28 90 24 74 31 64 L35 57 Z" ' + SW + '/>' + det('M35 21 H63') + det('M70 68 C74 74 74 82 70 89', 3),
-    undies: '<path d="M10 24 H90 L86 46 C73 50 63 60 61 78 H39 C37 60 27 50 14 46 Z" ' + SW + '/>' + det('M12 33 H88') + det('M39 78 C40 66 46 58 50 56 C54 58 60 66 61 78', 3),
+    undies: '<path d="M10 24 H90 L86 46 C73 50 63 60 61 78 H39 C37 60 27 50 14 46 Z" ' + SW + '/>' + det('M12 33 H88') + det('M45 33 L50 39 L55 33', 3),
     tee: '<path d="M34 13 L21 17 L6 34 L19 45 L28 38 V89 H72 V38 L81 45 L94 34 L79 17 L66 13 C62 22 38 22 34 13 Z" ' + SW + '/>' + det('M28 38 L23 33 M72 38 L77 33', 3),
     jeans: '<path d="M25 9 H75 L84 91 H59 L50 40 L41 91 H16 Z" ' + SW + '/>' + det('M25 20 H75') + det('M50 20 V36', 3) + det('M31 26 C33 32 38 34 42 32 M69 26 C67 32 62 34 58 32', 3),
     dress: '<path d="M38 8 H62 L60 30 C71 40 79 60 88 91 H12 C21 60 29 40 40 30 Z" ' + SW + '/>' + det('M40 30 H60') + det('M45 8 V3 M55 8 V3', 4),
@@ -36,10 +36,12 @@
       '<circle cx="50" cy="59" r="23" fill="' + CREAM + '" ' + SW + '/>' +
       '<g transform="rotate(38 50 59)"><rect x="44" y="30" width="12" height="58" rx="2" fill="#F6E6A8" stroke="' + INK + '" stroke-width="3.5"/></g>' +
       '<g transform="rotate(-38 50 59)"><rect x="44" y="30" width="12" height="58" rx="2" fill="#F6E6A8" stroke="' + INK + '" stroke-width="3.5"/></g>',
-    // the drum: a door with the wash swirling round it
-    spin: '<circle cx="50" cy="50" r="42" ' + SW + '/><circle cx="50" cy="50" r="29" fill="' + CREAM + '" ' + SW + '/>' +
-      '<path d="M50 30 A20 20 0 0 1 70 50" fill="none" stroke="' + INK + '" stroke-width="7" stroke-linecap="round"/><path d="M71 39 L71 54 L59 47 Z" fill="' + INK + '"/>' +
-      '<path d="M50 70 A20 20 0 0 1 30 50" fill="none" stroke="' + INK + '" stroke-width="7" stroke-linecap="round"/><path d="M29 61 L29 46 L41 53 Z" fill="' + INK + '"/>',
+    // the drum: a porthole with one sock tumbling in the suds (no arrows: this is a wash, not a road sign)
+    spin: '<circle cx="50" cy="50" r="42" ' + SW + '/><circle cx="50" cy="50" r="29" fill="#CFEFF4" ' + SW + '/>' +
+      '<path d="M22 58 C30 52 36 62 44 56 C52 50 58 62 66 56 C72 52 76 56 78 58 A29 29 0 0 1 22 58 Z" fill="' + CREAM + '" stroke="' + INK + '" stroke-width="3.5" stroke-linejoin="round"/>' +
+      '<g transform="translate(50 46) rotate(-35) scale(.4) translate(-60 -50)"><path d="M35 9 H63 V55 C63 60 66 62 71 63 L83 66 C95 70 95 88 83 90 L43 90 C28 90 24 74 31 64 L35 57 Z" stroke="' + INK + '" stroke-width="9" stroke-linejoin="round"/></g>' +
+      '<circle cx="35" cy="38" r="3.2" fill="#fff" stroke="' + INK + '" stroke-width="2"/><circle cx="66" cy="34" r="2.4" fill="#fff" stroke="' + INK + '" stroke-width="2"/>' +
+      det('M31 30 A24 24 0 0 1 44 23', 3.5),
     // a heap of washing, a sleeve and a sock hanging off it
     heap: '<path d="M8 88 C5 72 17 63 28 65 C27 50 43 41 54 50 C60 37 82 39 81 56 C93 58 96 77 92 88 Z" ' + SW + '/>' +
       det('M28 65 C36 72 47 71 54 62') + det('M54 50 C58 60 71 63 81 56') + det('M18 88 C20 80 28 76 36 78', 3),

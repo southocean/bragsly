@@ -183,3 +183,43 @@ Hand wins by seat stay within a few points of even at every size. Biggest pile t
 `{type:'draw'}`, `{type:'keep'}`, `{type:'pass', card}`, `{type:'ready'}`. Stages: `turn`, `spin`, `tumble`, `out`, `board`,
 `end`. `view()` never shows another basket; it carries `playable`, `drew`, `myPass`, `suggest`, `swap` (my own pass),
 `result` on the board, `hist`, `stats` at the end, and per seat `count`, `turn`, `next`, `passed`, `ready`.
+
+## Nam Int pass 1 (admin/qa/spin-pass1.md): what changed
+
+Verdict: no P0. There were 25 tickets: 12 P1 and 13 P2. Distance and English were ⚠️ and Culture was ✅. Fixed:
+
+- **Fit at 650 px, phone:**
+  - with 7 other seats on a short table, the seats and the door shrink;
+  - "Last card!" takes the place of the card count, so seats never jump or collide;
+  - the selected card lifts 14 px instead of 20, so the Spin no longer clips;
+  - on the board, my basket steps aside, the leftovers grow and sit on one row (6, then +n), and the rows spread down the panel;
+  - the end chart grows to fill the panel and gets a hand legend ("Hand 1 · Hand 2 …").
+- **Fit, big screen:** the load tag sits above the door, clear of the bottom seat; the leftovers on the board are bigger; the end screen tightens for 6+ players.
+- **Nothing twice:**
+  - on others' turns the status line says who plays next ("Then Erik" / "You're next"), and the wait slot says who is up;
+  - the pile's +n shows only on the door;
+  - status lines: "Piled on you!" and "It fits!";
+  - when a hand ends, the status reads "Lukas empties the basket!" and the wait slot "Counting the baskets". "is out" is gone everywhere, including the end story.
+- **Status pills** are flat plates; only buttons have an ink ring.
+- **The next seat** wears a dashed ring, as in the shell's player list.
+- **My passed card** stays lifted and ghosted, with a dashed outline, until the tumble.
+- **A long basket:** wilds show first, the right edge fades, and on my turn the first card that fits scrolls into view.
+- **Copy:**
+  - Pass is now **Pass it on**, and it moved into the Draw slot, so the clock never jumps sides;
+  - the highlights read "Most Overflows: Erik (2)", with no "2 times".
+- **Distance:**
+  - the Spin card is a porthole with a sock tumbling in the suds, with no double arrow;
+  - the Heap and Overflow index is in ink, not red;
+  - the scenes deal 6 cards, not 7.
+- **Whites** have a fine blue-grey dot pattern, so every load is colour plus pattern.
+- **The undies** have a small waistband notch instead of the odd gusset.
+- **The cover** shows a corner of the machine body, with a slot and a dial, so the door reads as a washer.
+- **Flow:**
+  - with the turn clock Off, the Spin still has a 25 s clock;
+  - the soft hand cap went from 600 to 240 turns, ending on the fewest cards.
+
+Not done:
+
+- **#19, the board ranking animation:** a hand is winner-takes-all, so the only move is the winner's total.
+- **Two pass-1 P2s, the faded TV board avatars and the #25 length cap:** at 8 players and 3 hands the lobby still says about 19 minutes. The default of 2 hands stays under 15.
+- **Motion and sound:** still unchecked from stills; they need the recording (spinrec).

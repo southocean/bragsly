@@ -29,11 +29,12 @@
     const PEN = { heap: 3, over: 5 };
     const DREW_SEC = 8;           // a drawn card that fits: put it down or keep it
     const PASS_SEC = 15;          // the Spin: everyone picks a card to pass
+    const PASS_OFF_SEC = 25;      // ... and with the turn clock Off: one idle player must not freeze the whole table
     const DONE_MS = 900;          // the last pick shows before the tumble (NAM-NGU §5b)
     const TUMBLE_MS = 1900;       // the cards tumble round the table
     const OUT_MS = 2200;          // the winning card lands before the board
     const BOARD_MS = 25000;       // the hand's board: Next hand, or everyone ready
-    const MAX_TURNS = 600;        // a safety net: a hand this long ends with the fewest cards winning (never seen in the sim)
+    const MAX_TURNS = 240;        // a soft cap: a hand this long ends with the fewest cards winning (about 1 hand in 300 at 8 players in the sim)
 
     const rnd = n => Math.floor(Math.random() * n);
     const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -193,7 +194,7 @@
     function toSpin(s, by, next, now) {
       const g = s.sc;
       g.stage = 'spin'; g.spinBy = by; g.nextTurn = next; g.passes = {}; g.swap = {}; g.stageAt = now; g.beat = null;
-      g.deadline = opts(s).turnSec ? now + PASS_SEC * 1000 : null;
+      g.deadline = now + (opts(s).turnSec ? PASS_SEC : PASS_OFF_SEC) * 1000;
       s.players.forEach(p => { if (p.gone) return; if (!p.hand.length) g.passes[p.name] = null; });
       if (allPassed(s)) beat(s, now, 'tumble');
     }
@@ -415,7 +416,7 @@
       const g = s.sc || { pile: [], deck: [], passes: {}, swap: {}, hist: [], stats: {}, ready: [], winners: [] };
       const me = name ? byName(s, name) : null, o = opts(s), st = g.stage || null, over = s.phase === 'over';
       const myTurn = !!(me && st === 'turn' && !g.beat && s.sc && cur(s) === me);
-      const t = st === 'turn' ? (g.drew ? DREW_SEC : o.turnSec) * 1000 : st === 'spin' ? (g.beat ? DONE_MS : PASS_SEC * 1000) : st === 'tumble' ? TUMBLE_MS : st === 'out' ? OUT_MS : st === 'board' ? BOARD_MS : 0;
+      const t = st === 'turn' ? (g.drew ? DREW_SEC : o.turnSec) * 1000 : st === 'spin' ? (g.beat ? DONE_MS : (o.turnSec ? PASS_SEC : PASS_OFF_SEC) * 1000) : st === 'tumble' ? TUMBLE_MS : st === 'out' ? OUT_MS : st === 'board' ? BOARD_MS : 0;
       const nextI = s.sc && st === 'turn' && g.turn >= 0 ? step(s, g.turn, 1) : -1;
       return {
         gameId: 'spin', phase: s.phase, game: s.game, me: name || null, host: hostOf(s), claims: Object.keys(s.claims), seats: E.seatOrder(s), opts: o,
@@ -443,7 +444,7 @@
       };
     }
 
-    return { DEFAULTS, OPTS_OK, MIN, MAX, HAND, LOADS, KINDS, ACTIONS, WILDS, COPIES, PEN, DREW_SEC, PASS_SEC, DONE_MS, TUMBLE_MS, OUT_MS, BOARD_MS,
+    return { DEFAULTS, OPTS_OK, MIN, MAX, HAND, LOADS, KINDS, ACTIONS, WILDS, COPIES, PEN, DREW_SEC, PASS_SEC, PASS_OFF_SEC, MAX_TURNS, DONE_MS, TUMBLE_MS, OUT_MS, BOARD_MS,
       newDeck, loadOf, kindOf, isWild, isPen, isGarment, sortHand, canPlay, fits, botPick, worth,
       start, again, act, tick, due, needed, botMove, kick, view };
   }

@@ -206,8 +206,8 @@ const setTurn = (s, n) => { s.sc.turn = s.players.findIndex(p => p.name === n); 
   rig(s, 'o-sock-1', { A: ['o-heap-1', 'v-tee-1'], B: ['k-tee-1'] }); setTurn(s, 'A'); okAct(s, 'A', { type: 'play', card: 'o-heap-1' }); run(s);
   assert.strictEqual(P(s, 'B').hand.length, 4); assert.strictEqual(cur(s), 'C');
   const off = room(3, { turnSec: 0 }); assert.strictEqual(off.sc.deadline, null); assert.deepStrictEqual(G.due(off), []);
-  rig(off, 'o-sock-1', { A: ['o-spin-1', 'v-tee-1'] }); setTurn(off, 'A'); okAct(off, 'A', { type: 'play', card: 'o-spin-1' }); assert.strictEqual(off.sc.deadline, null);
-  ok('clocks: at zero the turn draws (and keeps), a drawn card is kept after ' + G.DREW_SEC + ' s, a pile is taken; Off: no clock in play or in the Spin');
+  rig(off, 'o-sock-1', { A: ['o-spin-1', 'v-tee-1'] }); setTurn(off, 'A'); okAct(off, 'A', { type: 'play', card: 'o-spin-1' }); assert.ok(off.sc.deadline > Date.now() + (G.PASS_OFF_SEC - 1) * 1000, 'Off: the Spin still has a clock');
+  ok('clocks: at zero the turn draws (and keeps), a drawn card is kept after ' + G.DREW_SEC + ' s, a pile is taken; Off: no clock in play, a ' + G.PASS_OFF_SEC + ' s clock in the Spin');
 }
 
 // ---------- leavers and the host ----------

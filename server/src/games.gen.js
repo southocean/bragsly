@@ -36,6 +36,8 @@ import thumbs_meta from '../../games/thumbs/meta.js';
 import thumbs_engine from '../../games/thumbs/engine.js';
 import whoboo_meta from '../../games/whoboo/meta.js';
 import whoboo_engine from '../../games/whoboo/engine.js';
+import moondash_meta from '../../games/moondash/meta.js';
+import moondash_engine from '../../games/moondash/engine.js';
 export default [
   { meta: brew_meta },
   { meta: zingers_meta, engine: zingers_engine },
@@ -55,5 +57,6 @@ export default [
   { meta: highboard_meta, engine: highboard_engine },
   { meta: fleeced_meta, engine: fleeced_engine },
   { meta: thumbs_meta, engine: thumbs_engine },
-  { meta: whoboo_meta, engine: whoboo_engine }
+  { meta: whoboo_meta, engine: whoboo_engine },
+  { meta: moondash_meta, engine: moondash_engine }
 ];

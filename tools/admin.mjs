@@ -24,6 +24,9 @@ GAMES.forEach(id => { try { req('../games/' + id + '/strings.js'); } catch { /* 
 const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const TABS = GAMES.map(id => { const name = I18N.has(id + '.name') ? I18N.t(id + '.name') : id; return { id, name, match: new RegExp('^' + reEsc(name), 'i') }; })
   .concat([{ id: 'shared', name: 'Shared screens', match: /./ }]);
+// the moulds (games/registry.js, docs/MOULDS.md) come first, in their order and marked; the hidden games follow
+const MOULDS = GAMES.moulds || {}, MK = Object.keys(MOULDS);
+const DISP = TABS.filter(t => MOULDS[t.id]).sort((a, b) => MK.indexOf(a.id) - MK.indexOf(b.id)).concat(TABS.filter(t => !MOULDS[t.id]));
 const CAP = { 'brew-tv': 'Big screen: a few turns', 'brew-phone': 'Phone: swiping through the hand' };
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -54,16 +57,18 @@ function motifs() {
 function page(pub, pre = '') {
   const img = s => pub ? 'shots/' + fileOf(s).replace(/\.png$/, '.jpg') : pre + 'shots/all/' + fileOf(s);
   const vids = id => ['tv', 'phone'].map(k => ({ k, f: `${id}-${k}.mp4` })).filter(v => existsSync(join(VIDEO, v.f)));
-  const tabs = TABS.map((t, i) => {
-    const n = idx.filter(s => tabOf(s) === t.id).length;
-    return n ? `<button role="tab" aria-selected="${i ? 'false' : 'true'}" data-t="${t.id}">${esc(t.name)}<span class="cnt">${n}</span></button>` : '';
+  const tabs = DISP.map((t, i) => {
+    const n = idx.filter(s => tabOf(s) === t.id).length, m = MOULDS[t.id];
+    const sep = MK.length && i === MK.length ? '<span class="tsep">Hidden for now</span>' : '';
+    return n ? sep + `<button role="tab" aria-selected="${i ? 'false' : 'true'}" data-t="${t.id}"${m ? ' class="mould"' : ''}>${m ? '◆ ' : ''}${esc(t.name)}<span class="cnt">${n}</span></button>` : '';
   }).join('') + '<button role="tab" aria-selected="false" data-t="motifs">Game motifs</button>';
-  const panes = TABS.map((t, i) => {
+  const panes = DISP.map((t, i) => {
     const shots = idx.filter(s => tabOf(s) === t.id);
     if (!shots.length) return '';
     const groups = [...new Set(shots.map(s => s.group))];
     const v = vids(t.id);
     return `<div class="pane" id="p-${t.id}"${i ? ' hidden' : ''}>
+${MOULDS[t.id] ? `<p class="mnote">◆ <b>Mould</b> for <b>${esc(MOULDS[t.id])}</b>: the model game of its motif. QA focus.</p>` : t.id !== 'shared' && MK.length ? '<p class="hnote">Hidden from the landing page until it is rebuilt on its mould (docs/MOULDS.md). Playable at <code>?all=1</code>.</p>' : ''}
 ${v.length ? `<section><h2>Videos</h2><div class="vids">${v.map(x => `<figure class="vid ${x.k}"><video controls preload="metadata" playsinline src="${pre}video/${x.f}"></video><figcaption><b>${CAP[`${t.id}-${x.k}`] || (x.k === 'tv' ? 'Big screen' : 'Phone') + ': a whole game, bots playing'}</b></figcaption></figure>`).join('')}</div></section>` : ''}
 ${groups.map(g => `<section><h2>${esc(head(g))}</h2><div class="grid">${shots.filter(s => s.group === g).map(s => `<figure class="shot ${s.device === 'tv' ? 'tv' : ''}"><button class="frame" aria-label="Enlarge ${esc(s.title)}"><img loading="lazy" src="${img(s)}" alt="${esc(s.title)}"></button><figcaption><span class="num">${esc(fileOf(s).replace('.png', ''))}</span><b>${esc(s.title)}</b></figcaption></figure>`).join('')}</div></section>`).join('\n')}
 </div>`;
@@ -82,6 +87,12 @@ h1{margin:0;font-size:clamp(1.6rem,4vw,2.4rem);color:var(--gold)}
 .tabs button .cnt{font-weight:500;font-size:.8rem;color:var(--mut);margin-left:6px}
 .tabs button[aria-selected=true]{background:var(--gold);color:#1a1206;border-color:var(--gold)}
 .tabs button[aria-selected=true] .cnt{color:#5a4210}
+.tabs button.mould{border-color:var(--gold);color:var(--gold)}
+.tabs button.mould[aria-selected=true]{color:#1a1206}
+.tsep{flex-basis:100%;font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:6px 0 -2px}
+.tabs.mini:not(.open) .tsep{display:none}
+.mnote{border:1px solid var(--gold);border-radius:12px;padding:10px 14px;color:var(--gold);margin:14px 0}
+.hnote{border:1px dashed var(--line);border-radius:12px;padding:10px 14px;color:var(--mut);margin:14px 0}
 .tabs.mini{padding:6px 0}
 .tabs.mini:not(.open) button:not([aria-selected=true]){display:none}
 .tabs.mini:not(.open) button[aria-selected=true]::after{content:'  ▾ all tabs';font-weight:500;font-size:.8rem;color:#5a4210}

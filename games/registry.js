@@ -7,7 +7,12 @@
   'use strict';
   const LIST = ['brew', 'zingers', 'oddone', 'palette', 'surething', 'picnic', 'calledit', 'bigfib', 'mine', 'mutiny', 'going', 'hush', 'spin', 'drop', 'shellout', 'highboard', 'fleeced', 'thumbs', 'whoboo', 'moondash', 'pencil'];
   const V = '202612071800'; // bump when a meta.js changes (each game's own files carry the v in its meta)
-  if (typeof module !== 'undefined' && module.exports) { module.exports = LIST; return; }
+  /* The moulds (docs/MOULDS.md): one model game per motif, in the order the landing shows them, each with its motif.
+     The landing and the game picker show only these (an empty list shows every game; ?all=1 shows every game anyway);
+     the rest stay playable by room link and wait to be rebuilt on their mould. The admin puts them first, marked. */
+  const MOULDS = {};
+  if (typeof module !== 'undefined' && module.exports) { LIST.moulds = MOULDS; module.exports = LIST; return; }
+  root.GAME_MOULDS = MOULDS;
   // the files of each motif kit, in load order (strings, engine helpers, UI and CSS join the list as the kit grows)
   const KIT_FILES = { hidden: { scripts: ['strings.js', 'hidden.js', 'hidden-ui.js'], css: ['hidden.css'] } };
   root.GAME_LIST = LIST;

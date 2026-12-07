@@ -599,6 +599,9 @@
   const GAMES = {};
   window.GAME_LIST.forEach(k => { const m = window.GAME_META[k]; GAMES[k] = Object.assign({}, m, { name: t(k + '.name'), desc: t(k + '.desc'), players: m.players[0] + '–' + m.players[1] }); });
   const ORDER = window.GAME_LIST.slice(); // the order they are shown in
+  // what the landing and the picker offer: the moulds (games/registry.js), unless there are none or the URL says ?all=1
+  const MOULD_IDS = Object.keys(window.GAME_MOULDS || {}).filter(k => GAMES[k]);
+  const SHOWN = MOULD_IDS.length && !params.has('all') ? MOULD_IDS : ORDER;
   const gameOf = v => (v && GAMES[v.gameId] ? v.gameId : 'brew');
   /* Game modules with their own UI (Boom Brew's lives in this file). Each registers itself on window (meta.ui); data-act="<prefix>-…"
      clicks are routed to it (meta.prefix). */
@@ -632,7 +635,7 @@
     const cur = gameOf(v), n = (v.claims || []).length;
     const tile = k => { const fit = fitOf(k, n); return '<button class="gp-tile' + (k === cur ? ' on' : '') + (fit ? ' unfit' : '') + '" ' + attr + '="game" data-arg="' + k + '"' + (k === cur ? ' aria-pressed="true"' : '') + '>' +
       gpCover(k) + '<b>' + GAMES[k].name + '</b><small>' + (fit ? '<em>' + fit + '</em>' : t('players', { range: GAMES[k].players })) + '</small></button>'; };
-    return '<div class="gp-wrap"><div class="game-pick">' + ORDER.map(tile).join('') + '</div></div>';
+    return '<div class="gp-wrap"><div class="game-pick">' + (SHOWN.includes(cur) ? SHOWN : SHOWN.concat(cur)).map(tile).join('') + '</div></div>';
   }
   // the phone waiting room's compact choice: the current game as one row (cover, name, fit) and Change, which opens the picker
   function gameCurHTML(v, open) {
@@ -757,7 +760,7 @@
       '<form id="joinf" class="entry-join ar-join"><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="' + t('land.codePh') + '" aria-label="' + t('land.codeLabel') + '" value="' + esc(last || '') + '"><button class="btn">' + icon('join') + ' ' + t('land.join') + '</button></form></section>' +
       contHTML() +
       '<section class="lib" id="ar-lib"><div class="lib-head"><div class="lib-ttl"><h2 class="sec ar-sec">' + t('land.games') + '</h2></div></div>' +
-      '<div class="lib-list lay-big">' + ORDER.map(gameCard).join('') + '</div></section>' +
+      '<div class="lib-list lay-big">' + SHOWN.map(gameCard).join('') + '</div></section>' +
       '<footer class="ar-foot">' + t('land.foot', { brand: BRAND }) + '</footer></div>' +
       '<div id="ar-dlg"></div>');
     const dlg = document.getElementById('ar-dlg');
@@ -765,7 +768,7 @@
     const opt = k => '<button class="ar-opt' + (pick.game === k ? ' on' : '') + '" data-land="g" data-game="' + k + '"><span>' + GAMES[k].icon + '</span><b>' + GAMES[k].name + '</b><small>' + GAMES[k].players + '</small></button>';
     function drawDlg() {
       dlg.innerHTML = paint('<div class="modal-bg" data-land="bg"><div class="modal ar-create" role="dialog" aria-label="' + t('create.title') + '"><button class="icon-btn ar-x" data-land="close" aria-label="' + t('close') + '">' + icon('close') + '</button>' +
-        '<h3>' + t('create.title') + '</h3><p class="ar-q">' + t('create.which') + '</p><div class="ar-choose g">' + ORDER.map(opt).join('') +
+        '<h3>' + t('create.title') + '</h3><p class="ar-q">' + t('create.which') + '</p><div class="ar-choose g">' + SHOWN.map(opt).join('') +
         '<button class="ar-opt' + (!pick.game ? ' on' : '') + '" data-land="g" data-game=""><span>🎲</span><b>' + t('create.decide') + '</b></button></div>' +
         '<p class="ar-q">' + t('create.device') + '</p><div class="ar-choose d">' +
         '<button class="ar-opt dev' + (pick.dev === 'player' ? ' on' : '') + '" data-land="d" data-dev="player"><span>📱</span><b>' + t('create.player') + '</b><small>' + t('create.playerSub') + '</small></button>' +

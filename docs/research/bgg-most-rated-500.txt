@@ -1,0 +1,502 @@
+# BoardGameGeek: the 500 most-rated games (sort=numvoters), read 7 Dec 2026 from the public browse pages in Nam's Chrome.
+# Number of ratings is the best public proxy for "how many people play it". rank|name|year
+1|Catan|1995
+2|Carcassonne|2000
+3|Pandemic|2008
+4|Wingspan|2019
+5|Terraforming Mars|2016
+6|7 Wonders|2010
+7|Azul|2017
+8|7 Wonders Duel|2015
+9|Codenames|2015
+10|Ticket to Ride|2004
+11|Dominion|2008
+12|Scythe|2016
+13|Splendor|2014
+14|Ticket to Ride: Europe|2005
+15|Agricola|2007
+16|King of Tokyo|2011
+17|Small World|2009
+18|Patchwork|2014
+19|Puerto Rico|2002
+20|Dixit|2008
+21|Love Letter|2012
+22|The Castles of Burgundy|2011
+23|Everdell|2018
+24|Power Grid|2004
+25|Gloomhaven|2017
+26|Root|2018
+27|Spirit Island|2017
+28|Ark Nova|2021
+29|Brass: Birmingham|2018
+30|Quacks|2018
+31|Dune: Imperium|2020
+32|Lords of Waterdeep|2012
+33|Lost Ruins of Arnak|2020
+34|Race for the Galaxy|2007
+35|Jaipur|2009
+36|Cascadia|2021
+37|Pandemic Legacy: Season 1|2015
+38|Citadels|2000
+39|Stone Age|2008
+40|Viticulture Essential Edition|2015
+41|Forbidden Island|2010
+42|Kingdomino|2016
+43|Munchkin|2001
+44|Sushi Go!|2013
+45|Hanabi|2010
+46|Coup|2012
+47|Blood Rage|2015
+48|Twilight Struggle|2005
+49|Bohnanza|1997
+50|Lost Cities|1999
+51|Terra Mystica|2012
+52|Betrayal at House on the Hill|2004
+53|Mysterium|2015
+54|The Crew: The Quest for Planet Nine|2019
+55|Sagrada|2017
+56|Dead of Winter: A Crossroads Game|2014
+57|Takenoko|2011
+58|Star Realms|2014
+59|Arkham Horror: The Card Game|2016
+60|Clank!: A Deck-Building Adventure|2016
+61|Robinson Crusoe: Adventures on the Cursed Island|2012
+62|Concordia|2013
+63|Five Tribes: The Djinns of Naqala|2014
+64|Heat: Pedal to the Metal|2022
+65|Great Western Trail|2016
+66|Magic: The Gathering|1993
+67|Exploding Kittens|2015
+68|Tzolk'in: The Mayan Calendar|2012
+69|The Resistance|2009
+70|Santorini|2016
+71|Gloomhaven: Jaws of the Lion|2020
+72|Chess|1475
+73|Sushi Go Party!|2016
+74|Mansions of Madness: Second Edition|2016
+75|Hive|2001
+76|Monopoly|1935
+77|Arkham Horror|2005
+78|Eldritch Horror|2013
+79|Risk|1959
+80|Nemesis|2018
+81|The Mind|2018
+82|Sheriff of Nottingham|2014
+83|Battlestar Galactica: The Board Game|2008
+84|Caverna: The Cave Farmers|2013
+85|Cartographers|2019
+86|A Game of Thrones: The Board Game (Second Edition)|2011
+87|The Resistance: Avalon|2012
+88|Saboteur|2004
+89|Star Wars: Rebellion|2016
+90|Orléans|2014
+91|Machi Koro|2012
+92|Just One|2018
+93|Sky Team|2023
+94|Colt Express|2014
+95|Alhambra|2003
+96|Galaxy Trucker|2007
+97|Scrabble|1948
+98|Secret Hitler|2016
+99|Mage Knight Board Game|2011
+100|Welcome To...|2018
+101|Through the Ages: A New Story of Civilization|2015
+102|Cosmic Encounter|2008
+103|BANG!|2002
+104|Harmonies|2024
+105|UNO|1971
+106|For Sale|1997
+107|Dominion: Intrigue|2009
+108|A Feast for Odin|2016
+109|Le Havre|2008
+110|The Quest for El Dorado|2017
+111|Istanbul|2014
+112|El Grande|1995
+113|Roll for the Galaxy|2014
+114|Ra|1999
+115|Take 5|1994
+116|Architects of the West Kingdom|2018
+117|Forbidden Desert|2013
+118|Memoir '44|2004
+119|Gaia Project|2017
+120|One Night Ultimate Werewolf|2014
+121|Android: Netrunner|2012
+122|Parks|2019
+123|No Thanks!|2004
+124|Cards Against Humanity|2009
+125|Tsuro|2005
+126|SCOUT|2019
+127|Tigris & Euphrates|1997
+128|Blokus|2000
+129|Caylus|2005
+130|Skull|2011
+131|Camel Up|2014
+132|Twilight Imperium: Fourth Edition|2017
+133|Tokaido|2012
+134|Eclipse: New Dawn for the Galaxy|2011
+135|T.I.M.E Stories|2015
+136|That's Pretty Clever!|2018
+137|Shadows over Camelot|2005
+138|Smash Up|2012
+139|Marvel Champions: The Card Game|2019
+140|Decrypto|2018
+141|Castles of Mad King Ludwig|2014
+142|Survive: Escape from Atlantis!|1982
+143|Flip 7|2024
+144|Century: Spice Road|2017
+145|Brass: Lancashire|2007
+146|Isle of Skye: From Chieftain to King|2015
+147|Codenames: Duet|2017
+148|Targi|2012
+149|The Crew: Mission Deep Sea|2021
+150|Raiders of the North Sea|2015
+151|BANG! The Dice Game|2013
+152|Seasons|2012
+153|Suburbia|2012
+154|The Voyages of Marco Polo|2015
+155|Elder Sign|2011
+156|Res Arcana|2019
+157|Photosynthesis|2017
+158|Star Wars: Imperial Assault|2014
+159|Descent: Journeys in the Dark (Second Edition)|2012
+160|Modern Art|1992
+161|Grand Austria Hotel|2015
+162|The Isle of Cats|2019
+163|War of the Ring: Second Edition|2011
+164|Deception: Murder in Hong Kong|2014
+165|Imperial Settlers|2014
+166|Codenames: Pictures|2016
+167|Star Wars: X-Wing Miniatures Game|2012
+168|Flash Point: Fire Rescue|2011
+169|Onitama|2014
+170|Sea Salt & Paper|2022
+171|Troyes|2010
+172|The White Castle|2023
+173|Chronicles of Crime|2018
+174|The Lord of the Rings: The Card Game|2011
+175|Kingdom Builder|2011
+176|Dice Forge|2017
+177|Keyflower|2012
+178|Diamant|2005
+179|Alchemists|2014
+180|Village|2011
+181|Aeon's End|2016
+182|RoboRally|1994
+183|San Juan|2004
+184|Space Base|2018
+185|Arboretum|2015
+186|Magic Maze|2017
+187|Captain Sonar|2016
+188|Calico|2020
+189|It's a Wonderful World|2019
+190|Forest Shuffle|2023
+191|Point Salad|2019
+192|Food Chain Magnate|2015
+193|Inis|2016
+194|Rising Sun|2018
+195|Underwater Cities|2018
+196|Friday|2011
+197|SETI: Search for Extraterrestrial Intelligence|2024
+198|Legendary: A Marvel Deck Building Game|2012
+199|The Lord of the Rings: Duel for Middle-earth|2024
+200|Clans of Caledonia|2017
+201|Disney Villainous: The Worst Takes it All|2018
+202|Tapestry|2019
+203|Dixit: Odyssey|2011
+204|The 7th Continent|2017
+205|Carcassonne: Inns & Cathedrals|2002
+206|Sherlock Holmes Consulting Detective: The Thames Murders & Other Cases|1981
+207|Coloretto|2003
+208|Cyclades|2009
+209|Hey, That's My Fish!|2003
+210|Tiny Towns|2019
+211|Spot it!|2009
+212|Clue|1949
+213|Roll Player|2016
+214|Flamecraft|2022
+215|Rummikub|1950
+216|Jamaica|2007
+217|Qwirkle|2006
+218|Dominant Species|2010
+219|Guillotine|1998
+220|Spyfall|2014
+221|Concept|2013
+222|Barrage|2019
+223|Acquire|1963
+224|Harry Potter: Hogwarts Battle|2016
+225|Potion Explosion|2015
+226|Tiny Epic Galaxies|2015
+227|Can't Stop|1980
+228|Teotihuacan: City of Gods|2018
+229|Earth|2023
+230|Catan: Cities & Knights|1998
+231|Anachrony|2017
+232|Ghost Stories|2008
+233|Agricola (Revised Edition)|2016
+234|Hanamikoji|2013
+235|Terraforming Mars: Ares Expedition|2021
+236|Crokinole|1876
+237|Tikal|1999
+238|Catan: Seafarers|1997
+239|Deep Sea Adventure|2014
+240|Dune: Imperium – Uprising|2023
+241|Bärenpark|2017
+242|Telestrations|2009
+243|Splendor Duel|2022
+244|Paladins of the West Kingdom|2019
+245|Innovation|2010
+246|Legends of Andor|2012
+247|Thurn and Taxis|2006
+248|Formula D|2008
+249|Mice and Mystics|2012
+250|Horrified|2019
+251|Faraway|2023
+252|MicroMacro: Crime City|2020
+253|Hero Realms|2016
+254|Kemet|2012
+255|Flamme Rouge|2016
+256|Kingsburg|2007
+257|Azul: Summer Pavilion|2019
+258|Apples to Apples|1999
+259|Through the Ages: A Story of Civilization|2006
+260|Zombicide|2012
+261|Twilight Imperium: Third Edition|2005
+262|Wavelength|2019
+263|Arcs|2024
+264|Port Royal|2014
+265|Zombie Dice|2010
+266|Obsession|2018
+267|Mr. Jack|2006
+268|Trajan|2011
+269|Maracaibo|2019
+270|Russian Railroads|2013
+271|Great Western Trail: Second Edition|2021
+272|Champions of Midgard|2015
+273|Fluxx|1997
+274|Fantasy Realms|2017
+275|Camel Up (Second Edition)|2018
+276|The Lord of the Rings: Journeys in Middle-Earth|2019
+277|The Fox in the Forest|2017
+278|Mechs vs. Minions|2016
+279|Go|-2200
+280|Pandemic Legacy: Season 2|2017
+281|The Pillars of the Earth|2006
+282|Biblios|2007
+283|Pandemic: On the Brink|2009
+284|Battle Line|2000
+285|Boss Monster: The Dungeon Building Card Game|2013
+286|Scotland Yard|1983
+287|Pax Pamir: Second Edition|2019
+288|Catan: 5-6 Player Expansion|1996
+289|Evolution|2014
+290|Carcassonne: Traders & Builders|2003
+291|Wingspan: European Expansion|2019
+292|Ingenious|2004
+293|Eclipse: Second Dawn for the Galaxy|2020
+294|Yahtzee|1956
+295|Beyond the Sun|2020
+296|Terraforming Mars: Prelude|2018
+297|Citadels|2016
+298|Stratego|1946
+299|Jenga|1983
+300|Too Many Bones|2017
+301|Cryptid|2018
+302|Hansa Teutonica|2009
+303|Wyrmspan|2024
+304|Cthulhu: Death May Die|2019
+305|Escape: The Curse of the Temple|2012
+306|Red7|2014
+307|The Taverns of Tiefenthal|2019
+308|Zombicide: Black Plague|2015
+309|Castle Combo|2024
+310|King of New York|2014
+311|Castle Panic|2009
+312|Draftosaurus|2019
+313|Dinosaur Island|2017
+314|Samurai|1998
+315|Above and Below|2015
+316|Love Letter|2019
+317|High Society|1995
+318|Liar's Dice|1800
+319|Letters from Whitechapel|2011
+320|Through the Desert|1998
+321|Tichu|1991
+322|Abyss|2014
+323|Imhotep|2016
+324|Canvas|2021
+325|Cockroach Poker|2004
+326|Bomb Busters|2024
+327|The Gallerist|2015
+328|Skull King|2013
+329|Paleo|2020
+330|Lewis & Clark: The Expedition|2013
+331|Nidavellir|2020
+332|Saint Petersburg|2004
+333|7 Wonders Duel: Pantheon|2016
+334|Gloom|2005
+335|Space Alert|2008
+336|Sleeping Gods|2021
+337|Labyrinth|1986
+338|Sentinels of the Multiverse|2011
+339|Ca$h 'n Guns: Second Edition|2014
+340|Rajas of the Ganges|2017
+341|Clank! In! Space!: A Deck-Building Adventure|2017
+342|Sid Meier's Civilization: The Board Game|2010
+343|The Lord of the Rings|2000
+344|Dominion: Seaside|2009
+345|Talisman: Revised 4th Edition|2007
+346|The Search for Planet X|2020
+347|Wits & Wagers|2005
+348|Chaos in the Old World|2009
+349|The Red Cathedral|2020
+350|The Princes of Florence|2000
+351|Clank!: Catacombs|2022
+352|Qwixx|2012
+353|The Castles of Burgundy|2019
+354|Neuroshima Hex|2006
+355|Viticulture|2013
+356|Lorenzo il Magnifico|2016
+357|Zooloretto|2007
+358|The Grizzled|2015
+359|Star Wars: Outer Rim|2019
+360|Fury of Dracula (Third/Fourth Edition)|2015
+361|Dungeon Petz|2011
+362|Dominion: Prosperity|2010
+363|Alien Frontiers|2010
+364|Zombies!!!|2001
+365|Backgammon|1635
+366|Hive Pocket|2010
+367|Downforce|2017
+368|Charterstone|2017
+369|On Mars|2020
+370|Azul: Stained Glass of Sintra|2018
+371|7 Wonders: Leaders|2011
+372|HeroQuest|1989
+373|Ticket to Ride: Nordic Countries|2007
+374|Gizmos|2018
+375|Slay the Spire: The Board Game|2024
+376|Bunny Kingdom|2017
+377|Welcome to the Dungeon|2013
+378|Railroad Ink: Deep Blue Edition|2018
+379|Planet Unknown|2022
+380|Glory to Rome|2005
+381|Ethnos|2017
+382|Radlands|2021
+383|Libertalia|2012
+384|Merchants & Marauders|2010
+385|Watergate|2019
+386|Lords of Waterdeep: Scoundrels of Skullport|2013
+387|This War of Mine: The Board Game|2017
+388|Schotten Totten|1999
+389|Shogun|2006
+390|Undaunted: Normandy|2019
+391|Catan Card Game|1996
+392|Century: Golem Edition|2017
+393|7 Wonders: Architects|2021
+394|Jungle Speed|1997
+395|The Game of Life|1960
+396|Under Falling Skies|2020
+397|SET|1988
+398|Meadow|2021
+399|Taboo|1989
+400|Ascension: Deckbuilding Game|2010
+401|Last Night on Earth: The Zombie Game|2007
+402|Dungeon Lords|2009
+403|Tainted Grail: The Fall of Avalon|2019
+404|Agricola: All Creatures Big and Small|2012
+405|Yokohama|2016
+406|The Game|2015
+407|Quarriors!|2011
+408|Wizard|1984
+409|Mansions of Madness|2011
+410|Diplomacy|1959
+411|Oh My Goods!|2015
+412|Mombasa|2015
+413|Bananagrams|2006
+414|Notre Dame|2007
+415|Carcassonne: Hunters and Gatherers|2002
+416|Legendary Encounters: An Alien Deck Building Game|2014
+417|Project L|2020
+418|My City|2020
+419|Space Hulk: Death Angel – The Card Game|2010
+420|Furnace|2020
+421|Marvel United|2020
+422|Revive|2022
+423|Fresco|2010
+424|Wingspan: Oceania Expansion|2020
+425|Quadropolis|2016
+426|Cat in the Box: Deluxe Edition|2022
+427|Dominion: Second Edition|2016
+428|Western Legends|2018
+429|Hegemony: Lead Your Class to Victory|2023
+430|The Lord of the Rings: Fate of the Fellowship|2025
+431|Monopoly Deal Card Game|2008
+432|Pick-omino|2005
+433|Lisboa|2017
+434|Coimbra|2018
+435|One Deck Dungeon|2016
+436|Darwin's Journey|2023
+437|The Werewolves of Miller's Hollow|2001
+438|So Clover!|2021
+439|Trio|2021
+440|Tales of the Arabian Nights|2009
+441|Celestia|2015
+442|Blood on the Clocktower|2022
+443|Trickerion: Legends of Illusion|2015
+444|7 Wonders (Second Edition)|2020
+445|War Chest|2018
+446|Age of Steam|2002
+447|Tobago|2009
+448|Pathfinder Adventure Card Game: Rise of the Runelords – Base Set|2013
+449|Glass Road|2013
+450|Sprawlopolis|2018
+451|Burgle Bros.|2015
+452|Mystic Vale|2016
+453|Sequence|1982
+454|Scythe: Invaders from Afar|2016
+455|Nations|2013
+456|In the Year of the Dragon|2007
+457|Fields of Arle|2014
+458|Firefly: The Game|2013
+459|KLASK|2014
+460|Las Vegas|2012
+461|Railways of the World|2005
+462|Chinatown|1999
+463|Mission: Red Planet (Second/Third Edition)|2015
+464|The Castles of Burgundy: Special Edition|2023
+465|Battleship|1931
+466|Endeavor: Deep Sea|2024
+467|Phase 10|1982
+468|ICECOOL|2016
+469|Rhino Hero|2011
+470|Carnegie|2022
+471|Roll Through the Ages: The Bronze Age|2009
+472|Poker|1810
+473|The Lord of the Rings: The Fellowship of the Ring – Trick-Taking Game|2025
+474|Bruges|2013
+475|Final Girl Core Box|2021
+476|EXIT: The Game – The Abandoned Cabin|2016
+477|Dorfromantik: The Board Game|2022
+478|Unstable Unicorns|2017
+479|Not Alone|2016
+480|Fort|2020
+481|5-Minute Dungeon|2017
+482|La Granja|2014
+483|Terraforming Mars: Hellas & Elysium|2017
+484|Viticulture: Tuscany Essential Edition|2016
+485|Karuba|2015
+486|Magical Athlete|2025
+487|Goa|2004
+488|Lanterns: The Harvest Festival|2015
+489|King of Tokyo: Power Up!|2012
+490|Ankh: Gods of Egypt|2021
+491|Iberia|2016
+492|Queendomino|2017
+493|Cacao|2015
+494|PitchCar|1995
+495|Between Two Cities|2015
+496|Descent: Journeys in the Dark|2005
+497|Blood Bowl: Team Manager – The Card Game|2011
+498|Viscounts of the West Kingdom|2020
+499|KeyForge: Call of the Archons|2018
+500|Star Wars: The Deckbuilding Game|2023

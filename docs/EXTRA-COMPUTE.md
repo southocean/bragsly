@@ -4,8 +4,15 @@ Nam's rule: **use the other subscriptions as much as possible** to save the Clau
 
 | Provider | Nam's plan | Valid | Use it for |
 |---|---|---|---|
-| **OpenAI Codex** (ChatGPT login) | ChatGPT Pro | ongoing | Fix tickets, small features, refactors, sims: anything with a clear spec and a check. Default first choice for B3 fix batches |
-| **Google Antigravity CLI `agy`** (Google login; was Gemini CLI) | Gemini Pro (Google AI Pro) | **until 27 Dec 2026** | Same kinds of jobs; also long-context reading (whole folders), research summaries, second-opinion reviews. Use it hard before it lapses |
+| **Google Antigravity CLI `agy`** (Google login; was Gemini CLI) | Gemini Pro (Google AI Pro) | **until 27 Dec 2026** | **First choice for everything outsourceable:** fix tickets, small features, refactors, long-context reading, research summaries, second-opinion reviews. Use it hard before it lapses |
+| **OpenAI Codex** (ChatGPT login) | ChatGPT Pro | ongoing | **Second choice:** when Gemini's quota is out (`agy usage`), when the job needs the shell (running sims, listing folders), when it needs web search with sources (`codex --search`), or when Gemini's result failed review |
+
+**Order (Nam, 7 Dec 2026): Gemini, then ChatGPT, then Claude.**
+1. **Gemini (agy)** gets the job first.
+2. **ChatGPT (Codex)** only if Gemini can't do it (see the table). Keep ChatGPT's quota spare: it is also the one we use to **generate art** (ChatGPT images; see docs/ART-RECIPE.md), so code jobs must not use it up.
+3. **Claude** only for the part no one else can do: the brief, review of every diff, sims and checks, commits and pushes, Nam's accounts, business docs, and judgement calls. A job too small to be worth a brief and a review stays on Claude too.
+
+At every prompt the lead says in one line what goes where, for example "Gemini: the fix; Claude: brief, review, commit".
 
 No API keys live in the repo or in chat: both log in with Nam's own account in the browser.
 

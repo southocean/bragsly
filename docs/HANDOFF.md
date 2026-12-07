@@ -42,7 +42,7 @@ Key rules:
 - **Read lean:** search first, then read with offset and limit; cap command output; judge screenshots from contact sheets (`python tools/shot-sheet.py <dir> <out> [regex]`), open single shots only where a sheet shows a problem.
 - **Pace:** at most two builds at once (memory: three browser jobs crashed the 16 GB machine on 6 Dec). Check usage before starting an agent: above 70% weekly no new games, above 90% stop and tell Nam.
 - **Models:** Opus for the lead, design and the ship check; Sonnet for builds, fixes, QA pass 1; **Fable** for high-impact abstract planning (MOULDS.md was Fable). Nam has a free Fable reset until 9 Mar 2027: use Fable where it matters, not for routine work.
-- **Other providers first (Nam, 7 Dec): docs/EXTRA-COMPUTE.md.** Use Codex (ChatGPT Pro) and Gemini CLI (Gemini Pro, until 27 Dec 2026) as much as possible for well-specified jobs; setup steps for a new computer are there.
+- **Other providers first (Nam, 7 Dec): docs/EXTRA-COMPUTE.md.** Order: Gemini via Antigravity CLI `agy` (Gemini Pro, until 27 Dec 2026) first, then Codex (ChatGPT Pro, kept spare for art), Claude last; setup steps for a new computer are there.
 - **Codex** (Nam's ChatGPT Pro, not the Claude limit) takes small, well-specified fix tickets: `tools/codex-job.ps1 <brief.md>`; the lead reviews the diff and runs the sim before committing. Setup on a new machine: `npm i -g @openai/codex`, `codex login`, open `codex` once in the repo and trust it (default sandbox needs an Administrator window).
 
 ## 4. Data

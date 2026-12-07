@@ -8,7 +8,7 @@ Bragsly is a commercial party-game platform: party games through light strategy,
 ## Read first
 - **`docs/HANDOFF.md`**: START HERE. Where everything stands, the weekend's decisions (moulds), conventions, procedures and Nam's working preferences.
 - **`docs/MOULDS.md`**: one perfected mould per motif; every other game is a cast of one.
-- **`docs/EXTRA-COMPUTE.md`**: hand well-specified jobs to Codex (ChatGPT Pro) and Gemini CLI (Gemini Pro, until 27 Dec) as much as possible; setup steps.
+- **`docs/EXTRA-COMPUTE.md`**: hand well-specified jobs to other providers: Gemini (agy) first, then Codex (ChatGPT, kept spare for art), Claude last; setup steps.
 - **`docs/COST.md`, `docs/BUILD-BRIEF.md`**: how agents are run (lean agent types in `.claude/agents/`, one phase per fresh agent, two QA passes).
 - **`docs/ROADMAP.md`**: the milestones from zero to the vision, and the gate every game passes.
 - **`docs/NAM-NGU.md`**: THE UX standard every screen is judged by (written for the old site; Parts 0–3 hold, game-specific notes are history).

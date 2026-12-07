@@ -32,3 +32,17 @@ No API keys live in the repo or in chat: both log in with Nam's own account in t
 
 ## First results
 - Codex, 7 Dec: the Pass the Pencil "your book" fix (17b30aa), right first time, 42k ChatGPT tokens.
+
+## Prices and deals (checked 7 Dec 2026; mostly third-party trackers, so verify on the official page before buying)
+
+| Provider | Plans (per month) | Deals now |
+|---|---|---|
+| Claude | Pro $20 ($17 on annual, $200 up front); Max 5× €112.50; Ultra 10× weekly, no 5-hour limit, €225 (Nam's EU prices) | Only Pro has an annual price. Max/Ultra monthly only; Anthropic offers no standing discounts or codes. No Black Friday deal |
+| ChatGPT | Go $8; Plus $20; Pro $100 / $200 / $500 | No annual plan for individuals; the student offer (4 months of Plus) closed 31 Oct. Check which Pro tier Nam is on: the lower tier may cover the Codex use |
+| Google | AI Plus $4.99; AI Pro $19.99; Ultra $99.99 / $199.99 | The Black Friday 50% off annual AI Pro ended 26 Nov. Student year of AI Pro free (US students, claim by 31 Dec). Nam's Gemini Pro ends 25 Dec |
+| GLM (Zhipu) | coding plan about $18 | flat-rate, the cheapest coding plan |
+| Kimi | Kimi Code from about $15 | flat-rate |
+| Qwen | coding Pro about $50 | |
+| DeepSeek | API only: about $0.30 in / $1.20 out per million tokens, half off-peak | pay as you go, the cheapest per token |
+
+Notes: the Chinese labs' own APIs run in China; for this private codebase prefer the same open models via a US/EU host (OpenRouter, Together, Fireworks) and never send docs/business/. Pay-as-you-go keys live in a local .env, never in chat or git.

@@ -170,7 +170,7 @@ The big-table layout is locked once per family, not once per mould. Polish in on
 
 | Order | Working id | Motif | Built from (mechanics only) | Why now |
 |---|---|---|---|---|
-| 1 | `lap` | 14 Roll & move | The Landlord's Game family, lite: one lap-based property race, about 15 minutes | The only large family with nothing of ours in it: 75% to 79% of the sample. It is also the second Board-family mould, so the board-on-a-phone answer gets tested twice |
+| 1 | `crowd` | 14 Roll & move | The Landlord's Game family, lite: one lap-based property race, about 15 minutes | The only large family with nothing of ours in it: 75% to 79% of the sample. It is also the second Board-family mould, so the board-on-a-phone answer gets tested twice |
 | 2 (only if §7 goes that way) | `scribble` | Live draw and guess | The Pictionary family | Only if a drawing cast of Palette proves to need its own beats |
 
 Everything else is polish, not building. Suggested polish order, one family at a time so the layout work carries:
@@ -181,5 +181,5 @@ Everything else is polish, not building. Suggested polish order, one family at a
 | 1 | **Circle:** Mutiny → Fleeced → Odd One Out | The kit is designed and Mutiny is its first port; Fleeced is the 12-face worst case |
 | 2 | **Stage:** Zingers → Sure Thing → Palette → Pass the Pencil | The widest reach (motifs 1–4 are 34 of the 93 sample games) and the simplest layouts |
 | 3 | **Card table:** Spin Cycle → High Board → Called It! → Picnic Pass → Lids Up | Five moulds on one layout; Spin Cycle sets the hand, High Board the rivals |
-| 4 | **Board:** Shell Out → build `lap` | The smallest family; `lap` is built on a locked board layout |
+| 4 | **Board:** Shell Out → build `crowd` | The smallest family; `crowd` is built on a locked board layout |
 | 5 | Prove each mould with its nearest cast | Moon Dash, Fox & Owl and Sold! come back first: if the port is not a chore, the mould is not done |

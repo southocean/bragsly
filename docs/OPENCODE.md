@@ -16,6 +16,11 @@ OpenCode (opencode.ai, v2) is an open-source terminal coding agent that can sign
 | Bragsly agents | copies of `.claude/agents/*` (OpenCode can't read that folder) | `.opencode/agents/` (re-copy after changing a source) |
 | Writing workspace | `AGENTS.md` written from `Claude Memory/nam-writing-collaboration.md` | `C:\Users\nam\Koofr\Scrivener\AGENTS.md` (synced by Koofr) |
 
+**Claude on Windows (two traps, both fixed on the work PC 2026-12-07):**
+- OpenCode can't start the npm `claude.ps1` / `claude.cmd` shims. Set the user env var `OPENCODE_CLAUDE_PATH` to `%APPDATA%\npm\node_modules\@anthropic-ai\claude-code\bin\claude.exe`, then `opencode service restart`.
+- Claude Code must be **2.1.296 or newer** (`npm i -g @anthropic-ai/claude-code@latest`). Older builds give "Claude Code did not report its version".
+- Model ids are `claude-agent/haiku`, `claude-agent/claude-sonnet-5`, `claude-agent/claude-opus-5` and others (`opencode models`). Don't test from inside a Claude Code session: its environment variables leak into OpenCode's server.
+
 **Do not** use the `opencode-antigravity-auth` or `opencode-gemini-auth` plugins. The first reuses Google's sign-in token directly, and users report Antigravity bans for it. The second stopped working for AI Pro on 18 Jun 2026. `opencode-agy` only drives the official `agy` CLI, which Google allows.
 
 **Google Drive:** the Drive connector in Claude can't be moved to OpenCode. The simplest route is Google Drive for desktop: Drive then appears as a normal folder that every agent can read. A Drive MCP server (`@mcp-z/mcp-drive`) also works, but it needs your own Google Cloud OAuth client. Not set up yet.

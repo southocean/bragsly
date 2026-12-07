@@ -83,9 +83,54 @@ I18N.add('crowd', {
   'log.ended': 'The host ended the game',
 
   // the end
-  'end.sundown': 'Sundown', 'end.last': 'Last call', 'end.home': 'Home first', 'end.host': 'Ended by the host',
+  'end.sundown': 'Sundown', 'end.last': 'Last call', 'end.home': 'Home first', 'end.host': 'Ended by the host', 'end.empty': 'Everyone left the square',
   'end.top': '{name} tops the bill',
-  'end.tie': 'Shared bill',
+  'end.youTop': 'You top the bill',
+  'end.tie': '{name} and {name2} share the bill',
+  'end.hats': 'The hats',
   'end.coins': 'Coins', 'end.pitches': 'Pitches', 'end.crowds': 'Crowds',
-  'end.bigTip': 'Biggest tip', 'end.drowned': 'Most drowned out', 'end.jackpot': 'Fountain jackpot', 'end.dash': 'Best dash'
+  'end.bigTip': 'Biggest tip', 'end.drowned': 'Most drowned out', 'end.jackpot': 'Fountain jackpot', 'end.dash': 'Best dash',
+  'hl.title': 'Highlights',
+  'hl.bigTip': '{name}: biggest tip, {n}',
+  'hl.drowned': '{name} drowned out {n} times',
+  'hl.jackpot': '{name} fished {n} out of the Fountain',
+  'hl.dash': '{name} dashed {n} spaces in one go',
+
+  // the screens
+  'you': 'You',
+  'sun.last': 'Last call!', 'sun.down': 'Sundown',
+  'die.range': '{a}–{b}',
+  'wait.hop': 'On the move…', 'wait.card': 'Reading the card…', 'wait.swap': 'Tap a busker to swap with', 'wait.over': 'The day is done',
+  'clock.pace': 'Strolls for you', 'clock.walk': 'Walks on',
+  'tv.clock.pace': '{name} · strolls at zero', 'tv.clock.walk': '{name} · walks on at zero',
+  'btn.swapWith': 'Swap with {name}',
+  'st.moves': '{name}: {mode} {n}',
+  'st.claimed': '{name} claims {space}', 'st.crowded': '{name} draws a crowd at {space}', 'st.tipped': '{name} tips {owner} {n}', 'st.drowned': '{name} drowns out {who}',
+  'st.card': '{name} draws {card}', 'st.pot': '{name} fishes {n} out of the Fountain', 'st.fine': '{name} pays {n} at the permit check', 'st.bonus': '{name} plays a free gig: {n}',
+  'st.pay': '{name} gets {n} from the commuter rush', 'st.walked': '{name} walks on', 'st.cant': '{name} can’t afford it', 'st.stuck': '{name} can’t move',
+  'st.over': 'The day is done',
+
+  // the landing card
+  'land.free': 'Free pitch', 'land.mine': 'Your pitch', 'land.tip': 'Tip {n}', 'land.claim': 'Claim it for {n}', 'land.crowdFor': 'Draw a crowd for {n}',
+  'land.crowded': 'Crowd in', 'land.price': 'Price {n}',
+  'land.pairHint': 'Own both pitches of a pair and tips double',
+  'fx.pay': '+{n} commuter rush', 'fx.bump': 'Drowned out {name}', 'fx.free': 'Free pitch: {space}', 'fx.full': 'Full house!', 'fx.cant': 'Not enough coins',
+  'fx.pot': 'The Fountain: {n}', 'fx.fine': 'Permit check: pay {n}', 'fx.bonus': 'A free gig: +{n}', 'fx.station': 'Commuter rush: +{n}', 'fx.walk': 'Walked on',
+  'fx.swap': 'Swapped with {name}',
+
+  // moments
+  'pop.drowned': 'Drowned out!', 'pop.bigTip': 'Big tip!', 'pop.jackpot': 'Jackpot!', 'pop.full': 'Full house!', 'pop.last': 'Last call!', 'pop.crowd': 'A crowd!', 'pop.claim': 'Claimed!',
+  'chip.pitches': '{name}’s pitches',
+
+  // rules
+  'rules.btn': 'Rules',
+  'rules.close': 'Close',
+  'rules.1': 'You are a street busker working the old-town square. Walk the promenade, claim pitches, and finish the day with the fullest hat.',
+  'rules.2': 'Before each roll, choose your pace.',
+  'rules.stroll': 'Stroll: a short step, 1 to 4. Easy to aim at your own pitch or a free one.',
+  'rules.dash': 'Dash: a long hop, 3 to 8. Laps faster and can leap a rival’s crowd.',
+  'rules.3': 'Land on a free pitch to claim it. Land on a rival’s pitch and you tip them. Land on your own to draw a crowd: tips double.',
+  'rules.4': 'Land right on another busker and you drown them out: they step back 3.',
+  'rules.5': 'Pass the Station for the commuter rush. The Fountain keeps every fine: land there to fish it out. Sundown comes after a set number of rounds, or at last call when someone can’t pay.',
+  'end.ask': 'Tap again to end the game', 'end.hostBtn': 'End game for everyone'
 });

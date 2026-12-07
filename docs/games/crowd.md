@@ -311,6 +311,17 @@ The engine reads a **cast file** (`games/<id>/cast.js`). Everything a cast can c
 - Highlights: the biggest tip paid, the most drowned out, the Fountain jackpot, the best Dash.
 - Back to room on 30 s, and Play again.
 
+### UI phase: as built (7 Dec 2026)
+
+`games/crowd/{ui.js,crowd.css,art.js}`, `art/crowd/` (cover by `make_cover.py`), `test/scenes/crowd.js`, `test/rows/crowd.mjs` (scene `crowdrec` is the 3-seat Short show recording). What differs from the plan above:
+- **The board is drawn from `view.cast`:** each cell is placed by the cast's `x` / `y` (`grid-column` / `grid-row`), the stage by `board.grid` (rows and columns 2 to grid-1), tokens by `players[].pieces[].at`. Every size inside the board is a multiple of one cell (`--cell`), so the phone (62 px cells) and the TV (about 117 px) share one stylesheet, and a 7 × 7 Ludo cast needs no new layout. The reach is read from `cast.modes` (mode 0 gets brass dots, mode 1 green rings) and works for ring boards; line and seat boards would need their own reach (not built).
+- **The stage** always holds the dice row on top (both dice show their range; after the roll the chosen one shows the number and the other dims) and the landing card below. Before the first roll of a day, and while the busker is still hopping, the card slot shows the player on turn (or "…"); the card flips in once the hops are done, then stays until the next roll.
+- **Swap spots** is picked on the busker chips (lit with a dashed ring), not on the small tokens: the chips are the bigger target. The status line then reads "Swap with Amara" and slot 1 (Swap) turns on.
+- **Dice labels** sit under the dice (not beside them), so a 40% longer "Stroll" / "Dash" still fits.
+- **TV:** the square left (74vh), a column of buskers on the right (face, name, paving swatches of their pitches, coins). Space names sit under the icons in two lines.
+- **End:** the hats are bars split coins / pitches / crowds that grow from the smallest hat to the biggest; highlights (biggest tip, most drowned out, Fountain jackpot, best Dash).
+- A shell collision found on the way: the global `.hl` class (a rotated note card in style.css) broke a modifier called `hl`; modifiers in this game are `cp-…` or sit under a `cp-` parent.
+
 ## Sim plan (`test/crowd-sim.js`, step 3)
 
 - **Coverage:** seats 2–8 (refuse 1 and 9); every space kind and card; tips with pair and crowd; the bump (back 3, corners safe, no effect on the bumped, no pay backwards past the Station); last call; sundown; ties; the clocks; leavers; the host's end; again.

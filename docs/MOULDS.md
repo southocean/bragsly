@@ -72,7 +72,7 @@ The titles are listed per motif in §3 and §4, so the count can be checked.
 | 11 | **Pick at once** | Everyone picks one in secret → all shown together → resolve → hands pass on ↻ until hands are empty → score | **Picnic Pass** (ours) | — | Sushi Go!, 7 Wonders, 6 nimmt!, Draftosaurus |
 | 12 | **Raise or call** | A stake is on the table → your turn: raise it or end it ↻ round the table → the reveal → someone pays ↻ | **Lids Up** (ours) | Sold! | Liar's Dice, Poker, Skull, Coup, Cockroach Poker, No Thanks! |
 | 13 | **Bet on chance** | Place bets → chance moves the field ↻ → a checkpoint pays out ↻ to the finish | **Shell Out** (ours) | — | Camel Up, Ready Set Bet, Roulette, Bingo |
-| 14 | **Roll & move** | Your turn: roll → move → the space you land on resolves ↻ round the table → a finish or a last player in | **new: `lap`** | — | Monopoly, Ludo, Sorry!, Snakes and Ladders, The Game of Life |
+| 14 | **Roll & move** | Your turn: roll → move → the space you land on resolves ↻ round the table → a finish or a last player in | **new: `crowd` (Crowd Pleaser)** | — | Monopoly, Ludo, Sorry!, Snakes and Ladders, The Game of Life |
 
 No motif (one-offs): **Hush**, **Who Goes Boo?**
 
@@ -95,7 +95,7 @@ Sample titles counted in §2 are the "Famous casts" above plus the extras named 
 | 11 | Pick at once | Whether hands pass (Sushi Go!) or not (6 nimmt!); what the picks do when shown; the rounds | Turns (→ 9) | Picnic Pass has the secret pick, the joint reveal, an effect between neighbours and the pass. 6 nimmt! cuts the pass and resolves the picks in order |
 | 12 | Raise or call | What the stake is (a claim about hidden dice, a bid in coins, a claimed role); what "end it" means (call the bluff, take the lot, fold); who pays. *Extra:* For Sale | No escalation round the table | Lids Up has the escalation, the call, the reveal and a side-pick for everyone who is not in the duel, so nobody watches. Sold! is the same two-button turn with coins for claims. Far casts: Poker (several betting rounds), Coup (the claim is a role) |
 | 13 | Bet on chance | What runs (racers, a wheel, dice, a drawn number); bets in turn or all at once; one checkpoint or many | Skill decides the result | Shell Out has bets in turn, a chance step each turn and two payouts (the leg and the race). A wheel game is one bet round and one checkpoint |
-| 14 | Roll & move | What a space does (buy, pay, bump a rival, draw a card, a shortcut); one piece or several; money or none | No dice and no track | **To build.** Working id `lap`: a short property lap, mechanics from the Landlord's Game family. One piece each, spaces to buy, rent to pay, event spaces, a bump rule. Cut money and add pieces for a Ludo cast; cut both for Snakes and Ladders. It is the largest mass-market family we have nothing in |
+| 14 | Roll & move | What a space does (buy, pay, bump a rival, draw a card, a shortcut); one piece or several; money or none | No dice and no track | **To build.** Id `crowd` (Crowd Pleaser, docs/games/crowd.md): a short property lap, mechanics from the Landlord's Game family. One piece each, spaces to buy, rent to pay, event spaces, a bump rule. Cut money and add pieces for a Ludo cast; cut both for Snakes and Ladders. It is the largest mass-market family we have nothing in |
 
 ## 5. The four table families
 
@@ -106,7 +106,7 @@ The big-table layout is locked once per family, not once per mould. Polish in on
 | **Stage** | No table. One task fills the screen; the TV is the stage | Zingers, Sure Thing, Palette, Pass the Pencil | Sure Thing at 12: the standings and "who is still answering" on 390 × 650 |
 | **Circle** | Faces to talk about and vote on | Fleeced, Odd One Out, Mutiny | Fleeced at 12: twelve tappable faces plus their state, the vote and its reveal |
 | **Card table** | My hand, the centre, and every rival | Spin Cycle, Called It!, Picnic Pass, High Board, Lids Up | High Board at 8: seven rivals' tableaux and my own. Spin Cycle: a hand of 15 or more |
-| **Board** | A shared board, and my own pocket | Shell Out, `lap` | The board on a phone with no TV in the room |
+| **Board** | A shared board, and my own pocket | Shell Out, `crowd` | The board on a phone with no TV in the room |
 
 ## 6. All 21 live games
 

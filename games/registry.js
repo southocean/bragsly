@@ -15,8 +15,10 @@
     oddone: 'Odd secret', fleeced: 'Night & day', mutiny: 'Team missions', highboard: 'Push your luck',
     spin: 'Hand & pile', calledit: 'Tricks', picnic: 'Pick at once', bigfib: 'Raise or call', shellout: 'Bet on chance',
   };
-  if (typeof module !== 'undefined' && module.exports) { LIST.moulds = MOULDS; module.exports = LIST; return; }
-  root.GAME_MOULDS = MOULDS;
+  // casts (adaptations of a mould) that stay on the landing page anyway, each right after its mould: { id: mould id }
+  const SHOWN_CASTS = { brew: 'spin' };
+  if (typeof module !== 'undefined' && module.exports) { LIST.moulds = MOULDS; LIST.shownCasts = SHOWN_CASTS; module.exports = LIST; return; }
+  root.GAME_MOULDS = MOULDS; root.GAME_SHOWN_CASTS = SHOWN_CASTS;
   // the files of each motif kit, in load order (strings, engine helpers, UI and CSS join the list as the kit grows)
   const KIT_FILES = { hidden: { scripts: ['strings.js', 'hidden.js', 'hidden-ui.js'], css: ['hidden.css'] } };
   root.GAME_LIST = LIST;

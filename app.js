@@ -600,7 +600,8 @@
   window.GAME_LIST.forEach(k => { const m = window.GAME_META[k]; GAMES[k] = Object.assign({}, m, { name: t(k + '.name'), desc: t(k + '.desc'), players: m.players[0] + '–' + m.players[1] }); });
   const ORDER = window.GAME_LIST.slice(); // the order they are shown in
   // what the landing and the picker offer: the moulds (games/registry.js), unless there are none or the URL says ?all=1
-  const MOULD_IDS = Object.keys(window.GAME_MOULDS || {}).filter(k => GAMES[k]);
+  const CASTS_SHOWN = window.GAME_SHOWN_CASTS || {}; // e.g. Boom Brew, a cast of Spin Cycle, shown right after it
+  const MOULD_IDS = Object.keys(window.GAME_MOULDS || {}).filter(k => GAMES[k]).reduce((a, k) => a.concat(k, Object.keys(CASTS_SHOWN).filter(c => CASTS_SHOWN[c] === k && GAMES[c])), []);
   const SHOWN = MOULD_IDS.length && !params.has('all') ? MOULD_IDS : ORDER;
   const gameOf = v => (v && GAMES[v.gameId] ? v.gameId : 'brew');
   /* Game modules with their own UI (Boom Brew's lives in this file). Each registers itself on window (meta.ui); data-act="<prefix>-…"

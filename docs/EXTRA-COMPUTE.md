@@ -26,6 +26,7 @@ No API keys live in the repo or in chat: both log in with Nam's own account in t
 - **Codex job:** `tools/codex-job.ps1 <brief.md> <label>` (writes the answer and log to %TEMP%\codex-<label>, prints the diff stat).
 - **Gemini job:** to add: a `tools/gemini-job.ps1` twin of codex-job.ps1, once the CLI is set up and its edit flag is confirmed.
 - **A brief always says:** the ticket; the files it may touch (one game folder); the checks to run (the game's sim, `node --check`); "do not commit, do not deploy". The lead reviews `git diff`, reruns the checks and commits with the right Co-Authored-By line.
+- **Web research goes to them, not Claude** (Nam, 7 Dec): price checks, deal hunts, "what do people say about X", market scans, rules lookups. Gemini CLI has Google Search built in; Codex can search when its web search tool is enabled (check `codex exec --help`). Claude writes the question and the output format, then reads only the short answer.
 - **Never** hand them: deploys, pushes, registry.js/games.gen.js, business docs, anything needing Nam's accounts.
 - **One job per working tree at a time**, and they count toward the memory gate (docs/COST.md §7) when they run browsers.
 - **Track it:** note in the commit message which tool did the work, so we can compare quality per provider.

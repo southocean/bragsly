@@ -16,5 +16,7 @@ Get-Content $Brief -Raw | codex exec -s workspace-write -c 'approval_policy="nev
 Select-String -Path "$out\log.txt" -Pattern '^(model|sandbox):' | ForEach-Object Line
 $used = Select-String -Path "$out\log.txt" -Pattern '^tokens used' -Context 0,1 | ForEach-Object { $_.Context.PostContext }
 "tokens used: $used"
+# Codex has no quota command in exec mode; a hit limit shows in the log. The lead then tells Nam work moves to Claude.
+if (Select-String -Path "$out\log.txt" -Pattern 'usage limit|rate limit|quota|429' -Quiet) { "QUOTA HIT? the log mentions a usage/rate limit: check $out\log.txt" }
 Get-Content "$out\answer.md" -ErrorAction SilentlyContinue
 git -C $root diff --stat

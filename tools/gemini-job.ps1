@@ -35,4 +35,9 @@ try {
   if ($r.denied_actions) { "refused: " + (($r.denied_actions | ForEach-Object { "$($_.action)/$($_.display_name)" }) -join ', ') }
   Get-Content "$out\answer.md"
 } catch { "could not parse result.json; see $out\log.txt"; Get-Content "$out\log.txt" -Tail 20 }
+# Quota after the job: the lead tells Nam when Gemini runs low and work moves to Codex (docs/EXTRA-COMPUTE.md, order).
+$q = & $agy usage 2>$null | Select-String '^Gemini Models'
+$q | ForEach-Object { $c = $_.Line -split "`t"; "quota: $($c[1]) $($c[2]) (resets $($c[3]))" }
+if ($q | Where-Object { [int](($_.Line -split "`t")[2] -replace '%','') -le 10 }) { "QUOTA LOW: Gemini at or under 10%; switch to Codex" }
+if (Get-Content "$out\log.txt" -ErrorAction SilentlyContinue | Select-String -Pattern 'quota|rate limit|resource.exhausted|429') { "QUOTA HIT? the log mentions quota or rate limits: check $out\log.txt" }
 git -C $root diff --stat

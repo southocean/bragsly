@@ -53,6 +53,33 @@ What we learned setting it up:
 - **One job per working tree at a time**, and they count toward the memory gate (docs/COST.md §7) when they run browsers.
 - **Track it:** note in the commit message which tool did the work, so we can compare quality per provider.
 
+## The experiment (Nam, 7 Dec 2026 onwards)
+The goal is **fewer Claude tokens**, measured, not assumed. This is the trial period for a setup Nam expects to keep, possibly with more subscriptions, so the workflow is worth improving as we learn.
+- **Net saving is the test.** A job goes out only when writing the brief and reviewing the result costs Claude less than doing the job. Keep briefs short and name the files. Claude reads only the short answer and the diff, never the other tool's log or transcript.
+- **Say the split** at every prompt in one line: "Gemini: X; Claude: brief, review, commit".
+- **Quota switches:** both job scripts print the provider's quota after each job. gemini-job prints `agy usage` and flags **QUOTA LOW** at 10% or less; both flag **QUOTA HIT?** when the log mentions a limit. **The lead tells Nam every time work moves from one provider to the next** (Gemini → Codex → Claude), and when a reset moves it back.
+- **Log every outsourced job** in the table below: what it was, which provider, provider tokens, the quota left afterwards, whether it passed review first time, and roughly how many Claude tokens the brief plus review cost. Nam watches the Claude weekly-limit % in Claude's settings; we compare weeks with similar work. COST.md has the old cost split; its measuring script, `cost/analyse.py`, was in a scratchpad and may need rewriting.
+- **Improve as we go:** anything that makes a brief cheaper, a review faster, or a provider more useful goes in "Workflow lessons" below.
+
+### Game QA under this flow (Nam, 7 Dec 2026)
+All Bragsly game QA runs **Gemini first, then ChatGPT, then Claude**. QA passes were 27% of Claude's cost, and screenshots alone 13% (COST.md).
+1. **Capture: a script, no AI.** The lead runs the existing recording and screenshot tooling, which needs the shell and a browser. Agents spend no tokens looking at the game while it's captured.
+2. **Judge: Gemini.** agy reads the frames and screenshots (it views images: tested 7 Dec on art/brew/src/cover2.png, 13k tokens, accurate description). The brief is docs/PERSONA-BRIEF.md plus docs/NAM-NGU.md plus the list of image paths. It returns the numbered backlog in NAM-NGU's format.
+3. **Fallback: ChatGPT (Codex)** if Gemini's quota is out or its pass fails review. Codex can also run the sims itself.
+4. **Claude:** checks a sample of the findings against the shots, decides, and has the fixes made (Gemini first again), then commits. The `nam-ngu` Claude subagent is the last resort.
+Not proven yet: whether Gemini's QA judgement matches Nam Ngu's standard. The first QA pass under this flow should be checked against a Claude pass on the same shots, once, to calibrate.
+
+### Job log
+| Date | Job | Provider | Provider tokens | Quota left after | Passed review first time? | Claude cost (rough) |
+|---|---|---|---|---|---|---|
+| 7 Dec | Pass the Pencil "your book" fix (17b30aa) | Codex | 42k | n/a | yes | small |
+| 7 Dec | Token-quota research, with sources | Codex `--search` | 72k | n/a | yes, spot-checked | ~5k (brief + reading the table) |
+| 7 Dec | Smoke tests: read, create, vision (4 jobs) | Gemini (agy) | ~45k total | 97% weekly, 97% 5-hour | yes | small |
+
+### Workflow lessons
+- Gemini's weekly allowance, measured roughly: ~45k tokens took 3% of the week, so on the order of **1.5M tokens a week** (Google publishes no figure). Re-measure on bigger jobs.
+- agy can't run the shell headless: name the files in the brief, and capture shots before the job.
+
 ## First results
 - Codex, 7 Dec: research on token quotas across providers (below), 72k ChatGPT tokens, with sources.
 - Codex, 7 Dec: the Pass the Pencil "your book" fix (17b30aa), right first time, 42k ChatGPT tokens.

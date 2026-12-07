@@ -10,7 +10,11 @@
   /* The moulds (docs/MOULDS.md): one model game per motif, in the order the landing shows them, each with its motif.
      The landing and the game picker show only these (an empty list shows every game; ?all=1 shows every game anyway);
      the rest stay playable by room link and wait to be rebuilt on their mould. The admin puts them first, marked. */
-  const MOULDS = {};
+  const MOULDS = {
+    zingers: 'Answer & vote', surething: 'Answer & check', palette: 'Clue & guess', pencil: 'Chain',
+    oddone: 'Odd secret', fleeced: 'Night & day', mutiny: 'Team missions', highboard: 'Push your luck',
+    spin: 'Hand & pile', calledit: 'Tricks', picnic: 'Pick at once', bigfib: 'Raise or call', shellout: 'Bet on chance',
+  };
   if (typeof module !== 'undefined' && module.exports) { LIST.moulds = MOULDS; module.exports = LIST; return; }
   root.GAME_MOULDS = MOULDS;
   // the files of each motif kit, in load order (strings, engine helpers, UI and CSS join the list as the kit grows)

@@ -125,6 +125,17 @@ The sister games share the beats: *Ludo* (from Pachisi), *Sorry!* (cards for dic
 
 These are the starting numbers. The sim tunes them (see "Sim plan").
 
+## Engine phase: what the sim changed (7 Dec 2026)
+
+`games/crowd/{cast,engine,meta,strings}.js` and `test/crowd-sim.js` are built. The sim tuned the starting numbers above as follows:
+- **Purse 14 (was 10), Station +5 (was +4).** With 10 / +4 the day ended at last call in 60-70% of games.
+- **Rounds** (Full / Short): 2p 34 / 23, 3p 30 / 20, 4p 28 / 19, 5p 26 / 17, 6p 18 / 12, 7p 15 / 10, 8p 13 / 9. Median 14-16 min at 4-8 players (9 s a turn).
+- **Last call ends the round, not the turn** (`end.bust: 'round'`). Ending at the end of the turn gave the early seats more turns. `'turn'` is still a cast key.
+- **Start spread, not all on the Station** (`board.stagger`). The first player starts on the Station and the others are spread evenly round the ring in turn order. Everyone on the Station gave the first player a 30-36% win rate at 4p (25% fair), because they claim first. The spread plus `money.late: 0.17` (one extra coin for the last seats at 7-8p) brings every turn-order slot inside noise. Per-slot wins from 1000 games: 4p 26 / 23 / 30 / 22%, 8p 14 / 12 / 11 / 11 / 13 / 12 / 15 / 11%.
+- **Last call 52% of games** (44-64% by size). **Pace** chosen well beats random pace in **73%** of decided 2p games. The half-time leader wins 48-64% at 4-8p, but 68-76% at 2-3p, where any lead is large.
+- **Drowned-out landing** still resolves for the mover; a card that moves you (Moved on, Shortcut, Busy morning) does not bump.
+- Extra cast keys added by the engine: `over: 'clamp'` (stop on the last space), `money.late`, `board.stagger`, `end.bust: 'turn' | 'round'`. Not built: the `fork` space kind (Life), which no fixture needs yet. Fixtures in the sim: Snakes and Ladders (36-space line, 5 ladders, 4 snakes, bounce at the end) and Ludo (2 pieces, yard, enter on a 6, safe spaces, bump to the yard, seat home lanes), both through the unchanged engine.
+
 ## Rules as built
 
 1. **The square.** 20 spaces clockwise from the Station (bottom left):

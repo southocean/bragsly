@@ -4,13 +4,13 @@ Everything decided over the weekend, so a fresh session on any computer can pick
 
 ## 1. The state today
 
-- **Live:** https://bragsly.hainam2511.workers.dev (Cloudflare Worker `bragsly`). 21 games registered. The landing page shows **13 moulds + Boom Brew**; the other 7 are hidden but playable with `?all=1` on the URL.
+- **Live:** https://bragsly.hainam2511.workers.dev (Cloudflare Worker `bragsly`). 21 games registered. The landing page shows **14 moulds (incl. Hush) + Boom Brew**; the other 6 are hidden but playable with `?all=1` on the URL.
 - **Repo:** private `southocean/bragsly`, branch `main`, everything pushed. It stays private: docs/business/ (economics, term sheet, licence emails) must not go public, since a public repo's history can't be taken back. Nam OK'd a public QA page; that is the separate bragsly-admin repo.
 - **Admin (every screen and recording, one tab per game):** phone-friendly public copy at **https://southocean.github.io/bragsly-admin/** (public repo southocean/bragsly-admin: only the generated pages and videos, no code or docs; sync with `tools/admin-gh.sh <pages dir>`), and the claude.ai artifact https://claude.ai/artifact/6UDoE5uFgqkVyDddDLDUAW (a claude.ai artifact on Nam's account, opens from any computer). Moulds come first with a gold ◆ and their recipe; Boom Brew has a dashed ◇ (cast of Spin Cycle); the rest sit under "Hidden for now". The **◆ Moulds** tab renders docs/MOULDS.md.
   - The admin's source (`admin/`: about 1,000 screenshots and the videos) is **git-ignored on purpose** (too heavy). It is rebuilt by tools: `node test/shots.mjs admin/shots/all <url>` → `node tools/admin.mjs` → `python tools/admin-pages.py admin/pub <out>` → publish the pages (see §5). On a new computer, the artifact link is the admin; rebuilding it locally takes a full shots run.
 - **In flight at handoff:**
   - **Crowd Pleaser** (`crowd`, prefix `cp`): the Roll & move mould. Design docs/games/crowd.md; engine + sim 2f40dbc (`test/crowd-sim.js` ALL OK; Ludo and Snakes-and-Ladders run as config only); UI 819b1a2 + 4a08dc4 (board drawn from the cast's x/y; rows cp01–cp77, recording scene `crowdrec`). **Not registered, not live, not QA'd.** Next: Nam Int pass 1 (brief C in docs/BUILD-BRIEF.md). The builder's own "left for QA" list: long-locale rows and the 760-high pass not re-shot after the last CSS change; animations and `crowdrec` untested; reach assumes a ring board (line/seat boards for Snakes and Ludo need their own); the hop shows coins a beat early; names cut to "Maxi…" at 8; the long lobby row overflows.
-  - **docs/MOULDS.md v2** (Fable): extending the motifs to the popular strategy, family, co-op and dexterity games, using BGG data (§4). Check `git log -- docs/MOULDS.md`.
+  - **docs/MOULDS.md v2 (Fable, d708856):** 25 motifs, each with a 5-second recipe, built on BGG's official top 500 (450 base games, weighted by ratings). Coverage 90.6% weighted (87.8% unweighted); by BGG category: party 96%, strategy 94%, family 92%, thematic 73%. Moulds 1–13 ours, 14 `crowd` (in build), 15–21 and 23–25 to build (`errand` worker placement, `tinker` engine building, `plot` draft & place, `rescue` crisis co-op, `turf` area control, `lines` network building, `stack` deck building, `trail` hunt & deduce, `tally` roll-and-write, `flick` dexterity), and 22 Quiet co-op = **Hush (ours, back on the landing page)**. Build order after crowd: plot, tinker, errand, rescue, stack; `lines` (Catan/Ticket to Ride pull) earlier is Nam's call (§7). New table family "Personal board"; §8 adds "Teach as you play".
 
 ## 2. The big decision: moulds (Nam, 7 Dec)
 
@@ -74,7 +74,7 @@ Key rules:
 ## 7. Open items
 
 - Nam's QA of the 13 moulds + Boom Brew (from the admin).
-- MOULDS.md v2 review: the new strategy/family/co-op motifs and their build order; Nam's judgment calls in its §7.
+- MOULDS.md v2 review by Nam: the 11 new moulds to build, their build order, the judgment calls in its §7.
 - Crowd Pleaser: UI → QA pass 1 → fixes → ship check → `tools/ship.sh crowd` → admin step.
 - The room-level lock (MOULDS.md §8) before polishing moulds.
 - Convention to add to docs/NAM-NGU.md: game CSS must prefix modifier classes; bare `.hl` / `.turn` collide with style.css globals (found in Crowd Pleaser).

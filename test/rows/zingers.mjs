@@ -5,6 +5,17 @@ const click = sel => `(() => { const e = document.querySelector(${JSON.stringify
 const type = t => `(() => { const a = document.getElementById('cg-ans'); if (!a) throw new Error('missing #cg-ans'); a.value = ${JSON.stringify(t)}; a.dispatchEvent(new Event('input', { bubbles: true })); })()`;
 const opts = `document.querySelector('.pk-opts') && document.querySelector('.pk-opts').scrollIntoView({ block: 'center' })`;
 const kb = h => `(() => { document.body.classList.add('cg-typing', 'cg-kb'); document.body.style.setProperty('--cg-kb', '${h}px'); const k = document.createElement('div'); k.style.cssText = 'position:fixed;left:0;right:0;bottom:0;height:${h}px;background:#d1d4db;z-index:99;display:grid;place-items:center;color:#777;font:600 15px sans-serif'; k.textContent = 'keyboard'; document.body.appendChild(k); })()`;
+// Opt-in layout comparison. Move the live seconds node; leave the game's deadline untouched.
+const topVoteClock = `(() => {
+  const body = document.querySelector('.cg-body');
+  const chip = document.querySelector('.cg-wait .cchip');
+  const status = document.createElement('div');
+  status.style.cssText = 'flex:none;display:flex;align-items:center;justify-content:space-between;margin:0 12px;padding:4px 10px;color:#fff4d8;background:#231a18;border-radius:8px;font-size:14px;font-weight:800;font-variant-numeric:tabular-nums';
+  status.textContent = 'Votes lock in';
+  status.append(chip.querySelector('.cc-s'));
+  body.before(status);
+  chip.remove();
+})()`;
 export default [
   ['cg01-lobby', G, 'Waiting room set to Zingers', 'The table line: how many prompts per round; two clocks (writing, voting).', 'cglobby', P, ME, [opts]],
   ['cg02-lobby-10', G, 'Waiting room: 10 players, slow clocks', '', 'cglobby10', P, ME, [opts]],
@@ -20,6 +31,9 @@ export default [
   ['cg12-write-done', G, 'Done writing: waiting for the room', 'What you wrote, and who is still writing.', 'cgwritedone', P, ME, []],
   ['cg13-write-beat', G, 'Everyone is done', 'The engine beat: all ✓, a short pause before the stage.', 'cgwritebeat', P, ME, []],
   ['cg14-vote', G, 'The head-to-head: vote', 'Two anonymous answers as speech bubbles; tap the one you like; who has voted shows ✓.', 'cgvote', P, ME, []],
+  ...(process.env.CLOCK_LAYOUT_TRIAL ? [
+    ['cg14a-vote-top-clock', G, 'Vote clock trial: top status', 'Numeric phase clock above the prompt, no overlay.', 'cgvote', P, ME, [topVoteClock]],
+  ] : []),
   ['cg15-vote-tap', G, 'The head-to-head: tapped', 'A rose marks your pick; the other bubble dims; change your mind by tapping it.', 'cgvote', P, ME, [click('[data-act=cg-vote][data-d="0"]'), 'WAIT:600']],
   ['cg16-voted', G, 'Voted, waiting', '', 'cgvoted', P, ME, []],
   ['cg17-vote-mine', G, 'Your answer is on stage', 'Authors do not vote: your bubble is tagged, the bar says sit tight.', 'cgvotemine', P, ME, []],

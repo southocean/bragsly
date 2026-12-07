@@ -14,8 +14,8 @@ Bragsly is a commercial party-game platform: party games through light strategy,
 - **`docs/NAM-NGU.md`**: THE UX standard every screen is judged by (written for the old site; Parts 0–3 hold, game-specific notes are history).
 - **`docs/business/`**: economics and pricing, publisher co-build model, term sheet, licence emails, the triage of the old games.
 
-## The tester: Nam Int (and Nam Ngu)
-- **The agent:** `.claude/agents/nam-int.md` (international branch of Nam Ngu) plays a game from the seat against docs/NAM-NGU.md and returns a numbered backlog. It never edits code.
+## The tester: Nam Int
+- **The agent:** `.claude/agents/nam-int.md` is Bragsly's international tester. It judges the game from the seat against `docs/NAM-NGU.md` and returns a numbered backlog. It never edits code. The legacy `nam-ngu` persona is for Bubble Arena; use `docs/PERSONA-BRIEF.md` to give any provider the Bragsly brief.
 - **QA per game, two passes** (docs/COST.md): pass 1 on Sonnet, then the ship check with `model: "opus"`; a third only for P0/P1 tickets. A green engine sim comes first.
 - Use the persona whenever in doubt.
 

@@ -30,7 +30,8 @@ Read **docs/MOULDS.md**. In short:
 | Cost rules (the weekly limit binds; Nam pays) | docs/COST.md |
 | The pipeline for a new game: A design → B1 engine → B2 UI → C1 QA → B3 fix → C2 ship check → D ship → E admin | docs/BUILD-BRIEF.md |
 | Agent types (lean, no connectors) | .claude/agents/: `bragsly-designer` (Opus), `bragsly-builder` (Sonnet), `nam-int` (Sonnet; Opus for the ship check) |
-| The UX standard and the tester persona | docs/NAM-NGU.md, .claude/agents/nam-int.md (international) and nam-ngu.md |
+| The UX standard and the tester persona | docs/NAM-NGU.md (D12 for Bragsly clocks), .claude/agents/nam-int.md (Bragsly), docs/PERSONA-BRIEF.md (provider brief) |
+| Shared screen layout and clock trials | .claude/skills/bragsly-layout/SKILL.md (Nam Int loads it before reviewing shots) |
 | Roster decisions, "Adding a game" | docs/ROSTER.md |
 | Art | docs/ART-RECIPE.md (+ the rules in §6 below) |
 | Motif kits (shared code per motif) | docs/kits/ (hidden-roles is built and live: games/kits/hidden/, Mutiny runs on it) |
@@ -74,6 +75,8 @@ Key rules:
 
 ## 7. Open items
 
+- **Phase-clock QA:** Open `docs/qa/phase-timer-artifact/index.html` from the checkout. The five shots come from the published admin and are included beside the page. The same number-and-ring overlay fits Mutiny's sample but conflicts with some game layouts; keep testing placements before choosing a shared slot. The prototype doesn't change any game clock.
+- **Postgame:** The untimed recap and shared **One more game** action are implemented in the checkout (phone recap, phone lobby, room logic, and demo). They have been checked locally, not deployed.
 - Nam's QA of the 13 moulds + Boom Brew (from the admin).
 - MOULDS.md v2 review by Nam: the 11 new moulds to build, their build order, the judgment calls in its §7.
 - Crowd Pleaser: UI → QA pass 1 → fixes → ship check → `tools/ship.sh crowd` → admin step.

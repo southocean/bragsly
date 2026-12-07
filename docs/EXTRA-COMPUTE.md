@@ -68,7 +68,7 @@ All Bragsly game QA runs **Gemini first, then ChatGPT, then Claude**. QA passes 
 1. **Capture: a script, no AI.** The lead runs the existing recording and screenshot tooling, which needs the shell and a browser. Agents spend no tokens looking at the game while it's captured.
 2. **Judge: Gemini.** agy reads the frames and screenshots (it views images: tested 7 Dec on art/brew/src/cover2.png, 13k tokens, accurate description). The brief is docs/PERSONA-BRIEF.md plus docs/NAM-NGU.md plus the list of image paths. It returns the numbered backlog in NAM-NGU's format.
 3. **Fallback: ChatGPT (Codex)** if Gemini's quota is out or its pass fails review. Codex can also run the sims itself.
-4. **Claude:** checks a sample of the findings against the shots, decides, and has the fixes made (Gemini first again), then commits. The `nam-ngu` Claude subagent is the last resort.
+4. **Claude:** checks a sample of the findings against the shots and decides which findings need fixes (Gemini first again). The `nam-int` Claude subagent is the last resort for Bragsly.
 Not proven yet: whether Gemini's QA judgement matches Nam Ngu's standard. The first QA pass under this flow should be checked against a Claude pass on the same shots, once, to calibrate.
 
 ### Job log
@@ -77,6 +77,10 @@ Not proven yet: whether Gemini's QA judgement matches Nam Ngu's standard. The fi
 | 7 Dec | Pass the Pencil "your book" fix (17b30aa) | Codex | 42k | n/a | yes | small |
 | 7 Dec | Token-quota research, with sources | Codex `--search` | 72k | n/a | yes, spot-checked | ~5k (brief + reading the table) |
 | 7 Dec | Smoke tests: read, create, vision (4 jobs) | Gemini (agy) | ~45k total | 97% weekly, 97% 5-hour | yes | small |
+| 7 Dec | Bragsly timer precedent research | Gemini (agy) | 10,611 | 100% weekly, 98% 5-hour | no; headless command denied, no answer | 0 |
+| 7 Dec | Phase-clock and recap layout draft | Gemini (agy) | 11,086 | 99% weekly, 99% 5-hour | yes, as a draft; examples checked separately | 0 |
+| 7 Dec | Zingers voting timer artifact review criteria | Gemini (agy) | 3,538 | 98% weekly, 99% 5-hour | yes | 0 |
+| 7 Dec | Fixed timer position across five admin screenshots | Gemini (agy) | 7,050 | 98% weekly, 98% 5-hour | yes; checked against the actual overlay | 0 |
 
 ### Workflow lessons
 - Gemini's weekly allowance, measured roughly: ~45k tokens took 3% of the week, so on the order of **1.5M tokens a week** (Google publishes no figure). Re-measure on bigger jobs.

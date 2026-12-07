@@ -61,7 +61,7 @@ The patterns here were distilled from the games Nam has QA'd himself: Pháo Nổ
 - **At no time may a player be locked in a state where they can't do anything, not even for a few seconds.** No dead "Next hand in 7s" with nothing to tap.
 - A long result (a card hand's scores) gets a button that moves things along: "Next hand" taps itself when the clock runs out; once tapped, the bar says "Waiting for …" as a status line (not a button), and once everyone is ready the next hand starts at once.
 - A short reveal (Bầu Cua's bowl, a flipped card) is a moment to watch: it plays, then the game moves on by itself. No "next" button and no countdown over it (D4a).
-- **A button the clock will press for you wears that clock**: a ring running round its edge and the seconds in its corner (Pháo Nổ's DRAW, Next hand, Sẵn sàng / Ready, Back to waiting room). One look tells you what happens and when, and it is the same look in every game (D4, D8).
+- **A button the clock will press for you wears that clock.** One look tells you which action happens at zero. For Bragsly, D12 defines when to use seconds and when to use a draining outline.
 - Every button in the action row has the same size and type: Next hand is as big as Raise.
 - A ritual (cards dealt face down, tap to reveal) is welcome, but it never blocks the game: if the player doesn't tap within 1 to 2 s, the cards turn over by themselves.
 - **Waiting is watching.** While I wait there is always something to watch: the big screen, or, with no big screen, the table on my own phone, moving as the others play. Never a dead screen. The emoji reactions are the other thing a waiting player can do: always one thumb away, and never over a button or the clock.
@@ -212,7 +212,7 @@ Things that don't matter during play, like cross-game scores, go to the end of t
   - **the info:** remind people what happened (the timeline, the decisive moment, who fooled whom, the highlights);
   - **the visual:** something dynamic. The big reveal is staged (Nội Gián: each nội gián's card turns to a face and a stamp slams on it, one by one, with sound), then the story rolls in row by row and the highlights pop. The winner's art glows on slow rays.
   - **A clean background** (one painted surface, never a busy picture behind text) and **no empty band at the bottom**: the content spreads to fill the phone.
-- A game without a fixed length ends from the result screen (host, two taps) on a final screen of its own: final ranking, a chart of every score hand by hand, who pays whom with Swish (no amounts: the table decides what a point is worth). It waits until people leave it; no countdown.
+- The final recap stays until players choose **Go back** or the next game starts. **One more game** is available from the recap and the waiting room; both views share the same readiness. The old site's host-ended recap shows final ranking, a hand-by-hand score chart and Swish settlement.
 
 ## 8. Small things Nam always catches
 **Cards and surfaces**
@@ -313,7 +313,7 @@ Colour has meaning, and the meaning stays fixed. Gold means you or a win; red me
 
 | Need | Use | Rule |
 |---|---|---|
-| A clock | `A.clock({...})`, see D12: the chip (plus ring) on the element zero acts on; on TV, the clock plate in the bottom-centre slot. | Always draining with the seconds; never a bar line on the phone (§5). The label (read by screen readers, shown on the TV) says **what happens at zero**. Clocks never live inside a button's text. |
+| A clock | `A.clock({...})`, see D12: seconds or a draining outline on the default action; a labelled status for automatic phase changes. | Never a bar line on the phone (§5). The label, available to screen readers, says **what happens at zero**. Clocks never live inside a button's text. |
 | Buttons | `.btn` (gold), `.btn.ghost`, red for turn-ending | Label = what happens, a verb (Đánh, Bốc, Hạ, Gửi, DRAW). Action-row buttons share one size (64 px, 1.2em). Disabled buttons stay in place, dimmed. |
 | Turn banner | `.ph-turn` (gold, pulsing for my turn) | One line big, one line small. |
 | Toasts | `A.toast(html)` | One short line, top of the screen; never for something the table already shows. |
@@ -343,7 +343,7 @@ Colour has meaning, and the meaning stays fixed. Gold means you or a win; red me
 The results rules are §7; the end-screen buttons are in D8.
 
 ## D5. Motion and feedback
-- **Auto-pressed buttons wear their clock**: `class="btn timed"` + `Arena.ring(end, total)` (ring round the edge, seconds in the corner). Used by DRAW, Next hand, Sẵn sàng / Ready, Back to waiting room.
+- **Auto-pressed buttons wear their clock.** For Bragsly, use the display in D12. The old site's ring-plus-seconds treatment was used by DRAW, Next hand, Sẵn sàng / Ready and Back to waiting room.
 
 The rules for what moves and how hard are in Part 1 (§0b juice, §4 continuity, §8 triggers); the code that keeps motion calm is Part 3. This is how motion looks.
 
@@ -379,7 +379,7 @@ The copy rules are §6. The language rules are §1b.
   - "Hết giờ: <what happens>", e.g. "Hết giờ: đổi lượt", "Hết giờ: tự bắt đầu";
   - between rounds, "Ván sau / Vòng sau tự bắt đầu sau".
   - Never just a name ("Linh"), and never repeat what the wait slot already says.
-- **One clock per screen.** Superseded by D12: one clock chip on the element that zero acts on (a button the clock presses wears the ring as well).
+- **One clock per screen.** For Bragsly placement and display, see D12.
 
 **Fitting the phone**
 - Subtract the live-measured action block: `min-height: calc(100dvh - <header>px - var(--pk-act-h))`, not a hard-coded total.
@@ -404,7 +404,7 @@ The copy rules are §6. The language rules are §1b.
   - seconds as **"45s"**, minutes as **"2 phút"**.
 
 **End screen**
-- `Arena.backBtn(v, rcv, true, label)` gives Về phòng (timed ring, 30s) + Ván nữa, where avatars pile on and the next game starts by itself when everyone is in.
+- Bragsly offers **Go back** and **One more game** without a timer. See `bragsly-layout` for the recap and waiting-room layout.
 - Above it, the story of the game (§7).
 
 **Big screen**
@@ -430,22 +430,24 @@ The big screen (a *screen* in the room, ROSTER.md) shows the shared table as a s
 
 Players always get the phone layout, also on a laptop, where it sits in a centred column. Layout follows the role (player or screen), never the device.
 
-## D12. The clock: one chip, on the thing that happens at zero (Nam, 6 Dec 2026)
-Chosen after surveying every timer in both sites (11 different presentations, three different reds). This rule replaces the older clock notes in §5, D4 and D8.
+## D12. The Bragsly clock: show what happens at zero
+This is the Bragsly rule. It replaces older clock presentation notes in §0, §5, D4 and D8.
 
-- **One clock per screen.** It is a **clock chip** on the top-right corner of *the element that zero acts on*. It sits nowhere else: not on seats, panels or modals, never as its own bar, and never in a button's text.
+- **Every clock has a defined outcome at zero.** When zero takes one of the visible actions, put the clock on that default button, even if it is not the primary action. Never put it on a competing option. When zero locks or advances a phase with no button to press, put the clock on the status that names the outcome. Make the outcome clear from the start.
+- **Stakes decide the display, not duration.** If missing the deadline can cost a turn, points, resources or a meaningful choice, show readable numeric seconds through `0s`. For a low-stakes automatic button action, trial a subtle draining line inside the bottom edge; a full outline is optional. See the `bragsly-layout` skill for the comparison.
+- **One clock per screen.** On phones, keep it attached to the action or named status, with no freestanding bar or layout shift. Compare phase-wide placements using `bragsly-layout`.
 
-**Phone** (the clock is always in the button row):
-- **My action is timed** (there is a default): the default button gets the ring around its edge, and the chip sits on its corner.
+**Phone:**
+- **My action is timed** (there is a default): the default button carries either the numeric chip or the low-stakes indicator, as above.
 - **Everyone acts at once:**
   - before I act, the default button carries the clock as above;
-  - if there is no default, the hint or wait slot carries the chip;
-  - after I act, the wait slot carries the same chip (same key, so nothing restarts).
-- **I'm waiting for others:** the chip sits on the wait slot, whose text says who.
+  - if there is no default, attach the chip to the named phase status;
+  - after I act, preserve the same countdown until the phase actually changes (same deadline, so nothing restarts).
+- **I'm waiting for others:** the status says who and what happens at zero.
 
 **The chip:**
 - **Shape:** 28 px tall, straddling the host's top border (so the row never changes height). A draining gold pie, then the seconds in Baloo 2 800 ("26s"), on a dark glass pill with a thin gold border.
-- **The ring:** 4 px. The old corner seconds are gone; the chip replaces them.
+- **The low-stakes line:** use the thinnest treatment that reads clearly as a timer. Check drain speed in motion rather than from a still.
 - **Last 5 seconds** (the default; a short stage sets its own threshold with `urgentAt`, see API):
   - it turns `--red` with one pop (never a shake);
   - if my action is still pending, it widens once to show what happens at zero ("Votes lock · 4s").
@@ -453,17 +455,17 @@ Chosen after surveying every timer in both sites (11 different presentations, th
 **The label** is always the outcome at zero, from `t()`: "Votes lock", "Auto hint", "Next round starts". Never a name.
 
 **At 0:**
-- the chip holds "0s" in red; the server moves the game on;
+- a numeric chip shows "0s" if it is still visible; an outline finishes draining. Both follow the same authoritative deadline, which determines when the default takes effect.
 - a button the clock pressed plays its pressed animation, so players see that the clock did it.
 
-**TV:** one **clock plate** in a reserved slot at the bottom centre, which keeps its space when empty: a dark glass pill about 6vh tall and at least 40vw wide (it grows with a long label, up to 92vw, then the label shrinks to fit: never cut), holding the label (2.6vh), a gold bar and the seconds (3.6vh), readable from the sofa. By case:
+**TV:** when there is no corresponding action button on the TV, use one labelled clock plate in its reserved bottom-centre slot. It names what happens at zero and shows seconds for consequential deadlines. Keep the plate readable from the sofa. By case:
 - **a player's turn:** that player leads the label ("Linh · auto-draw at zero");
 - **everyone acting:** shows progress ("Votes lock · 4/7 in");
 - **between rounds:** "Next round starts".
 
 **API:** `A.clock({ end, total, zero, scope: 'turn' | 'all' | 'round', who, done, of, tv, urgentAt })`, `A.tvClock({...})` for the TV slot. `A.tbar` and `A.ring` are retired.
 - **`urgentAt`** (ms left, default 5000): when the chip or plate turns red and widens. A stage much shorter than 10 s passes its own, so it isn't red from the first frame: e.g. a 3–6 s read or board beat uses `urgentAt: 1500`. It travels as `data-urgent` on the seconds, so the 250 ms ticker keeps using it.
-- **The TV end screen:** "Back to room" is a button for the host's mouse, with the plate ("Everyone back to the room · 20s") beside it: one row in the shell's `.tv-end-bar`, the plate bottom centre and the button just to its left (b89d875); never a phone chip on the TV.
+- **The recap is untimed.** Only show a start countdown once the next game has actually been initiated.
 
 **Never:**
 - a full-screen countdown overlay (use the wait slot);

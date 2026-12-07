@@ -61,9 +61,9 @@ I18N.add('', {
   'wait.playing': '{=av}<b>{name}</b> is playing',
 
   // end of a game
-  'end.wins': '{name} wins!', 'end.back': 'Back to room', 'end.again': 'Play again', 'end.starting': 'New game starting', 'end.newGame': 'New game',
+  'end.wins': '{name} wins!', 'end.back': 'Go back', 'end.again': 'One more game', 'end.starting': 'New game starting', 'end.newGame': 'New game',
   // clocks (D12): the label says what happens at zero
-  'clock.turn': '{who} · {zero}', 'clock.all': '{zero} · {done}/{of} in', 'clock.round': 'Next round starts', 'clock.newGame': 'New game starts', 'clock.toRoom': 'Everyone back to the room',
+  'clock.turn': '{who} · {zero}', 'clock.all': '{zero} · {done}/{of} in', 'clock.round': 'Next round starts', 'clock.newGame': 'New game starts',
   'hl.tape': 'Highlight of the game', 'hl.seeBig': 'See it big',
   'fx.left': '{name} left the game', 'fx.wins': '{name} WINS!',
 

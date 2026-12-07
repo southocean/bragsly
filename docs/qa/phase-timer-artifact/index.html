@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bragsly · Phase timer placement</title>
+  <style>
+    :root { color-scheme: dark; font: 16px/1.45 system-ui, sans-serif; color: #fff3da; background: #191523; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { width: min(100% - 24px, 1180px); margin: 22px auto 36px; }
+    h1 { margin: 0; font: 700 clamp(27px, 4vw, 40px)/1.1 Georgia, serif; }
+    p { margin: 8px 0; max-width: 70ch; color: #d3c7d7; }
+    button, select, input::file-selector-button { font: inherit; color: inherit; background: #2b2235; border: 1px solid #806c87; border-radius: 7px; padding: 6px 10px; }
+    button, input[type="checkbox"], input::file-selector-button { cursor: pointer; }
+    button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid #ffcf74; outline-offset: 3px; }
+    #play { color: #271828; background: #ffcf74; border-color: #ffcf74; font-weight: 750; }
+    .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 9px 14px; margin: 16px 0 6px; }
+    .offset { display: inline-flex; gap: 6px; align-items: center; }
+    .offset input { width: 90px; }
+    output { font-variant-numeric: tabular-nums; min-width: 3.8ch; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 18px; margin-top: 20px; }
+    figure { margin: 0; min-width: 0; max-width: 390px; width: 100%; justify-self: center; }
+    .shot { position: relative; overflow: hidden; border-radius: 10px; outline: 1px solid #695779; }
+    img { display: block; width: 100%; height: auto; }
+    .clock { position: absolute; top: var(--clock-top); right: calc(100% * 16 / 390); width: calc(100% * 34 / 390); aspect-ratio: 1; pointer-events: none; }
+    .clock svg { display: block; width: 100%; height: 100%; overflow: visible; }
+    .clock text { font: 800 16px system-ui, sans-serif; font-variant-numeric: tabular-nums; fill: #fff3da; }
+    .clock .progress { stroke: #ffcf74; }
+    main[data-urgent] .progress { stroke: #ff9786; }
+    main[data-original] .clock { display: none; }
+    figcaption { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-top: 8px; }
+    a { color: #f0c77e; }
+    .source, .minor { font-size: .83rem; }
+    .minor { margin: 0 0 5px; }
+    figure[hidden] { display: none; }
+  </style>
+</head>
+<body>
+<main id="artifact">
+  <h1>One clock, same spot?</h1>
+  <p>A number and a draining ring beneath Rules, layered over real Bragsly admin screenshots. Every screen uses the same position; the game UI is untouched.</p>
+  <div class="tools">
+    <button id="play">Play 16 seconds</button>
+    <button id="last">Jump to 4s</button>
+    <label>View <select id="view"><option value="all">All screens</option></select></label>
+    <label><input id="original" type="checkbox"> Original screenshots</label>
+    <label class="offset">Top offset <input id="offset" type="range" min="60" max="190" value="108"><output id="offset-value" for="offset">108px</output></label>
+    <button id="reset">Reset position</button>
+    <label class="source">Try another screenshot <input id="upload" type="file" accept="image/*"></label>
+  </div>
+  <p class="minor">The old clocks are baked into the screenshots. Toggle <strong>Original screenshots</strong> to isolate what the new overlay adds.</p>
+  <p id="message" class="minor" role="status">Ready. All rings drain together.</p>
+  <div class="grid" id="grid"></div>
+</main>
+<template id="figure">
+  <figure>
+    <div class="shot">
+      <img width="440" height="857" alt="">
+      <div class="clock" role="timer" aria-label="Seconds remaining">
+        <svg viewBox="0 0 34 34" aria-hidden="true">
+          <circle cx="17" cy="17" r="16" fill="#211924"/>
+          <circle cx="17" cy="17" r="14.8" fill="none" stroke="#685a62" stroke-width="2.4"/>
+          <circle class="progress" cx="17" cy="17" r="14.8" fill="none" stroke-width="2.4"
+                  pathLength="1" stroke-dasharray="1" transform="rotate(-90 17 17)"/>
+          <text x="17" y="17" text-anchor="middle" dominant-baseline="central">16</text>
+        </svg>
+      </div>
+    </div>
+    <figcaption><strong></strong><a class="source"></a></figcaption>
+    <p class="minor"></p>
+  </figure>
+</template>
+<script>
+  const screens = [
+    { id: 'cg14-vote', game: 'Zingers', page: 'index', phase: 'Voting', note: 'The ring overlaps the top-right of the prompt card.' },
+    { id: 'oo07-vote', game: 'Odd One Out', page: 'oddone', phase: 'Voting', note: 'The ring sits inside the right edge of the clue strip.' },
+    { id: 'mu14-voted', game: 'Mutiny', page: 'mutiny', phase: 'Vote submitted', note: 'The spot is open on this screen, next to the phase heading.' },
+    { id: 'pal06-guess', game: 'Palette', page: 'palette', phase: 'Guessing', note: 'The ring is too close to the lower Rules button and clips the top edge of the clue strip.' },
+    { id: 'qz32-long', game: 'Sure Thing', page: 'surething', phase: 'Long question', note: 'The ring obscures player markers under Rules.' },
+  ];
+  const gallery = 'https://southocean.github.io/bragsly-admin/';
+  const main = document.querySelector('#artifact'), grid = document.querySelector('#grid');
+  const template = document.querySelector('#figure');
+  const view = document.querySelector('#view'), offset = document.querySelector('#offset');
+  const offsetValue = document.querySelector('#offset-value'), message = document.querySelector('#message');
+  const total = 16000, clocks = [];
+  let deadline = null, frame, uploadedUrl;
+
+  function addScreen({ id, game, phase, page, note, src = `${id}.jpg` }) {
+    const figure = template.content.firstElementChild.cloneNode(true);
+    figure.dataset.screen = id;
+    const image = figure.querySelector('img');
+    image.src = src;
+    image.alt = `${game}: ${phase}`;
+    figure.querySelector('strong').textContent = image.alt;
+    figure.querySelector('p').textContent = note;
+    const source = figure.querySelector('a');
+    if (page) {
+      source.href = `${gallery}${page}.html`;
+      source.textContent = id;
+    } else {
+      source.hidden = true;
+    }
+    grid.append(figure);
+    view.add(new Option(game, id));
+    clocks.push({ figure, ring: figure.querySelector('.progress'), number: figure.querySelector('text'), clock: figure.querySelector('.clock') });
+  }
+
+  function positionClocks() {
+    const y = Number(offset.value);
+    main.style.setProperty('--clock-top', `${100 * y / 760}%`);
+    offsetValue.value = `${y}px`;
+  }
+
+  function draw(now = performance.now()) {
+    const ms = deadline === null ? total : Math.max(0, deadline - now);
+    const seconds = Math.ceil(ms / 1000);
+    main.toggleAttribute('data-urgent', seconds <= 5);
+    clocks.forEach(({ ring, number, clock }) => {
+      ring.style.strokeDashoffset = String(1 - ms / total);
+      ring.style.visibility = ms === 0 ? 'hidden' : 'visible';
+      if (number.textContent !== String(seconds)) {
+        number.textContent = seconds;
+        clock.setAttribute('aria-label', `${seconds} seconds remaining`);
+      }
+    });
+    if (deadline !== null && ms > 0) frame = requestAnimationFrame(draw);
+    if (deadline !== null && ms === 0) message.textContent = 'Zero: the phase would lock here. The screenshot stays still.';
+  }
+
+  function play(ms) {
+    cancelAnimationFrame(frame);
+    deadline = performance.now() + ms;
+    message.textContent = 'All screens use the same countdown.';
+    draw();
+  }
+
+  function updateView() {
+    for (const { figure } of clocks) figure.hidden = view.value !== 'all' && figure.dataset.screen !== view.value;
+  }
+
+  screens.forEach(addScreen);
+  positionClocks();
+  draw();
+  offset.addEventListener('input', positionClocks);
+  document.querySelector('#reset').addEventListener('click', () => { offset.value = 108; positionClocks(); });
+  document.querySelector('#play').addEventListener('click', () => play(total));
+  document.querySelector('#last').addEventListener('click', () => play(4000));
+  document.querySelector('#original').addEventListener('change', event => main.toggleAttribute('data-original', event.target.checked));
+  view.addEventListener('change', updateView);
+  document.querySelector('#upload').addEventListener('change', event => {
+    const file = event.target.files[0];
+    if (!file) return;
+    const existing = clocks.findIndex(({ figure }) => figure.dataset.screen === 'upload');
+    if (existing >= 0) {
+      clocks[existing].figure.remove();
+      clocks.splice(existing, 1);
+      view.querySelector('option[value="upload"]').remove();
+      URL.revokeObjectURL(uploadedUrl);
+    }
+    uploadedUrl = URL.createObjectURL(file);
+    addScreen({ id: 'upload', game: file.name, phase: 'Your screenshot', src: uploadedUrl, note: 'Compare against the same normalized position as the admin shots.' });
+    view.value = 'upload';
+    updateView();
+    cancelAnimationFrame(frame);
+    draw();
+  });
+</script>
+</body>
+</html>

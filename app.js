@@ -670,16 +670,17 @@
   }
   // The 💬 reactions button: the first slot of every phone button row (NAM-NGU D14), the same size everywhere
   const rxBtn = () => '<button class="rx-btn" data-act="react-open" title="' + t('rx.title') + '" aria-label="' + t('rx.title') + '"><span aria-hidden="true">💬</span></button>';
-  // After a game: tapping takes this phone back to the waiting room; everyone else follows when the clock runs out.
-  // …or taps Play again: the avatars of everyone who wants one more pile up on it; when all do, the next game starts by itself.
+  function moreBtn(v, big) {
+    const more = v.more || [], mine = more.includes(v.me);
+    const pile = more.length ? '<span class="more-pile">' + more.slice(0, 6).map(p => av(p, 'sm')).join('') + (more.length > 6 ? '<em>+' + (more.length - 6) + '</em>' : '') + '</span>' : '';
+    return '<button class="btn ' + (big ? 'big ' : '') + 'more-btn' + (mine ? ' on' : '') + '" data-act="more" aria-pressed="' + mine + '">' + pile + '<span class="more-l" data-fit>' + (mine ? '✓ ' : icon('play') + ' ') + t('end.again') + '</span></button>';
+  }
+  // Going back changes only this phone's view. Rematch readiness is shared with the lobby.
   function backBtn(v, rcv, big) {
     // status, not a control: the wait slot with its seconds badge
     if (v.startIn != null) return '<div class="again-row rxr">' + (v.me ? rxBtn() : '') + startSlot(v, rcv) + '</div>';
-    const more = v.more || [], mine = more.indexOf(v.me) >= 0;
-    const pile = more.length ? '<span class="more-pile">' + more.slice(0, 6).map(p => av(p, 'sm')).join('') + (more.length > 6 ? '<em>+' + (more.length - 6) + '</em>' : '') + '</span>' : '';
     return '<div class="again-row rxr">' + (v.me ? rxBtn() : '') +
-      '<button class="btn ' + (big ? 'big ' : '') + 'ghost' + (v.lobbyIn != null ? ' timed' : '') + '" data-act="again">' + (v.lobbyIn != null ? clock({ end: rcv + v.lobbyIn, total: 30000, zero: t('clock.toRoom'), ring: true }) : '') + '<span class="more-l" data-fit>' + icon('again') + ' ' + t('end.back') + '</span></button>' +
-      '<button class="btn ' + (big ? 'big ' : '') + 'more-btn' + (mine ? ' on' : '') + '" data-act="more">' + pile + '<span class="more-l" data-fit>' + (mine ? '✓ ' : icon('play') + ' ') + t('end.again') + '</span></button></div>';
+      '<button class="btn ' + (big ? 'big ' : '') + 'ghost" data-act="again"><span class="more-l" data-fit>' + icon('again') + ' ' + t('end.back') + '</span></button>' + (v.me ? moreBtn(v, big) : '') + '</div>';
   }
   // the 3 s countdown to a new game, over whatever screen this device shows
   // "New game starting": the wait slot with its chip (phone); on the big screen, the clock plate
@@ -897,8 +898,6 @@
       if (v.phase === 'lobby') h += tvLobby(v, joinUrl);
       else h += mod ? mod.tvHTML(v) : tvGame(v);
 
-      if (v.phase === 'over' && v.startIn == null) h += '<div class="tv-end-bar"><button class="btn" data-admin="again">' + icon('again') + ' ' + t('end.back') + '</button>' +
-        (v.lobbyIn != null ? tvClock({ end: v.receivedAt + v.lobbyIn, total: 30000, zero: t('clock.toRoom'), scope: 'round' }) : '') + '</div>';
       h += '<div class="tv-controls">' +
         (v.phase === 'lobby' ? '<button class="btn" data-admin="start"' + (v.claims.length < 2 ? ' disabled' : '') + '>' + icon('play') + ' ' + t('lobby.start') + '</button>' : '') +
         (v.phase === 'play' ? '<button class="btn ghost" data-admin="abort">' + t('tv.endGame') + '</button>' : '') +
@@ -1411,7 +1410,7 @@
       else if (a === 'ghost-claimed') toast('🧪 ' + tb('toast.claimed', { name: el.dataset.by }));
       else if (a === 'start') send({ type: 'start' });
       else if (a === 'back') send({ type: 'back' });
-      else if (a === 'again') { if (view && view.phase === 'over' && view.lobbyView) { leftGame = (view.gameId || '') + view.game; sfx('blip', 0.4); send({ type: 'again' }); render(); } else send({ type: 'again' }); }
+      else if (a === 'again') { if (view && view.phase === 'over' && view.lobbyView) { leftGame = (view.gameId || '') + view.game; sfx('blip', 0.4); render(); } else send({ type: 'again' }); }
       else if (a === 'more') { sfx('blip', 0.5); send({ type: 'more' }); }
       else if (a === 'guide') { guide = !guide; render(); }
       else if (a === 'sel') {
@@ -1671,13 +1670,13 @@
 
     // ---------- render ----------
     // "Back to waiting room" is personal: this phone shows the waiting room (sent by the server as lobbyView) while the
-    // room is still on the result screen for the others; the room itself goes back when the clock runs out.
+    // room is still on the result screen for the others.
     let leftGame = null;
     const inLobbyEarly = () => view && view.phase === 'over' && view.lobbyView && leftGame === (view.gameId || '') + view.game;
     function render() {
       if (!inLobbyEarly()) return renderNow();
       const real = view;
-      view = Object.assign({}, real, real.lobbyView);
+      view = Object.assign({}, real, real.lobbyView, { postgame: true });
       try { renderNow(); } finally { view = real; }
     }
     function renderNow() {
@@ -1765,7 +1764,7 @@
       // Start (or who it is waiting for) is pinned in the bottom row, like the game screens: the host never hunts for it
       if (me) {
         h += '<button class="btn ghost" data-act="release">' + t('lobby.notMe') + '</button>';
-        h += '<div class="lobby-act rxr">' + rxBtn() + (view.startIn != null ? startSlot(view, receivedAt) : view.host === me
+        h += '<div class="lobby-act rxr">' + rxBtn() + (view.startIn != null ? startSlot(view, receivedAt) : view.postgame ? moreBtn(view, true) : view.host === me
           ? '<button class="btn big" data-act="start"' + (view.claims.length < 2 ? ' disabled' : '') + '>' + icon('play') + ' <span class="la-l" data-fit>' + t('lobby.start') + '</span></button>'
           : '<div class="pk-wait-row"><span>' + icon('timer') + ' ' + t('lobby.waitHost', { crown: icon('crown'), name: view.host || '?' }) + '</span></div>') + '</div>';
       }

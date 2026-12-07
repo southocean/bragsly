@@ -45,7 +45,12 @@
       if (name) S.host = name; // the demo has no fixed host: each phone is the host of its own view (end game, start)
       const v = G.view(S, name, t);
       // the bots count as online (they are sitting right there); the host is the first human
-      v.online = Object.keys(S.claims); v.bots = Object.keys(S.claims).filter(n => isBot(S, n)); v.room = 'DEMO'; v.serverTime = t; v.away = away; v.tvs = tvs; v.turnIdle = null; v.lobbyIn = null; v.demo = { speed: r.speed, paused: r.paused };
+      v.online = Object.keys(S.claims); v.bots = Object.keys(S.claims).filter(n => isBot(S, n)); v.room = 'DEMO'; v.serverTime = t; v.away = away; v.tvs = tvs; v.turnIdle = null; v.demo = { speed: r.speed, paused: r.paused };
+      if (S.phase === 'over') {
+        v.lobbyView = G.view(Object.assign({}, S, { phase: 'lobby', players: [], winner: null, awards: null }), name, t);
+        v.more = (r.more || []).concat(v.bots);
+        v.startIn = r.startAt ? Math.max(0, r.startAt - t) : null;
+      }
       v.host = name || on[0] || v.host; // anyone may start the demo: every phone sees itself as host
       k.deliver({ type: 'state', view: v });
     });
@@ -76,6 +81,17 @@
   function step(r) {
     const S = r.S, now = Date.now();
     let changed = G.tick(S, now);
+    if (S.phase === 'over') {
+      const on = humans(r);
+      r.more = (r.more || []).filter(n => on.includes(n));
+      const all = on.length > 0 && Object.keys(S.claims).length >= 2 && on.every(n => r.more.includes(n));
+      if (!all && r.startAt) { r.startAt = null; changed = true; }
+      if (all && !r.startAt) { r.startAt = now + 3000; changed = true; }
+      if (r.startAt && now >= r.startAt) {
+        G.start(S);
+        r.more = []; r.startAt = null; changed = true;
+      }
+    } else { r.more = []; r.startAt = null; }
     if (S.phase === 'play' && !r.paused) {
       const bots = botNames(r);
       // a bot with a Not Today sometimes answers a play (never its own)
@@ -182,6 +198,14 @@
         case 'start': err = G.start(S); break; // anyone may start the demo
         case 'back': break;
         case 'again': err = G.again(S); break;
+        case 'more': {
+          if (!name || S.phase !== 'over' || r.startAt) break;
+          r.more = r.more || [];
+          const i = r.more.indexOf(name);
+          if (i >= 0) r.more.splice(i, 1);
+          else r.more.push(name);
+          break;
+        }
         default: if (name) S.host = name; err = name ? G.act(S, name, msg, now) : 'Pick your name first';
       }
     } else return;

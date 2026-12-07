@@ -15,7 +15,6 @@ const IDLE_WIPE_MS = 24 * 3600 * 1000; // forget a room a day after the last per
 const OFFLINE_AWAY_MS = 10000;  // the game needs you and your phone has been gone this long → a bot steps in
 const IDLE_AWAY_MS = 45000;     // your turn and you haven't touched anything for this long → a bot steps in
 const BOT_MS = 1500;            // how long the bot "thinks" before each move
-const LOBBY_MS = 30000;         // after a game, back to the waiting room by itself
 const START_MS = 3000;          // a new game started while others are still on the result screen: everyone gets a 3 s countdown
 // Reactions travel as keys (reactions.js); only those pass.
 const REACT_GAP_MS = 700;
@@ -50,6 +49,10 @@ export class Room extends DurableObject {
     this.ctx.acceptWebSocket(pair[1], [role]);
     pair[1].serializeAttachment({ role, cid });
     await this.ctx.storage.deleteAlarm(); // someone's here: cancel any pending clean-up
+    if (this.S.phase === 'over' && this.S.moreGo) {
+      this.track(Date.now());
+      await this.save();
+    }
     await this.schedule();
     this.broadcast();
     return new Response(null, { status: 101, webSocket: pair[0] });
@@ -77,10 +80,9 @@ export class Room extends DurableObject {
       v.away = Object.keys(this.S.away || {}); v.tvs = tvs; v.bots = Object.keys(this.S.claims).filter(n => isBot(this.S, n)); v.online = on.concat(v.bots); // a bot is always at the table
       if (this.S.phase !== 'lobby' && !on.includes(v.host)) v.host = this.hostName(on);
       v.turnIdle = this.idleFor(t, on);
-      v.lobbyIn = this.S.phase === 'over' && this.S.overAt && !this.S.startAt && !this.pauses() ? Math.max(0, this.S.overAt + LOBBY_MS - t) : null;
       v.startIn = this.S.startAt ? Math.max(0, this.S.startAt - t) : null;
       v.more = this.S.phase === 'over' ? (this.S.more || []).concat(v.bots.filter(b => this.S.claims[b])) : [];
-      // after a game: the waiting room as it will look, for phones that tapped "Back to waiting room" before the clock ran out
+      // The room view is available locally while other players read the recap.
       if (this.S.phase === 'over') { const L = Object.assign({}, this.S, { phase: 'lobby', players: [], winner: null, awards: null }); v.lobbyView = G.view(L, name, t); }
       this.unchanged(ws, v);
       this.send(ws, { type: 'state', view: v });
@@ -98,8 +100,6 @@ export class Room extends DurableObject {
     if (kept.length) v.blobsKept = kept;
   }
 
-  // A game whose result screen should stay until people leave it (none of the four do: they all count down to the lobby)
-  pauses() { return false; }
   // From the waiting room a game starts at once; while the room is still on the result screen it starts after a countdown
   startGame(now) {
     const S = this.S;
@@ -108,21 +108,16 @@ export class Room extends DurableObject {
     return null;
   }
 
-  /* One more: on the result screen each phone may ask for one more game (a toggle; its avatar piles on the button).
-     Once every online player still on the result screen asks, the next game starts after the usual 3 s countdown,
-     with no host needed. Bots always agree; a phone that went back to the waiting room ('left') is not waited for. */
-  oneMore(name, now, kind) {
+  // Recap and waiting room share the same opt-in, regardless of which view a phone shows.
+  oneMore(name) {
     const S = this.S;
     if (!name || !S.claims[name]) return X('pickName');
     if (S.phase !== 'over') return X('stillOn');
-    S.more = S.more || []; S.left = S.left || [];
+    if (S.startAt) return null;
+    S.more = S.more || [];
     const i = S.more.indexOf(name);
-    if (kind === 'left') { if (i >= 0) S.more.splice(i, 1); if (S.left.indexOf(name) < 0) S.left.push(name); }
-    else { if (i >= 0) S.more.splice(i, 1); else S.more.push(name); const j = S.left.indexOf(name); if (j >= 0) S.left.splice(j, 1); }
-    const on = this.online(), stay = Object.keys(S.claims).filter(n => !isBot(S, n) && on.includes(n) && S.left.indexOf(n) < 0);
-    const all = S.more.length > 0 && stay.every(n => S.more.indexOf(n) >= 0);
-    if (all && !S.startAt) { S.moreGo = true; return this.startGame(now); }
-    if (!all && S.moreGo && S.startAt) { S.startAt = null; S.moreGo = false; } // someone changed their mind during the countdown
+    if (i >= 0) S.more.splice(i, 1);
+    else S.more.push(name);
     return null;
   }
 
@@ -137,8 +132,8 @@ export class Room extends DurableObject {
 
   /* Away players: keep track of who the game is waiting on and since when, and let a bot play for anyone
      who is gone (offline) or not responding, so a missing player stalls the game only once. */
-  track(now) {
-    const S = this.S, on = this.online();
+  track(now, skip) {
+    const S = this.S, on = this.online(skip);
     S.wait = S.wait || {}; S.away = S.away || {}; S.offSince = S.offSince || {};
     if (S.phase !== 'play') { S.wait = {}; S.away = {}; S.offSince = {}; }
     else {
@@ -149,8 +144,12 @@ export class Room extends DurableObject {
       Object.keys(S.away).forEach(n => { const p = S.players.find(x => x.name === n); if (!p || !p.alive) delete S.away[n]; });
       S.players.forEach(p => { if (p.alive && isBot(S, p.name) && !S.away[p.name]) S.away[p.name] = true; }); // bot seats play by themselves
     }
-    if (S.phase === 'over' && !S.overAt) S.overAt = now;
-    if (S.phase !== 'over') { S.overAt = null; S.startAt = null; S.more = []; S.left = []; S.moreGo = false; }
+    if (S.phase === 'over') {
+      S.more = (S.more || []).filter(n => on.includes(n));
+      const all = on.length > 0 && Object.keys(S.claims).length >= 2 && on.every(n => S.more.includes(n));
+      if (all && !S.startAt) { S.moreGo = true; this.startGame(now); }
+      if (!all && S.moreGo) { S.startAt = null; S.moreGo = false; }
+    } else { S.startAt = null; S.more = []; S.moreGo = false; }
   }
   // The current turn's "a bot takes over in…" clock (only for a plain turn — prompts have their own clocks).
   idleFor(t, on) {
@@ -204,7 +203,7 @@ export class Room extends DurableObject {
   // or — when the room is empty — the clean-up time.
   async schedule(skip) {
     const S = this.S;
-    const due = [S.pending && S.pending.deadline, S.prompt && S.prompt.deadline, S.phase === 'over' && S.overAt && !S.startAt && !this.pauses() && S.overAt + LOBBY_MS, S.startAt].filter(Boolean).concat(G.due(S), this.awayDue());
+    const due = [S.pending && S.pending.deadline, S.prompt && S.prompt.deadline, S.startAt].filter(Boolean).concat(G.due(S), this.awayDue());
     if (due.length) await this.ctx.storage.setAlarm(Math.min(...due) + 20);
     else if (!this.sockets(skip).length) await this.ctx.storage.setAlarm(Date.now() + IDLE_WIPE_MS);
   }
@@ -214,8 +213,7 @@ export class Room extends DurableObject {
     if (!S.pending && !S.prompt && !this.sockets().length) { await this.ctx.storage.deleteAll(); this.S = E.newRoom(); return; }
     const now = Date.now();
     let changed = G.tick(S, now);
-    if (S.startAt && now >= S.startAt) { S.startAt = null; G.start(S); changed = true; }
-    else if (S.phase === 'over' && S.overAt && !this.pauses() && now >= S.overAt + LOBBY_MS) { G.again(S); changed = true; }
+    if (S.startAt && now >= S.startAt) { S.startAt = null; S.more = []; S.moreGo = false; G.start(S); changed = true; }
     this.track(now);
     if (this.botStep(now)) changed = true;
     if (changed) { await this.save(); this.broadcast(); }
@@ -292,8 +290,8 @@ export class Room extends DurableObject {
         }
         case 'start': err = !name ? X('pickName') : name !== this.hostName() ? X('hostStart', { name: this.hostName() }) : this.startGame(now); break;
         case 'back': if (S.away) { delete S.away[name]; if (S.wait && S.wait[name]) S.wait[name] = now; } break;
-        case 'again': if (S.phase !== 'over') err = G.again(S); else this.oneMore(name, now, 'left'); break; // after a game each phone goes back to the waiting room by itself (see lobbyView)
-        case 'more': err = this.oneMore(name, now, 'more'); break; // One more: everyone who stays on the result screen taps it → the next game starts by itself
+        case 'again': if (S.phase !== 'over') err = G.again(S); break; // older clients can still switch views locally
+        case 'more': err = this.oneMore(name); break;
         default: {
           /* A quiet move (the game lists its type in QUIET, e.g. Pass the Pencil's drafts): the engine stores it for that
              player and it counts as activity (it resets the away clock), but nobody is sent anything: no broadcast, no error. */
@@ -318,7 +316,7 @@ export class Room extends DurableObject {
 
   async webSocketClose(ws, code) {
     try { ws.close(code === 1005 || code === 1006 ? 1000 : code, 'bye'); } catch (e) { /* already closed */ }
-    this.track(Date.now());
+    this.track(Date.now(), ws);
     await this.save();
     this.broadcast(ws);
     await this.schedule(ws);

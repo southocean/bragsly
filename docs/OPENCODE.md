@@ -38,7 +38,11 @@ opencode
 
 ## Home machine
 
-1. `npm i -g @opencode/cli` (not `opencode-ai`, which is the old v1).
+**Quick route (home PC, 7 Dec 2026):** the OpenCode **desktop app** is installed there (`%LOCALAPPDATA%\Programs\ai.opencode.desktop`, v2.4.5). It ships its own CLI at `resources\opencode-cli.exe` and shares `~/.config/opencode` and the credential store with it. In a **normal** PowerShell (not one opened by the Claude app, whose installs land in a sandboxed AppData), run `C:\projects\work\bragsly\tools\opencode-setup.ps1`. It puts the app's CLI on PATH as `opencode`, installs Claude Code and sets `OPENCODE_CLAUDE_PATH`, installs agy, adds the `opencode-agy` plugin, then prints the sign-ins to do by hand. The global `AGENTS.md` is already written there with the home paths: the repo is `C:\projects\work\bragsly` at home and `C:\projects\friends\bragsly` at work.
+
+The steps by hand:
+
+1. `npm i -g @opencode/cli` (not `opencode-ai`, which is the old v1), or use the desktop app's CLI as above.
 2. Install and sign in to agy (EXTRA-COMPUTE.md), then `opencode plugin add opencode-agy`.
 3. `opencode auth login openai`, then `claude auth login` and `opencode auth login claude-agent`.
 4. Copy the global `AGENTS.md` from below into `%USERPROFILE%\.config\opencode\AGENTS.md`.

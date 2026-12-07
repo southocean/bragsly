@@ -1,4 +1,4 @@
-# Extra compute: spread the work beyond Claude (Nam, 7 Dec 2026)
+﻿# Extra compute: spread the work beyond Claude (Nam, 7 Dec 2026)
 
 Nam's rule: **use the other subscriptions as much as possible** to save the Claude weekly limit (docs/COST.md). Claude stays the lead: it writes the brief, reviews every diff, runs the sims and commits. The others do well-specified work. More providers will be plugged in later; add each one here.
 
@@ -15,6 +15,8 @@ Nam's rule: **use the other subscriptions as much as possible** to save the Clau
 At every prompt the lead says in one line what goes where, for example "Gemini: the fix; Claude: brief, review, commit".
 
 No API keys live in the repo or in chat: both log in with Nam's own account in the browser.
+
+**OpenCode** (one terminal agent signed in to ChatGPT, Gemini via agy, and Claude): see docs/OPENCODE.md.
 
 ## Setup on a new computer (once)
 

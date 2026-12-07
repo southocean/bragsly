@@ -1,0 +1,60 @@
+# OpenCode: one terminal agent for every subscription
+
+OpenCode (opencode.ai, v2) is an open-source terminal coding agent that can sign in to several AI subscriptions at once. We use it to work on Bragsly and the writing workspace (`C:\Users\nam\Koofr\Scrivener`) without spending Claude tokens. Set up on the work PC on 2026-12-07.
+
+## What is wired in
+
+| Piece | How | Where it lives |
+|---|---|---|
+| ChatGPT (Plus/Pro) | built-in: `opencode auth login openai` → Sign in with ChatGPT | OpenCode credential store (`%USERPROFILE%\.local\share\opencode\`) |
+| Gemini (Google AI Pro) | plugin `opencode-agy`: hands tasks to the official `agy` CLI (`/agy <task>`) | `%USERPROFILE%\.config\opencode\opencode.json`; agy's own sign-in (see EXTRA-COMPUTE.md) |
+| Claude (Pro/Max) | built-in Claude Agent integration: `opencode auth login claude-agent` (needs `claude auth login` first) | OpenCode credential store |
+| MiniMax (later) | `opencode auth login` → MiniMax Token Plan, paste the M Plan key | OpenCode credential store |
+| Git / GitHub | nothing to do: OpenCode's shell uses Git Credential Manager and `gh` like any terminal | Windows |
+| Global rules | provider order, never commit/push unasked | `%USERPROFILE%\.config\opencode\AGENTS.md` |
+| Bragsly rules | OpenCode reads `CLAUDE.md` when there is no `AGENTS.md` | repo root |
+| Bragsly agents | copies of `.claude/agents/*` (OpenCode can't read that folder) | `.opencode/agents/` (re-copy after changing a source) |
+| Writing workspace | `AGENTS.md` written from `Claude Memory/nam-writing-collaboration.md` | `C:\Users\nam\Koofr\Scrivener\AGENTS.md` (synced by Koofr) |
+
+**Do not** use the `opencode-antigravity-auth` or `opencode-gemini-auth` plugins. The first reuses Google's sign-in token directly, and users report Antigravity bans for it. The second stopped working for AI Pro on 18 Jun 2026. `opencode-agy` only drives the official `agy` CLI, which Google allows.
+
+**Google Drive:** the Drive connector in Claude can't be moved to OpenCode. The simplest route is Google Drive for desktop: Drive then appears as a normal folder that every agent can read. A Drive MCP server (`@mcp-z/mcp-drive`) also works, but it needs your own Google Cloud OAuth client. Not set up yet.
+
+## Daily use
+
+```powershell
+cd C:\projects\friends\bragsly
+opencode
+```
+- `/models` picks the main model (start with ChatGPT; `claude-agent/haiku` when Claude is needed).
+- `/agy <task>` sends a task to Gemini.
+- Headless: `opencode run --model openai/gpt-6.2-sol "task"` (`--format json` for scripts).
+- `opencode stats` shows token use per provider, for the experiment in EXTRA-COMPUTE.md.
+
+## Home machine
+
+1. `npm i -g @opencode/cli` (not `opencode-ai`, which is the old v1).
+2. Install and sign in to agy (EXTRA-COMPUTE.md), then `opencode plugin add opencode-agy`.
+3. `opencode auth login openai`, then `claude auth login` and `opencode auth login claude-agent`.
+4. Copy the global `AGENTS.md` from below into `%USERPROFILE%\.config\opencode\AGENTS.md`.
+5. Run `opencode auth list` to check. `opencode auth export` / `import` can move sign-ins between machines. The export contains secrets, so never put it in a repo or in chat.
+
+The global `AGENTS.md`, as set up on the work PC:
+
+```markdown
+# Nam's global rules (all projects)
+
+Work happens in two places: Bragsly (C:\projects\friends\bragsly, a git repo; read its CLAUDE.md / AGENTS.md first) and the writing workspace (C:\Users\nam\Koofr\Scrivener; read its AGENTS.md first).
+
+## Which AI does the work
+Spend the cheapest subscription first, and say the split in one line at the start of each task.
+1. Gemini (Google AI Pro, via Antigravity `agy`): first choice for reading, writing, edits, research, image review and QA judging. Use `/agy <task>`. agy cannot run shell commands headless. Check quota with `agy usage`.
+2. ChatGPT (openai/* models): second; the main model for work that needs the shell, web search, or a retry after Gemini failed review. Keep some quota spare for art.
+3. Claude (claude-agent/*): last; cheapest model first (haiku, then sonnet); opus only when Nam asks.
+Tell Nam whenever a provider's limit forces a switch, and when a reset moves work back.
+
+## Always
+- Never commit, push or deploy unless Nam asks. Never put API keys, tokens or sign-in codes in files or chat; Nam types all sign-in codes.
+- Never touch docs/business/ in Bragsly unless asked.
+- Report outcomes plainly: what changed, what was checked, what was not.
+```

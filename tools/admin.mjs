@@ -38,17 +38,19 @@ const SHARED = /^(start|picking a game)$/i; // shell rows; every other row inlin
 const tabOf = s => { const g = s.group || ''; const t = TABS.slice(1, GAMES.length).find(t => t.match.test(g)); return t ? t.id : SHARED.test(g) ? 'shared' : 'brew'; };
 const head = g => { const h = g.replace(/^[^—]*—\s*/, '') || g; return h[0].toUpperCase() + h.slice(1); };
 
-// the Game motifs tab: docs/GAME-MOTIFS.md (paragraphs and one table)
+// the Moulds tab: docs/MOULDS.md (headings, paragraphs and tables; **bold** kept)
+const md = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\*(.+?)\*/g, '<i>$1</i>').replace(/`(.+?)`/g, '<code>$1</code>');
 function motifs() {
-  const src = existsSync(join(ROOT, 'docs', 'GAME-MOTIFS.md')) ? readFileSync(join(ROOT, 'docs', 'GAME-MOTIFS.md'), 'utf8') : '';
+  const src = existsSync(join(ROOT, 'docs', 'MOULDS.md')) ? readFileSync(join(ROOT, 'docs', 'MOULDS.md'), 'utf8') : '';
   if (!src) return '';
   const out = []; let rows = [];
-  const flush = () => { if (rows.length) { out.push('<div class="tw"><table>' + rows.map((r, i) => '<tr>' + r.map(c => `<${i ? 'td' : 'th'}>${esc(c)}</${i ? 'td' : 'th'}>`).join('') + '</tr>').join('') + '</table></div>'); rows = []; } };
+  const flush = () => { if (rows.length) { out.push('<div class="tw"><table>' + rows.map((r, i) => '<tr>' + r.map(c => `<${i ? 'td' : 'th'}>${md(c)}</${i ? 'td' : 'th'}>`).join('') + '</tr>').join('') + '</table></div>'); rows = []; } };
   for (const l of src.split(/\r?\n/)) {
     if (/^\|/.test(l)) { if (!/^\|[\s:|-]+\|$/.test(l)) rows.push(l.slice(1, -1).split('|').map(c => c.trim())); continue; }
     flush();
     if (/^# /.test(l)) continue;
-    if (l.trim()) out.push(`<p class="intro">${esc(l)}</p>`);
+    const h = l.match(/^(#{2,3}) (.*)/); if (h) { out.push(`<h${h[1].length}>${md(h[2])}</h${h[1].length}>`); continue; }
+    if (l.trim()) out.push(`<p class="intro">${md(l)}</p>`);
   }
   flush();
   return out.join('\n');
@@ -61,7 +63,7 @@ function page(pub, pre = '') {
     const n = idx.filter(s => tabOf(s) === t.id).length, m = MOULDS[t.id];
     const sep = MK.length && i === MK.length ? '<span class="tsep">Hidden for now</span>' : '';
     return n ? sep + `<button role="tab" aria-selected="${i ? 'false' : 'true'}" data-t="${t.id}"${m ? ' class="mould"' : ''}>${m ? '◆ ' : ''}${esc(t.name)}<span class="cnt">${n}</span></button>` : '';
-  }).join('') + '<button role="tab" aria-selected="false" data-t="motifs">Game motifs</button>';
+  }).join('') + '<button role="tab" aria-selected="false" data-t="motifs">◆ Moulds</button>';
   const panes = DISP.map((t, i) => {
     const shots = idx.filter(s => tabOf(s) === t.id);
     if (!shots.length) return '';

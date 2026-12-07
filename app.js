@@ -790,7 +790,7 @@
       else if (a === 'g') { pick.game = el.dataset.game || null; drawDlg(); }
       else if (a === 'd') { pick.dev = el.dataset.dev; drawDlg(); }
       else if (a === 'go') {
-        const c = randomCode(), g = pick.game ? '&game=' + pick.game : '';
+        const c = randomCode(), first = pick.game || (SHOWN.includes('brew') ? '' : SHOWN[0]), g = first ? '&game=' + first : ''; // "decide in the room" opens on the first mould, not a hidden game
         if (pick.dev === 'screen') { store('bragsly-host', { code: c }); location.href = '?host&code=' + c + g; } else location.href = '?room=' + c + g;
       }
     });

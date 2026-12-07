@@ -13,7 +13,7 @@
   const MOULDS = {
     zingers: 'Answer & vote', surething: 'Answer & check', palette: 'Clue & guess', pencil: 'Chain',
     oddone: 'Odd secret', fleeced: 'Night & day', mutiny: 'Team missions', highboard: 'Push your luck',
-    spin: 'Hand & pile', calledit: 'Tricks', picnic: 'Pick at once', bigfib: 'Raise or call', shellout: 'Bet on chance',
+    spin: 'Hand & pile', calledit: 'Tricks', picnic: 'Pick at once', bigfib: 'Raise or call', shellout: 'Bet on chance', hush: 'Quiet co-op',
   };
   // casts (adaptations of a mould) that stay on the landing page anyway, each right after its mould: { id: mould id }
   const SHOWN_CASTS = { brew: 'spin' };

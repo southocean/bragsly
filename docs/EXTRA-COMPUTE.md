@@ -14,15 +14,23 @@ No API keys live in the repo or in chat: both log in with Nam's own account in t
 **Codex**
 1. `npm i -g @openai/codex`
 2. `codex login` (choose "Sign in with ChatGPT").
-3. In the repo folder, run `codex` once, trust the folder, choose the default sandbox (Windows: needs an Administrator PowerShell). Nam does this step himself.
+3. In the repo folder, run `codex` once, trust the folder, choose the default sandbox (Windows: needs an Administrator PowerShell). Nam does this step himself. **Work PC, 7 Dec:** without this step `codex-job.ps1` (workspace-write) hung with empty output, while a read-only `codex exec -s read-only` worked. Run Codex from PowerShell (`codex.cmd`): from Git Bash the npm shim resolves the wrong path ("Cannot find module C:\Program Files\Git\Users\...").
 4. If the Claude desktop app installed it, it lives in the app's redirected AppData (`…\Packages\Claude_*\LocalCache\Roaming\npm\codex.cmd`); a normal terminal install puts it on PATH.
 
 **Gemini: Antigravity CLI (`agy`)**
 
 **Gemini CLI no longer works with a personal account** (checked 7 Dec 2026): it signs in, then every request fails with "This client is no longer supported for Gemini Code Assist for individuals". Google stopped serving Gemini CLI to AI Pro, AI Ultra and free personal accounts on 18 June 2026; the replacement is the Antigravity CLI. Gemini CLI still works with a paid Gemini API key.
-1. Install (Nam runs it): `irm https://antigravity.google/cli/install.ps1 | iex`. It puts `agy.exe` in `%LOCALAPPDATA%gyin` and checks the SHA-512.
-2. Run `agy` once in the repo folder and sign in with the Google account that has AI Pro.
-3. Headless: `agy -p "<prompt>"` with `--output-format json`. Confirm the flag for edits without prompts with `agy --help`, then point tools/gemini-job.ps1 at `agy`.
+Done on the work PC on 7 Dec 2026 with agy 1.5.25. On the home machine:
+1. **Install** in a normal PowerShell: `irm https://antigravity.google/cli/install.ps1 | iex`. It puts `agy.exe` in `%LOCALAPPDATA%\agy\bin` (checked by SHA-512) and takes a few minutes, since the binary is about 280 MB. If two installs run at once, the second fails with "file in use" in `%LOCALAPPDATA%\antigravity\staging`.
+2. **Sign in:** in the repo folder run `& "$env:LOCALAPPDATA\agy\bin\agy.exe"` and choose **1. Google OAuth** with the AI Pro account. If the browser doesn't hand back automatically, paste the authorization code **into that same agy window**. A code belongs to the window that asked for it and expires in minutes.
+3. **Check:** `agy usage` shows four lines at 100%: the Gemini 5-hour and weekly limits, and a separate Claude-and-GPT pool.
+4. **Smoke test:** write a brief that says "read docs/EXTRA-COMPUTE.md, reply with its first line; create tools/_agy_probe.txt containing ok". Run `tools/gemini-job.ps1 <brief> smoke -Effort low` (about 12k tokens, 8 s), then delete the probe file.
+
+What we learned setting it up:
+- Headless is `-p` with `--mode accept-edits --output-format json`. The JSON has `response`, `usage` (tokens) and `denied_actions`.
+- **Shell commands are refused in headless mode.** `permissions.allow` rules such as `command(ls)` are read (they show in the agy log) but don't match on Windows (an open agy bug). `--dangerously-skip-permissions` is blocked by Claude's auto mode. So agy jobs read, search and edit files only, and the lead runs the sims.
+- Without the shell, agy can't list folders reliably: it tries `ls`, or hands off to a sub-agent and headless mode ends before the answer. Give it file paths in the brief. The script's prompt tells it to work directly.
+- Logs are in `~\.gemini\antigravity-cli\log\`.
 
 **Gemini CLI (old; works only with an API key)**
 1. `npm i -g @google/gemini-cli`
@@ -31,7 +39,7 @@ No API keys live in the repo or in chat: both log in with Nam's own account in t
 
 ## How the lead uses them
 - **Codex job:** `tools/codex-job.ps1 <brief.md> <label>` (writes the answer and log to %TEMP%\codex-<label>, prints the diff stat).
-- **Gemini job (still calls the old Gemini CLI: switch it to `agy` once agy is set up):** `tools/gemini-job.ps1 <brief.md> <label> [-Yolo] [-Model <name>]` (auto_edit by default, so the lead runs the checks; writes answer.md, result.json and log to %TEMP%\gemini-<label>, prints tokens and the diff stat).
+- **Gemini job:** `tools/gemini-job.ps1 <brief.md> <label> [-Model <name>] [-Effort low|medium|high]` runs `agy` in accept-edits mode. It writes answer.md, result.json and log.txt to %TEMP%\gemini-<label>, then prints tokens, any refused actions and the diff stat. Name the files in the brief, since agy can't use the shell to look around.
 - **A brief always says:** the ticket; the files it may touch (one game folder); the checks to run (the game's sim, `node --check`); "do not commit, do not deploy". The lead reviews `git diff`, reruns the checks and commits with the right Co-Authored-By line.
 - **Web research goes to them, not Claude** (Nam, 7 Dec): price checks, deal hunts, "what do people say about X", market scans, rules lookups. Gemini CLI has Google Search built in; Codex searches with `codex --search exec ...` (the flag goes before `exec`; checked on 0.174.0, a 7 Dec limits question cost 72k ChatGPT tokens). Claude writes the question and the output format, then reads only the short answer.
 - **Never** hand them: deploys, pushes, registry.js/games.gen.js, business docs, anything needing Nam's accounts.

@@ -1,32 +1,38 @@
-# tools/gemini-job.ps1 <brief.md> [label] [-Yolo] [-Model <name>]: hand one well-specified ticket, research question or
-# long-context read to Gemini CLI (Nam's Gemini Pro quota, valid until 27 Dec 2026, not Claude's). Twin of codex-job.ps1.
-# The lead writes the brief: the ticket, the files Gemini may touch (one game folder), the checks, "do not commit".
-# Gemini edits the working tree only; the lead reviews `git diff`, reruns the checks and commits.
+# tools/gemini-job.ps1 <brief.md> [label] [-Model <name>] [-Effort <level>]: hand one well-specified ticket, research
+# question or long-context read to Gemini via the Antigravity CLI `agy` (Nam's Google AI Pro quota, valid until 27 Dec 2026,
+# not Claude's). Twin of codex-job.ps1. Gemini CLI itself stopped serving personal accounts on 18 Jun 2026.
+# The lead writes the brief: the ticket, the files it may touch (one game folder), the checks, "do not commit".
+# agy edits the working tree only; the lead reviews `git diff`, reruns the checks and commits.
 #
-# Approval: default is auto_edit (file edits auto-approved, shell commands refused in headless mode, so Gemini cannot run
-# the sims itself: the lead runs them). -Yolo allows shell too (no sandbox on Windows: use only for trusted briefs).
-# One-time setup: npm i -g @google/gemini-cli; run `gemini` once in the repo, sign in with Google, trust the folder.
-param([Parameter(Mandatory)][string]$Brief, [string]$Label = 'job', [switch]$Yolo, [string]$Model = '')
+# Mode: accept-edits. File reads and edits are auto-approved; shell commands are refused in headless mode (permissions.allow
+# rules don't match on Windows in agy 1.5.25, and skipping all prompts is not allowed here), so the lead runs the sims.
+# Refused actions are printed. Quota: `agy usage` (5-hour and weekly; a Gemini pool and a separate Claude/GPT pool).
+# One-time setup: see docs/EXTRA-COMPUTE.md.
+param([Parameter(Mandatory)][string]$Brief, [string]$Label = 'job', [string]$Model = '', [string]$Effort = 'medium')
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
+$agy = Join-Path $env:LOCALAPPDATA 'agy\bin\agy.exe'
+if (-not (Test-Path $agy)) { $agy = 'agy' }
 $out = Join-Path $env:TEMP "gemini-$Label"
 New-Item -ItemType Directory -Force $out | Out-Null
-$mode = if ($Yolo) { 'yolo' } else { 'auto_edit' }
-$gargs = @('--approval-mode', $mode, '--output-format', 'json', '-p', 'Do the task in the brief above. Do not commit, do not push, do not deploy.')
-if ($Model) { $gargs = @('-m', $Model) + $gargs }
-$briefText = Get-Content $Brief -Raw
-# Gemini writes harmless warnings to stderr; under 'Stop', PowerShell 5.1 turns them into a terminating error.
+$mode = 'accept-edits'
+$prompt = (Get-Content $Brief -Raw) + "`n`nDo the task in the brief above. Do not commit, do not push, do not deploy. " +
+  "Work directly; do not delegate to subagents (headless mode ends before they answer). You cannot run shell commands here (they are refused): " +
+  "read, search and edit with your file tools; the lead runs the checks."
+$gargs = @('--mode', $mode, '--effort', $Effort, '--output-format', 'json', '--print-timeout', '30m')
+if ($Model) { $gargs += @('--model', $Model) }
+# agy writes notices to stderr; under 'Stop', PowerShell 5.1 turns them into a terminating error.
 $ErrorActionPreference = 'Continue'
 Push-Location $root
-try { $briefText | gemini @gargs 2> "$out\log.txt" > "$out\result.json" }
+try { & $agy @gargs -p $prompt 2> "$out\log.txt" > "$out\result.json" }
 finally { Pop-Location }
-"exit $LASTEXITCODE (approval: $mode)"
+"exit $LASTEXITCODE (mode: $mode)"
 try {
   $r = Get-Content "$out\result.json" -Raw | ConvertFrom-Json
+  if ($r.status -ne 'SUCCESS' -and $r.error) { "agy error: $($r.error)" }
   $r.response | Set-Content -Encoding utf8 "$out\answer.md"
-  if ($r.stats -and $r.stats.models) {
-    $r.stats.models.PSObject.Properties | ForEach-Object { "model: $($_.Name)  tokens: $($_.Value.tokens.total)" }
-  }
+  "tokens: total $($r.usage.total_tokens) (in $($r.usage.input_tokens), out $($r.usage.output_tokens), cached $($r.usage.cache_read_tokens)), $($r.duration_seconds)s"
+  if ($r.denied_actions) { "refused: " + (($r.denied_actions | ForEach-Object { "$($_.action)/$($_.display_name)" }) -join ', ') }
   Get-Content "$out\answer.md"
 } catch { "could not parse result.json; see $out\log.txt"; Get-Content "$out\log.txt" -Tail 20 }
 git -C $root diff --stat

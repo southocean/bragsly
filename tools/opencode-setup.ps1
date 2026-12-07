@@ -19,6 +19,7 @@ opencode --version
 # 2. Claude Code CLI (OpenCode's claude-agent provider drives it; needs 2.1.296 or newer), and the exe path OpenCode needs
 npm i -g @anthropic-ai/claude-code@latest
 $claudeExe = "$env:APPDATA\npm\node_modules\@anthropic-ai\claude-code\bin\claude.exe"
+for ($i = 0; $i -lt 60 -and -not (Test-Path $claudeExe); $i++) { Start-Sleep 2 } # its postinstall fetches the exe after npm returns
 if (Test-Path $claudeExe) { [Environment]::SetEnvironmentVariable('OPENCODE_CLAUDE_PATH', $claudeExe, 'User'); $env:OPENCODE_CLAUDE_PATH = $claudeExe; "OPENCODE_CLAUDE_PATH set" }
 else { Write-Warning "claude.exe not found at $claudeExe; find it and set OPENCODE_CLAUDE_PATH by hand" }
 
